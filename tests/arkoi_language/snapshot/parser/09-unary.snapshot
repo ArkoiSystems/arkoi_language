@@ -1,0 +1,54 @@
+Program
+└─ Statements
+   └─ Function
+      ├─ Identifier[value=main, kind=Function]
+      ├─ Parameters
+      │  └─ Parameter
+      │     └─ Identifier[value=x, kind=Variable]
+      └─ Block
+         └─ Statements
+            ├─ Variable
+            │  ├─ Identifier[value=a, kind=Variable]
+            │  └─ Unary[op=Negate]
+            │     └─ Identifier[value=x, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=b, kind=Variable]
+            │  └─ Unary[op=Negate]
+            │     └─ Unary[op=Negate]
+            │        └─ Identifier[value=x, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=c, kind=Variable]
+            │  └─ Binary[op=Mul]
+            │     ├─ Unary[op=Negate]
+            │     │  └─ Identifier[value=x, kind=Variable]
+            │     └─ Immediate[value=2, kind=Numeric]
+            ├─ Variable
+            │  ├─ Identifier[value=d, kind=Variable]
+            │  └─ Binary[op=Mul]
+            │     ├─ Immediate[value=2, kind=Numeric]
+            │     └─ Unary[op=Negate]
+            │        └─ Identifier[value=x, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=e, kind=Variable]
+            │  └─ Unary[op=Negate]
+            │     └─ Binary[op=Add]
+            │        ├─ Identifier[value=x, kind=Variable]
+            │        └─ Immediate[value=1, kind=Numeric]
+            ├─ Variable
+            │  ├─ Identifier[value=f, kind=Variable]
+            │  └─ Binary[op=Sub]
+            │     ├─ Immediate[value=10, kind=Numeric]
+            │     └─ Unary[op=Negate]
+            │        └─ Identifier[value=x, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=g, kind=Variable]
+            │  └─ Unary[op=Plus]
+            │     └─ Identifier[value=x, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=h, kind=Variable]
+            │  └─ Unary[op=Negate]
+            │     └─ Unary[op=Plus]
+            │        └─ Identifier[value=x, kind=Variable]
+            └─ Return
+               └─ Unary[op=Negate]
+                  └─ Immediate[value=5, kind=Numeric]

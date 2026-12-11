@@ -109,6 +109,13 @@ private:
     void visit(ast::Binary& node) override;
 
     /**
+     * @brief Resolves types for a unary operation, including promotion.
+     *
+     * @param node The `Unary` node to visit.
+     */
+    void visit(ast::Unary& node) override;
+
+    /**
      * @brief Resolves types for an explicit type cast.
      *
      * @param node The `Cast` node to visit.

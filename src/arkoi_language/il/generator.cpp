@@ -10,6 +10,11 @@
 using namespace arkoi::il;
 using namespace arkoi;
 
+static constexpr sem::ResolvedInteger INTEGER_ZERO{ .magnitude = 0, .base = sem::NumericBase::Decimal, .negative = false };
+
+// Subtracting from -0.0 negates every float, as 0.0 - 0.0 would result in 0.0 instead of -0.0.
+static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
+
 namespace {
 int64_t signed_value(const sem::ResolvedInteger& value) {
     if (!value.negative) {
@@ -338,6 +343,37 @@ void Generator::visit_or(ast::Binary& node) {
         _current_block->emplace_back<Load>(temp, result, node.span());
         _current_operand = temp;
     }
+}
+
+void Generator::visit(ast::Unary& node) {
+    const auto expression = _generate_operand(*node.expression());
+    const auto& type = node.result_type();
+
+    // The plus only promotes its operand, which the type resolver already did with a cast.
+    if (node.op() == ast::Unary::Operator::Plus) {
+        _current_operand = expression;
+        return;
+    }
+
+    // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
+    const auto zero = std::visit(
+        match{
+            [](const sem::Integral& integral) -> Immediate {
+                return make_integral_immediate(INTEGER_ZERO, integral);
+            },
+            [](const sem::Floating& floating) -> Immediate {
+                return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
+            },
+            [](const sem::Boolean&) -> Immediate {
+                throw std::logic_error("Negation resolved to a boolean type.");
+            },
+        },
+        type
+    );
+
+    auto temp = _make_temporary(type);
+    _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
+    _current_operand = temp;
 }
 
 void Generator::visit(ast::Cast& node) {

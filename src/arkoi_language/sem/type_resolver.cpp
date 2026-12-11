@@ -238,6 +238,21 @@ void TypeResolver::visit(ast::Binary& node) {
     }
 }
 
+void TypeResolver::visit(ast::Unary& node) {
+    const auto expression_type = _resolve_type(*node.expression(), _hint_type);
+
+    // Like the operands of a binary operation, the operand is promoted (e.g. a u8 or bool to a s32), which is also the
+    // only effect of a plus.
+    const auto result_type = _arithmetic_conversion(expression_type, expression_type);
+    if (expression_type != result_type) {
+        auto casted_expression = _cast(node.expression(), expression_type, result_type);
+        node.set_expression(std::move(casted_expression));
+    }
+
+    node.set_result_type(result_type);
+    _current_type = result_type;
+}
+
 void TypeResolver::visit(ast::Cast& node) {
     const auto& to_type = node.to();
 
@@ -468,6 +483,10 @@ bool TypeResolver::_requires_type_hint(const ast::Node& node) {
         }
 
         return _requires_type_hint(*binary->left()) && _requires_type_hint(*binary->right());
+    }
+
+    if (const auto* unary = dynamic_cast<const ast::Unary*>(&node)) {
+        return _requires_type_hint(*unary->expression());
     }
 
     // Identifiers, calls, explicit casts, and boolean literals establish their own result type.

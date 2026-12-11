@@ -80,6 +80,11 @@ private:
     void visit(ast::Binary& node) override;
 
     /**
+     * @brief Processes a unary operation, emitting an `il::Binary` instruction for a negation (e.g. `0 - x`).
+     */
+    void visit(ast::Unary& node) override;
+
+    /**
      * @brief Processes a logical and, emitting control flow instructions.
      */
     void visit_and(ast::Binary& node);

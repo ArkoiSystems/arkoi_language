@@ -474,12 +474,12 @@ std::unique_ptr<ast::Node> Parser::_parse_term() {
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_factor() {
-    auto expression = _parse_primary();
+    auto expression = _parse_unary();
 
     while (auto op = _try_consume(_is_factor_operator)) {
         auto type = _to_binary_operator(op.value());
 
-        auto rhs = _parse_primary();
+        auto rhs = _parse_unary();
 
         const auto span = expression->span().join(rhs->span());
 
@@ -487,6 +487,19 @@ std::unique_ptr<ast::Node> Parser::_parse_factor() {
     }
 
     return expression;
+}
+
+std::unique_ptr<ast::Node> Parser::_parse_unary() {
+    const auto op = _try_consume(_is_unary_operator);
+    if (!op) return _parse_primary();
+
+    const auto type = _to_unary_operator(op.value());
+
+    auto expression = _parse_unary();
+
+    const auto span = op->span().join(expression->span());
+
+    return std::make_unique<ast::Unary>(type, std::move(expression), span);
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_primary() {
@@ -610,6 +623,14 @@ ast::Binary::Operator Parser::_to_binary_operator(const Token& token) {
     }
 }
 
+ast::Unary::Operator Parser::_to_unary_operator(const Token& token) {
+    switch (token.type()) {
+        case Token::Type::Minus: return ast::Unary::Operator::Negate;
+        case Token::Type::Plus: return ast::Unary::Operator::Plus;
+        default: std::unreachable();
+    }
+}
+
 bool Parser::_is_factor_operator(const Token& token) {
     return token.type() == Token::Type::Asterisk || token.type() == Token::Type::Slash;
 }
@@ -624,6 +645,10 @@ bool Parser::_is_relational_operator(const Token& token) {
 }
 
 bool Parser::_is_term_operator(const Token& token) {
+    return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
+}
+
+bool Parser::_is_unary_operator(const Token& token) {
     return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
 }
 

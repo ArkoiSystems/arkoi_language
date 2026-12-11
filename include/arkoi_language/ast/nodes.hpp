@@ -1065,6 +1065,103 @@ private:
 };
 
 /**
+ * @brief Represents a unary operation (e.g. `-x` or `+x`).
+ */
+class Unary final : public Node {
+public:
+    /**
+     * @brief Specifies the unary operator.
+     */
+    enum class Operator {
+        Negate, ///< '-'
+        Plus,   ///< '+'
+    };
+
+public:
+    /**
+     * @brief Constructs a `Unary` operation node.
+     *
+     * @param op The unary operator to apply.
+     * @param expression The operand expression.
+     * @param span The source code span of the entire unary expression.
+     */
+    Unary(const Operator op, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
+        _expression(std::move(expression)), _span(std::move(span)), _op(op) { }
+
+    /**
+     * @brief Accepts a visitor to process this `Unary` node.
+     *
+     * @param visitor The visitor to accept.
+     */
+    void accept(Visitor& visitor) override { visitor.visit(*this); }
+
+    /**
+     * @brief Returns the source code span of the unary expression.
+     *
+     * @return The `pretty_diagnostics::Span` of the unary expression.
+     */
+    [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
+
+    /**
+     * @brief Returns the unary operator.
+     *
+     * @return A reference to the `Operator`, const-qualified when this object is const.
+     */
+    [[nodiscard]] auto& op(this auto& self) { return self._op; }
+
+    /**
+     * @brief Returns the operand.
+     *
+     * @return A reference to the unique pointer of the operand `Node`, const-qualified when this object is const.
+     */
+    [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
+
+    /**
+     * @brief Sets the operand.
+     *
+     * @param node The `Node` to set as the operand.
+     */
+    void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
+
+    /**
+     * @brief Returns the result type of the unary operation.
+     *
+     * This is populated during semantic analysis.
+     *
+     * @return A reference to the `sem::Type`, const-qualified when this object is const.
+     * @throws std::bad_optional_access if the type has not been set.
+     */
+    [[nodiscard]] auto& result_type(this auto& self) { return self._result_type.value(); }
+
+    /**
+     * @brief Sets the result type of the unary operation.
+     *
+     * @param type The semantic type to set.
+     */
+    void set_result_type(sem::Type type) { _result_type = std::move(type); }
+
+    /**
+     * @brief Converts a unary operator to its string representation.
+     *
+     * @param op The operator to convert.
+     * @return A string literal representing the operator.
+     */
+    [[nodiscard]] static const char* to_string(const Operator op) {
+        switch (op) {
+            case Operator::Negate: return "Negate";
+            case Operator::Plus: return "Plus";
+        }
+        return "<unknown>";
+    }
+
+private:
+    std::optional<sem::Type> _result_type{ };
+    std::unique_ptr<Node> _expression;
+    pretty_diagnostics::Span _span;
+    Operator _op;
+};
+
+/**
  * @brief Represents an explicit or implicit type cast.
  *
  * A `Cast` node converts an expression from one semantic type to another.

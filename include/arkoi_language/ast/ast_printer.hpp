@@ -113,6 +113,13 @@ public:
     void visit(Binary& node) override;
 
     /**
+     * @brief Prints a representation of the `Unary` node.
+     *
+     * @param node The `Unary` node to visit.
+     */
+    void visit(Unary& node) override;
+
+    /**
      * @brief Prints a representation of the `Cast` node.
      *
      * @param node The `Cast` node to visit.
