@@ -296,9 +296,8 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         // The div/idiv instruction divides D:A by its operand and writes the quotient to A and the remainder to D.
         // Both registers might hold values that are still needed, thus they are saved in the temp registers. Pushing
         // them isn't an option, as leaf functions address their locals relative to RSP (red zone).
-        const auto full_type = sem::Integral(Size::QWORD, false);
-        const auto saved_a = _store_temp_1(RAX, full_type);
-        const auto saved_d = _store_temp_2(RDX, full_type);
+        const auto saved_a = _store_temp_1(RAX, sem::U64_TYPE);
+        const auto saved_d = _store_temp_2(RDX, sem::U64_TYPE);
 
         // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or D, as both are
         // overwritten before the division, thus their saved copies are used instead.
@@ -340,8 +339,8 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         const auto result_is = [&](const Register::Base base) { return result_reg && result_reg->base() == base; };
 
         _store(a_reg, result, type);
-        if (!result_is(Register::Base::A)) _store(saved_a, RAX, full_type);
-        if (!result_is(Register::Base::D)) _store(saved_d, RDX, full_type);
+        if (!result_is(Register::Base::A)) _store(saved_a, RAX, sem::U64_TYPE);
+        if (!result_is(Register::Base::D)) _store(saved_d, RDX, sem::U64_TYPE);
     }
 }
 
@@ -755,7 +754,7 @@ void Generator::_bool_to_float(
     }
 
     // One sse and one int register is needed to transform a bool to a float.
-    const auto temp_1_int = _temp_1_register(sem::Integral(Size::DWORD, false));
+    const auto temp_1_int = _temp_1_register(sem::U32_TYPE);
     const auto temp_1_sse = _temp_1_register(to);
 
     // Zero-extend the bool to 32bit.
@@ -847,7 +846,7 @@ void Generator::visit(il::If& instruction) {
     // The test instruction only works with reg:imm, mem:imm, reg:reg, mem:reg, thus we simply put the condition in a
     // register if not already available.
     if (!std::holds_alternative<Register>(condition)) {
-        condition = _store_temp_1(condition, sem::Boolean());
+        condition = _store_temp_1(condition, sem::BOOL_TYPE);
     }
 
     _test(condition, condition);

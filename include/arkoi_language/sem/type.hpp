@@ -72,7 +72,7 @@ public:
      *
      * @param size The size of the float (e.g., DWORD for f32, QWORD for f64).
      */
-    explicit Floating(const Size size) :
+    constexpr explicit Floating(const Size size) :
         _size(size) { }
 
     /**
@@ -158,6 +158,20 @@ struct Type final : std::variant<Integral, Floating, Boolean> {
      */
     [[nodiscard]] bool is_arithmetic() const;
 };
+
+static constexpr Integral U8_TYPE(Size::BYTE, false);
+static constexpr Integral S8_TYPE(Size::BYTE, true);
+static constexpr Integral U16_TYPE(Size::WORD, false);
+static constexpr Integral S16_TYPE(Size::WORD, true);
+static constexpr Integral U32_TYPE(Size::DWORD, false);
+static constexpr Integral S32_TYPE(Size::DWORD, true);
+static constexpr Integral U64_TYPE(Size::QWORD, false);
+static constexpr Integral S64_TYPE(Size::QWORD, true);
+static constexpr Integral USIZE_TYPE(Size::QWORD, false);
+static constexpr Integral SSIZE_TYPE(Size::QWORD, true);
+static constexpr Floating F32_TYPE(Size::DWORD);
+static constexpr Floating F64_TYPE(Size::QWORD);
+static constexpr Boolean BOOL_TYPE{ };
 
 /**
  * @brief Streams a detailed description of an `Integral`.

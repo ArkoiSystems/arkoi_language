@@ -229,37 +229,37 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
 static Integral smallest_integer_type(const ResolvedInteger& literal) {
     if (literal.negative) {
         if (literal.magnitude <= (std::uint64_t{1} << 7)) {
-            return Integral { Size::BYTE, true };
+            return S8_TYPE;
         }
 
         if (literal.magnitude <= (std::uint64_t{1} << 15)) {
-            return Integral { Size::WORD, true };
+            return S16_TYPE;
         }
 
         if (literal.magnitude <= (std::uint64_t{1} << 31)) {
-            return Integral { Size::DWORD, true };
+            return S32_TYPE;
         }
 
         // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
-        return Integral { Size::QWORD, true };
+        return S64_TYPE;
     } else {
         if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int8_t>::max())) {
-            return Integral { Size::BYTE, true };
+            return S8_TYPE;
         }
 
         if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int16_t>::max())) {
-            return Integral { Size::WORD, true };
+            return S16_TYPE;
         }
 
         if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
-            return Integral { Size::DWORD, true };
+            return S32_TYPE;
         }
 
         if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
-            return Integral { Size::QWORD, true };
+            return S64_TYPE;
         }
 
-        return Integral { Size::QWORD, false };
+        return U64_TYPE;
     }
 }
 
@@ -270,7 +270,7 @@ Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
                 return smallest_integer_type(value);
             },
             [](const ResolvedFloating&) -> Type {
-                return Floating { Size::QWORD };
+                return F64_TYPE;
             },
         },
         resolved

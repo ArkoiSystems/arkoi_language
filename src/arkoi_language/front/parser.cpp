@@ -179,19 +179,19 @@ std::pair<sem::Type, Span> Parser::_parse_type() {
     const auto span = start_token.span().join(token.span());
 
     switch (token.type()) {
-        case Token::Type::U8: return { sem::Integral(Size::BYTE, false), span };
-        case Token::Type::S8: return { sem::Integral(Size::BYTE, true), span };
-        case Token::Type::U16: return { sem::Integral(Size::WORD, false), span };
-        case Token::Type::S16: return { sem::Integral(Size::WORD, true), span };
-        case Token::Type::U32: return { sem::Integral(Size::DWORD, false), span };
-        case Token::Type::S32: return { sem::Integral(Size::DWORD, true), span };
-        case Token::Type::U64: return { sem::Integral(Size::QWORD, false), span };
-        case Token::Type::S64: return { sem::Integral(Size::QWORD, true), span };
-        case Token::Type::USize: return { sem::Integral(Size::QWORD, false), span };
-        case Token::Type::SSize: return { sem::Integral(Size::QWORD, true), span };
-        case Token::Type::F32: return { sem::Floating(Size::DWORD), span };
-        case Token::Type::F64: return { sem::Floating(Size::QWORD), span };
-        case Token::Type::Bool: return { sem::Boolean(), span };
+        case Token::Type::U8: return { sem::U8_TYPE, span };
+        case Token::Type::S8: return { sem::S8_TYPE, span };
+        case Token::Type::U16: return { sem::U16_TYPE, span };
+        case Token::Type::S16: return { sem::S16_TYPE, span };
+        case Token::Type::U32: return { sem::U32_TYPE, span };
+        case Token::Type::S32: return { sem::S32_TYPE, span };
+        case Token::Type::U64: return { sem::U64_TYPE, span };
+        case Token::Type::S64: return { sem::S64_TYPE, span };
+        case Token::Type::USize: return { sem::USIZE_TYPE, span };
+        case Token::Type::SSize: return { sem::SSIZE_TYPE, span };
+        case Token::Type::F32: return { sem::F32_TYPE, span };
+        case Token::Type::F64: return { sem::F64_TYPE, span };
+        case Token::Type::Bool: return { sem::BOOL_TYPE, span };
         default: throw UnexpectedToken("u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, bool", to_string(token.type()), token.span());
     }
 }

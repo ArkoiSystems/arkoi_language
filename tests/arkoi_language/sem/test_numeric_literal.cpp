@@ -45,11 +45,6 @@ static std::vector<std::string> resolve_errors(const std::string& code) {
     return codes;
 }
 
-static const sem::Integral U8{ Size::BYTE, false }, S8{ Size::BYTE, true };
-static const sem::Integral U32{ Size::DWORD, false };
-static const sem::Integral U64{ Size::QWORD, false }, S64{ Size::QWORD, true };
-static const sem::Floating F32{ Size::DWORD }, F64{ Size::QWORD };
-
 TEST(NumericLiteral, ParsesAllBases) {
     EXPECT_EQ(parse_integer("0xFF").magnitude, 255U);
     EXPECT_EQ(parse_integer("0xFF").base, sem::NumericBase::Hex);
@@ -68,7 +63,7 @@ TEST(NumericLiteral, ParsesSigns) {
 TEST(NumericLiteral, NormalizesNegativeZero) {
     const auto zero = parse_integer("-0");
     EXPECT_FALSE(zero.negative);
-    EXPECT_TRUE(sem::fits_numeric_type(zero, U32));
+    EXPECT_TRUE(sem::fits_numeric_type(zero, sem::U32_TYPE));
 }
 
 TEST(NumericLiteral, ParsesCharactersThatLookFloating) {
@@ -90,28 +85,28 @@ TEST(NumericLiteral, RejectsLiteralsBeyondSupportedRange) {
 }
 
 TEST(NumericLiteral, InfersDefaultTypes) {
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("127")), sem::Type(S8));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(S8));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("128")), sem::Type(sem::Integral(Size::WORD, true)));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(U64));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775808")), sem::Type(S64));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("127")), sem::Type(sem::S8_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(sem::S8_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("128")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775808")), sem::Type(sem::S64_TYPE));
 
     // Floating-point literals default to f64, regardless of whether f32 could represent them
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("0.5")), sem::Type(F64));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("0.5")), sem::Type(sem::F64_TYPE));
 }
 
 TEST(NumericLiteral, ChecksRepresentability) {
-    EXPECT_TRUE(sem::fits_numeric_type(parse("255"), U8));
-    EXPECT_FALSE(sem::fits_numeric_type(parse("256"), U8));
-    EXPECT_TRUE(sem::fits_numeric_type(parse("-128"), S8));
-    EXPECT_FALSE(sem::fits_numeric_type(parse("-129"), S8));
-    EXPECT_FALSE(sem::fits_numeric_type(parse("-1"), U64));
-    EXPECT_FALSE(sem::fits_numeric_type(parse("-9223372036854775809"), S64));
+    EXPECT_TRUE(sem::fits_numeric_type(parse("255"), sem::U8_TYPE));
+    EXPECT_FALSE(sem::fits_numeric_type(parse("256"), sem::U8_TYPE));
+    EXPECT_TRUE(sem::fits_numeric_type(parse("-128"), sem::S8_TYPE));
+    EXPECT_FALSE(sem::fits_numeric_type(parse("-129"), sem::S8_TYPE));
+    EXPECT_FALSE(sem::fits_numeric_type(parse("-1"), sem::U64_TYPE));
+    EXPECT_FALSE(sem::fits_numeric_type(parse("-9223372036854775809"), sem::S64_TYPE));
 
-    EXPECT_FALSE(sem::fits_numeric_type(parse("1.5"), S64));
-    EXPECT_TRUE(sem::fits_numeric_type(parse("1"), F32));
-    EXPECT_FALSE(sem::fits_numeric_type(parse("1e300"), F32));
-    EXPECT_TRUE(sem::fits_numeric_type(parse("1e300"), F64));
+    EXPECT_FALSE(sem::fits_numeric_type(parse("1.5"), sem::S64_TYPE));
+    EXPECT_TRUE(sem::fits_numeric_type(parse("1"), sem::F32_TYPE));
+    EXPECT_FALSE(sem::fits_numeric_type(parse("1e300"), sem::F32_TYPE));
+    EXPECT_TRUE(sem::fits_numeric_type(parse("1e300"), sem::F64_TYPE));
 }
 
 TEST(NumericLiteralDiagnostics, AcceptsValidLiterals) {

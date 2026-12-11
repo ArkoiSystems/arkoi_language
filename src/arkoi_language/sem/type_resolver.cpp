@@ -11,8 +11,7 @@
 using namespace arkoi::sem;
 using namespace arkoi;
 
-static constinit Integral BOOL_PROMOTED_INT_TYPE = { Size::DWORD, true };
-static constinit Boolean BOOL_TYPE = { };
+static constexpr Integral BOOL_PROMOTED_INT_TYPE = S32_TYPE;
 
 void TypeResolver::visit(ast::Program& node) {
     for (const auto& statement : node.statements()) {
@@ -83,7 +82,7 @@ void TypeResolver::visit_numeric(ast::Immediate& node) {
         _diagnostics.add(error.report());
 
         // Continue with a placeholder type, so the rest of the program is still checked
-        node.set_type(hint.value_or(Integral{ Size::DWORD, true }));
+        node.set_type(hint.value_or(S32_TYPE));
     }
 
     _current_type = node.type();
@@ -391,8 +390,8 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
     // following rules are applied to determine C:
     // s32 can represent every Arkoi integer type narrower than 32 bits, so
     // both signed and unsigned narrow integers promote to s32.
-    if (t1.size() < Size::DWORD) t1 = Integral(Size::DWORD, true);
-    if (t2.size() < Size::DWORD) t2 = Integral(Size::DWORD, true);
+    if (t1.size() < Size::DWORD) t1 = S32_TYPE;
+    if (t2.size() < Size::DWORD) t2 = S32_TYPE;
 
     // 1. If T1 and T2 are the same type, C is that op.
     if (t1 == t2) return t1;
