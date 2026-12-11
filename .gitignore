@@ -125,8 +125,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -283,12 +281,8 @@ pyrightconfig.json
 ### venv ###
 # Virtualenv
 # http://iamzed.com/2009/05/07/a-primer-on-virtualenv/
-[Bb]in
-[Ii]nclude
-[Ll]ib
-[Ll]ib64
-[Ll]ocal
-[Ss]cripts
+# The template's bin, include, lib, lib64, local and scripts patterns are removed, as they would also ignore
+# the project's own folders (e.g. new headers in include/). Virtual environments are covered by the patterns above.
 pyvenv.cfg
 pip-selfcheck.json
 
@@ -300,6 +294,3 @@ a.out
 .cache
 .venv
 site
-
-!/include/
-!/include/**
