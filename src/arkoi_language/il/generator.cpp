@@ -179,68 +179,11 @@ void Generator::visit_numeric(const ast::Immediate& node) {
     _current_operand = temp;
 }
 
-// void Generator::visit_integer(const ast::Immediate& node) {
-//     const auto& number_string = node.value().span().substr();
-
-//     const auto sign = !number_string.starts_with('-');
-
-//     Immediate immediate;
-//     if (number_string.front() == '\'' && number_string.back() == '\'') {
-//         immediate = number_string[1];
-//     } else if (sign) {
-//         const auto value = std::stoll(number_string);
-//         if (value > std::numeric_limits<int32_t>::max()) {
-//             immediate = static_cast<int64_t>(value);
-//         } else {
-//             immediate = static_cast<int32_t>(value);
-//         }
-//     } else {
-//         const auto value = std::stoull(number_string);
-//         if (value > std::numeric_limits<uint32_t>::max()) {
-//             immediate = static_cast<uint64_t>(value);
-//         } else {
-//             immediate = static_cast<uint32_t>(value);
-//         }
-//     }
-
-//     auto temp = _make_temporary(node.type());
-//     _current_block->emplace_back<Assign>(temp, immediate, node.span());
-//     _current_operand = temp;
-// }
-
-// void Generator::visit_floating(const ast::Immediate& node) {
-//     const auto& number_string = node.value().span().substr();
-
-//     const auto value = std::stold(number_string);
-
-//     Immediate immediate;
-//     if (value > std::numeric_limits<float>::max()) {
-//         immediate = static_cast<double>(value);
-//     } else {
-//         immediate = static_cast<float>(value);
-//     }
-
-//     auto temp = _make_temporary(node.type());
-//     _current_block->emplace_back<Assign>(temp, immediate, node.span());
-//     _current_operand = temp;
-// }
-
 void Generator::visit_boolean(const ast::Immediate& node) {
     auto temp = _make_temporary(node.type());
     auto immediate = (node.value().type() == front::Token::Type::True);
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
     _current_operand = temp;
-}
-
-Operand Generator::_generate_operand(ast::Node& node) {
-    ScopedValue operand_restore(_current_operand, std::nullopt);
-
-    node.accept(*this);
-    if (!_current_operand.has_value()) {
-        throw std::logic_error("Expression visitor did not produce an operand.");
-    }
-
-    return _current_operand.value();
 }
 
 void Generator::visit(ast::Variable& node) {
@@ -274,6 +217,7 @@ void Generator::visit(ast::Identifier& node) {
     const auto& variable = std::get<sem::Variable>(*node.symbol());
 
     auto alloca_temp = _allocas.at(node.symbol());
+    
     auto temp = _make_temporary(variable.type());
     _current_block->emplace_back<Load>(temp, alloca_temp, node.span());
     _current_operand = temp;
@@ -292,10 +236,10 @@ void Generator::visit(ast::Binary& node) {
     const auto right = _generate_operand(*node.right());
 
     auto type = Binary::node_to_instruction(node.op());
-    auto result = _make_temporary(node.result_type());
-    _current_operand = result;
 
-    _current_block->emplace_back<Binary>(result, left, type, right, node.op_type(), node.span());
+    auto temp = _make_temporary(node.result_type());
+    _current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span());
+    _current_operand = temp;
 }
 
 void Generator::visit_and(ast::Binary& node) {
@@ -399,17 +343,16 @@ void Generator::visit_or(ast::Binary& node) {
 void Generator::visit(ast::Cast& node) {
     const auto expression = _generate_operand(*node.expression());
 
-    auto result = _make_temporary(node.to());
-    _current_operand = result;
-
-    _current_block->emplace_back<Cast>(result, expression, node.from(), node.span());
+    auto temp = _make_temporary(node.to());
+    _current_block->emplace_back<Cast>(temp, expression, node.from(), node.span());
+    _current_operand = temp;
 }
 
 void Generator::visit(ast::Assign& node) {
     const auto expression = _generate_operand(*node.expression());
 
-    auto alloca_temp = _allocas.at(node.name().symbol());
-    _current_block->emplace_back<Store>(alloca_temp, expression, node.span());
+    auto temp = _allocas.at(node.name().symbol());
+    _current_block->emplace_back<Store>(temp, expression, node.span());
 }
 
 void Generator::visit(ast::Call& node) {
@@ -422,20 +365,14 @@ void Generator::visit(ast::Call& node) {
 
         const auto expression = _generate_operand(*argument);
 
-        auto result = _make_temporary(parameter->type());
-        _current_block->emplace_back<Argument>(result, expression, node.span());
-        arguments.emplace_back(result);
+        auto temp = _make_temporary(parameter->type());
+        _current_block->emplace_back<Argument>(temp, expression, node.span());
+        arguments.emplace_back(temp);
     }
 
-    auto result = _make_temporary(function.return_type());
-    _current_operand = result;
-
-    _current_block->emplace_back<Call>(
-        result,
-        function.name().span().substr(),
-        std::move(arguments),
-        node.span()
-    );
+    auto temp = _make_temporary(function.return_type());
+    _current_block->emplace_back<Call>(temp, function.name().span().substr(), std::move(arguments), node.span());
+    _current_operand = temp;
 }
 
 void Generator::visit(ast::If& node) {
@@ -528,6 +465,18 @@ void Generator::visit(ast::While& node) {
     }
 
     _current_block = after_block;
+}
+
+Operand Generator::_generate_operand(ast::Node& node) {
+    ScopedValue operand_restore(_current_operand, std::nullopt);
+
+    node.accept(*this);
+
+    if (!_current_operand.has_value()) {
+        throw std::logic_error("Expression visitor did not produce an operand.");
+    }
+
+    return _current_operand.value();
 }
 
 std::string Generator::_make_label_symbol() {
