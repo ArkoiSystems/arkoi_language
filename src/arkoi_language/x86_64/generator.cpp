@@ -1,5 +1,6 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
+#include <format>
 #include <ranges>
 #include <set>
 #include <utility>
@@ -974,16 +975,18 @@ Operand Generator::_load(const il::Operand& operand) {
     return std::visit(
         match{
             [&](const il::Immediate& immediate) -> Operand {
+                // The floating-point values are written in their shortest form that is still read back exactly (e.g.
+                // 1e-07), as std::to_string would only keep six decimal places.
                 if (std::holds_alternative<double>(immediate)) {
                     const auto name = "float" + std::to_string(_constants++);
-                    const auto value = std::to_string(std::get<double>(immediate));
+                    const auto value = std::format("{}", std::get<double>(immediate));
                     _directive("\t" + name + ": .double\t" + value, _data);
                     return Memory(Size::QWORD, name);
                 }
 
                 if (std::holds_alternative<float>(immediate)) {
                     auto name = "float" + std::to_string(_constants++);
-                    const auto value = std::to_string(std::get<float>(immediate));
+                    const auto value = std::format("{}", std::get<float>(immediate));
                     _directive("\t" + name + ": .float\t" + value, _data);
                     return Memory(Size::DWORD, name);
                 }
