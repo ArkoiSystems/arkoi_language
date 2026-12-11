@@ -287,6 +287,7 @@ static constexpr std::array SSE_ARGUMENT_REGISTERS{
 static constexpr Register RSP(Register::Base::SP, Size::QWORD);
 static constexpr Register RBP(Register::Base::BP, Size::QWORD);
 static constexpr Register RAX(Register::Base::A, Size::QWORD);
+static constexpr Register RDX(Register::Base::D, Size::QWORD);
 static constexpr Register RDI(Register::Base::DI, Size::QWORD);
 } // namespace arkoi::x86_64
 

@@ -122,6 +122,9 @@ private:
     /**
      * @brief Emits machine code for integer or floating-point division.
      *
+     * The integer division overwrites A and D, thus both are saved in the temp registers and restored afterward,
+     * except the one that receives the result.
+     *
      * @param result The operand in which the result should be stored.
      * @param left The left-hand operand to perform the division.
      * @param right The right-hand operand to perform the division.
@@ -353,6 +356,17 @@ private:
      * @return The resulting x86_64 operand.
      */
     Operand _load(const il::Operand& operand);
+
+    /**
+     * @brief Stores an integral immediate as a constant in the data section.
+     *
+     * This is needed by instructions that don't accept immediates (e.g. div/idiv).
+     *
+     * @param immediate The integral value of the constant.
+     * @param size The size of the constant, either `Size::DWORD` or `Size::QWORD`.
+     * @return The memory operand that refers to the constant.
+     */
+    [[nodiscard]] Memory _integral_constant(const Immediate& immediate, Size size);
 
     /**
      * @brief Emits a move-like instruction between two machine operands.
@@ -606,6 +620,16 @@ private:
     void _udiv(const Operand& source);
 
     /**
+     * @brief Emplace a CDQ instruction (sign-extend EAX into EDX:EAX).
+     */
+    void _cdq();
+
+    /**
+     * @brief Emplace a CQO instruction (sign-extend RAX into RDX:RAX).
+     */
+    void _cqo();
+
+    /**
      * @brief Emplace a XORPS instruction (bitwise XOR on packed single-precision values).
      *
      * @param destination The destination operand.
@@ -620,6 +644,14 @@ private:
      * @param source The source operand.
      */
     void _or(const Operand& destination, const Operand& source);
+
+    /**
+     * @brief Emplace a XOR instruction.
+     *
+     * @param destination The destination operand.
+     * @param source The source operand.
+     */
+    void _xor(const Operand& destination, const Operand& source);
 
     /**
      * @brief Emplace a UCOMISD instruction (unordered compare scalar double-precision).

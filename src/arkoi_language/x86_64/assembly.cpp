@@ -37,6 +37,8 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::DIVSS: return os << "divss";
         case Instruction::Opcode::IDIV: return os << "idiv";
         case Instruction::Opcode::DIV: return os << "div";
+        case Instruction::Opcode::CDQ: return os << "cdq";
+        case Instruction::Opcode::CQO: return os << "cqo";
         case Instruction::Opcode::UCOMISD: return os << "ucomisd";
         case Instruction::Opcode::UCOMISS: return os << "ucomiss";
         case Instruction::Opcode::CMP: return os << "cmp";
@@ -60,6 +62,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::SETNE: return os << "setne";
         case Instruction::Opcode::SETP: return os << "setp";
         case Instruction::Opcode::OR: return os << "or";
+        case Instruction::Opcode::XOR: return os << "xor";
         case Instruction::Opcode::CVTSI2SD: return os << "cvtsi2sd";
         case Instruction::Opcode::CVTSI2SS: return os << "cvtsi2ss";
         case Instruction::Opcode::TEST: return os << "test";

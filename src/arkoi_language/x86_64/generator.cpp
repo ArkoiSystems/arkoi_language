@@ -268,21 +268,55 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
     } else {
-        // First store the lhs operand in the "A" register of the given operand size.
-        auto a_reg = Register(Register::Base::A, type.size());
+        // The div/idiv instruction divides D:A by its operand and writes the quotient to A and the remainder to D.
+        // Both registers might hold values that are still needed, thus they are saved in the temp registers. Pushing
+        // them isn't an option, as leaf functions address their locals relative to RSP (red zone).
+        const auto full_type = sem::Integral(Size::QWORD, false);
+        const auto saved_a = _store_temp_1(RAX, full_type);
+        const auto saved_d = _store_temp_2(RDX, full_type);
+
+        // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or D, as both are
+        // overwritten before the division, thus their saved copies are used instead.
+        right = std::visit(
+            match{
+                [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
+                [&](const Register& reg) -> Operand {
+                    if (reg.base() == Register::Base::A) return Register(saved_a.base(), reg.size());
+                    if (reg.base() == Register::Base::D) return Register(saved_d.base(), reg.size());
+                    return reg;
+                },
+                [&](const Memory& memory) -> Operand { return memory; },
+            },
+            right
+        );
+
+        // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
+        const auto a_reg = Register(Register::Base::A, type.size());
         _store(left, a_reg, type);
 
-        // The div/idiv instruction only accepts mem/reg, thus an immediate must be converted.
-        if (std::holds_alternative<Immediate>(right)) {
-            right = _store_temp_2(right, type);
+        // Extend the dividend into D:A, either by sign-extending it with cdq/cqo or by zeroing D. Other sizes aren't
+        // needed, as integral operands are always promoted to at least 32 bits (see _arithmetic_conversion).
+        auto* integral = std::get_if<sem::Integral>(&type);
+        const auto is_signed = integral && integral->sign();
+        if (is_signed) {
+            if (type.size() == Size::QWORD) _cqo();
+            else _cdq();
+        } else {
+            const auto d_reg = Register(Register::Base::D, type.size());
+            _xor(d_reg, d_reg);
         }
 
         // Depending on the signess of the integral value, we need to choose idiv or div.
-        auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_idiv : &Generator::_udiv;
+        const auto& instruction = is_signed ? &Generator::_idiv : &Generator::_udiv;
         (this->*instruction)(right);
 
+        // Store the quotient and restore both registers, except the one that is the result operand.
+        const auto* result_reg = std::get_if<Register>(&result);
+        const auto result_is = [&](const Register::Base base) { return result_reg && result_reg->base() == base; };
+
         _store(a_reg, result, type);
+        if (!result_is(Register::Base::A)) _store(saved_a, RAX, full_type);
+        if (!result_is(Register::Base::D)) _store(saved_d, RDX, full_type);
     }
 }
 
@@ -803,6 +837,18 @@ void Generator::visit(il::Assign& instruction) {
     _store(immediate, result, type);
 }
 
+Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
+    const auto name = "int" + std::to_string(_constants++);
+
+    std::stringstream value;
+    value << immediate;
+
+    const auto directive = (size == Size::QWORD) ? ".quad" : ".long";
+    _directive("\t" + name + ": " + directive + "\t" + value.str(), _data);
+
+    return Memory(size, name);
+}
+
 Operand Generator::_load(const il::Operand& operand) {
     return std::visit(
         match{
@@ -990,12 +1036,24 @@ void Generator::_udiv(const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::DIV, { source }));
 }
 
+void Generator::_cdq() {
+    _text.emplace_back(Instruction(Instruction::Opcode::CDQ, { }));
+}
+
+void Generator::_cqo() {
+    _text.emplace_back(Instruction(Instruction::Opcode::CQO, { }));
+}
+
 void Generator::_xorps(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::XORPS, { destination, source }));
 }
 
 void Generator::_or(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::OR, { destination, source }));
+}
+
+void Generator::_xor(const Operand& destination, const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::XOR, { destination, source }));
 }
 
 void Generator::_ucomisd(const Operand& destination, const Operand& source) {
