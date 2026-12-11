@@ -97,7 +97,7 @@ private:
      * @param right The right-hand operand to perform the addition.
      * @param type The type of the operands.
      */
-    void _add(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _add(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for integer or floating-point subtraction.
@@ -107,7 +107,7 @@ private:
      * @param right The right-hand operand to perform the subtraction.
      * @param type The type of the operands.
      */
-    void _sub(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _sub(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for integer or floating-point multiplication.
@@ -117,7 +117,7 @@ private:
      * @param right The right-hand operand to perform the multiplication.
      * @param type The type of the operands.
      */
-    void _mul(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _mul(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for integer or floating-point division.
@@ -140,7 +140,7 @@ private:
      * @param right The right-hand operand to perform the greater-than.
      * @param type The type of the operands.
      */
-    void _gth(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _gth(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for less-than comparison.
@@ -150,7 +150,7 @@ private:
      * @param right The right-hand operand to perform the less-than.
      * @param type The type of the operands.
      */
-    void _lth(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _lth(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for greater-equal comparison.
@@ -160,7 +160,7 @@ private:
      * @param right The right-hand operand to perform the greater-equal.
      * @param type The type of the operands.
      */
-    void _goe(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _goe(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for less-equal comparison.
@@ -170,7 +170,7 @@ private:
      * @param right The right-hand operand to perform the less-equal.
      * @param type The type of the operands.
      */
-    void _loe(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _loe(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for equal comparison.
@@ -180,7 +180,7 @@ private:
      * @param right The right-hand operand to perform the equal.
      * @param type The type of the operands.
      */
-    void _equ(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _equ(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Emits machine code for not equal comparison.
@@ -190,7 +190,7 @@ private:
      * @param right The right-hand operand to perform the not equal.
      * @param type The type of the operands.
      */
-    void _neq(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _neq(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Translates an IL type cast into machine code.

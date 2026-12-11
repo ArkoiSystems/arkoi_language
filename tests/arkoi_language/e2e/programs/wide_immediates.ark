@@ -1,0 +1,44 @@
+fun main() @s32:
+    if stored_on_stack() != 0:
+        return stored_on_stack()
+    if used_in_instructions() != 0:
+        return used_in_instructions()
+    return 0
+
+# So many values are live at once that all variables are stored on the stack
+fun stored_on_stack() @s32:
+    a @s64 = 5_000_000_001
+    b @s64 = 5_000_000_002
+    c @s64 = 5_000_000_003
+    d @s64 = 5_000_000_004
+    e @s64 = -5_000_000_005
+    f @s64 = -5_000_000_006
+    g @s64 = -5_000_000_007
+    h @s64 = -5_000_000_008
+    u @u64 = 0xFFFF_FFFF
+    if a + b + c + d + e + f + g + h != -16:
+        return 1
+    if d - a != 3:
+        return 2
+    if u + 1 != 0x1_0000_0000:
+        return 3
+    return 0
+
+# 64-bit values that only fit into a register (relevant once constants are propagated)
+fun used_in_instructions() @s32:
+    x @s64 = 5_000_000_000
+    if x + 5_000_000_000 != 10_000_000_000:
+        return 4
+    if x - 6_000_000_000 != -1_000_000_000:
+        return 5
+    y @s64 = 2
+    if y * 3_000_000_000 != 6_000_000_000:
+        return 6
+    if x > 5_000_000_000:
+        return 7
+    if x < -5_000_000_000:
+        return 8
+    big @u64 = 0xFFFF_FFFF_FFFF_FFFE
+    if big < 0xFFFF_FFFF_0000_0000:
+        return 9
+    return 0
