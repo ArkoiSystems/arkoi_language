@@ -63,10 +63,15 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::SETP: return os << "setp";
         case Instruction::Opcode::OR: return os << "or";
         case Instruction::Opcode::XOR: return os << "xor";
+        case Instruction::Opcode::AND: return os << "and";
+        case Instruction::Opcode::SHR: return os << "shr";
+        case Instruction::Opcode::BTC: return os << "btc";
         case Instruction::Opcode::CVTSI2SD: return os << "cvtsi2sd";
         case Instruction::Opcode::CVTSI2SS: return os << "cvtsi2ss";
         case Instruction::Opcode::TEST: return os << "test";
         case Instruction::Opcode::JNZ: return os << "jnz";
+        case Instruction::Opcode::JS: return os << "js";
+        case Instruction::Opcode::JAE: return os << "jae";
         case Instruction::Opcode::JMP: return os << "jmp";
         case Instruction::Opcode::MOVSD: return os << "movsd";
         case Instruction::Opcode::MOVSS: return os << "movss";

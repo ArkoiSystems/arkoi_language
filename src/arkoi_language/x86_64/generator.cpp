@@ -11,6 +11,14 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
+static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
+
+static constexpr int64_t U64_HIGHEST_BIT = 63;
+
+// 2^63 is the first value that doesn't fit into a signed 64-bit integer anymore.
+static constexpr il::Immediate S64_LIMIT_F64(0x1p63);
+static constexpr il::Immediate S64_LIMIT_F32(0x1p63f);
+
 static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
     const auto* immediate = std::get_if<Immediate>(&operand);
     if (!immediate || type.size() != Size::QWORD) return false;
@@ -643,8 +651,12 @@ void Generator::_float_to_int(
     const Operand& result, const Operand& source, const sem::Floating& from,
     const sem::Integral& to
 ) {
-    // Get an int register that is at least 32bit big.
-    const auto temp_size = (to.size() < Size::DWORD) ? Size::DWORD : to.size();
+    if (!to.sign() && to.size() == Size::QWORD) return _float_to_u64(result, source, from);
+
+    // Get an int register that can hold every value of the to-type as a signed integer of at least 32 bits, as
+    // cvttsd2si/cvttss2si only produce those (e.g. a u32 needs the 64-bit form).
+    auto temp_size = Size::DWORD;
+    if (to.size() == Size::QWORD || (!to.sign() && to.size() == Size::DWORD)) temp_size = Size::QWORD;
     const auto temp_1_int = _temp_1_register(sem::Integral(temp_size, to.sign()));
 
     // Either use the cvttsd2si/cvttss2si instruction based on the from-size.
@@ -656,6 +668,35 @@ void Generator::_float_to_int(
 
     // Store the converted operand in the result (can be either of type mem or reg).
     _store(temp_sized, result, to);
+}
+
+void Generator::_float_to_u64(const Operand& result, const Operand& source, const sem::Floating& from) {
+    const auto is_double = (from.size() == Size::QWORD);
+    const auto limit = _load(is_double ? S64_LIMIT_F64 : S64_LIMIT_F32);
+
+    const auto value = _store_temp_1(source, from);
+    const auto converted = _temp_1_register(sem::U64_TYPE);
+    const auto large_label = _local_label();
+    const auto done_label = _local_label();
+
+    const auto& compare = is_double ? &Generator::_ucomisd : &Generator::_ucomiss;
+    const auto& convert = is_double ? &Generator::_cvttsd2si : &Generator::_cvttss2si;
+    const auto& subtract = is_double ? &Generator::_subsd : &Generator::_subss;
+
+    // Values below 2^63 can be converted directly.
+    (this->*compare)(value, limit);
+    _jae(large_label);
+    (this->*convert)(converted, value);
+    _jmp(done_label);
+
+    // Larger values are converted after subtracting 2^63, which is then added back by setting the highest bit.
+    _label(large_label);
+    (this->*subtract)(value, limit);
+    (this->*convert)(converted, value);
+    _btc(converted, U64_HIGHEST_BIT);
+
+    _label(done_label);
+    _store(converted, result, sem::U64_TYPE);
 }
 
 void Generator::_float_to_bool(
@@ -689,10 +730,7 @@ void Generator::_int_to_float(
     const Operand& result, Operand source, const sem::Integral& from,
     const sem::Floating& to
 ) {
-    if (!from.sign() && from.size() == Size::QWORD) {
-        // TODO(timo): Converting a unsigned 64bit integer to float is a bit more complex, thus this is excluded for now.
-        throw std::runtime_error("This is not implemented yet.");
-    }
+    if (!from.sign() && from.size() == Size::QWORD) return _u64_to_float(result, source, to);
 
     // All used instructions only support reg:mem or reg:reg, thus we need to transform imm to reg.
     if (std::holds_alternative<Immediate>(source)) {
@@ -711,6 +749,12 @@ void Generator::_int_to_float(
 
         // Assign the converted source to the source operand.
         source = converted_source;
+    } else if (!from.sign() && from.size() == Size::DWORD) {
+        // cvtsi2ss/cvtsi2sd only convert signed integers, thus a u32 is converted as a 64-bit integer to cover its
+        // full range. Moving it into a 32-bit register already zero-extends it to 64 bits.
+        auto extended_source = _store_temp_1(source, from);
+        extended_source.set_size(Size::QWORD);
+        source = extended_source;
     }
 
     // A temporary floating register that is needed to hold the converted integer.
@@ -722,6 +766,37 @@ void Generator::_int_to_float(
 
     // Finally, store the calculated result in the result operand.
     _store(temp_1_sse, result, to);
+}
+
+void Generator::_u64_to_float(const Operand& result, const Operand& source, const sem::Floating& to) {
+    const auto value = _store_temp_1(source, sem::U64_TYPE);
+    const auto halved = _temp_2_register(sem::U64_TYPE);
+    const auto converted = _temp_1_register(to);
+    const auto large_label = _local_label();
+    const auto done_label = _local_label();
+
+    const auto is_double = (to.size() == Size::QWORD);
+    const auto& convert = is_double ? &Generator::_cvtsi2sd : &Generator::_cvtsi2ss;
+    const auto& add = is_double ? &Generator::_addsd : &Generator::_addss;
+
+    // Values below 2^63 are positive as a signed integer, thus they can be converted directly.
+    _test(value, value);
+    _js(large_label);
+    (this->*convert)(converted, value);
+    _jmp(done_label);
+
+    // Larger values are halved, converted and doubled again. The lowest bit is kept, so the halved value still
+    // rounds the same way as the original one.
+    _label(large_label);
+    _mov(halved, value);
+    _shr(halved, 1);
+    _and(value, 1);
+    _or(halved, value);
+    (this->*convert)(converted, halved);
+    (this->*add)(converted, converted);
+
+    _label(done_label);
+    _store(converted, result, to);
 }
 
 void Generator::_int_to_bool(
@@ -891,6 +966,10 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
     return Memory(size, name);
 }
 
+std::string Generator::_local_label() {
+    return LOCAL_LABEL_PREFIX + std::to_string(_labels++);
+}
+
 Operand Generator::_load(const il::Operand& operand) {
     return std::visit(
         match{
@@ -990,6 +1069,14 @@ void Generator::_jmp(const std::string& name) {
 
 void Generator::_jnz(const std::string& name) {
     _text.emplace_back(Instruction(Instruction::Opcode::JNZ, { name }));
+}
+
+void Generator::_js(const std::string& name) {
+    _text.emplace_back(Instruction(Instruction::Opcode::JS, { name }));
+}
+
+void Generator::_jae(const std::string& name) {
+    _text.emplace_back(Instruction(Instruction::Opcode::JAE, { name }));
 }
 
 void Generator::_call(const std::string& name) {
@@ -1098,6 +1185,18 @@ void Generator::_or(const Operand& destination, const Operand& source) {
 
 void Generator::_xor(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::XOR, { destination, source }));
+}
+
+void Generator::_and(const Operand& destination, const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::AND, { destination, source }));
+}
+
+void Generator::_shr(const Operand& destination, const Operand& count) {
+    _text.emplace_back(Instruction(Instruction::Opcode::SHR, { destination, count }));
+}
+
+void Generator::_btc(const Operand& destination, const Operand& bit) {
+    _text.emplace_back(Instruction(Instruction::Opcode::BTC, { destination, bit }));
 }
 
 void Generator::_ucomisd(const Operand& destination, const Operand& source) {

@@ -230,6 +230,17 @@ private:
     void _float_to_int(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Integral& to);
 
     /**
+     * @brief Converts a floating-point value to an unsigned 64-bit integer (truncation).
+     *
+     * cvttsd2si/cvttss2si only produce signed integers, thus values of at least 2^63 need a separate path.
+     *
+     * @param result The operand in which the result should be stored.
+     * @param source The source operand, which should get converted to an integer.
+     * @param from The from-type of the cast.
+     */
+    void _float_to_u64(const Operand& result, const Operand& source, const sem::Floating& from);
+
+    /**
      * @brief Converts a floating-point value to a boolean (comparison against zero).
      *
      * @param result The operand in which the result should be stored.
@@ -248,6 +259,17 @@ private:
      * @param to The target to-type of the cast.
      */
     void _int_to_float(const Operand& result, Operand source, const sem::Integral& from, const sem::Floating& to);
+
+    /**
+     * @brief Converts an unsigned 64-bit integer to a floating-point value.
+     *
+     * cvtsi2sd/cvtsi2ss only convert signed integers, thus values of at least 2^63 need a separate path.
+     *
+     * @param result The operand in which the result should be stored.
+     * @param source The source operand, which should get converted to a float.
+     * @param to The target to-type of the cast.
+     */
+    void _u64_to_float(const Operand& result, const Operand& source, const sem::Floating& to);
 
     /**
      * @brief Converts an integer to a boolean (non-zero check).
@@ -369,6 +391,13 @@ private:
     [[nodiscard]] Memory _integral_constant(const Immediate& immediate, Size size);
 
     /**
+     * @brief Creates a new unique label for jumps within the code of a single instruction.
+     *
+     * @return The name of the label.
+     */
+    [[nodiscard]] std::string _local_label();
+
+    /**
      * @brief Emits a move-like instruction between two machine operands.
      *
      * @param source The source operand.
@@ -447,6 +476,20 @@ private:
      * @param name The name of the target label.
      */
     void _jnz(const std::string& name);
+
+    /**
+     * @brief Emplace a jump if sign (the last result was negative).
+     *
+     * @param name The name of the target label.
+     */
+    void _js(const std::string& name);
+
+    /**
+     * @brief Emplace a jump if above or equal (unsigned comparison).
+     *
+     * @param name The name of the target label.
+     */
+    void _jae(const std::string& name);
 
     /**
      * @brief Emplace a function call.
@@ -654,6 +697,30 @@ private:
     void _xor(const Operand& destination, const Operand& source);
 
     /**
+     * @brief Emplace an AND instruction.
+     *
+     * @param destination The destination operand.
+     * @param source The source operand.
+     */
+    void _and(const Operand& destination, const Operand& source);
+
+    /**
+     * @brief Emplace a SHR instruction (logical shift right).
+     *
+     * @param destination The destination operand.
+     * @param count The amount of bits to shift.
+     */
+    void _shr(const Operand& destination, const Operand& count);
+
+    /**
+     * @brief Emplace a BTC instruction (bit test and complement).
+     *
+     * @param destination The destination operand.
+     * @param bit The index of the bit to complement.
+     */
+    void _btc(const Operand& destination, const Operand& bit);
+
+    /**
      * @brief Emplace a UCOMISD instruction (unordered compare scalar double-precision).
      *
      * @param destination The first operand.
@@ -854,6 +921,7 @@ private:
     std::vector<AssemblyItem> _text{ };
     il::Function* _function;
     size_t _constants{ };
+    size_t _labels{ };
     il::Module& _module;
 };
 } // namespace arkoi::x86_64
