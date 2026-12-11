@@ -60,24 +60,33 @@ void TypeResolver::visit(ast::Immediate& node) {
 }
 
 void TypeResolver::visit_numeric(ast::Immediate& node) {
-    const auto parsed = parse_numeric(node);
-
-    // This will be the fallback whenever the type hint can't be used
-    auto type = infer_smallest_numeric_type(parsed);
-
     // We can only use type hints that are arithmetic (int, floats, etc.) thus we
     // disregard non-arithmetic type hints
+    std::optional<Type> hint;
     if (_hint_type.has_value() && _hint_type.value().is_arithmetic()) {
-        type = _hint_type.value();
+        hint = _hint_type;
     }
 
-    // Stop whenever the parsed literal doesn't fit in the resolved type
-    if (!fits_numeric_type(parsed, type)) {
-        throw std::runtime_error("Numeric literal cannot be represented by the resolved type.");
+    try {
+        const auto parsed = parse_numeric(node);
+
+        // The default type is the fallback whenever there is no usable type hint
+        const auto type = hint.value_or(infer_default_numeric_type(parsed));
+
+        // Report whenever the parsed literal doesn't fit in the resolved type
+        if (!fits_numeric_type(parsed, type)) {
+            throw NumericLiteralNotRepresentable(node.value(), parsed, type);
+        }
+
+        node.set_type(type);
+    } catch (const SemanticError& error) {
+        _diagnostics.add(error.report());
+
+        // Continue with a placeholder type, so the rest of the program is still checked
+        node.set_type(hint.value_or(Integral{ Size::DWORD, true }));
     }
 
-    node.set_type(type);
-    _current_type = type;
+    _current_type = node.type();
 }
 
 // void TypeResolver::visit_integer(ast::Immediate& node) {

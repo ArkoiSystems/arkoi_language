@@ -4,6 +4,8 @@
 #include <variant>
 
 #include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/front/token.hpp"
+#include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::sem {
@@ -42,21 +44,29 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
 /**
  * @brief Parses a numeric immediate without assigning a semantic type.
  *
+ * Character literals (e.g. `'a'`) are parsed as integral literals.
+ *
  * @param node The numeric immediate to parse.
  * @return The exact integral representation or parsed floating-point value.
+ * @throws NumericLiteralOutOfRange If the literal exceeds the supported range.
  */
 [[nodiscard]] ResolvedNumeric parse_numeric(const ast::Immediate& node);
 
 /**
- * @brief Infers the smallest default semantic type for a parsed literal.
+ * @brief Infers the default semantic type for a parsed literal.
  *
- * Integral literals prefer signed types through `s64`. A positive integral
- * literal uses `u64` only when its value exceeds the `s64` range.
+ * Integral literals use the smallest signed type through `s64`. A positive
+ * integral literal uses `u64` only when its value exceeds the `s64` range.
+ * Floating-point literals default to `f64`.
+ *
+ * The returned type is not guaranteed to represent the literal (e.g. a
+ * negative literal below the `s64` minimum), thus the result must still be
+ * checked with `fits_numeric_type`.
  *
  * @param value The parsed numeric literal.
- * @return The smallest semantic type selected by the default literal rules.
+ * @return The semantic type selected by the default literal rules.
  */
-[[nodiscard]] Type infer_smallest_numeric_type(const ResolvedNumeric& value);
+[[nodiscard]] Type infer_default_numeric_type(const ResolvedNumeric& value);
 
 /**
  * @brief Checks whether a parsed literal is representable by a target type.
@@ -69,6 +79,37 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
  * @return True when the literal can be represented by target.
  */
 [[nodiscard]] bool fits_numeric_type(const ResolvedNumeric& value, const Type& target);
+
+/**
+ * @brief Semantic error indicating a numeric literal that exceeds the range
+ *        supported by the compiler (64-bit integers, extended floating-point).
+ */
+class NumericLiteralOutOfRange final : public SemanticError {
+public:
+    /**
+     * @brief Constructs a `NumericLiteralOutOfRange` error.
+     *
+     * @param literal The token of the offending numeric literal.
+     * @param reason A short explanation of the exceeded range.
+     */
+    NumericLiteralOutOfRange(const front::Token& literal, const std::string& reason);
+};
+
+/**
+ * @brief Semantic error indicating a numeric literal whose value cannot be
+ *        represented by the type it resolved to.
+ */
+class NumericLiteralNotRepresentable final : public SemanticError {
+public:
+    /**
+     * @brief Constructs a `NumericLiteralNotRepresentable` error.
+     *
+     * @param literal The token of the offending numeric literal.
+     * @param value The parsed value of the literal.
+     * @param target The type the literal could not be represented by.
+     */
+    NumericLiteralNotRepresentable(const front::Token& literal, const ResolvedNumeric& value, const Type& target);
+};
 } // namespace arkoi::sem
 
 //==============================================================================
