@@ -73,6 +73,15 @@ TEST(NumericLiteral, ParsesCharactersThatLookFloating) {
     EXPECT_EQ(parse_integer("'p'").magnitude, uint64_t{ 'p' });
 }
 
+TEST(NumericLiteral, ParsesEscapedCharacters) {
+    EXPECT_EQ(parse_integer("'\\n'").magnitude, uint64_t{ '\n' });
+    EXPECT_EQ(parse_integer("'\\t'").magnitude, uint64_t{ '\t' });
+    EXPECT_EQ(parse_integer("'\\r'").magnitude, uint64_t{ '\r' });
+    EXPECT_EQ(parse_integer("'\\0'").magnitude, uint64_t{ '\0' });
+    EXPECT_EQ(parse_integer("'\\\\'").magnitude, uint64_t{ '\\' });
+    EXPECT_EQ(parse_integer("'\\''").magnitude, uint64_t{ '\'' });
+}
+
 TEST(NumericLiteral, ParsesFloating) {
     EXPECT_EQ(std::get<sem::ResolvedFloating>(parse("2.5")).value, 2.5L);
     EXPECT_EQ(std::get<sem::ResolvedFloating>(parse("-1e3")).value, -1000.0L);

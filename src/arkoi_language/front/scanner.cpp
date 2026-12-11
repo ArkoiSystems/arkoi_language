@@ -205,7 +205,11 @@ Token Scanner::_lex_char() {
     const auto start_location = _current_location();
 
     _consume('\'');
-    std::ignore = _consume(is_ascii, "'");
+    if (_try_consume(is_escape_marker)) {
+        std::ignore = _consume(is_escape, "n, t, r, 0, \\ or '");
+    } else {
+        std::ignore = _consume(is_char_content, "an ASCII character");
+    }
     _consume('\'');
 
     return { Token::Type::Numeric, { _source, start_location, _current_location() } };
@@ -388,6 +392,30 @@ bool Scanner::is_expo_marker(const char input) {
 
 bool Scanner::is_sign(const char input) {
     return input == '+' || input == '-';
+}
+
+bool Scanner::is_escape_marker(const char input) {
+    return input == '\\';
+}
+
+bool Scanner::is_escape(const char input) {
+    return unescape(input).has_value();
+}
+
+bool Scanner::is_char_content(const char input) {
+    return is_ascii(input) && input != '\'' && !is_escape_marker(input);
+}
+
+std::optional<char> Scanner::unescape(const char input) {
+    switch (input) {
+        case 'n': return '\n';
+        case 't': return '\t';
+        case 'r': return '\r';
+        case '0': return '\0';
+        case '\\': return '\\';
+        case '\'': return '\'';
+        default: return std::nullopt;
+    }
 }
 
 InvalidSpacingFormat::InvalidSpacingFormat(const Span& span) :

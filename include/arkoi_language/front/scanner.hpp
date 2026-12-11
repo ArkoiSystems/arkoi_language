@@ -308,6 +308,45 @@ public:
      */
     [[nodiscard]] static bool is_sign(char input);
 
+    /**
+     * @brief Checks if a character starts an escape sequence ('\\').
+     *
+     * @param input The character to check.
+     *
+     * @return True if an escape marker, false otherwise.
+     */
+    [[nodiscard]] static bool is_escape_marker(char input);
+
+    /**
+     * @brief Checks if a character may follow the escape marker (e.g. 'n' in `\n`).
+     *
+     * @param input The character to check.
+     *
+     * @return True if a valid escape sequence, false otherwise.
+     */
+    [[nodiscard]] static bool is_escape(char input);
+
+    /**
+     * @brief Checks if a character may appear unescaped inside a character literal.
+     *
+     * Every ASCII character is allowed except the quote and the escape marker,
+     * as those must be escaped (`\'` and `\\`).
+     *
+     * @param input The character to check.
+     *
+     * @return True if allowed unescaped, false otherwise.
+     */
+    [[nodiscard]] static bool is_char_content(char input);
+
+    /**
+     * @brief Resolves the character an escape sequence stands for.
+     *
+     * @param input The character following the escape marker (e.g. 'n' in `\n`).
+     *
+     * @return The escaped character, or `std::nullopt` if it is no valid escape sequence.
+     */
+    [[nodiscard]] static std::optional<char> unescape(char input);
+
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
     std::optional<Token::Type> _previous_type{ };

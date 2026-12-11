@@ -13,6 +13,7 @@
 #include <system_error>
 #include <variant>
 
+#include "arkoi_language/front/scanner.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
 using namespace pretty_diagnostics;
@@ -33,7 +34,7 @@ static std::string remove_digit_separators(const std::string_view text) {
 }
 
 static bool is_char(const std::string_view text) {
-    return text.length() == 3 && text.front() == '\'' && text.back() == '\'';
+    return text.starts_with('\'');
 }
 
 static bool is_hex(std::string_view text) {
@@ -130,10 +131,22 @@ static bool fits_floating(const ResolvedFloating& value, const Floating& target)
     }
 }
 
-static ResolvedInteger parse_char(const std::string_view text) {
+static ResolvedInteger parse_char(std::string_view text) {
+    // The scanner already validated the literal, thus only the quotes need to be removed
+    text.remove_prefix(1);
+    text.remove_suffix(1);
+
+    auto value = text.front();
+    if (front::Scanner::is_escape_marker(value)) {
+        const auto escaped = front::Scanner::unescape(text[1]);
+        if (!escaped) throw std::logic_error("invalid escape sequence");
+
+        value = *escaped;
+    }
+
     // TODO(tbd): This is just temporary as characters are represented internally as u8
     return ResolvedInteger {
-        .magnitude = static_cast<unsigned char>(text[1]),
+        .magnitude = static_cast<unsigned char>(value),
         .base = NumericBase::Decimal,
         .negative = false,
     };
