@@ -20,6 +20,9 @@ using namespace pretty_diagnostics;
 using namespace arkoi::sem;
 using namespace arkoi;
 
+// TODO(tbd): This is just temporary as characters are represented internally as u8
+static constexpr Integral CHARACTER_TYPE = U8_TYPE;
+
 static std::string remove_digit_separators(const std::string_view text) {
     std::string result;
     result.reserve(text.size());
@@ -144,11 +147,11 @@ static ResolvedInteger parse_char(std::string_view text) {
         value = *escaped;
     }
 
-    // TODO(tbd): This is just temporary as characters are represented internally as u8
     return ResolvedInteger {
         .magnitude = static_cast<unsigned char>(value),
         .base = NumericBase::Decimal,
         .negative = false,
+        .character = true,
     };
 }
 
@@ -194,6 +197,7 @@ static ResolvedInteger parse_integer(const front::Token& literal, std::string_vi
         .base = base,
         // -0 is the same value as 0, normalizing it lets unsigned types represent it
         .negative = negative && magnitude != 0,
+        .character = false,
     };
 }
 
@@ -280,6 +284,7 @@ Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
     return std::visit(
         match{
             [](const ResolvedInteger& value) -> Type {
+                if (value.character) return CHARACTER_TYPE;
                 return smallest_integer_type(value);
             },
             [](const ResolvedFloating&) -> Type {

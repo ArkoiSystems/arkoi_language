@@ -27,6 +27,7 @@ struct ResolvedInteger {
     uint64_t magnitude; ///< Absolute value of the literal.
     NumericBase base;   ///< The base (dec, hex, oct, bin) of the literal.
     bool negative;      ///< Whether the source literal has a negative sign.
+    bool character;     ///< Whether the literal was written as a character (e.g. `'a'`).
 };
 
 /**
@@ -57,7 +58,7 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
  *
  * Integral literals use the smallest signed type through `s64`. A positive
  * integral literal uses `u64` only when its value exceeds the `s64` range.
- * Floating-point literals default to `f64`.
+ * Character literals default to `u8` and floating-point literals to `f64`.
  *
  * The returned type is not guaranteed to represent the literal (e.g. a
  * negative literal below the `s64` minimum), thus the result must still be

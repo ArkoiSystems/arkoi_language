@@ -100,6 +100,10 @@ TEST(NumericLiteral, InfersDefaultTypes) {
     EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775808")), sem::Type(sem::S64_TYPE));
 
+    // Character literals default to u8, even though s8 could represent every ASCII character
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("'a'")), sem::Type(sem::U8_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("'\\0'")), sem::Type(sem::U8_TYPE));
+
     // Floating-point literals default to f64, regardless of whether f32 could represent them
     EXPECT_EQ(sem::infer_default_numeric_type(parse("0.5")), sem::Type(sem::F64_TYPE));
 }

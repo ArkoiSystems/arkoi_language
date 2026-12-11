@@ -10,7 +10,12 @@
 using namespace arkoi::il;
 using namespace arkoi;
 
-static constexpr sem::ResolvedInteger INTEGER_ZERO{ .magnitude = 0, .base = sem::NumericBase::Decimal, .negative = false };
+static constexpr sem::ResolvedInteger INTEGER_ZERO{
+    .magnitude = 0,
+    .base = sem::NumericBase::Decimal,
+    .negative = false,
+    .character = false,
+};
 
 // Subtracting from -0.0 negates every float, as 0.0 - 0.0 would result in 0.0 instead of -0.0.
 static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
