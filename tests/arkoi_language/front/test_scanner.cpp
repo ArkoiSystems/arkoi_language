@@ -5,16 +5,20 @@
 
 #include "gtest/gtest.h"
 
+#include "arkoi_language/front/parser.hpp"
 #include "arkoi_language/front/scanner.hpp"
 
 using namespace arkoi;
 
-static std::vector<std::string> scan_errors(const std::string& code) {
+// Scans and parses the literal, so follow-up errors of the parser are included as well
+static std::vector<std::string> literal_errors(const std::string& literal) {
+    const auto code = "fun main() @s32:\n    return " + literal + "\n";
     const auto source = std::make_shared<pretty_diagnostics::StringSource>(code);
 
     auto diagnostics = utils::Diagnostics();
     auto scanner = front::Scanner(source, diagnostics);
-    std::ignore = scanner.tokenize();
+    auto parser = front::Parser(source, scanner.tokenize(), diagnostics);
+    std::ignore = parser.parse_program();
 
     std::vector<std::string> codes;
     for (const auto& report : diagnostics.reports()) {
@@ -24,26 +28,45 @@ static std::vector<std::string> scan_errors(const std::string& code) {
     return codes;
 }
 
-static std::string first_scan_error(const std::string& code) {
-    const auto errors = scan_errors(code);
-    return errors.empty() ? "<none>" : errors.front();
-}
+static const std::vector<std::string> INVALID_CHAR_LITERAL{ "E1004" };
 
 TEST(ScannerCharacters, AcceptsEscapeSequences) {
-    EXPECT_TRUE(scan_errors("'\\n' '\\t' '\\r' '\\0' '\\\\' '\\''\n").empty());
+    for (const auto* literal : { "'\\n'", "'\\t'", "'\\r'", "'\\0'", "'\\\\'", "'\\''" }) {
+        EXPECT_TRUE(literal_errors(literal).empty()) << literal;
+    }
 }
 
-TEST(ScannerCharacters, RejectsUnknownEscapeSequences) {
-    EXPECT_EQ(first_scan_error("'\\q'\n"), "E1002");
+TEST(ScannerCharacters, ReportsUnknownEscapeSequence) {
+    EXPECT_EQ(literal_errors("'\\q'"), INVALID_CHAR_LITERAL);
 }
 
-TEST(ScannerCharacters, RejectsUnescapedQuote) {
-    EXPECT_EQ(first_scan_error("'''\n"), "E1002");
+TEST(ScannerCharacters, ReportsUnescapedQuote) {
+    EXPECT_EQ(literal_errors("'''"), INVALID_CHAR_LITERAL);
 }
 
-TEST(ScannerCharacters, RejectsUnescapedBackslash) {
-    // The backslash escapes the closing quote, thus the literal is never terminated
-    EXPECT_EQ(first_scan_error("'\\'\n"), "E1001");
+TEST(ScannerCharacters, ReportsMissingClosingQuote) {
+    EXPECT_EQ(literal_errors("'a"), INVALID_CHAR_LITERAL);
+
+    // The backslash escapes the closing quote, thus the literal is never closed
+    EXPECT_EQ(literal_errors("'\\'"), INVALID_CHAR_LITERAL);
+}
+
+TEST(ScannerCharacters, ReportsEmptyLiteral) {
+    EXPECT_EQ(literal_errors("''"), INVALID_CHAR_LITERAL);
+}
+
+TEST(ScannerCharacters, ReportsMultipleCharacters) {
+    EXPECT_EQ(literal_errors("'ab'"), INVALID_CHAR_LITERAL);
+    EXPECT_EQ(literal_errors("'\\nn'"), INVALID_CHAR_LITERAL);
+}
+
+TEST(ScannerCharacters, ReportsNonAsciiCharacters) {
+    EXPECT_EQ(literal_errors("'ä'"), INVALID_CHAR_LITERAL);
+}
+
+TEST(ScannerCharacters, ContinuesAfterInvalidLiteral) {
+    // The rest of the line is still scanned after the malformed literal
+    EXPECT_EQ(literal_errors("'ab' + 1"), INVALID_CHAR_LITERAL);
 }
 
 //==============================================================================

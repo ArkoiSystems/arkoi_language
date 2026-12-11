@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <iostream>
+#include <optional>
 #include <sstream>
+#include <string_view>
 #include <tuple>
 
 #include "pretty_diagnostics/report.hpp"
@@ -12,6 +14,22 @@ using namespace arkoi::front;
 using namespace arkoi;
 
 static constexpr size_t SPACE_INDENTATION = 4;
+
+static std::optional<std::string> char_literal_error(const std::string_view content) {
+    if (content.empty()) return "A character literal can't be empty";
+
+    if (Scanner::is_escape_marker(content.front())) {
+        if (content.size() == 2 && Scanner::is_escape(content[1])) return std::nullopt;
+        if (content.size() == 2) return "Unknown escape sequence '" + std::string(content) + "'";
+
+        return "Only a single character is allowed";
+    }
+
+    if (content.size() == 1 && Scanner::is_char_content(content.front())) return std::nullopt;
+    if (!std::ranges::all_of(content, Scanner::is_ascii)) return "Only ASCII characters are allowed";
+
+    return "Only a single character is allowed";
+}
 
 std::vector<Token> Scanner::tokenize() {
     std::vector<Token> tokens;
@@ -205,14 +223,42 @@ Token Scanner::_lex_char() {
     const auto start_location = _current_location();
 
     _consume('\'');
-    if (_try_consume(is_escape_marker)) {
-        std::ignore = _consume(is_escape, "n, t, r, 0, \\ or '");
-    } else {
-        std::ignore = _consume(is_char_content, "an ASCII character");
+
+    // The closing quote is searched first, so a malformed literal can be reported as a whole
+    const auto content_start = _column;
+    while (!_is_eol() && _current_char() != '\'') {
+        const auto escaped = is_escape_marker(_current_char());
+        _next(1);
+
+        // An escaped quote doesn't close the literal (e.g. '\'')
+        if (escaped && !_is_eol()) _next(1);
     }
+
+    if (_is_eol()) {
+        const auto span = Span(_source, start_location, _current_location());
+        const auto error = InvalidCharLiteral("The closing quote is missing", span);
+        _diagnostics.add(error.report());
+        return { Token::Type::Numeric, span };
+    }
+
+    const auto content = std::string_view(_current_line).substr(content_start, _column - content_start);
     _consume('\'');
 
-    return { Token::Type::Numeric, { _source, start_location, _current_location() } };
+    // An unescaped quote (''') would otherwise be an empty literal followed by an unterminated one
+    std::optional<std::string> reason;
+    if (content.empty() && _try_consume('\'')) {
+        reason = "The quote must be escaped as '\\''";
+    } else {
+        reason = char_literal_error(content);
+    }
+
+    const auto span = Span(_source, start_location, _current_location());
+    if (reason.has_value()) {
+        const auto error = InvalidCharLiteral(reason.value(), span);
+        _diagnostics.add(error.report());
+    }
+
+    return { Token::Type::Numeric, span };
 }
 
 Token Scanner::_lex_special() {
@@ -445,6 +491,18 @@ UnexpectedChar::UnexpectedChar(const std::string& expected, const Span& span) :
        .message("Unexpected character encountered")
        .code("E1002")
        .label("Expected '" + expected + "' but got this instead", span)
+       .build()
+    ) { }
+
+InvalidCharLiteral::InvalidCharLiteral(const std::string& reason, const Span& span) :
+    ScannerError(
+        Report::Builder()
+       .severity(Severity::Error)
+       .message("Invalid character literal")
+       .code("E1004")
+       .label(reason, span)
+       .note("A character literal contains a single ASCII character or one of the escape sequences "
+             "\\n, \\t, \\r, \\0, \\\\, \\'")
        .build()
     ) { }
 

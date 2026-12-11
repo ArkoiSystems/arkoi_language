@@ -73,9 +73,12 @@ private:
     [[nodiscard]] Token _lex_numeric();
 
     /**
-     * @brief Lexes a single character literal or special symbol.
+     * @brief Lexes a character literal (e.g. `'a'` or `'\n'`).
      *
-     * @return The corresponding `Token`.
+     * A malformed literal is reported as a whole, but still returned as a
+     * token, so the parser doesn't report any follow-up errors.
+     *
+     * @return A `Token` of type `Numeric`.
      */
     [[nodiscard]] Token _lex_char();
 
@@ -441,6 +444,20 @@ public:
      * @param span Source span where the character occurred.
      */
     UnknownChar(char got, const pretty_diagnostics::Span& span);
+};
+
+/**
+ * @brief Scanner error indicating a malformed character literal (e.g. `'ab'` or `'\q'`).
+ */
+class InvalidCharLiteral final : public ScannerError {
+public:
+    /**
+     * @brief Constructs an `InvalidCharLiteral` error.
+     *
+     * @param reason Description of what is wrong with the literal.
+     * @param span Source span of the whole literal.
+     */
+    InvalidCharLiteral(const std::string& reason, const pretty_diagnostics::Span& span);
 };
 
 } // namespace arkoi::front
