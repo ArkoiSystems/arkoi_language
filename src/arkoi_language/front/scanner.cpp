@@ -1,5 +1,6 @@
 #include "arkoi_language/front/scanner.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <tuple>
@@ -18,6 +19,12 @@ std::vector<Token> Scanner::tokenize() {
 
     std::istringstream stream(_source->contents());
     while (std::getline(stream, _current_line)) {
+        // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
+        if (std::ranges::all_of(_current_line, is_space)) {
+            _row++;
+            continue;
+        }
+
         auto leading_spaces = _leading_spaces(_current_line);
         if (leading_spaces % SPACE_INDENTATION != 0) {
             const auto error = InvalidSpacingFormat({ _source, _source->from_coords(_row, 0), _source->from_coords(_row, leading_spaces) });
@@ -44,7 +51,11 @@ std::vector<Token> Scanner::tokenize() {
             _column -= SPACE_INDENTATION;
         }
 
-        while (!_is_eol() && !_current_line.empty()) {
+        while (true) {
+            // Skipping the whitespace here also allows trailing whitespace at the end of the line
+            while (_try_consume(is_space)) { }
+            if (_is_eol()) break;
+
             try {
                 _previous_type = tokens.empty() ? std::nullopt : std::optional(tokens.back().type());
 
@@ -79,8 +90,6 @@ std::vector<Token> Scanner::tokenize() {
 }
 
 Token Scanner::_next_token() {
-    while (_try_consume(is_space)) { }
-
     const auto current = _current_char();
     if (is_ident_start(current)) {
         return _lex_identifier();

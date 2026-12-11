@@ -42,6 +42,8 @@ private:
     /**
      * @brief Lexes the next individual token from the current position.
      *
+     * The caller has to skip any whitespace before the token.
+     *
      * @return The next parsed `Token`.
      */
     [[nodiscard]] Token _next_token();
