@@ -1,7 +1,11 @@
 #include "arkoi_language/front/scanner.hpp"
 
+#include <algorithm>
 #include <iostream>
+#include <optional>
 #include <sstream>
+#include <string_view>
+#include <tuple>
 
 #include "pretty_diagnostics/report.hpp"
 
@@ -11,12 +15,34 @@ using namespace arkoi;
 
 static constexpr size_t SPACE_INDENTATION = 4;
 
+static std::optional<std::string> char_literal_error(const std::string_view content) {
+    if (content.empty()) return "A character literal can't be empty";
+
+    if (Scanner::is_escape_marker(content.front())) {
+        if (content.size() == 2 && Scanner::is_escape(content[1])) return std::nullopt;
+        if (content.size() == 2) return "Unknown escape sequence '" + std::string(content) + "'";
+
+        return "Only a single character is allowed";
+    }
+
+    if (content.size() == 1 && Scanner::is_char_content(content.front())) return std::nullopt;
+    if (!std::ranges::all_of(content, Scanner::is_ascii)) return "Only ASCII characters are allowed";
+
+    return "Only a single character is allowed";
+}
+
 std::vector<Token> Scanner::tokenize() {
     std::vector<Token> tokens;
     if (_source->contents().empty()) return tokens;
 
     std::istringstream stream(_source->contents());
     while (std::getline(stream, _current_line)) {
+        // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
+        if (std::ranges::all_of(_current_line, is_space)) {
+            _row++;
+            continue;
+        }
+
         auto leading_spaces = _leading_spaces(_current_line);
         if (leading_spaces % SPACE_INDENTATION != 0) {
             const auto error = InvalidSpacingFormat({ _source, _source->from_coords(_row, 0), _source->from_coords(_row, leading_spaces) });
@@ -43,8 +69,14 @@ std::vector<Token> Scanner::tokenize() {
             _column -= SPACE_INDENTATION;
         }
 
-        while (!_is_eol() && !_current_line.empty()) {
+        while (true) {
+            // Skipping the whitespace here also allows trailing whitespace at the end of the line
+            while (_try_consume(is_space)) { }
+            if (_is_eol()) break;
+
             try {
+                _previous_type = tokens.empty() ? std::nullopt : std::optional(tokens.back().type());
+
                 auto token = _next_token();
                 tokens.push_back(token);
             } catch (const UnexpectedEndOfLine& error) {
@@ -76,15 +108,15 @@ std::vector<Token> Scanner::tokenize() {
 }
 
 Token Scanner::_next_token() {
-    while (_try_consume(_is_space)) { }
-
     const auto current = _current_char();
-    if (_is_ident_start(current)) {
+    if (is_ident_start(current)) {
         return _lex_identifier();
     }
 
-    if (current == '-' || _is_digit(current)) {
-        return _lex_number();
+    // A sign is only part of a numeric literal if it can't be a binary operator (e.g. `x-1`)
+    const auto is_signed_numeric = is_sign(current) && !_ends_operand(_previous_type);
+    if (is_signed_numeric || is_dec(current)) {
+        return _lex_numeric();
     }
 
     if (current == '\'') {
@@ -110,8 +142,8 @@ Token Scanner::_lex_comment() {
 Token Scanner::_lex_identifier() {
     const auto start_location = _current_location();
 
-    _consume(_is_ident_start, "_, a-z or A-Z");
-    while (_try_consume(_is_ident_inner)) { }
+    _consume(is_ident_start, "_, a-z or A-Z");
+    while (_try_consume(is_ident_inner)) { }
 
     const auto span = Span(_source, start_location, _current_location());
     if (auto keyword = Token::lookup_keyword(span.substr())) {
@@ -121,73 +153,112 @@ Token Scanner::_lex_identifier() {
     return { Token::Type::Identifier, span };
 }
 
-Token Scanner::_lex_number() {
+Token Scanner::_lex_numeric() {
     const auto start_location = _current_location();
 
-    if (_try_consume('-') && !_is_digit(_current_char())) {
-        return { Token::Type::Minus, { _source, start_location, _current_location() } };
+    if (const auto sign = _try_consume(is_sign)) {
+        // Without a directly following digit the sign is a standalone operator (e.g. `- x`)
+        if (_is_eol() || !is_dec(_current_char())) {
+            const auto type = (*sign == '-') ? Token::Type::Minus : Token::Type::Plus;
+            return { type, { _source, start_location, _current_location() } };
+        }
     }
 
-    const auto consumed = _consume(_is_digit, "0-9");
-    bool floating;
+    auto consume_digit_tail = [&](const std::function<bool(char)>& predicate, const std::string &expected) {
+        while (!_is_eol()) {
+            if (_try_consume(predicate)) {
+                continue;
+            }
 
-    if (consumed == '0' && _try_consume('x')) {
-        _consume(_is_hex, "0-9, a-f or A-F");
+            if (_try_consume('_')) {
+                // Reject trailing and repeated separators:
+                // 123_ or 123__456
+                _consume(predicate, expected);
+                continue;
+            }
 
-        while (_try_consume(_is_hex)) { }
-
-        floating = _try_consume('.');
-
-        while (_try_consume(_is_hex)) { }
-
-        if (_try_consume(_is_hex_expo)) {
-            std::ignore = _try_consume(_is_decimal_sign);
-
-            while (_try_consume(_is_hex));
+            break;
         }
+    };
+
+    auto consume_digits = [&](const std::function<bool(char)>& predicate, const std::string &expected) {
+        _consume(predicate, expected);
+        consume_digit_tail(predicate, expected);
+    };
+
+    const auto consumed = _consume(is_dec, "0-9");
+    if (consumed == '0' && _try_consume(is_hex_marker)) {
+        consume_digits(is_hex, "0-9, a-f or A-F");
+
+        if (_try_consume('.')) {
+            consume_digits(is_hex, "0-9, a-f or A-F");
+        }
+
+        if (_try_consume(is_hex_expo_marker)) {
+            std::ignore = _try_consume(is_sign);
+            consume_digits(is_dec, "0-9");
+        }
+    } else if (consumed == '0' && _try_consume(is_bin_marker)) {
+        consume_digits(is_bin, "0 or 1");
+    } else if (consumed == '0' && _try_consume(is_oct_marker)) {
+        consume_digits(is_oct, "0-7");
     } else {
-        while (_try_consume(_is_digit)) { }
+        // Already consumed one digits, thus only using consume_digit_tail here.
+        consume_digit_tail(is_dec, "0-9");
 
-        floating = _try_consume('.');
+        if (_try_consume('.')) {
+            consume_digits(is_dec, "0-9");
+        }
 
-        while (_try_consume(_is_digit)) { }
-
-        if (_try_consume(_is_expo)) {
-            floating = true;
-
-            std::ignore = _try_consume(_is_decimal_sign);
-
-            while (_try_consume(_is_hex));
+        if (_try_consume(is_expo_marker)) {
+            std::ignore = _try_consume(is_sign);
+            consume_digits(is_dec, "0-9");
         }
     }
 
-    const auto span = Span(_source, start_location, _current_location());
-    const auto kind = (floating ? Token::Type::Floating : Token::Type::Integer);
-    const auto number = span.substr();
-
-    try {
-        if (floating) {
-            std::stold(number);
-        } else if (number.starts_with("-")) {
-            std::stoll(number);
-        } else {
-            std::stoull(number);
-        }
-    } catch (const std::out_of_range&) {
-        throw NumberOutOfRange(span);
-    }
-
-    return { kind, span };
+    return { Token::Type::Numeric, { _source, start_location, _current_location() } };
 }
 
 Token Scanner::_lex_char() {
     const auto start_location = _current_location();
 
     _consume('\'');
-    std::ignore = _consume(_is_ascii, "'");
+
+    // The closing quote is searched first, so a malformed literal can be reported as a whole
+    const auto content_start = _column;
+    while (!_is_eol() && _current_char() != '\'') {
+        const auto escaped = is_escape_marker(_current_char());
+        _next(1);
+
+        // An escaped quote doesn't close the literal (e.g. '\'')
+        if (escaped && !_is_eol()) _next(1);
+    }
+
+    if (_is_eol()) {
+        const auto span = Span(_source, start_location, _current_location());
+        const auto error = InvalidCharLiteral("The closing quote is missing", span);
+        _diagnostics.add(error.report());
+        return { Token::Type::Numeric, span };
+    }
+
+    const auto content = std::string_view(_current_line).substr(content_start, _column - content_start);
     _consume('\'');
 
-    return { Token::Type::Integer, { _source, start_location, _current_location() } };
+    // An unescaped quote (''') would otherwise be an empty literal followed by an unterminated one
+    std::optional<std::string> reason;
+    if (content.empty() && _try_consume('\'')) {
+        reason = "The quote must be escaped as '\\''";
+    } else {
+        reason = char_literal_error(content);
+    }
+
+    const auto span = Span(_source, start_location, _current_location());
+    if (reason.has_value()) {
+        const auto error = InvalidCharLiteral(reason.value(), span);
+        _diagnostics.add(error.report());
+    }
+
+    return { Token::Type::Numeric, span };
 }
 
 Token Scanner::_lex_special() {
@@ -282,42 +353,115 @@ size_t Scanner::_leading_spaces(const std::string& line) {
     return count;
 }
 
-bool Scanner::_is_digit(const char input) {
+bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
+    if (!type.has_value()) return false;
+
+    switch (type.value()) {
+        case Token::Type::Identifier:
+        case Token::Type::Numeric:
+        case Token::Type::True:
+        case Token::Type::False:
+        case Token::Type::RParent:
+        // Typed numeric literals end with their type (e.g. `5@u8 - 1`)
+        case Token::Type::U8:
+        case Token::Type::S8:
+        case Token::Type::U16:
+        case Token::Type::S16:
+        case Token::Type::U32:
+        case Token::Type::S32:
+        case Token::Type::U64:
+        case Token::Type::S64:
+        case Token::Type::USize:
+        case Token::Type::SSize:
+        case Token::Type::F32:
+        case Token::Type::F64:
+        case Token::Type::Bool:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool Scanner::is_dec(const char input) {
     return std::isdigit(static_cast<unsigned char>(input));
 }
 
-bool Scanner::_is_ident_start(const char input) {
+bool Scanner::is_ident_start(const char input) {
     return std::isalpha(static_cast<unsigned char>(input)) || input == '_';
 }
 
-bool Scanner::_is_ident_inner(const char input) {
+bool Scanner::is_ident_inner(const char input) {
     return std::isalnum(static_cast<unsigned char>(input)) || input == '_';
 }
 
-bool Scanner::_is_ascii(const char input) {
+bool Scanner::is_ascii(const char input) {
     return static_cast<unsigned char>(input) <= 127;
 }
 
-bool Scanner::_is_space(const char input) {
+bool Scanner::is_space(const char input) {
     return std::isspace(static_cast<unsigned char>(input));
 }
 
-bool Scanner::_is_hex(const char input) {
+bool Scanner::is_hex(const char input) {
     return (input >= '0' && input <= '9') ||
            (input >= 'a' && input <= 'f') ||
            (input >= 'A' && input <= 'F');
 }
 
-bool Scanner::_is_hex_expo(const char input) {
+bool Scanner::is_hex_marker(const char input) {
+    return input == 'x' || input == 'X';
+}
+
+bool Scanner::is_hex_expo_marker(const char input) {
     return input == 'p' || input == 'P';
 }
 
-bool Scanner::_is_expo(const char input) {
+bool Scanner::is_bin(const char input) {
+    return input == '0' || input == '1';
+}
+
+bool Scanner::is_bin_marker(const char input) {
+    return input == 'b' || input == 'B';
+}
+
+bool Scanner::is_oct(const char input) {
+    return (input >= '0' && input <= '7');
+}
+
+bool Scanner::is_oct_marker(const char input) {
+    return input == 'o' || input == 'O';
+}
+
+bool Scanner::is_expo_marker(const char input) {
     return input == 'e' || input == 'E';
 }
 
-bool Scanner::_is_decimal_sign(const char input) {
+bool Scanner::is_sign(const char input) {
     return input == '+' || input == '-';
+}
+
+bool Scanner::is_escape_marker(const char input) {
+    return input == '\\';
+}
+
+bool Scanner::is_escape(const char input) {
+    return unescape(input).has_value();
+}
+
+bool Scanner::is_char_content(const char input) {
+    return is_ascii(input) && input != '\'' && !is_escape_marker(input);
+}
+
+std::optional<char> Scanner::unescape(const char input) {
+    switch (input) {
+        case 'n': return '\n';
+        case 't': return '\t';
+        case 'r': return '\r';
+        case '0': return '\0';
+        case '\\': return '\\';
+        case '\'': return '\'';
+        default: return std::nullopt;
+    }
 }
 
 InvalidSpacingFormat::InvalidSpacingFormat(const Span& span) :
@@ -350,6 +494,18 @@ UnexpectedChar::UnexpectedChar(const std::string& expected, const Span& span) :
        .build()
     ) { }
 
+InvalidCharLiteral::InvalidCharLiteral(const std::string& reason, const Span& span) :
+    ScannerError(
+        Report::Builder()
+       .severity(Severity::Error)
+       .message("Invalid character literal")
+       .code("E1004")
+       .label(reason, span)
+       .note("A character literal contains a single ASCII character or one of the escape sequences "
+             "\\n, \\t, \\r, \\0, \\\\, \\'")
+       .build()
+    ) { }
+
 UnknownChar::UnknownChar(const char got, const Span& span) :
     ScannerError(
         Report::Builder()
@@ -357,16 +513,6 @@ UnknownChar::UnknownChar(const char got, const Span& span) :
        .message("Unrecognized character '" + std::string(1, got) + "' found in source")
        .code("E1003")
        .label("This character was not expected", span)
-       .build()
-    ) { }
-
-NumberOutOfRange::NumberOutOfRange(const Span& span) :
-    ScannerError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Numeric literal exceeds the 64-bit range")
-       .code("E1004")
-       .label("This number is out of range", span)
        .build()
     ) { }
 

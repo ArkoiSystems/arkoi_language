@@ -113,6 +113,13 @@ public:
     void visit(Binary& node) override;
 
     /**
+     * @brief Prints a representation of the `Unary` node.
+     *
+     * @param node The `Unary` node to visit.
+     */
+    void visit(Unary& node) override;
+
+    /**
      * @brief Prints a representation of the `Cast` node.
      *
      * @param node The `Cast` node to visit.
@@ -150,9 +157,9 @@ public:
     /**
      * @brief Returns the output stream containing the formatted tree.
      *
-     * @return A constant reference to the internal `std::stringstream`.
+     * @return A reference to the internal `std::stringstream`, const-qualified when this object is const.
      */
-    [[nodiscard]] auto& output() const { return _output; }
+    [[nodiscard]] auto& output(this auto& self) { return self._output; }
 
 private:
     std::stringstream& _output;

@@ -10,6 +10,7 @@ class Program;
 class Assign;
 class Return;
 class Binary;
+class Unary;
 class While;
 class Block;
 class Cast;
@@ -93,6 +94,13 @@ public:
      * @param node The `Binary` node representing a binary operation (e.g., addition).
      */
     virtual void visit(Binary& node) = 0;
+
+    /**
+     * @brief Visits a `Unary` node.
+     *
+     * @param node The `Unary` node representing a unary operation (e.g., negation).
+     */
+    virtual void visit(Unary& node) = 0;
 
     /**
      * @brief Visits a `Cast` node.

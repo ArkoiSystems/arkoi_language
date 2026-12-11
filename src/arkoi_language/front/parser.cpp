@@ -179,20 +179,20 @@ std::pair<sem::Type, Span> Parser::_parse_type() {
     const auto span = start_token.span().join(token.span());
 
     switch (token.type()) {
-        case Token::Type::U8: return { sem::Integral(Size::BYTE, false), span };
-        case Token::Type::S8: return { sem::Integral(Size::BYTE, true), span };
-        case Token::Type::U16: return { sem::Integral(Size::WORD, false), span };
-        case Token::Type::S16: return { sem::Integral(Size::WORD, true), span };
-        case Token::Type::U32: return { sem::Integral(Size::DWORD, false), span };
-        case Token::Type::S32: return { sem::Integral(Size::DWORD, true), span };
-        case Token::Type::U64: return { sem::Integral(Size::QWORD, false), span };
-        case Token::Type::S64: return { sem::Integral(Size::QWORD, true), span };
-        case Token::Type::USize: return { sem::Integral(Size::QWORD, false), span };
-        case Token::Type::SSize: return { sem::Integral(Size::QWORD, true), span };
-        case Token::Type::F32: return { sem::Floating(Size::DWORD), span };
-        case Token::Type::F64: return { sem::Floating(Size::QWORD), span };
-        case Token::Type::Bool: return { sem::Boolean(), span };
-        default: throw UnexpectedToken("u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, bool", to_string(token.type()), token.span());
+        case Token::Type::U8: return { sem::U8_TYPE, span };
+        case Token::Type::S8: return { sem::S8_TYPE, span };
+        case Token::Type::U16: return { sem::U16_TYPE, span };
+        case Token::Type::S16: return { sem::S16_TYPE, span };
+        case Token::Type::U32: return { sem::U32_TYPE, span };
+        case Token::Type::S32: return { sem::S32_TYPE, span };
+        case Token::Type::U64: return { sem::U64_TYPE, span };
+        case Token::Type::S64: return { sem::S64_TYPE, span };
+        case Token::Type::USize: return { sem::USIZE_TYPE, span };
+        case Token::Type::SSize: return { sem::SSIZE_TYPE, span };
+        case Token::Type::F32: return { sem::F32_TYPE, span };
+        case Token::Type::F64: return { sem::F64_TYPE, span };
+        case Token::Type::Bool: return { sem::BOOL_TYPE, span };
+        default: throw UnexpectedToken("u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool", to_string(token.type()), token.span());
     }
 }
 
@@ -474,12 +474,12 @@ std::unique_ptr<ast::Node> Parser::_parse_term() {
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_factor() {
-    auto expression = _parse_primary();
+    auto expression = _parse_unary();
 
     while (auto op = _try_consume(_is_factor_operator)) {
         auto type = _to_binary_operator(op.value());
 
-        auto rhs = _parse_primary();
+        auto rhs = _parse_unary();
 
         const auto span = expression->span().join(rhs->span());
 
@@ -489,21 +489,23 @@ std::unique_ptr<ast::Node> Parser::_parse_factor() {
     return expression;
 }
 
+std::unique_ptr<ast::Node> Parser::_parse_unary() {
+    const auto op = _try_consume(_is_unary_operator);
+    if (!op) return _parse_primary();
+
+    const auto type = _to_unary_operator(op.value());
+
+    auto expression = _parse_unary();
+
+    const auto span = op->span().join(expression->span());
+
+    return std::make_unique<ast::Unary>(type, std::move(expression), span);
+}
+
 std::unique_ptr<ast::Node> Parser::_parse_primary() {
     const auto& consumed = _consume_any();
-    if (consumed.type() == Token::Type::Integer) {
-        auto node = std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Integer, consumed.span());
-        if (_current().type() != Token::Type::At) return node;
-
-        const auto [type, type_span] = _parse_type();
-
-        const auto span = consumed.span().join(type_span);
-
-        return std::make_unique<ast::Cast>(std::move(node), type, span);
-    }
-
-    if (consumed.type() == Token::Type::Floating) {
-        auto node = std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Floating, consumed.span());
+    if (consumed.type() == Token::Type::Numeric) {
+        auto node = std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Numeric, consumed.span());
         if (_current().type() != Token::Type::At) return node;
 
         const auto [type, type_span] = _parse_type();
@@ -529,7 +531,7 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
         return expression;
     }
 
-    throw UnexpectedToken("integer, float, identifier, function call, grouping, true or false", to_string(consumed.type()), consumed.span());
+    throw UnexpectedToken("numeric, identifier, function call, grouping, true or false", to_string(consumed.type()), consumed.span());
 }
 
 std::shared_ptr<sem::SymbolTable> Parser::_current_scope() {
@@ -621,6 +623,14 @@ ast::Binary::Operator Parser::_to_binary_operator(const Token& token) {
     }
 }
 
+ast::Unary::Operator Parser::_to_unary_operator(const Token& token) {
+    switch (token.type()) {
+        case Token::Type::Minus: return ast::Unary::Operator::Negate;
+        case Token::Type::Plus: return ast::Unary::Operator::Plus;
+        default: std::unreachable();
+    }
+}
+
 bool Parser::_is_factor_operator(const Token& token) {
     return token.type() == Token::Type::Asterisk || token.type() == Token::Type::Slash;
 }
@@ -635,6 +645,10 @@ bool Parser::_is_relational_operator(const Token& token) {
 }
 
 bool Parser::_is_term_operator(const Token& token) {
+    return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
+}
+
+bool Parser::_is_unary_operator(const Token& token) {
     return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
 }
 

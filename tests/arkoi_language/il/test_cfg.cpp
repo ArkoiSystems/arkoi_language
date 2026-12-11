@@ -18,7 +18,7 @@ using namespace arkoi;
  *                  [   exit   ]
  */
 il::Function create_example_cfg() {
-    il::Function function("main", std::vector<il::Variable>(), sem::Boolean());
+    il::Function function("main", std::vector<il::Variable>(), sem::BOOL_TYPE);
 
     auto* next_1_block = function.emplace_back("next_1");
     auto* next_2_block = function.emplace_back("next_2");

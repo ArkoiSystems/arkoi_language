@@ -1,7 +1,9 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
+#include <format>
 #include <ranges>
 #include <set>
+#include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/il_printer.hpp"
@@ -9,6 +11,29 @@
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
+
+static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
+
+static constexpr int64_t U64_HIGHEST_BIT = 63;
+
+// 2^63 is the first value that doesn't fit into a signed 64-bit integer anymore.
+static constexpr il::Immediate S64_LIMIT_F64(0x1p63);
+static constexpr il::Immediate S64_LIMIT_F32(0x1p63f);
+
+static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
+    const auto* immediate = std::get_if<Immediate>(&operand);
+    if (!immediate || type.size() != Size::QWORD) return false;
+
+    // The immediate is sign-extended to 64 bits, thus e.g. 2^64 - 1 is still encodable as -1.
+    return std::visit(
+        match{
+            [](const int64_t value) { return !std::in_range<int32_t>(value); },
+            [](const uint64_t value) { return !std::in_range<int32_t>(static_cast<int64_t>(value)); },
+            [](const auto&) { return false; },
+        },
+        *immediate
+    );
+}
 
 void Generator::run() {
     _module.accept(*this);
@@ -163,7 +188,7 @@ void Generator::visit(il::Binary& instruction) {
     std::unreachable();
 }
 
-void Generator::_add(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_add(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -185,6 +210,9 @@ void Generator::_add(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _add(left, right);
 
         // Finally, store the lhs (where the result is written to) to the result operand.
@@ -192,7 +220,7 @@ void Generator::_add(const Operand& result, Operand left, const Operand& right, 
     }
 }
 
-void Generator::_sub(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_sub(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -214,6 +242,9 @@ void Generator::_sub(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _sub(left, right);
 
         // Finally, store the lhs (where the result is written to) to the result operand.
@@ -221,7 +252,7 @@ void Generator::_sub(const Operand& result, Operand left, const Operand& right, 
     }
 }
 
-void Generator::_mul(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_mul(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -242,6 +273,9 @@ void Generator::_mul(const Operand& result, Operand left, const Operand& right, 
         if (left != result || !std::holds_alternative<Register>(left)) {
             left = _store_temp_1(left, type);
         }
+
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
 
         // When discarding the upper part of the multiplication result, imul and mul are indistinguishable. Thus, just
         // imul is used as it also is easier to handle.
@@ -268,25 +302,58 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
     } else {
-        // First store the lhs operand in the "A" register of the given operand size.
-        auto a_reg = Register(Register::Base::A, type.size());
+        // The div/idiv instruction divides D:A by its operand and writes the quotient to A and the remainder to D.
+        // Both registers might hold values that are still needed, thus they are saved in the temp registers. Pushing
+        // them isn't an option, as leaf functions address their locals relative to RSP (red zone).
+        const auto saved_a = _store_temp_1(RAX, sem::U64_TYPE);
+        const auto saved_d = _store_temp_2(RDX, sem::U64_TYPE);
+
+        // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or D, as both are
+        // overwritten before the division, thus their saved copies are used instead.
+        right = std::visit(
+            match{
+                [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
+                [&](const Register& reg) -> Operand {
+                    if (reg.base() == Register::Base::A) return Register(saved_a.base(), reg.size());
+                    if (reg.base() == Register::Base::D) return Register(saved_d.base(), reg.size());
+                    return reg;
+                },
+                [&](const Memory& memory) -> Operand { return memory; },
+            },
+            right
+        );
+
+        // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
+        const auto a_reg = Register(Register::Base::A, type.size());
         _store(left, a_reg, type);
 
-        // The div/idiv instruction only accepts mem/reg, thus an immediate must be converted.
-        if (std::holds_alternative<Immediate>(right)) {
-            right = _store_temp_2(right, type);
+        // Extend the dividend into D:A, either by sign-extending it with cdq/cqo or by zeroing D. Other sizes aren't
+        // needed, as integral operands are always promoted to at least 32 bits (see _arithmetic_conversion).
+        auto* integral = std::get_if<sem::Integral>(&type);
+        const auto is_signed = integral && integral->sign();
+        if (is_signed) {
+            if (type.size() == Size::QWORD) _cqo();
+            else _cdq();
+        } else {
+            const auto d_reg = Register(Register::Base::D, type.size());
+            _xor(d_reg, d_reg);
         }
 
         // Depending on the signess of the integral value, we need to choose idiv or div.
-        auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_idiv : &Generator::_udiv;
+        const auto& instruction = is_signed ? &Generator::_idiv : &Generator::_udiv;
         (this->*instruction)(right);
 
+        // Store the quotient and restore both registers, except the one that is the result operand.
+        const auto* result_reg = std::get_if<Register>(&result);
+        const auto result_is = [&](const Register::Base base) { return result_reg && result_reg->base() == base; };
+
         _store(a_reg, result, type);
+        if (!result_is(Register::Base::A)) _store(saved_a, RAX, sem::U64_TYPE);
+        if (!result_is(Register::Base::D)) _store(saved_d, RDX, sem::U64_TYPE);
     }
 }
 
-void Generator::_gth(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_gth(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -307,6 +374,9 @@ void Generator::_gth(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _cmp(left, right);
 
         const auto* integral = std::get_if<sem::Integral>(&type);
@@ -315,7 +385,7 @@ void Generator::_gth(const Operand& result, Operand left, const Operand& right, 
     }
 }
 
-void Generator::_lth(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_lth(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -336,6 +406,9 @@ void Generator::_lth(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _cmp(left, right);
 
         const auto* integral = std::get_if<sem::Integral>(&type);
@@ -344,7 +417,7 @@ void Generator::_lth(const Operand& result, Operand left, const Operand& right, 
     }
 }
 
-void Generator::_goe(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_goe(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -365,6 +438,9 @@ void Generator::_goe(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _cmp(left, right);
 
         const auto* integral = std::get_if<sem::Integral>(&type);
@@ -373,7 +449,7 @@ void Generator::_goe(const Operand& result, Operand left, const Operand& right, 
     }
 }
 
-void Generator::_loe(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_loe(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -394,6 +470,9 @@ void Generator::_loe(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _cmp(left, right);
 
         const auto* integral = std::get_if<sem::Integral>(&type);
@@ -402,7 +481,7 @@ void Generator::_loe(const Operand& result, Operand left, const Operand& right, 
     }
 }
 
-void Generator::_equ(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_equ(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -422,13 +501,16 @@ void Generator::_equ(const Operand& result, Operand left, const Operand& right, 
             left = _store_temp_1(left, type);
         }
 
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+
         _cmp(left, right);
 
         _sete(result);
     }
 }
 
-void Generator::_neq(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_neq(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -447,6 +529,9 @@ void Generator::_neq(const Operand& result, Operand left, const Operand& right, 
         if (!std::holds_alternative<Register>(left)) {
             left = _store_temp_1(left, type);
         }
+
+        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
 
         _cmp(left, right);
 
@@ -567,8 +652,12 @@ void Generator::_float_to_int(
     const Operand& result, const Operand& source, const sem::Floating& from,
     const sem::Integral& to
 ) {
-    // Get an int register that is at least 32bit big.
-    const auto temp_size = (to.size() < Size::DWORD) ? Size::DWORD : to.size();
+    if (!to.sign() && to.size() == Size::QWORD) return _float_to_u64(result, source, from);
+
+    // Get an int register that can hold every value of the to-type as a signed integer of at least 32 bits, as
+    // cvttsd2si/cvttss2si only produce those (e.g. a u32 needs the 64-bit form).
+    auto temp_size = Size::DWORD;
+    if (to.size() == Size::QWORD || (!to.sign() && to.size() == Size::DWORD)) temp_size = Size::QWORD;
     const auto temp_1_int = _temp_1_register(sem::Integral(temp_size, to.sign()));
 
     // Either use the cvttsd2si/cvttss2si instruction based on the from-size.
@@ -580,6 +669,35 @@ void Generator::_float_to_int(
 
     // Store the converted operand in the result (can be either of type mem or reg).
     _store(temp_sized, result, to);
+}
+
+void Generator::_float_to_u64(const Operand& result, const Operand& source, const sem::Floating& from) {
+    const auto is_double = (from.size() == Size::QWORD);
+    const auto limit = _load(is_double ? S64_LIMIT_F64 : S64_LIMIT_F32);
+
+    const auto value = _store_temp_1(source, from);
+    const auto converted = _temp_1_register(sem::U64_TYPE);
+    const auto large_label = _local_label();
+    const auto done_label = _local_label();
+
+    const auto& compare = is_double ? &Generator::_ucomisd : &Generator::_ucomiss;
+    const auto& convert = is_double ? &Generator::_cvttsd2si : &Generator::_cvttss2si;
+    const auto& subtract = is_double ? &Generator::_subsd : &Generator::_subss;
+
+    // Values below 2^63 can be converted directly.
+    (this->*compare)(value, limit);
+    _jae(large_label);
+    (this->*convert)(converted, value);
+    _jmp(done_label);
+
+    // Larger values are converted after subtracting 2^63, which is then added back by setting the highest bit.
+    _label(large_label);
+    (this->*subtract)(value, limit);
+    (this->*convert)(converted, value);
+    _btc(converted, U64_HIGHEST_BIT);
+
+    _label(done_label);
+    _store(converted, result, sem::U64_TYPE);
 }
 
 void Generator::_float_to_bool(
@@ -613,10 +731,7 @@ void Generator::_int_to_float(
     const Operand& result, Operand source, const sem::Integral& from,
     const sem::Floating& to
 ) {
-    if (!from.sign() && from.size() == Size::QWORD) {
-        // TODO(timo): Converting a unsigned 64bit integer to float is a bit more complex, thus this is excluded for now.
-        throw std::runtime_error("This is not implemented yet.");
-    }
+    if (!from.sign() && from.size() == Size::QWORD) return _u64_to_float(result, source, to);
 
     // All used instructions only support reg:mem or reg:reg, thus we need to transform imm to reg.
     if (std::holds_alternative<Immediate>(source)) {
@@ -635,6 +750,12 @@ void Generator::_int_to_float(
 
         // Assign the converted source to the source operand.
         source = converted_source;
+    } else if (!from.sign() && from.size() == Size::DWORD) {
+        // cvtsi2ss/cvtsi2sd only convert signed integers, thus a u32 is converted as a 64-bit integer to cover its
+        // full range. Moving it into a 32-bit register already zero-extends it to 64 bits.
+        auto extended_source = _store_temp_1(source, from);
+        extended_source.set_size(Size::QWORD);
+        source = extended_source;
     }
 
     // A temporary floating register that is needed to hold the converted integer.
@@ -646,6 +767,37 @@ void Generator::_int_to_float(
 
     // Finally, store the calculated result in the result operand.
     _store(temp_1_sse, result, to);
+}
+
+void Generator::_u64_to_float(const Operand& result, const Operand& source, const sem::Floating& to) {
+    const auto value = _store_temp_1(source, sem::U64_TYPE);
+    const auto halved = _temp_2_register(sem::U64_TYPE);
+    const auto converted = _temp_1_register(to);
+    const auto large_label = _local_label();
+    const auto done_label = _local_label();
+
+    const auto is_double = (to.size() == Size::QWORD);
+    const auto& convert = is_double ? &Generator::_cvtsi2sd : &Generator::_cvtsi2ss;
+    const auto& add = is_double ? &Generator::_addsd : &Generator::_addss;
+
+    // Values below 2^63 are positive as a signed integer, thus they can be converted directly.
+    _test(value, value);
+    _js(large_label);
+    (this->*convert)(converted, value);
+    _jmp(done_label);
+
+    // Larger values are halved, converted and doubled again. The lowest bit is kept, so the halved value still
+    // rounds the same way as the original one.
+    _label(large_label);
+    _mov(halved, value);
+    _shr(halved, 1);
+    _and(value, 1);
+    _or(halved, value);
+    (this->*convert)(converted, halved);
+    (this->*add)(converted, converted);
+
+    _label(done_label);
+    _store(converted, result, to);
 }
 
 void Generator::_int_to_bool(
@@ -678,7 +830,7 @@ void Generator::_bool_to_float(
     }
 
     // One sse and one int register is needed to transform a bool to a float.
-    const auto temp_1_int = _temp_1_register(sem::Integral(Size::DWORD, false));
+    const auto temp_1_int = _temp_1_register(sem::U32_TYPE);
     const auto temp_1_sse = _temp_1_register(to);
 
     // Zero-extend the bool to 32bit.
@@ -770,7 +922,7 @@ void Generator::visit(il::If& instruction) {
     // The test instruction only works with reg:imm, mem:imm, reg:reg, mem:reg, thus we simply put the condition in a
     // register if not already available.
     if (!std::holds_alternative<Register>(condition)) {
-        condition = _store_temp_1(condition, sem::Boolean());
+        condition = _store_temp_1(condition, sem::BOOL_TYPE);
     }
 
     _test(condition, condition);
@@ -803,20 +955,38 @@ void Generator::visit(il::Assign& instruction) {
     _store(immediate, result, type);
 }
 
+Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
+    const auto name = "int" + std::to_string(_constants++);
+
+    std::stringstream value;
+    value << immediate;
+
+    const auto directive = (size == Size::QWORD) ? ".quad" : ".long";
+    _directive("\t" + name + ": " + directive + "\t" + value.str(), _data);
+
+    return Memory(size, name);
+}
+
+std::string Generator::_local_label() {
+    return LOCAL_LABEL_PREFIX + std::to_string(_labels++);
+}
+
 Operand Generator::_load(const il::Operand& operand) {
     return std::visit(
         match{
             [&](const il::Immediate& immediate) -> Operand {
+                // The floating-point values are written in their shortest form that is still read back exactly (e.g.
+                // 1e-07), as std::to_string would only keep six decimal places.
                 if (std::holds_alternative<double>(immediate)) {
                     const auto name = "float" + std::to_string(_constants++);
-                    const auto value = std::to_string(std::get<double>(immediate));
+                    const auto value = std::format("{}", std::get<double>(immediate));
                     _directive("\t" + name + ": .double\t" + value, _data);
                     return Memory(Size::QWORD, name);
                 }
 
                 if (std::holds_alternative<float>(immediate)) {
                     auto name = "float" + std::to_string(_constants++);
-                    const auto value = std::to_string(std::get<float>(immediate));
+                    const auto value = std::format("{}", std::get<float>(immediate));
                     _directive("\t" + name + ": .float\t" + value, _data);
                     return Memory(Size::DWORD, name);
                 }
@@ -839,8 +1009,10 @@ void Generator::_store(Operand source, const Operand& destination, const sem::Ty
     if (source == destination) return;
 
     // Since mov instructions only accept operands in the forms (src:dest) reg:mem, mem:reg, imm:reg, or imm:mem,
-    // a mem:mem operation must be split into two mov instructions.
-    if (std::holds_alternative<Memory>(source) && std::holds_alternative<Memory>(destination)) {
+    // a mem:mem operation must be split into two mov instructions. The same applies to imm:mem with a 64-bit
+    // immediate, as only imm:reg accepts those.
+    const auto needs_register = std::holds_alternative<Memory>(source) || is_wide_immediate(source, type);
+    if (needs_register && std::holds_alternative<Memory>(destination)) {
         source = _store_temp_1(source, type);
     }
 
@@ -900,6 +1072,14 @@ void Generator::_jmp(const std::string& name) {
 
 void Generator::_jnz(const std::string& name) {
     _text.emplace_back(Instruction(Instruction::Opcode::JNZ, { name }));
+}
+
+void Generator::_js(const std::string& name) {
+    _text.emplace_back(Instruction(Instruction::Opcode::JS, { name }));
+}
+
+void Generator::_jae(const std::string& name) {
+    _text.emplace_back(Instruction(Instruction::Opcode::JAE, { name }));
 }
 
 void Generator::_call(const std::string& name) {
@@ -990,12 +1170,36 @@ void Generator::_udiv(const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::DIV, { source }));
 }
 
+void Generator::_cdq() {
+    _text.emplace_back(Instruction(Instruction::Opcode::CDQ, { }));
+}
+
+void Generator::_cqo() {
+    _text.emplace_back(Instruction(Instruction::Opcode::CQO, { }));
+}
+
 void Generator::_xorps(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::XORPS, { destination, source }));
 }
 
 void Generator::_or(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::OR, { destination, source }));
+}
+
+void Generator::_xor(const Operand& destination, const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::XOR, { destination, source }));
+}
+
+void Generator::_and(const Operand& destination, const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::AND, { destination, source }));
+}
+
+void Generator::_shr(const Operand& destination, const Operand& count) {
+    _text.emplace_back(Instruction(Instruction::Opcode::SHR, { destination, count }));
+}
+
+void Generator::_btc(const Operand& destination, const Operand& bit) {
+    _text.emplace_back(Instruction(Instruction::Opcode::BTC, { destination, bit }));
 }
 
 void Generator::_ucomisd(const Operand& destination, const Operand& source) {

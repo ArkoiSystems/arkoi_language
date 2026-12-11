@@ -98,6 +98,13 @@ private:
     void visit(ast::Binary& node) override;
 
     /**
+     * @brief Resolves names within a unary operation.
+     *
+     * @param node The `ast::Unary` node to visit.
+     */
+    void visit(ast::Unary& node) override;
+
+    /**
      * @brief Resolves names within a type cast.
      *
      * @param node The `ast::Cast` node to visit.

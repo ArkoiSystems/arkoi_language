@@ -1,5 +1,6 @@
 #include "arkoi_language/il/operand.hpp"
 
+#include <format>
 #include <iomanip>
 
 #include "arkoi_language/utils/utils.hpp"
@@ -35,13 +36,13 @@ bool Variable::operator!=(const Variable& rhs) const {
 sem::Type Immediate::type() const {
     return std::visit(
         match{
-            [](const double&) -> sem::Type { return sem::Floating(Size::QWORD); },
-            [](const float&) -> sem::Type { return sem::Floating(Size::DWORD); },
-            [](const bool&) -> sem::Type { return sem::Boolean(); },
-            [](const uint32_t&) -> sem::Type { return sem::Integral(Size::DWORD, false); },
-            [](const int32_t&) -> sem::Type { return sem::Integral(Size::DWORD, true); },
-            [](const uint64_t&) -> sem::Type { return sem::Integral(Size::QWORD, false); },
-            [](const int64_t&) -> sem::Type { return sem::Integral(Size::QWORD, true); },
+            [](const double&) -> sem::Type { return sem::F64_TYPE; },
+            [](const float&) -> sem::Type { return sem::F32_TYPE; },
+            [](const bool&) -> sem::Type { return sem::BOOL_TYPE; },
+            [](const uint32_t&) -> sem::Type { return sem::U32_TYPE; },
+            [](const int32_t&) -> sem::Type { return sem::S32_TYPE; },
+            [](const uint64_t&) -> sem::Type { return sem::U64_TYPE; },
+            [](const int64_t&) -> sem::Type { return sem::S64_TYPE; },
         },
         *this
     );
@@ -55,7 +56,9 @@ std::ostream& il::operator<<(std::ostream& os, const Immediate& operand) {
     std::visit(
         match{
             [&os](const bool& value) { os << (value ? "1" : "0"); },
-            [&os](const auto& value) { os << value; },
+            // Floating-point values are written in their shortest form that is still read back exactly (e.g. 1e-07),
+            // as the stream would only keep six significant digits.
+            [&os](const auto& value) { os << std::format("{}", value); },
         },
         operand
     );
