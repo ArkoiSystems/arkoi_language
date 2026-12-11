@@ -63,7 +63,10 @@ private:
     /**
      * @brief Lexes a numeric literal, supporting both integer and floating point.
      *
-     * @return A `Token` of type `Numeric`.
+     * A leading sign is part of the literal. If the sign isn't followed by a
+     * digit, it is returned as a standalone `Plus` or `Minus` token instead.
+     *
+     * @return A `Token` of type `Numeric`, `Plus` or `Minus`.
      */
     [[nodiscard]] Token _lex_numeric();
 
@@ -164,6 +167,17 @@ private:
      * @return The number of leading whitespace characters.
      */
     [[nodiscard]] static size_t _leading_spaces(const std::string& line);
+
+    /**
+     * @brief Checks if a token of the given type can end an operand.
+     *
+     * A `+` or `-` directly after such a token is a binary operator, otherwise
+     * it is the sign of a numeric literal (e.g. `x-1` vs. `x = -1`).
+     *
+     * @param type The type of the previous token, if there is any.
+     * @return True if the token can end an operand, false otherwise.
+     */
+    [[nodiscard]] static bool _ends_operand(const std::optional<Token::Type>& type);
 
 public:
     /**
@@ -294,6 +308,7 @@ public:
 
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
+    std::optional<Token::Type> _previous_type{ };
     size_t _row{ }, _column{ }, _indentation{ };
     utils::Diagnostics& _diagnostics;
     std::string _current_line;

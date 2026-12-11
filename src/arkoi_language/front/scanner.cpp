@@ -46,6 +46,8 @@ std::vector<Token> Scanner::tokenize() {
 
         while (!_is_eol() && !_current_line.empty()) {
             try {
+                _previous_type = tokens.empty() ? std::nullopt : std::optional(tokens.back().type());
+
                 auto token = _next_token();
                 tokens.push_back(token);
             } catch (const UnexpectedEndOfLine& error) {
@@ -84,7 +86,9 @@ Token Scanner::_next_token() {
         return _lex_identifier();
     }
 
-    if (current == '-' || current == '+' || is_dec(current)) {
+    // A sign is only part of a numeric literal if it can't be a binary operator (e.g. `x-1`)
+    const auto is_signed_numeric = is_sign(current) && !_ends_operand(_previous_type);
+    if (is_signed_numeric || is_dec(current)) {
         return _lex_numeric();
     }
 
@@ -125,10 +129,12 @@ Token Scanner::_lex_identifier() {
 Token Scanner::_lex_numeric() {
     const auto start_location = _current_location();
 
-    if (_try_consume('-') && !is_dec(_current_char())) {
-        return { Token::Type::Minus, { _source, start_location, _current_location() } };
-    } else if (_try_consume('+') && !is_dec(_current_char())) {
-        return { Token::Type::Plus, { _source, start_location, _current_location() } };
+    if (const auto sign = _try_consume(is_sign)) {
+        // Without a directly following digit the sign is a standalone operator (e.g. `- x`)
+        if (_is_eol() || !is_dec(_current_char())) {
+            const auto type = (*sign == '-') ? Token::Type::Minus : Token::Type::Plus;
+            return { type, { _source, start_location, _current_location() } };
+        }
     }
 
     auto consume_digit_tail = [&](const std::function<bool(char)>& predicate, const std::string &expected) {
@@ -286,6 +292,35 @@ size_t Scanner::_leading_spaces(const std::string& line) {
     }
 
     return count;
+}
+
+bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
+    if (!type.has_value()) return false;
+
+    switch (type.value()) {
+        case Token::Type::Identifier:
+        case Token::Type::Numeric:
+        case Token::Type::True:
+        case Token::Type::False:
+        case Token::Type::RParent:
+        // Typed numeric literals end with their type (e.g. `5@u8 - 1`)
+        case Token::Type::U8:
+        case Token::Type::S8:
+        case Token::Type::U16:
+        case Token::Type::S16:
+        case Token::Type::U32:
+        case Token::Type::S32:
+        case Token::Type::U64:
+        case Token::Type::S64:
+        case Token::Type::USize:
+        case Token::Type::SSize:
+        case Token::Type::F32:
+        case Token::Type::F64:
+        case Token::Type::Bool:
+            return true;
+        default:
+            return false;
+    }
 }
 
 bool Scanner::is_dec(const char input) {
