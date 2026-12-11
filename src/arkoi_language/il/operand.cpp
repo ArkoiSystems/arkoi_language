@@ -1,5 +1,6 @@
 #include "arkoi_language/il/operand.hpp"
 
+#include <format>
 #include <iomanip>
 
 #include "arkoi_language/utils/utils.hpp"
@@ -55,7 +56,9 @@ std::ostream& il::operator<<(std::ostream& os, const Immediate& operand) {
     std::visit(
         match{
             [&os](const bool& value) { os << (value ? "1" : "0"); },
-            [&os](const auto& value) { os << value; },
+            // Floating-point values are written in their shortest form that is still read back exactly (e.g. 1e-07),
+            // as the stream would only keep six significant digits.
+            [&os](const auto& value) { os << std::format("{}", value); },
         },
         operand
     );
