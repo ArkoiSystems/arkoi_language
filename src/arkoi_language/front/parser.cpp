@@ -192,7 +192,7 @@ std::pair<sem::Type, Span> Parser::_parse_type() {
         case Token::Type::F32: return { sem::F32_TYPE, span };
         case Token::Type::F64: return { sem::F64_TYPE, span };
         case Token::Type::Bool: return { sem::BOOL_TYPE, span };
-        default: throw UnexpectedToken("u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, bool", to_string(token.type()), token.span());
+        default: throw UnexpectedToken("u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool", to_string(token.type()), token.span());
     }
 }
 
@@ -518,7 +518,7 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
         return expression;
     }
 
-    throw UnexpectedToken("integer, float, identifier, function call, grouping, true or false", to_string(consumed.type()), consumed.span());
+    throw UnexpectedToken("numeric, identifier, function call, grouping, true or false", to_string(consumed.type()), consumed.span());
 }
 
 std::shared_ptr<sem::SymbolTable> Parser::_current_scope() {
