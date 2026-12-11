@@ -13,6 +13,8 @@ env:
   MAKE_INSTALLABLE: ON
   BUILD_EXECUTABLE: ON
   BUILD_TESTING: ON
+  # Pinned, so CI doesn't break whenever pretty_diagnostics changes. Update it deliberately to pick up new changes.
+  PRETTY_DIAGNOSTICS_COMMIT: bb81c649d19440eee86e31404ef65f3467313352
   CC: gcc-14
   CXX: g++-14
 
@@ -34,10 +36,19 @@ jobs:
         with:
           cmake-version: '4.2.x'
 
+      - name: Cache pretty_diagnostics
+        id: cache-pretty-diagnostics
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/pretty_diagnostics/install
+          key: pretty-diagnostics-${{ runner.os }}-${{ env.PRETTY_DIAGNOSTICS_COMMIT }}
+
       - name: Build pretty_diagnostics
+        if: steps.cache-pretty-diagnostics.outputs.cache-hit != 'true'
         run: |
           git clone https://github.com/Excse/pretty_diagnostics
           cd pretty_diagnostics
+          git -c advice.detachedHead=false checkout "${PRETTY_DIAGNOSTICS_COMMIT}"
           cmake -S . -B "${{ github.workspace }}/pretty_diagnostics/build" \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=OFF \
