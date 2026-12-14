@@ -17,9 +17,19 @@ option(MAKE_INSTALLABLE "Make the library installable" ON)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 # Option to update all the snapshots
 option(UPDATE_SNAPSHOTS "Regenerate snapshot tests" OFF)
+# Option to enable/disable the sanitizers, which are only enabled by default for debug builds
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(ENABLE_SANITIZERS_DEFAULT ON)
+else()
+    set(ENABLE_SANITIZERS_DEFAULT OFF)
+endif()
+option(ENABLE_SANITIZERS "Build with the address, undefined behavior and leak sanitizers" ${ENABLE_SANITIZERS_DEFAULT})
 
 # Add some flags to ensure consistency
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror -Wpedantic -Wswitch -fsanitize=address,undefined,leak -Wno-maybe-uninitialized")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror -Wpedantic -Wswitch -Wno-maybe-uninitialized")
+if(ENABLE_SANITIZERS)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address,undefined,leak")
+endif()
 
 # Find pretty diagnostics on the system
 find_package(pretty_diagnostics CONFIG REQUIRED)
