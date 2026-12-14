@@ -42,6 +42,8 @@ private:
     /**
      * @brief Lexes the next individual token from the current position.
      *
+     * The caller has to skip any whitespace before the token.
+     *
      * @return The next parsed `Token`.
      */
     [[nodiscard]] Token _next_token();
@@ -63,14 +65,20 @@ private:
     /**
      * @brief Lexes a numeric literal, supporting both integer and floating point.
      *
-     * @return A `Token` of type `Integer` or `Floating`.
+     * A leading sign is part of the literal. If the sign isn't followed by a
+     * digit, it is returned as a standalone `Plus` or `Minus` token instead.
+     *
+     * @return A `Token` of type `Numeric`, `Plus` or `Minus`.
      */
-    [[nodiscard]] Token _lex_number();
+    [[nodiscard]] Token _lex_numeric();
 
     /**
-     * @brief Lexes a single character literal or special symbol.
+     * @brief Lexes a character literal (e.g. `'a'` or `'\n'`).
      *
-     * @return The corresponding `Token`.
+     * A malformed literal is reported as a whole, but still returned as a
+     * token, so the parser doesn't report any follow-up errors.
+     *
+     * @return A `Token` of type `Numeric`.
      */
     [[nodiscard]] Token _lex_char();
 
@@ -166,13 +174,25 @@ private:
     [[nodiscard]] static size_t _leading_spaces(const std::string& line);
 
     /**
+     * @brief Checks if a token of the given type can end an operand.
+     *
+     * A `+` or `-` directly after such a token is a binary operator, otherwise
+     * it is the sign of a numeric literal (e.g. `x-1` vs. `x = -1`).
+     *
+     * @param type The type of the previous token, if there is any.
+     * @return True if the token can end an operand, false otherwise.
+     */
+    [[nodiscard]] static bool _ends_operand(const std::optional<Token::Type>& type);
+
+public:
+    /**
      * @brief Checks if a character is a decimal digit (0-9).
      *
      * @param input The character to check.
      *
      * @return True if a digit, false otherwise.
      */
-    [[nodiscard]] static bool _is_digit(char input);
+    [[nodiscard]] static bool is_dec(char input);
 
     /**
      * @brief Checks if a character can start a valid identifier.
@@ -181,7 +201,7 @@ private:
      *
      * @return True if a valid starting character, false otherwise.
      */
-    [[nodiscard]] static bool _is_ident_start(char input);
+    [[nodiscard]] static bool is_ident_start(char input);
 
     /**
      * @brief Checks if a character can be part of an identifier body.
@@ -190,7 +210,7 @@ private:
      *
      * @return True if a valid inner character, false otherwise.
      */
-    [[nodiscard]] static bool _is_ident_inner(char input);
+    [[nodiscard]] static bool is_ident_inner(char input);
 
     /**
      * @brief Checks if a character is in the standard ASCII range.
@@ -199,7 +219,7 @@ private:
      *
      * @return True if ASCII, false otherwise.
      */
-    [[nodiscard]] static bool _is_ascii(char input);
+    [[nodiscard]] static bool is_ascii(char input);
 
     /**
      * @brief Checks if a character is a space or tab.
@@ -208,7 +228,7 @@ private:
      *
      * @return True if space, false otherwise.
      */
-    [[nodiscard]] static bool _is_space(char input);
+    [[nodiscard]] static bool is_space(char input);
 
     /**
      * @brief Checks if a character is a valid hexadecimal digit.
@@ -217,7 +237,16 @@ private:
      *
      * @return True if a hex digit, false otherwise.
      */
-    [[nodiscard]] static bool _is_hex(char input);
+    [[nodiscard]] static bool is_hex(char input);
+
+    /**
+     * @brief Checks if a character is a valid hexadecimal marker.
+     *
+     * @param input The character to check.
+     *
+     * @return True if a hex marker, false otherwise.
+     */
+    [[nodiscard]] static bool is_hex_marker(char input);
 
     /**
      * @brief Checks if a character is a hexadecimal exponent marker ('p' or 'P').
@@ -226,7 +255,43 @@ private:
      *
      * @return True if a hex exponent marker, false otherwise.
      */
-    [[nodiscard]] static bool _is_hex_expo(char input);
+    [[nodiscard]] static bool is_hex_expo_marker(char input);
+
+    /**
+     * @brief Checks if a character is a valid binary digit.
+     *
+     * @param input The character to check.
+     *
+     * @return True if a binary digit, false otherwise.
+     */
+    [[nodiscard]] static bool is_bin(char input);
+
+    /**
+     * @brief Checks if a character is a valid binary marker.
+     *
+     * @param input The character to check.
+     *
+     * @return True if a binary marker, false otherwise.
+     */
+    [[nodiscard]] static bool is_bin_marker(char input);
+
+    /**
+     * @brief Checks if a character is a valid octal digit.
+     *
+     * @param input The character to check.
+     *
+     * @return True if a octal digit, false otherwise.
+     */
+    [[nodiscard]] static bool is_oct(char input);
+
+    /**
+     * @brief Checks if a character is a valid octal marker.
+     *
+     * @param input The character to check.
+     *
+     * @return True if a octal marker, false otherwise.
+     */
+    [[nodiscard]] static bool is_oct_marker(char input);
 
     /**
      * @brief Checks if a character is a decimal exponent marker ('e' or 'E').
@@ -235,7 +300,7 @@ private:
      *
      * @return True if an exponent marker, false otherwise.
      */
-    [[nodiscard]] static bool _is_expo(char input);
+    [[nodiscard]] static bool is_expo_marker(char input);
 
     /**
      * @brief Checks if a character is a sign ('+' or '-').
@@ -244,10 +309,50 @@ private:
      *
      * @return True if a sign character, false otherwise.
      */
-    [[nodiscard]] static bool _is_decimal_sign(char input);
+    [[nodiscard]] static bool is_sign(char input);
+
+    /**
+     * @brief Checks if a character starts an escape sequence ('\\').
+     *
+     * @param input The character to check.
+     *
+     * @return True if an escape marker, false otherwise.
+     */
+    [[nodiscard]] static bool is_escape_marker(char input);
+
+    /**
+     * @brief Checks if a character may follow the escape marker (e.g. 'n' in `\n`).
+     *
+     * @param input The character to check.
+     *
+     * @return True if a valid escape sequence, false otherwise.
+     */
+    [[nodiscard]] static bool is_escape(char input);
+
+    /**
+     * @brief Checks if a character may appear unescaped inside a character literal.
+     *
+     * Every ASCII character is allowed except the quote and the escape marker,
+     * as those must be escaped (`\'` and `\\`).
+     *
+     * @param input The character to check.
+     *
+     * @return True if allowed unescaped, false otherwise.
+     */
+    [[nodiscard]] static bool is_char_content(char input);
+
+    /**
+     * @brief Resolves the character an escape sequence stands for.
+     *
+     * @param input The character following the escape marker (e.g. 'n' in `\n`).
+     *
+     * @return The escaped character, or `std::nullopt` if it is no valid escape sequence.
+     */
+    [[nodiscard]] static std::optional<char> unescape(char input);
 
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
+    std::optional<Token::Type> _previous_type{ };
     size_t _row{ }, _column{ }, _indentation{ };
     utils::Diagnostics& _diagnostics;
     std::string _current_line;
@@ -272,9 +377,9 @@ public:
     /**
      * @brief Get the diagnostic report associated with this error.
      *
-     * @return Reference to the stored diagnostic report.
+     * @return A reference to the stored diagnostic report, const-qualified when this object is const.
      */
-    [[nodiscard]] auto& report() const { return _report; }
+    [[nodiscard]] auto& report(this auto& self) { return self._report; }
 
 private:
     pretty_diagnostics::Report _report;
@@ -342,17 +447,19 @@ public:
 };
 
 /**
- * @brief Scanner error indicating a numeric literal out of range.
+ * @brief Scanner error indicating a malformed character literal (e.g. `'ab'` or `'\q'`).
  */
-class NumberOutOfRange final : public ScannerError {
+class InvalidCharLiteral final : public ScannerError {
 public:
     /**
-     * @brief Constructs a `NumberOutOfRange` error.
+     * @brief Constructs an `InvalidCharLiteral` error.
      *
-     * @param span Source span of the number literal.
+     * @param reason Description of what is wrong with the literal.
+     * @param span Source span of the whole literal.
      */
-    explicit NumberOutOfRange(const pretty_diagnostics::Span& span);
+    InvalidCharLiteral(const std::string& reason, const pretty_diagnostics::Span& span);
 };
+
 } // namespace arkoi::front
 
 //==============================================================================

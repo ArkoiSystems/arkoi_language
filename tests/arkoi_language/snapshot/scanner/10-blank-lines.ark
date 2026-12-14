@@ -1,0 +1,12 @@
+fun main() @s32:   
+    x @s32 = 1
+
+    if x == 1:  
+        x = 2
+        
+    
+    return x
+  
+
+fun foo() @s32:
+    return 0

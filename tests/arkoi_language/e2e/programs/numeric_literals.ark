@@ -1,0 +1,45 @@
+fun main() @s32:
+    x @s32 = 41
+
+    if x + 1 != 42:
+        return 1
+
+    if x - 1 != 40:
+        return 2
+
+    if x - -1 != 42:
+        return 3
+
+    if (-1)+1 != 0:
+        return 4
+
+    if 'e' != 101:
+        return 5
+
+    if '.' != 46:
+        return 6
+        
+    if 'E' != 69:
+        return 7
+    
+    zero @u32 = -0
+    if zero != 0: 
+        return 8
+    
+    if 0xFF + 0b1010 + 0o17 != 1_0_0_0 - 720:
+        return 9
+    
+    if 5@u8 - 1 != 4:
+        return 10
+    
+    # Floating-point literals default to f64, in f32 this would be equal
+    if 0.1 + 0.2 == 0.3:
+        return 11
+    
+    if '\n' != 10 || '\0' != 0:
+        return 12
+    
+    if '\\' != 92 || '\'' != 39:
+        return 13
+    
+    return 0

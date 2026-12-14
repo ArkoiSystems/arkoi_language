@@ -1,6 +1,7 @@
 #include "arkoi_language/utils/diagnostics.hpp"
 
 #include <algorithm>
+#include <sstream>
 
 #include "pretty_diagnostics/renderer.hpp"
 
@@ -22,8 +23,10 @@ bool utils::Diagnostics::has_errors() const {
 
 void utils::Diagnostics::render(std::ostream& os) const {
     for (const auto& report : _reports) {
+        std::ostringstream buffer;
         auto renderer = TextRenderer(report);
-        report.render(renderer, os);
+        report.render(renderer, buffer);
+        os << buffer.str();
     }
 }
 

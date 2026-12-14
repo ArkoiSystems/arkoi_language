@@ -211,6 +211,13 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_factor();
 
     /**
+     * @brief Parses unary expressions (negation and plus), which bind tighter than factors.
+     *
+     * @return A unique_ptr to the parsed unary or primary node.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_unary();
+
+    /**
      * @brief Parses primary expressions (literals, identifiers, parenthesized expressions).
      *
      * @return A unique_ptr to the parsed primary node.
@@ -290,6 +297,15 @@ private:
     [[nodiscard]] static ast::Binary::Operator _to_binary_operator(const Token& token);
 
     /**
+     * @brief Maps a token to its corresponding `ast::Unary::Operator`.
+     *
+     * @param token The token to convert.
+     *
+     * @return The corresponding unary operator.
+     */
+    [[nodiscard]] static ast::Unary::Operator _to_unary_operator(const Token& token);
+
+    /**
      * @brief Checks if a token is a factor-level operator (*, /).
      *
      * @param token The token to check.
@@ -325,6 +341,15 @@ private:
      */
     [[nodiscard]] static bool _is_term_operator(const Token& token);
 
+    /**
+     * @brief Checks if a token is a unary operator (+, -).
+     *
+     * @param token The token to check.
+     *
+     * @return True if it's a unary operator, false otherwise.
+     */
+    [[nodiscard]] static bool _is_unary_operator(const Token& token);
+
 private:
     std::stack<std::shared_ptr<sem::SymbolTable>> _scopes{ };
     std::shared_ptr<pretty_diagnostics::Source> _source;
@@ -352,9 +377,9 @@ public:
     /**
      * @brief Get the diagnostic report associated with this error.
      *
-     * @return Reference to the stored diagnostic report.
+     * @return A reference to the stored diagnostic report, const-qualified when this object is const.
      */
-    [[nodiscard]] auto& report() const { return _report; }
+    [[nodiscard]] auto& report(this auto& self) { return self._report; }
 
 private:
     pretty_diagnostics::Report _report;
