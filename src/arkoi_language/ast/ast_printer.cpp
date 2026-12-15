@@ -122,6 +122,12 @@ void ASTPrinter::visit(Binary& node) {
     print_child([&] { node.right()->accept(*this); }, true);
 }
 
+void ASTPrinter::visit(Unary& node) {
+    _output << "Unary[op=" << Unary::to_string(node.op()) << "]" << std::endl;
+
+    print_child([&] { node.expression()->accept(*this); }, true);
+}
+
 void ASTPrinter::visit(Cast& node) {
     _output << "Cast" << std::endl;
 

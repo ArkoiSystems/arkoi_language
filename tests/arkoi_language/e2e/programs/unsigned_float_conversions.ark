@@ -1,0 +1,79 @@
+fun main() @s32:
+    if u32_to_float() != 0:
+        return u32_to_float()
+    if u64_to_float() != 0:
+        return u64_to_float()
+    if float_to_u32() != 0:
+        return float_to_u32()
+    if float_to_u64() != 0:
+        return float_to_u64()
+    return 0
+
+# Values above the signed 32-bit range must not turn negative
+fun u32_to_float() @s32:
+    a @u32 = 4_000_000_000
+    b @f64 = a
+    if b != 4e9:
+        return 1
+    c @f32 = a
+    if c != 4e9:
+        return 2
+    d @u32 = 0xFFFF_FFFF
+    e @f64 = d
+    if e != 4_294_967_295.0:
+        return 3
+    return 0
+
+fun u64_to_float() @s32:
+    small @u64 = 5
+    a @f64 = small
+    if a != 5.0:
+        return 4
+    max @u64 = 0xFFFF_FFFF_FFFF_FFFF
+    b @f64 = max
+    if b != 0x1p64:
+        return 5
+    c @f32 = max
+    if c != 0x1p64:
+        return 6
+    # The lowest bit decides the rounding, thus it must not get lost when the value is halved
+    odd @u64 = 0x8000_0000_0000_0401
+    d @f64 = odd
+    if d != 0x1.0000000000001p63:
+        return 7
+    other @u64 = 0x8000_0080_0000_0001
+    e @f32 = other
+    if e != 0x1.000002p63:
+        return 8
+    return 0
+
+fun float_to_u32() @s32:
+    a @f64 = 4e9
+    b @u32 = a
+    if b != 4_000_000_000:
+        return 9
+    c @f32 = 4e9
+    d @u32 = c
+    if d != 4_000_000_000:
+        return 10
+    return 0
+
+# Values from 2^63 on are out of the signed 64-bit range
+fun float_to_u64() @s32:
+    small @f64 = 5.75
+    a @u64 = small
+    if a != 5:
+        return 11
+    boundary @f64 = 0x1p63
+    b @u64 = boundary
+    if b != 0x8000_0000_0000_0000:
+        return 12
+    large @f64 = 0x1.fffffffffffffp63
+    c @u64 = large
+    if c != 18_446_744_073_709_549_568:
+        return 13
+    single @f32 = 0x1.8p63
+    d @u64 = single
+    if d != 13_835_058_055_282_163_712:
+        return 14
+    return 0

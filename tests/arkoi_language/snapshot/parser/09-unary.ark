@@ -1,0 +1,10 @@
+fun main(x @s32) @s32:
+    a @s32 = -x
+    b @s32 = --x
+    c @s32 = -x * 2
+    d @s32 = 2 * -x
+    e @s32 = -(x + 1)
+    f @s32 = 10 - -x
+    g @s32 = +x
+    h @s32 = -+x
+    return - 5

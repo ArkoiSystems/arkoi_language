@@ -1,0 +1,61 @@
+fun main() @s32:
+    if signed_division() != 0:
+        return signed_division()
+    if unsigned_division() != 0:
+        return unsigned_division()
+    if wide_division() != 0:
+        return wide_division()
+    if live_values() != 0:
+        return live_values()
+    if nested_division() != 0:
+        return nested_division()
+    return 0
+
+# Signed division truncates toward zero
+fun signed_division() @s32:
+    a @s32 = -7
+    if a / 2 != -3:
+        return 1
+    if 7 / -2 != -3:
+        return 2
+    if a / -7 != 1:
+        return 3
+    return 0
+
+# Unsigned division uses the full range
+fun unsigned_division() @s32:
+    b @u32 = 4_000_000_000
+    if b / 2 != 2_000_000_000:
+        return 4
+    if b / b != 1:
+        return 5
+    return 0
+
+fun wide_division() @s32:
+    c @s64 = 5_000_000_000
+    if c / 1_000_000_000 != 5:
+        return 6
+    d @s64 = -9_000_000_000
+    if d / c != -1:
+        return 7
+    e @u64 = 0xFFFF_FFFF_FFFF_FFFF
+    if e / 0xFFFF_FFFF != 0x1_0000_0001:
+        return 8
+    return 0
+
+# Values that are still needed after a division must survive it
+fun live_values() @s32:
+    v1 @s32 = 1
+    v2 @s32 = 2
+    v3 @s32 = 3
+    v4 @s32 = 600
+    w @s32 = v4 / v3
+    if v1 + v2 + v3 + v4 + w != 806:
+        return 9
+    return 0
+
+# The divisor can be the result of another division
+fun nested_division() @s32:
+    if 100 / (20 / 3) != 16:
+        return 10
+    return 0

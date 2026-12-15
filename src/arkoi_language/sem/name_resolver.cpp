@@ -85,6 +85,10 @@ void NameResolver::visit(ast::Binary& node) {
     node.right()->accept(*this);
 }
 
+void NameResolver::visit(ast::Unary& node) {
+    node.expression()->accept(*this);
+}
+
 void NameResolver::visit(ast::Cast& node) {
     node.expression()->accept(*this);
 }
