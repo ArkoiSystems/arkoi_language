@@ -43,7 +43,7 @@ The end-to-end test runs 8 programs at `-O0` only, so it misses almost everythin
   - Problem: `return` inside `while` emits two jumps and loses the edge to the exit block. A block that ends in `if` or `while` aborts Debug builds. Some blocks rely on falling through to the next one.
   - Fix: one helper in the IL generator that connects the current block to a target, and does nothing if the block already ended.
   - Done when: tests pass for a return in a loop, a loop inside `if` and `else`, and code after a fully returning `if`/`else`.
-- [ ] **3.2 Repair `SimplifyCFG` (tried)**
+- [x] **3.2 Repair `SimplifyCFG` (tried)**
   - Problem: `fac(5)` and `fib(10)` are wrong at `-O1`.
   - Fix:
     - Update the phi labels when blocks are merged or removed.
