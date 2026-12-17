@@ -7,8 +7,10 @@
 #include "gtest/gtest.h"
 
 #include "arkoi_language/il/cfg.hpp"
+#include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
 
+using testing::IsEmpty;
 using testing::Pair;
 using testing::UnorderedElementsAre;
 using namespace arkoi;
@@ -30,7 +32,9 @@ static void connect(il::BasicBlock* from, il::BasicBlock* next, il::BasicBlock* 
 
 static void simplify(il::Function& function) {
     opt::SimplifyCFG pass;
-    while (pass.exit_function(function)) { }
+    while (pass.exit_function(function)) {
+        EXPECT_THAT(il::Verifier(function).verify(), IsEmpty());
+    }
 }
 
 /**

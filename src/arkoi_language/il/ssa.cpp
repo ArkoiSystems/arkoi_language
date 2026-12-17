@@ -201,11 +201,7 @@ void PhiLowerer::lower() const {
 
                 auto rit = predecessor->instructions().rbegin();
                 for (; rit != predecessor->instructions().rend(); ++rit) {
-                    const auto& instruction = *rit;
-                    if (!(std::get_if<Goto>(&instruction) || std::get_if<If>(&instruction)
-                          || std::get_if<Return>(&instruction))) {
-                        break;
-                    }
+                    if (!rit->is_terminator()) break;
                 }
 
                 predecessor->instructions().insert(

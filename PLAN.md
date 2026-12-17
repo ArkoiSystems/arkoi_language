@@ -59,10 +59,27 @@ The end-to-end test runs 8 programs at `-O0` only, so it misses almost everythin
   - Problem: the backend emits `movzx rax, eax`, which doesn't exist on x86-64, so the program doesn't assemble at either level. All other pairs of integer types work.
   - Fix: use a 32-bit `mov`, which already clears the upper 32 bits.
   - Done when: 1 and 4294967295 as `u32` keep their value as `s64` at both levels.
-- [ ] **3.5 Add an IL verifier**
+- [x] **3.5 Add an IL verifier**
   - Checks: every block ends in one terminator, the edges match the jump targets, and the phi labels match the predecessors.
   - Run it after IL generation and after each pass, in Debug builds and tests.
   - Done when: it passes for all test programs and rejects hand-built broken functions.
+
+## Phase M: Uniform messages
+
+Comes before phase 4, as 4.4, 6.3 and 6.8 build on it. Every message is a `pretty_diagnostics` report, and only `Diagnostics` prints them. The exceptions are `--help` and `--version`, which stay plain text on `stdout`.
+
+- [ ] **M.1 Make `pretty_diagnostics` fit for every kind of message**
+  - Add a severity for compiler bugs, and make the names and colors of the severities configurable.
+  - Print a report that only has a message on a single line, without the closing `╯`.
+  - Add the maximum width to `Config`, and allow to turn the line wrapping off, so that printed commands can be copied.
+  - Don't count the color codes when indenting wrapped lines.
+  - Done when: each change has a test there, and the pinned commit in our CI is updated.
+- [ ] **M.2 Use reports for all messages of the driver**
+  - Add `ReportError` as the base class of every thrown error, and `InternalError` for compiler bugs.
+  - `Diagnostics` prints the progress immediately (only with `--verbose`) and everything else after each stage, including warnings.
+  - Error codes: `E0xxx` for files and tools, `E1xxx` for the scanner, `E2xxx` for the parser and `E3xxx` for names and types.
+  - Exit codes: 1 for reported errors and 2 for compiler bugs. `--run` still returns the exit code of the program.
+  - Done when: a missing file, a missing `as` or `ld`, and a compiler bug each print a report instead of crashing.
 
 ## Phase 4: Command line
 

@@ -1,5 +1,7 @@
 #include "arkoi_language/opt/pass.hpp"
 
+#include "arkoi_language/il/verifier.hpp"
+
 using namespace arkoi::opt;
 
 void PassManager::run(il::Module& module) const {
@@ -20,6 +22,8 @@ void PassManager::run(il::Module& module) const {
             }
 
             changed |= pass->exit_module(module);
+
+            il::verify_module(module, pass->name());
         }
 
         if (!changed) break;

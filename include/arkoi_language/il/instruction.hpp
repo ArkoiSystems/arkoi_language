@@ -1022,6 +1022,13 @@ struct Instruction final : std::variant<
     [[nodiscard]] bool is_constant() const;
 
     /**
+     * @brief Returns whether this instruction ends a basic block.
+     *
+     * @return True for a `Goto`, `If` or `Return`.
+     */
+    [[nodiscard]] bool is_terminator() const;
+
+    /**
      * @brief Forwards the `span` call to the underlying instruction.
      */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const;

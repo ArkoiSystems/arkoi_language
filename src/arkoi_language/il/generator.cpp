@@ -1,5 +1,6 @@
 #include "arkoi_language/il/generator.hpp"
 
+#include <cassert>
 #include <limits>
 
 #include "arkoi_language/ast/nodes.hpp"
@@ -446,9 +447,15 @@ void Generator::visit(ast::If& node) {
         _connect(after_block);
     }
 
-    // If both sides have already ended (e.g. with a return), the after block is never reached. The current block then
-    // stays terminated, so that no further statements are generated.
-    if (!after_block->predecessors().empty()) _current_block = after_block;
+    // If both sides have already ended (e.g. with a return), the after block is never reached and thus removed. The
+    // current block then stays terminated, so that no further statements are generated.
+    if (after_block->predecessors().empty()) {
+        [[maybe_unused]] const auto removed = _current_function->remove(after_block);
+        assert(removed);
+        return;
+    }
+
+    _current_block = after_block;
 }
 
 void Generator::visit(ast::While& node) {

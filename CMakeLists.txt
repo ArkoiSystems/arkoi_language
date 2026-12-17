@@ -17,13 +17,16 @@ option(MAKE_INSTALLABLE "Make the library installable" ON)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 # Option to update all the snapshots
 option(UPDATE_SNAPSHOTS "Regenerate snapshot tests" OFF)
-# Option to enable/disable the sanitizers, which are only enabled by default for debug builds
+# The checks that slow down the compiler are only enabled by default for debug builds
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set(ENABLE_SANITIZERS_DEFAULT ON)
+    set(ENABLE_DEBUG_CHECKS_DEFAULT ON)
 else()
-    set(ENABLE_SANITIZERS_DEFAULT OFF)
+    set(ENABLE_DEBUG_CHECKS_DEFAULT OFF)
 endif()
-option(ENABLE_SANITIZERS "Build with the address, undefined behavior and leak sanitizers" ${ENABLE_SANITIZERS_DEFAULT})
+# Option to enable/disable the sanitizers
+option(ENABLE_SANITIZERS "Build with the address, undefined behavior and leak sanitizers" ${ENABLE_DEBUG_CHECKS_DEFAULT})
+# Option to enable/disable the IL verifier
+option(ENABLE_IL_VERIFIER "Verify the IL after generating it and after every pass" ${ENABLE_DEBUG_CHECKS_DEFAULT})
 
 # Add some flags to ensure consistency
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror -Wpedantic -Wswitch -Wno-maybe-uninitialized")
@@ -65,6 +68,7 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/il/operand.cpp
         src/arkoi_language/il/cfg.cpp
         src/arkoi_language/il/ssa.cpp
+        src/arkoi_language/il/verifier.cpp
         src/arkoi_language/opt/pass.cpp
         src/arkoi_language/opt/pass.tpp
         src/arkoi_language/opt/copy_propagation.cpp
@@ -88,6 +92,10 @@ add_library(${PROJECT_NAME}
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 target_link_libraries(${PROJECT_NAME} PUBLIC pretty_diagnostics::pretty_diagnostics)
+
+if(ENABLE_IL_VERIFIER)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE ENABLE_IL_VERIFIER)
+endif()
 
 # Setup include directories for consumers and installers
 target_include_directories(
@@ -113,6 +121,7 @@ set(PUBLIC_HEADERS
         include/arkoi_language/il/il_printer.hpp
         include/arkoi_language/il/instruction.hpp
         include/arkoi_language/il/operand.hpp
+        include/arkoi_language/il/verifier.hpp
         include/arkoi_language/il/visitor.hpp
         include/arkoi_language/opt/copy_propagation.hpp
         include/arkoi_language/opt/constant_folding.hpp

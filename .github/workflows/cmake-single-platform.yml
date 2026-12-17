@@ -17,6 +17,8 @@ env:
   PRETTY_DIAGNOSTICS_COMMIT: bb81c649d19440eee86e31404ef65f3467313352
   # The tests also run the compiler itself, thus it's built with the sanitizers to catch memory errors in CI
   ENABLE_SANITIZERS: ON
+  # Off by default in release builds, but the tests should notice when a pass breaks the control flow graph
+  ENABLE_IL_VERIFIER: ON
   CC: gcc-14
   CXX: g++-14
 
@@ -69,6 +71,7 @@ jobs:
             -DMAKE_INSTALLABLE=${{env.MAKE_INSTALLABLE}} \
             -DBUILD_SHARED_LIBS=${{env.BUILD_SHARED_LIBS}} \
             -DENABLE_SANITIZERS=${{env.ENABLE_SANITIZERS}} \
+            -DENABLE_IL_VERIFIER=${{env.ENABLE_IL_VERIFIER}} \
             -DCMAKE_INSTALL_PREFIX:PATH="${{ github.workspace }}/arkoi_language/install" \
             -DCMAKE_PREFIX_PATH="${{ github.workspace }}/pretty_diagnostics/install"
 
