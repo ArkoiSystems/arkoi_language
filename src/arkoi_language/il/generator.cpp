@@ -1,6 +1,5 @@
 #include "arkoi_language/il/generator.hpp"
 
-#include <cassert>
 #include <limits>
 
 #include "arkoi_language/ast/nodes.hpp"
@@ -114,7 +113,7 @@ void Generator::visit(ast::Function& node) {
     node.block()->accept(*this);
 
     // Connect the last current block of this function with the end basic block
-    _current_block->set_next(_current_function->exit());
+    _connect(_current_function->exit());
 
     _current_block = _current_function->exit();
 
@@ -127,14 +126,9 @@ void Generator::visit(ast::Block& node) {
     for (const auto& statement : node.statements()) {
         statement->accept(*this);
 
-        // Stop generating instructions for the block after a return statement.
-        const auto* _return = dynamic_cast<ast::Return*>(statement.get());
-        if (_return) break;
+        // The remaining statements can't be reached once the block has ended (e.g. after a return statement).
+        if (_is_terminated()) break;
     }
-
-    // There should never be blocks that can be empty at any time. This would break dataflow analysis and other stuff.
-    // Thus, the generator enforces this requirement.
-    assert(!_current_block->instructions().empty());
 }
 
 void Generator::visit(ast::Immediate& node) {
@@ -210,10 +204,9 @@ void Generator::visit(ast::Return& node) {
 
     // Populate the current basic block with instructions
     _current_block->emplace_back<Store>(*_return_temp, expression, node.span());
-    _current_block->emplace_back<Goto>(_current_function->exit()->label(), node.span());
 
     // Connect the current basic block with the function end basic block
-    _current_block->set_next(_current_function->exit());
+    _connect(_current_function->exit(), node.span());
 }
 
 void Generator::visit(ast::Identifier& node) {
@@ -288,8 +281,7 @@ void Generator::visit_and(ast::Binary& node) {
     { // This block will set the result to true.
         _current_block = true_block;
         _current_block->emplace_back<Store>(result, true, node.span());
-        _current_block->emplace_back<Goto>(merge_label, node.span());
-        _current_block->set_next(merge_block);
+        _connect(merge_block, node.span());
     }
 
     { // Block where the control flow merges
@@ -337,8 +329,7 @@ void Generator::visit_or(ast::Binary& node) {
     { // This block will set the result to true.
         _current_block = true_block;
         _current_block->emplace_back<Store>(result, true, node.span());
-        _current_block->emplace_back<Goto>(merge_label, node.span());
-        _current_block->set_next(merge_block);
+        _connect(merge_block, node.span());
     }
 
     { // Block where the control flow merges
@@ -439,43 +430,25 @@ void Generator::visit(ast::If& node) {
         _current_block->set_branch(branch_block);
     }
 
-    bool branch_already_connected = false;
     { // Branch block
         _current_block = branch_block;
 
         node.branch()->accept(*this);
 
-        if (!_current_block->instructions().empty()) {
-            const auto& last_instruction = _current_block->instructions().back();
-            if (std::holds_alternative<Goto>(last_instruction)) branch_already_connected = true;
-        }
-
-        if (!branch_already_connected) {
-            _current_block->emplace_back<Goto>(after_label, std::nullopt);
-            _current_block->set_next(after_block);
-        }
+        _connect(after_block);
     }
 
-    bool next_already_connected = false;
     { // Next block
         _current_block = next_block;
 
         if (node.next()) node.next()->accept(*this);
 
-        if (!_current_block->instructions().empty()) {
-            const auto& last_instruction = _current_block->instructions().back();
-            if (std::holds_alternative<Goto>(last_instruction)) next_already_connected = true;
-        }
-
-        if (!next_already_connected) {
-            _current_block->emplace_back<Goto>(after_label, std::nullopt);
-            _current_block->set_next(after_block);
-        }
+        _connect(after_block);
     }
 
-    if (!next_already_connected || !branch_already_connected) { // After block
-        _current_block = after_block;
-    }
+    // If both sides have already ended (e.g. with a return), the after block is never reached. The current block then
+    // stays terminated, so that no further statements are generated.
+    if (!after_block->predecessors().empty()) _current_block = after_block;
 }
 
 void Generator::visit(ast::While& node) {
@@ -489,7 +462,8 @@ void Generator::visit(ast::While& node) {
     auto* after_block = _current_function->emplace_back(after_label);
 
     { // Entrance block
-        _current_block->set_next(condition_block);
+        _connect(condition_block);
+
         _current_block = condition_block;
 
         const auto condition = _generate_operand(*node.condition());
@@ -505,11 +479,22 @@ void Generator::visit(ast::While& node) {
 
         node.then()->accept(*this);
 
-        _current_block->emplace_back<Goto>(condition_label, std::nullopt);
-        _current_block->set_next(condition_block);
+        _connect(condition_block);
     }
 
     _current_block = after_block;
+}
+
+bool Generator::_is_terminated() const {
+    const auto& instructions = _current_block->instructions();
+    return !instructions.empty() && std::holds_alternative<Goto>(instructions.back());
+}
+
+void Generator::_connect(BasicBlock* target, const std::optional<pretty_diagnostics::Span>& span) {
+    if (_is_terminated()) return;
+
+    _current_block->emplace_back<Goto>(target->label(), span);
+    _current_block->set_next(target);
 }
 
 Operand Generator::_generate_operand(ast::Node& node) {

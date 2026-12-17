@@ -130,7 +130,25 @@ private:
      * @return The operand produced by the expression.
      */
     [[nodiscard]] Operand _generate_operand(ast::Node& node);
-    
+
+    /**
+     * @brief Checks if the current block has already ended with a jump.
+     *
+     * @return True if no further instructions may be added to the current block.
+     */
+    [[nodiscard]] bool _is_terminated() const;
+
+    /**
+     * @brief Ends the current block with a jump to the target block.
+     *
+     * Does nothing if the current block has already ended (e.g. with a return), as every block must end with exactly one
+     * jump that matches its outgoing edge.
+     *
+     * @param target The block to continue with.
+     * @param span An optional source span for diagnostic purposes.
+     */
+    void _connect(BasicBlock* target, const std::optional<pretty_diagnostics::Span>& span = std::nullopt);
+
     /**
      * @brief Generates a unique symbolic label name (e.g., "L1").
      *
