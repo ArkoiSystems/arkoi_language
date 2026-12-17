@@ -28,7 +28,7 @@ The end-to-end test runs 8 programs at `-O0` only, so it misses almost everythin
   - Problem: `sub(50, 8)` returns 0 at `-O0`, and in `sub(50, one(7))` the inner call takes the outer call's arguments.
   - Fix: in `il::Generator::visit(ast::Call&)`, generate every argument expression first, then emit all `arg` instructions directly before the `call`.
   - Done when: tests pass for two and six arguments and nested calls at `-O0`. At `-O1` they also need 3.2, which is therefore done next. Swapped arguments are tested in 2.3.
-- [ ] **2.2 Move the return value into its register (tried)**
+- [x] **2.2 Move the return value into its register (tried)**
   - Problem: `return 7` returns 0 at `-O1`. A returned variable is also pinned to `rax`, even when it lives across another call.
   - Fix: implement `visit(il::Return&)` in the x86_64 generator and remove the return handling from the `PreColorer`.
   - Done when: tests pass for a returned constant, a returned parameter and a returned value that lives across a call.

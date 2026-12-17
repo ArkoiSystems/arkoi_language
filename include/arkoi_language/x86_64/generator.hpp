@@ -76,11 +76,13 @@ private:
     void visit(il::BasicBlock& block) override;
 
     /**
-     * @brief Returns are handled by the epilogue logic in `visit(il::Function)`.
+     * @brief Moves the returned value into the return register.
+     *
+     * The epilogue itself is generated at the end of the exit block, see `visit(il::BasicBlock)`.
      *
      * @param instruction The `il::Return` node to visit.
      */
-    void visit([[maybe_unused]] il::Return& instruction) override { }
+    void visit(il::Return& instruction) override;
 
     /**
     * @brief Translates an IL binary operation into machine code.

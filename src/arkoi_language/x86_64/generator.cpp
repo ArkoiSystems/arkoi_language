@@ -904,6 +904,12 @@ void Generator::visit(il::Call& instruction) {
     _store(return_reg, result, type);
 }
 
+void Generator::visit(il::Return& instruction) {
+    const auto value = _load(instruction.value());
+    const auto& type = _function->type();
+    _store(value, PreColorer::return_register(type), type);
+}
+
 void Generator::_generate_argument(il::Argument& argument) {
     const auto result = _load(argument.result());
     const auto source = _load(argument.source());

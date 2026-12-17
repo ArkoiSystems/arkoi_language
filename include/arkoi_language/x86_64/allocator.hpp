@@ -45,7 +45,7 @@ private:
 
     void visit([[maybe_unused]] il::BasicBlock& block) override;
 
-    void visit(il::Return& instruction) override;
+    void visit([[maybe_unused]] il::Return& instruction) override { }
 
     void visit([[maybe_unused]] il::Binary& instruction) override { }
 

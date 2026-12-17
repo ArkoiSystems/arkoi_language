@@ -68,14 +68,6 @@ void PreColorer::visit(il::BasicBlock& block) {
     }
 }
 
-void PreColorer::visit(il::Return& instruction) {
-    const auto* variable = std::get_if<il::Variable>(&instruction.value());
-    if (!variable) return;
-
-    const auto reg = return_register(instruction.value().type());
-    _assigned.insert_or_assign(*variable, reg.base());
-}
-
 void PreColorer::visit(il::Argument& argument) {
     const auto& result = argument.result();
     const auto& type = result.type();
