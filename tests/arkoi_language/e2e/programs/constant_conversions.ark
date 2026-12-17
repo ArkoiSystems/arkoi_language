@@ -1,0 +1,55 @@
+fun main() @s32:
+    if widened_sign() != 0:
+        return widened_sign()
+    if widened_unsigned() != 0:
+        return widened_unsigned()
+    if truncated() != 0:
+        return truncated()
+    return 0
+
+# A negative constant stays negative when it is widened step by step
+fun widened_sign() @s32:
+    a @s8 = -1
+    b @s16 = a
+    c @s32 = b
+    d @s64 = c
+    if b != -1:
+        return 1
+    if c != -1:
+        return 2
+    if d != -1:
+        return 3
+    if d >= 0:
+        return 4
+    e @f64 = c
+    if e != -1.0:
+        return 5
+    return 0
+
+# An unsigned constant is never interpreted as a negative one
+fun widened_unsigned() @s32:
+    a @u8 = 200
+    b @s32 = a
+    if b != 200:
+        return 6
+    c @u32 = 4_000_000_000
+    d @u64 = c
+    if d != 4_000_000_000:
+        return 7
+    e @s32 = -1
+    f @u64 = e
+    if f != 0xFFFF_FFFF_FFFF_FFFF:
+        return 8
+    return 0
+
+# Only the lower bits remain, where the target type decides about the sign
+fun truncated() @s32:
+    a @s32 = 456
+    b @u8 = a
+    if b != 200:
+        return 9
+    c @s8 = a
+    d @s64 = c
+    if d != -56:
+        return 10
+    return 0

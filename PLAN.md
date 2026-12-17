@@ -52,10 +52,14 @@ The end-to-end test runs 8 programs at `-O0` only, so it misses almost everythin
     - Don't modify the predecessors while iterating over them.
     - Never remove the entry block.
   - Done when: recursion and loops pass at `-O1` in Debug and Release.
-- [ ] **3.3 Fix the signedness in constant folding (tried)**
+- [x] **3.3 Fix the signedness in constant folding (tried)**
   - Problem: the `signed : unsigned` ternary turns a folded `s32` of -1 into 4294967295.
   - Done when: a negative `s16` widened to `s32` and then `s64` stays negative at `-O1`.
-- [ ] **3.4 Add an IL verifier**
+- [ ] **3.4 Convert `u32` to `s64`**
+  - Problem: the backend emits `movzx rax, eax`, which doesn't exist on x86-64, so the program doesn't assemble at either level. All other pairs of integer types work.
+  - Fix: use a 32-bit `mov`, which already clears the upper 32 bits.
+  - Done when: 1 and 4294967295 as `u32` keep their value as `s64` at both levels.
+- [ ] **3.5 Add an IL verifier**
   - Checks: every block ends in one terminator, the edges match the jump targets, and the phi labels match the predecessors.
   - Run it after IL generation and after each pass, in Debug builds and tests.
   - Done when: it passes for all test programs and rejects hand-built broken functions.
