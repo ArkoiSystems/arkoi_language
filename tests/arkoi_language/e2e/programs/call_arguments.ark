@@ -36,11 +36,11 @@ fun other_types() @s32:
         return 8
     if mixed(50, 4.0, 2, 4.0) != 42.0:
         return 9
-    # The logical operators generate additional blocks between the arguments
+    # The logical operators generate additional blocks while the arguments are evaluated
     a @s32 = 5
-    if select(a > 1 && a < 9, 42, 7) != 42:
+    if select(42, 7, a > 1 && a < 9) != 42:
         return 10
-    if select(a > 9 || a < 1, 42, 7) != 7:
+    if select(42, 7, a > 9 || a < 1) != 7:
         return 11
     return 0
 
@@ -59,7 +59,7 @@ fun sub_float(a @f64, b @f64) @f64:
 fun mixed(a @s32, b @f64, c @s32, d @f64) @f64:
     return (a - b) - (c * d - 4.0)
 
-fun select(condition @bool, a @s32, b @s32) @s32:
+fun select(a @s32, b @s32, condition @bool) @s32:
     if condition:
         return a
     return b

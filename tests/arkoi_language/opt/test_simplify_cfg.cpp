@@ -22,6 +22,12 @@ static void connect(il::BasicBlock* from, il::BasicBlock* to) {
     from->set_next(to);
 }
 
+static void connect(il::BasicBlock* from, il::BasicBlock* next, il::BasicBlock* branch) {
+    from->emplace_back<il::If>(il::Immediate(true), next->label(), branch->label(), std::nullopt);
+    from->set_next(next);
+    from->set_branch(branch);
+}
+
 static void simplify(il::Function& function) {
     opt::SimplifyCFG pass;
     while (pass.exit_function(function)) { }
@@ -45,9 +51,7 @@ static il::Function create_function(const bool assign_in_right_end) {
     auto* right = function.emplace_back("right");
     auto* right_end = function.emplace_back("right_end");
 
-    function.entry()->emplace_back<il::If>(il::Immediate(true), right->label(), left->label(), std::nullopt);
-    function.entry()->set_next(right);
-    function.entry()->set_branch(left);
+    connect(function.entry(), right, left);
 
     left->emplace_back<il::Assign>(LEFT_VALUE, il::Immediate(1), std::nullopt);
     connect(left, function.exit());
@@ -91,13 +95,7 @@ TEST(SimplifyCFG, RemovingAProxyBlockWithSeveralPredecessors) {
     auto* right = function.emplace_back("right");
     auto* proxy = function.emplace_back("proxy");
 
-    function.entry()->emplace_back<il::If>(il::Immediate(true), right->label(), left->label(), std::nullopt);
-    function.entry()->set_next(right);
-    function.entry()->set_branch(left);
-
-    // Both blocks need an instruction, as they would be proxy blocks otherwise
-    left->emplace_back<il::Assign>(LEFT_VALUE, il::Immediate(1), std::nullopt);
-    right->emplace_back<il::Assign>(RIGHT_VALUE, il::Immediate(2), std::nullopt);
+    connect(function.entry(), right, left);
     connect(left, proxy);
     connect(right, proxy);
     connect(proxy, function.exit());

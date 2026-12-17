@@ -51,13 +51,12 @@ bool SimplifyCFG::_remove_proxy_block(il::BasicBlock& block) {
     const auto predecessors = block.predecessors();
     replace_phi_predecessor(*target_block, block.label(), predecessors);
 
-    // Replace every predecessor goto with a copy of the current one. Also, delete the predecessor, as an
-    // empty predecessor vector is needed to delete a BasicBlock from a function.
+    // Replace every predecessor goto with a copy of the current one. This leaves the current block without predecessors,
+    // which is required to remove it from the function.
     for (auto* predecessor : predecessors) {
         auto& instruction = std::get<il::Goto>(predecessor->instructions().back());
         instruction = target;
         predecessor->set_next(target_block);
-        block.remove_predecessor(predecessor);
     }
 
     return true;
@@ -94,7 +93,8 @@ bool SimplifyCFG::_merge_block(il::Function& function, il::BasicBlock& block) {
         std::make_move_iterator(block.instructions().end())
     );
 
-    // Link the predecessor with the current next block
+    // Link the predecessor with the current next block. This leaves the current block without predecessors, which is
+    // required to remove it from the function.
     auto* target_block = block.next();
     predecessor->set_next(target_block);
     if (target_block) replace_phi_predecessor(*target_block, block.label(), { predecessor });
@@ -102,9 +102,6 @@ bool SimplifyCFG::_merge_block(il::Function& function, il::BasicBlock& block) {
     // In case of merging a basic block with the exit block of a function, the exit block must be set to the
     // predecessor.
     if (&block == function.exit()) function.set_exit(predecessor);
-
-    // Remove the predecessor, as it is required to remove the entire basic block from the function.
-    block.remove_predecessor(predecessor);
 
     return true;
 }
