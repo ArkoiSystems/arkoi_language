@@ -399,15 +399,21 @@ void Generator::visit(ast::Assign& node) {
 void Generator::visit(ast::Call& node) {
     const auto& function = std::get<sem::Function>(*node.name().symbol());
 
-    std::vector<Operand> arguments;
-    for (size_t index = 0; index < node.arguments().size(); index++) {
-        const auto& parameter = function.parameters()[index];
-        const auto& argument = node.arguments()[index];
+    // All arguments are evaluated before the first one is passed, as evaluating them can contain other calls or create
+    // new blocks. Thus, the argument instructions always directly precede their own call.
+    std::vector<Operand> expressions;
+    expressions.reserve(node.arguments().size());
+    for (const auto& argument : node.arguments()) {
+        expressions.push_back(_generate_operand(*argument));
+    }
 
-        const auto expression = _generate_operand(*argument);
+    std::vector<Operand> arguments;
+    arguments.reserve(expressions.size());
+    for (size_t index = 0; index < expressions.size(); index++) {
+        const auto& parameter = function.parameters()[index];
 
         auto temp = _make_temporary(parameter->type());
-        _current_block->emplace_back<Argument>(temp, expression, node.span());
+        _current_block->emplace_back<Argument>(temp, expressions[index], node.span());
         arguments.emplace_back(temp);
     }
 
