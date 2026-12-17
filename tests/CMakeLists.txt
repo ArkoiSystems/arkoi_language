@@ -32,5 +32,8 @@ target_compile_definitions(${PROJECT_NAME}_tests PRIVATE TEST_PATH="${PROJECT_SO
 if(UPDATE_SNAPSHOTS)
     target_compile_definitions(${PROJECT_NAME}_tests PRIVATE UPDATE_SNAPSHOTS)
 endif()
-# Automatically discover and register tests with CTest
-gtest_discover_tests(${PROJECT_NAME}_tests)
+# The end-to-end programs are registered as tests when linking, thus relink whenever one is added or changed
+file(GLOB E2E_PROGRAMS CONFIGURE_DEPENDS arkoi_language/e2e/programs/*.ark)
+set_property(TARGET ${PROJECT_NAME}_tests APPEND PROPERTY LINK_DEPENDS ${E2E_PROGRAMS})
+# Automatically discover and register tests with CTest, where parameterized tests keep their own name (e.g. simple_O1)
+gtest_discover_tests(${PROJECT_NAME}_tests NO_PRETTY_VALUES)

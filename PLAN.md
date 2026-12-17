@@ -1,0 +1,119 @@
+# Stabilization Plan
+
+Based on a review of `main` at 4bae971 on 2026-12-15. Tick off the steps as we go.
+
+**Goal:** every valid program compiles to correct code at `-O0` and `-O1`, every invalid program gets a diagnostic, and CI notices when that stops being true.
+
+## How we work
+
+- One branch and pull request per phase, one commit per step.
+- After each step: stop, review, and only commit and continue when told to.
+- Each bug fix brings a test that fails without it.
+- A step is done when its "Done when" holds and the full test suite passes in Debug with sanitizers.
+- Steps marked **(tried)** worked in a throwaway prototype. The real change still has to be written properly.
+
+## Phase 1: Test safety net
+
+The end-to-end test runs 8 programs at `-O0` only, so it misses almost everything below.
+
+- [x] **1.1 Run every program at `-O0` and `-O1`**
+  - One test per program and level, so that one failure doesn't hide the others.
+  - Write `.s`, `.o` and `.out` to a temporary directory instead of next to the sources.
+  - Files: `tests/arkoi_language/e2e/test_e2e.cpp`
+  - Done when: all 8 existing programs pass at both levels (they already do on `main`).
+
+## Phase 2: Calls and returns
+
+- [ ] **2.1 Evaluate all arguments before passing them (tried)**
+  - Problem: `sub(50, 8)` returns 0 at `-O0`, and in `sub(50, one(7))` the inner call takes the outer call's arguments.
+  - Fix: in `il::Generator::visit(ast::Call&)`, generate every argument expression first, then emit all `arg` instructions directly before the `call`.
+  - Done when: tests pass for two and six arguments, nested calls and swapped arguments at `-O0`.
+- [ ] **2.2 Move the return value into its register (tried)**
+  - Problem: `return 7` returns 0 at `-O1`. A returned variable is also pinned to `rax`, even when it lives across another call.
+  - Fix: implement `visit(il::Return&)` in the x86_64 generator and remove the return handling from the `PreColorer`.
+  - Done when: tests pass for a returned constant, a returned parameter and a returned value that lives across a call.
+- [ ] **2.3 Keep parameters out of copy propagation (tried)**
+  - Problem: at `-O1`, `id(2) + a` reads `a` from `edi` after the call has overwritten it. `sub(b, a)` has the same cause.
+  - Fix: don't replace a copy with the parameter itself, as parameters are pinned to argument registers.
+  - Done when: both cases pass at `-O1`.
+
+## Phase 3: Control flow and `-O1`
+
+- [ ] **3.1 End every block with exactly one jump (tried)**
+  - Problem: `return` inside `while` emits two jumps and loses the edge to the exit block. A block that ends in `if` or `while` aborts Debug builds. Some blocks rely on falling through to the next one.
+  - Fix: one helper in the IL generator that connects the current block to a target, and does nothing if the block already ended.
+  - Done when: tests pass for a return in a loop, a loop inside `if` and `else`, and code after a fully returning `if`/`else`.
+- [ ] **3.2 Repair `SimplifyCFG` (tried)**
+  - Problem: `fac(5)` and `fib(10)` are wrong at `-O1`.
+  - Fix:
+    - Update the phi labels when blocks are merged or removed.
+    - Move `function.remove` out of the `assert`, which Release builds drop.
+    - Replace `erase(end())` with `pop_back()`.
+    - Don't modify the predecessors while iterating over them.
+    - Never remove the entry block.
+  - Done when: recursion and loops pass at `-O1` in Debug and Release.
+- [ ] **3.3 Fix the signedness in constant folding (tried)**
+  - Problem: the `signed : unsigned` ternary turns a folded `s32` of -1 into 4294967295.
+  - Done when: a negative `s16` widened to `s32` and then `s64` stays negative at `-O1`.
+- [ ] **3.4 Add an IL verifier**
+  - Checks: every block ends in one terminator, the edges match the jump targets, and the phi labels match the predecessors.
+  - Run it after IL generation and after each pass, in Debug builds and tests.
+  - Done when: it passes for all test programs and rejects hand-built broken functions.
+
+## Phase 4: Command line
+
+Independent of phases 2 and 3, so it can be moved forward.
+
+- [ ] **4.1 Make the default mode and `--run` work without `--emit-asm`**
+  - Use temporary `.s` and `.o` files unless the user asked to keep them.
+- [ ] **4.2 Make `-c` and `-a` write the files that the help text promises**
+- [ ] **4.3 Make the linked program executable**
+- [ ] **4.4 Report a missing or unwritable file as an error instead of crashing**
+  - Also fix the "Optimiozation" typo in the help text.
+  - Done when (4.1 to 4.4): every command in `mkdocs/docs/getting-started/cli.md` works as written and has a test.
+
+## Phase 5: Registers and stack
+
+- [ ] **5.1 Spill single variables (tried)**
+  - Problem: one spill clears all register assignments. A function with parameters then crashes the compiler.
+  - Fix: keep the other assignments and give only the spilled variables a stack slot. The generator already reads operands from memory, so `_rewrite` and its loop can go.
+  - Done when: a function with one parameter and 9 live variables passes.
+- [ ] **5.2 Keep floats on the stack across calls (tried)**
+  - Problem: every XMM register may be overwritten by a call, but floats stay in them.
+- [ ] **5.3 Support parameters that don't fit into registers**
+  - Applies from the 7th integer and the 9th float parameter.
+  - Problem: these arguments get an ordinary register, the callee never reads them from the stack, and `push` can't encode 32-bit or XMM operands.
+  - Fix: the caller writes 8-byte slots, and the callee reads them relative to `rbp`. Such functions therefore need a stack frame.
+  - Done when: tests pass for 7 and 8 integers, 9 floats and a mix of both.
+
+## Phase 6: Correct language behavior
+
+- [ ] **6.1 NaN comparisons**: `==`, `<` and `<=` must be false and `!=` true when an operand is NaN.
+- [ ] **6.2 Parser crashes**: empty file, function without a body, and a lone `a` as a statement.
+- [ ] **6.3 Type errors as diagnostics**: replace the `std::runtime_error` throws for user mistakes in `type_resolver.cpp` (e.g. a wrong argument count).
+- [ ] **6.4 Missing `return`**: see decision A.
+- [ ] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`.
+- [ ] **6.6 Missing `main`**: report it before the linker does.
+- [ ] **6.7 Function names such as `rax` or `_start`**: see decision B.
+- [ ] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.
+
+## Phase 7: Packaging, docs and cleanup
+
+- [ ] **7.1 Installed library**: keep the folder structure, install `numeric_literal.hpp` and the `.tpp` files, and look up `pretty_diagnostics` in the package config. Add a small consumer project to CI.
+- [ ] **7.2 README and install guide**: CMake 4.2, `pretty_diagnostics`, the real binary path, `-O0`/`-O1`, and `tests/` instead of `test/`.
+- [ ] **7.3 Language docs**: numeric literals, type suffixes and unary operators.
+- [ ] **7.4 Cleanup**: remove the commented-out code in `type_resolver.cpp` and `get_base_path` (unused since 1.1), and regenerate the files in `example/`.
+- [ ] **7.5 Roadmap**: add planned features, so that it shows more than finished work.
+- [ ] **7.6 Pull requests**: merge #12, rerun CI for #11 and then merge it. For #10, see decision C.
+
+## Open decisions
+
+| | Question | Needed before | Recommendation |
+|---|---|---|---|
+| A | What happens when a function can end without `return`? | 6.4 | Compile error, as every function declares a return type |
+| B | How do we handle function names that the assembler reserves? | 6.7 | Add a prefix to all generated symbols, so that every name stays allowed |
+| C | How do we continue with the docs rework (#10)? | 7.6 | New branch from `main` with only the `mkdocs/` changes, as the numeric work is already merged |
+
+## Later
+
+Not part of this plan: a real `@char` type, folding of arithmetic (only casts are folded today), and relaxing the strict rule for literals next to a typed operand.
