@@ -589,8 +589,9 @@ void Generator::_int_to_int(
     // If both are the same exact type, store the source in the result.
     if (from == to) return _store(source, result, to);
 
-    if (from.sign() == to.sign() && !from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
-        // This catches the case when you want to transform a 32bit unsigned integer to a 64bit unsigned integer.
+    if (!from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
+        // This catches the case when you want to transform a 32bit unsigned integer to a 64bit integer. Only the
+        // signess of the from-type decides how the value is extended, thus the one of the to-type doesn't matter.
         // There is no zero extension of such operand types, as all 32bit operations implicitly zero-extend 32bit to
         // 64bit.
         auto temp_1_32 = _temp_1_register(from);
@@ -598,9 +599,9 @@ void Generator::_int_to_int(
 
         auto temp_1_64 = _temp_1_register(to);
         _store(temp_1_64, result, to);
-    } else if (from.sign() == to.sign() && from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
-        // This is another case where a 32bit signed integer is converted to a 64bit signed integer. The standard movsx
-        // is not applicable to this case, thus there is the movsxd instruction that covers this case.
+    } else if (from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
+        // This is another case where a 32bit signed integer is converted to a 64bit integer. The standard movsx is
+        // not applicable to this case, thus there is the movsxd instruction that covers this case.
 
         // movsxd only works with reg:mem or reg:reg, thus convert imm to reg.
         if (std::holds_alternative<Immediate>(source)) {
