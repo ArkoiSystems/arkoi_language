@@ -5,6 +5,13 @@
 using namespace arkoi::opt;
 using namespace arkoi;
 
+bool CopyPropagation::enter_function(il::Function& function) {
+    const auto& parameters = function.parameters();
+    _parameters = { parameters.begin(), parameters.end() };
+
+    return false;
+}
+
 bool CopyPropagation::on_block(il::BasicBlock& block) {
     bool changed = false;
 
@@ -14,6 +21,9 @@ bool CopyPropagation::on_block(il::BasicBlock& block) {
         if (auto* assign = std::get_if<il::Assign>(&instruction)) {
             const auto* source_variable = std::get_if<il::Variable>(&assign->value());
             if (!source_variable) continue;
+
+            // The register allocator can place the copy freely, while the parameter is bound to its argument register.
+            if (_parameters.contains(*source_variable)) continue;
 
             il::Variable resolved_variable = *source_variable;
             if (_copy_map.contains(*source_variable)) {

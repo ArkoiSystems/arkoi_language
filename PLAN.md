@@ -32,7 +32,7 @@ The end-to-end test runs 8 programs at `-O0` only, so it misses almost everythin
   - Problem: `return 7` returns 0 at `-O1`. A returned variable is also pinned to `rax`, even when it lives across another call.
   - Fix: implement `visit(il::Return&)` in the x86_64 generator and remove the return handling from the `PreColorer`.
   - Done when: tests pass for a returned constant, a returned parameter and a returned value that lives across a call.
-- [ ] **2.3 Keep parameters out of copy propagation (tried)**
+- [x] **2.3 Keep parameters out of copy propagation (tried)**
   - Problem: at `-O1`, `id(2) + a` reads `a` from `edi` after the call has overwritten it. `sub(b, a)` has the same cause.
   - Fix: don't replace a copy with the parameter itself, as parameters are pinned to argument registers.
   - Done when: both cases pass at `-O1`.
