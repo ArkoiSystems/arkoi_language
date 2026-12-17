@@ -6,7 +6,8 @@ This page covers the minimum needed to build Arkoi locally and run the compiler 
 
 - Git
 - CMake
-- A C++23 compiler
+- Ninja
+- GCC 16 or newer, as C++26 with reflection is used
 
 ## Quick path
 
@@ -15,7 +16,7 @@ If you have the prerequisites, the shortest path is:
 ```bash
 git clone https://github.com/ArkoiSystems/arkoi_language
 cd arkoi_language
-cmake -S . -B build
+cmake --preset debug
 cmake --build build
 ./build/bin/arkoi_language example/hello_world/hello_world.ark
 ```

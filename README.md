@@ -53,9 +53,9 @@ To build and run the Arkoi compiler, follow the steps below:
 
 ### Prerequisites
 
-- A C++23 compatible compiler (e.g., GCC, Clang, or MSVC).
+- GCC 16 or newer, as C++26 with reflection is used.
 - CMake 3.29.6 or higher.
-- A supported build system (e.g., make, Ninja).
+- Ninja, which the CMake presets use.
 
 ### Steps
 
@@ -64,9 +64,9 @@ To build and run the Arkoi compiler, follow the steps below:
    git clone https://github.com/Excse/arkoi_language.git
    cd arkoi_language
    ```
-2. Create a build directory and run CMake:
+2. Configure the project, which creates the `build` directory:
    ```bash
-   cmake -S . -B build
+   cmake --preset debug
    ```
 3. Build the project:
 

@@ -2,10 +2,17 @@
 cmake_minimum_required(VERSION 4.2)   # Require CMake 4.2 or later
 project(arkoi_language VERSION 0.1.0)
 
-# Use C++23 and enforce it
-set(CMAKE_CXX_STANDARD 23)
+# Use C++26 and enforce it
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+# Reflection is needed, and an older compiler would only fail with an unknown flag or confusing errors
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_VERSION VERSION_LESS 16)
+    message(FATAL_ERROR
+            "GCC 16 or newer is required, but the compiler is ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}. "
+            "Configure with 'cmake --preset debug --fresh', or select it with -DCMAKE_CXX_COMPILER=g++-16.")
+endif()
 
 # Option to enable/disable testing:
 option(BUILD_TESTING "Enable testing" ON)
