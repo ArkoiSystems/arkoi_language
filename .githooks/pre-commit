@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Blocks a commit if a staged C++ file isn't formatted. It checks what is staged and never changes a file.
+# Enabled with: git config core.hooksPath .githooks
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+mapfile -d '' -t files < <(git diff --cached --name-only --diff-filter=d -z -- '*.cpp' '*.hpp' '*.tpp')
+if [ ${#files[@]} -eq 0 ]; then
+    exit 0
+fi
+
+clang_format=.venv/bin/clang-format
+if [ ! -x "$clang_format" ]; then
+    echo "The formatting can't be checked, as $clang_format is missing. Install it with:" >&2
+    echo "    uv venv && uv pip install -r requirements-dev.txt" >&2
+    exit 1
+fi
+
+# Shows the error of a wrong configuration, which would otherwise look like unformatted files
+"$clang_format" --dump-config > /dev/null
+
+unformatted=()
+for file in "${files[@]}"; do
+    if ! git show ":$file" | "$clang_format" --dry-run -Werror --assume-filename="$file" 2> /dev/null; then
+        unformatted+=("$file")
+    fi
+done
+
+if [ ${#unformatted[@]} -ne 0 ]; then
+    echo "These staged files aren't formatted:" >&2
+    printf '    %s\n' "${unformatted[@]}" >&2
+    echo "Format them and stage the changes again:" >&2
+    echo "    $clang_format -i$(printf ' %q' "${unformatted[@]}")" >&2
+    exit 1
+fi

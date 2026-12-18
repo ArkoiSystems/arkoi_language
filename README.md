@@ -176,6 +176,14 @@ We welcome contributions to improve the Arkoi Language project! Here’s how you
 2. Write clear and concise commit messages explaining your changes.
 3. Submit a pull request to the `main` branch.
 
+The C++ code is formatted with clang-format, and unformatted code is rejected. Install the pinned version with
+[uv](https://docs.astral.sh/uv/) and enable the hook, which checks the staged files before every commit:
+
+```bash
+uv venv && uv pip install -r requirements-dev.txt
+git config core.hooksPath .githooks
+```
+
 Please make sure to follow the [contribution guidelines](CODE_OF_CONDUCT.md).
 
 ---
