@@ -1,11 +1,12 @@
 #include "arkoi_language/sem/type_resolver.hpp"
 
+#include <format>
 #include <optional>
-#include <stdexcept>
 #include <utility>
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/reports.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 
@@ -131,10 +132,6 @@ void TypeResolver::visit(ast::Variable& node) {
         return;
     }
 
-    if (!_can_implicit_convert(expr_type, var_type)) {
-        throw std::runtime_error("Variable has a wrong type");
-    }
-
     auto casted_expression = _cast(node.expression(), expr_type, var_type);
     node.set_expression(std::move(casted_expression));
 }
@@ -146,10 +143,6 @@ void TypeResolver::visit(ast::Return& node) {
     const auto expr_type = _resolve_type(*node.expression(), ret_type);
     if (expr_type == ret_type) {
         return;
-    }
-
-    if (!_can_implicit_convert(expr_type, ret_type)) {
-        throw std::runtime_error("Return statement has a wrong return op");
     }
 
     auto casted_expression = _cast(node.expression(), expr_type, ret_type);
@@ -259,11 +252,9 @@ void TypeResolver::visit(ast::Cast& node) {
     const auto expr_type = _resolve_type(*node.expression(), to_type);
     node.set_from(expr_type);
 
-    _current_type = to_type;
+    _require_conversion(expr_type, to_type);
 
-    if (!_can_implicit_convert(expr_type, to_type)) {
-        throw std::runtime_error("This cast is not valid");
-    }
+    _current_type = to_type;
 }
 
 void TypeResolver::visit(ast::Assign& node) {
@@ -274,10 +265,6 @@ void TypeResolver::visit(ast::Assign& node) {
         return;
     }
 
-    if (!_can_implicit_convert(expr_type, assignee_type)) {
-        throw std::runtime_error("Assign source has a wrong type");
-    }
-
     auto casted_expression = _cast(node.expression(), expr_type, assignee_type);
     node.set_expression(std::move(casted_expression));
 }
@@ -286,12 +273,22 @@ void TypeResolver::visit(ast::Call& node) {
     const auto return_type = _resolve_type(node.name(), std::nullopt);
 
     const auto& function = std::get<Function>(*node.name().symbol());
-    if(function.return_type() != return_type) {
-        throw std::runtime_error("The resolved function type doesn't match the declared function type");
-    }
+    const auto expected_count = function.parameters().size();
+    const auto count = node.arguments().size();
 
-    if (function.parameters().size() != node.arguments().size()) {
-        throw std::runtime_error("The number of arguments doesn't match the number of parameters");
+    if (expected_count != count) {
+        _diagnostics.report(reports::WrongArgumentCount{
+            .name = node.name().value().span().substr(),
+            .expected = {
+                .value = std::format("{} argument{}", expected_count, expected_count == 1 ? "" : "s"),
+                .span = node.span(),
+            },
+            .got = count,
+        });
+
+        // The type of the call is known anyway, so the rest of the program is still checked
+        _current_type = return_type;
+        return;
     }
 
     for (size_t index = 0; index < node.arguments().size(); index++) {
@@ -302,10 +299,6 @@ void TypeResolver::visit(ast::Call& node) {
 
         if (arg_type == param_type) {
             continue;
-        }
-
-        if (!_can_implicit_convert(arg_type, param_type)) {
-            throw std::runtime_error("The arguments type doesn't match the parameters one");
         }
 
         // Replace the argument with its implicit conversion.
@@ -319,10 +312,6 @@ void TypeResolver::visit(ast::Call& node) {
 void TypeResolver::visit(ast::If& node) {
     const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
 
-    if (!_can_implicit_convert(cond_type, BOOL_TYPE)) {
-        throw std::runtime_error("If statement has a wrong condition type");
-    }
-
     if (!std::holds_alternative<Boolean>(cond_type)) {
         auto casted_condition = _cast(node.condition(), cond_type, BOOL_TYPE);
         node.set_condition(std::move(casted_condition));
@@ -335,10 +324,6 @@ void TypeResolver::visit(ast::If& node) {
 
 void TypeResolver::visit(ast::While& node) {
     const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
-
-    if (!_can_implicit_convert(cond_type, BOOL_TYPE)) {
-        throw std::runtime_error("While statement has a wrong condition type");
-    }
 
     if (!std::holds_alternative<Boolean>(cond_type)) {
         auto casted_condition = _cast(node.condition(), cond_type, BOOL_TYPE);
@@ -388,7 +373,7 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
         match{
             [](const Integral& type) -> Integral { return type; },
             [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type"); }
+            [](const Floating&) -> Integral { throw utils::InternalError("A floating-point type can't be promoted to an integer"); }
         },
         left_type
     );
@@ -396,7 +381,7 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
         match{
             [](const Integral& type) -> Integral { return type; },
             [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type"); }
+            [](const Floating&) -> Integral { throw utils::InternalError("A floating-point type can't be promoted to an integer"); }
         },
         right_type
     );
@@ -467,7 +452,17 @@ bool TypeResolver::_can_implicit_convert(const Type& from, const Type& destinati
     );
 }
 
+void TypeResolver::_require_conversion(const Type& from, const Type& to) {
+    if (_can_implicit_convert(from, to)) { 
+        return;
+    }
+
+    throw utils::InternalError("A type can't be converted", std::format("From @{} to @{}", to_string(from), to_string(to)));
+}
+
 std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to) {
+    _require_conversion(from, to);
+
     const auto span = node->span();
     return std::make_unique<ast::Cast>(std::move(node), from, to, span);
 }

@@ -10,7 +10,6 @@
 #include <random>
 #include <spawn.h>
 #include <sstream>
-#include <stdexcept>
 #include <string_view>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -152,12 +151,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
     diagnostics.report(reports::Progress { .stage = "type resolution", .details = path });
 
     auto type_resolver = sem::TypeResolver(diagnostics);
-    try {
-        type_resolver.visit(program);
-    } catch (const std::runtime_error& error) {
-        // TODO: The type resolver still throws these for mistakes in the program instead of reporting them.
-        diagnostics.report(reports::TypeMismatch{ .reason = error.what() });
-    }
+    type_resolver.visit(program);
     if (diagnostics.has_errors()) return std::nullopt;
 
     return program;

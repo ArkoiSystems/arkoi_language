@@ -207,15 +207,6 @@ struct [[
 };
 
 /**
- * @brief A type of the program is wrong.
- */
-struct [[
-    =pretty_diagnostics::error("{reason}")
-]] TypeMismatch {
-    std::string reason; ///< What is wrong with the type.
-};
-
-/**
  * @brief A name is defined twice in the same scope.
  */
 struct [[
@@ -268,6 +259,20 @@ struct [[
 
     [[=pretty_diagnostics::label("{reason}")]]
     pretty_diagnostics::Spanned<std::string> reason; ///< Why the type can't represent it, shown at the literal.
+};
+
+/**
+ * @brief A function is called with too many or too few arguments.
+ */
+struct [[
+    =pretty_diagnostics::error("E3005", "Wrong number of arguments for the function '{name}'")
+]] WrongArgumentCount {
+    std::string name;                                  ///< The name of the called function.
+
+    [[=pretty_diagnostics::label("Expected {expected}, but got {got}")]]
+    pretty_diagnostics::Spanned<std::string> expected; ///< How many arguments are needed (e.g. "2 arguments").
+
+    size_t got;                                        ///< How many arguments were passed.
 };
 } // namespace arkoi::reports
 

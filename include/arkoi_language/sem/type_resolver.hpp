@@ -179,12 +179,25 @@ private:
     static bool _can_implicit_convert(const Type& from, const Type& destination);
 
     /**
+     * @brief Ensures that a source type can be converted to a target type.
+     *
+     * Every type can be converted to every other one at the moment, so no program can cause the error. A new type that
+     * can't be converted must be reported as a mistake in the program instead.
+     *
+     * @param from The source `Type`.
+     * @param to The target `Type`.
+     * @throws utils::InternalError if there is no conversion.
+     */
+    static void _require_conversion(const Type& from, const Type& to);
+
+    /**
      * @brief Wraps an AST node in an explicit `ast::Cast` node.
      *
      * @param node The expression `Node` to wrap.
      * @param from The current type of the node.
      * @param to The target type of the cast.
      * @return A unique pointer to the new `ast::Cast` node.
+     * @throws utils::InternalError if there is no conversion.
      */
     static std::unique_ptr<ast::Node> _cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to);
 

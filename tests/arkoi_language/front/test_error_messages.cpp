@@ -154,6 +154,14 @@ static const std::vector<Example> EXAMPLES{
         "FloatAsInteger", "E3004", in_main("x @s32 = 1.5"),
         "The numeric literal '1.5' can't be represented as @s32", { "Floating-point literals can't be used as integers" },
     },
+    {
+        "TooManyArguments", "E3005", "fun f(a @s32) @s32:\n    return a\n\n" + in_main("x @s32 = f(1, 2)"),
+        "Wrong number of arguments for the function 'f'", { "Expected 1 argument, but got 2" },
+    },
+    {
+        "TooFewArguments", "E3005", "fun f(a @s32, b @s32) @s32:\n    return a\n\n" + in_main("x @s32 = f(1)"),
+        "Wrong number of arguments for the function 'f'", { "Expected 2 arguments, but got 1" },
+    },
 };
 
 INSTANTIATE_TEST_SUITE_P(
