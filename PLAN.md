@@ -122,6 +122,14 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [ ] **6.6 Missing `main`**: report it before the linker does.
 - [ ] **6.7 Function names such as `rax` or `_start`**: see decision B.
 - [ ] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.
+- [ ] **6.9 Handle UTF-8 safely in the scanner (tried)**
+  - Problem: the scanner reads single bytes, so `ä` is reported twice and `€` three times, and only as a "non-ASCII character".
+  - Fix:
+    - Read the whole character with `pretty_diagnostics::utf8_size`, which returns 0 for an invalid one.
+    - Show it with `std::format("{:?}", ...)`, which escapes invalid bytes. This replaces `describe_char`, but uses double quotes.
+    - Skip the whole character after an error, instead of one byte.
+  - A label for the whole character is drawn too wide (`╰┴─▶` for `ä`), so `pretty_diagnostics` must be fixed before the span can cover all bytes.
+  - Done when: `ä`, `€` and an invalid byte each give a single error, and the message is always valid UTF-8.
 
 ## Phase 7: Packaging, docs and cleanup
 
