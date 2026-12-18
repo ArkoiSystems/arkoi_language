@@ -66,20 +66,24 @@ The end-to-end test runs 8 programs at `-O0` only, so it misses almost everythin
 
 ## Phase M: Uniform messages
 
-Comes before phase 4, as 4.4, 6.3 and 6.8 build on it. Every message is a `pretty_diagnostics` report, and only `Diagnostics` prints them. The exceptions are `--help` and `--version`, which stay plain text on `stdout`.
+Comes before phase 4, as 4.4, 6.3 and 6.8 build on it. Every message is a `pretty_diagnostics` report and goes through one `DiagnosticSink`. The exceptions are `--help` and `--version`, which stay plain text on `stdout`.
 
-- [ ] **M.1 Make `pretty_diagnostics` fit for every kind of message**
+- [x] **M.1 Make `pretty_diagnostics` fit for every kind of message**
   - Add a severity for compiler bugs, and make the names and colors of the severities configurable.
   - Print a report that only has a message on a single line, without the closing `╯`.
   - Add the maximum width to `Config`, and allow to turn the line wrapping off, so that printed commands can be copied.
   - Don't count the color codes when indenting wrapped lines.
   - Done when: each change has a test there, and the pinned commit in our CI is updated.
-- [ ] **M.2 Use reports for all messages of the driver**
+- [x] **M.2 Use reports for all messages of the driver**
   - Add `ReportError` as the base class of every thrown error, and `InternalError` for compiler bugs.
-  - `Diagnostics` prints the progress immediately (only with `--verbose`) and everything else after each stage, including warnings.
+  - The `DiagnosticSink` writes every report immediately, so errors are also visible if the compiler crashes afterwards. A filter hides the progress without `--verbose`.
   - Error codes: `E0xxx` for files and tools, `E1xxx` for the scanner, `E2xxx` for the parser and `E3xxx` for names and types.
   - Exit codes: 1 for reported errors and 2 for compiler bugs. `--run` still returns the exit code of the program.
   - Done when: a missing file, a missing `as` or `ld`, and a compiler bug each print a report instead of crashing.
+- [x] **M.3 Describe every message as an annotated struct**
+  - Add annotations to `pretty_diagnostics`, so a struct with `[[=error("E1002", "Unexpected {got}")]]` describes a report.
+  - Collect all messages in `utils/reports.hpp`, and throw them as `utils::Error`, which replaces the error classes of each stage.
+  - Done when: no code of the compiler uses `Report::Builder`, the messages are unchanged, and the pinned commit in our CI is updated.
 
 ## Phase 4: Command line
 
@@ -89,6 +93,7 @@ Independent of phases 2 and 3, so it can be moved forward.
   - Use temporary `.s` and `.o` files unless the user asked to keep them.
 - [ ] **4.2 Make `-c` and `-a` write the files that the help text promises**
 - [ ] **4.3 Make the linked program executable**
+  - Let `as` and `ld` write directly to the output path. Copying their temporary file into a stream is what loses the permission.
 - [ ] **4.4 Report a missing or unwritable file as an error instead of crashing**
   - Also fix the "Optimiozation" typo in the help text.
   - Done when (4.1 to 4.4): every command in `mkdocs/docs/getting-started/cli.md` works as written and has a test.

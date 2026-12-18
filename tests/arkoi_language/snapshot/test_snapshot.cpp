@@ -2,6 +2,8 @@
 
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/renderers/text_renderer.hpp"
+
 #include "../../snapshot/snapshot.hpp"
 
 #include "arkoi_language/ast/ast_printer.hpp"
@@ -18,9 +20,10 @@ TEST(Snapshot, Scanner) {
         const auto file_name = entry.path().filename().stem().string();
         const auto file_path = entry.path().string();
 
-        const auto source = std::make_shared<pretty_diagnostics::FileSource>(file_path, TEST_PATH);
+        const auto source = pretty_diagnostics::load_source(file_path, TEST_PATH);
 
-        auto diagnostics = arkoi::utils::Diagnostics();
+        pretty_diagnostics::TextRenderer renderer;
+        pretty_diagnostics::DiagnosticSink diagnostics(renderer);
         auto scanner = arkoi::front::Scanner(source, diagnostics);
 
         std::stringstream output;
@@ -45,9 +48,10 @@ TEST(Snapshot, Parser) {
         const auto file_name = entry.path().filename().stem().string();
         const auto file_path = entry.path().string();
 
-        const auto source = std::make_shared<pretty_diagnostics::FileSource>(file_path, TEST_PATH);
+        const auto source = pretty_diagnostics::load_source(file_path, TEST_PATH);
 
-        auto diagnostics = arkoi::utils::Diagnostics();
+        pretty_diagnostics::TextRenderer renderer;
+        pretty_diagnostics::DiagnosticSink diagnostics(renderer);
         auto scanner = arkoi::front::Scanner(source, diagnostics);
         auto parser = arkoi::front::Parser(source, scanner.tokenize(), diagnostics);
         auto program = parser.parse_program();

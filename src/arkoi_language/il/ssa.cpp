@@ -1,5 +1,9 @@
 #include "arkoi_language/il/ssa.hpp"
 
+#include <format>
+
+#include "arkoi_language/utils/diagnostics.hpp"
+
 using namespace arkoi::il;
 using namespace arkoi;
 
@@ -40,7 +44,7 @@ std::set<std::string> SSAPromoter::_collect_candidates() const {
 
             const auto& name = alloca->result().name();
             if (candidates.contains(name)) {
-                throw std::runtime_error("SSA conversion failed: multiple definitions of variable.");
+                throw utils::InternalError("A variable is allocated more than once", std::format("The variable is '{}'", name));
             }
 
             candidates.insert(name);

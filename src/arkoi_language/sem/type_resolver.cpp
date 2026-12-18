@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 
@@ -66,26 +67,25 @@ void TypeResolver::visit_numeric(ast::Immediate& node) {
         hint = _hint_type;
     }
 
+    // Only a placeholder that is kept after an error, so the rest of the program is still checked
+    auto type = hint.value_or(S32_TYPE);
     try {
         const auto parsed = parse_numeric(node);
 
         // The default type is the fallback whenever there is no usable type hint
-        const auto type = hint.value_or(infer_default_numeric_type(parsed));
+        const auto resolved = hint.value_or(infer_default_numeric_type(parsed));
 
-        // Report whenever the parsed literal doesn't fit in the resolved type
-        if (!fits_numeric_type(parsed, type)) {
-            throw NumericLiteralNotRepresentable(node.value(), parsed, type);
+        if (fits_numeric_type(parsed, resolved)) {
+            type = resolved;
+        } else {
+            _diagnostics.report(describe_not_representable(node.value(), parsed, resolved));
         }
-
-        node.set_type(type);
-    } catch (const SemanticError& error) {
-        _diagnostics.add(error.report());
-
-        // Continue with a placeholder type, so the rest of the program is still checked
-        node.set_type(hint.value_or(S32_TYPE));
+    } catch (const utils::SourceError& error) {
+        _diagnostics.report(error.report());
     }
 
-    _current_type = node.type();
+    node.set_type(type);
+    _current_type = type;
 }
 
 // void TypeResolver::visit_integer(ast::Immediate& node) {
@@ -132,7 +132,7 @@ void TypeResolver::visit(ast::Variable& node) {
     }
 
     if (!_can_implicit_convert(expr_type, var_type)) {
-        throw std::runtime_error("Variable has a wrong type.");
+        throw std::runtime_error("Variable has a wrong type");
     }
 
     auto casted_expression = _cast(node.expression(), expr_type, var_type);
@@ -149,7 +149,7 @@ void TypeResolver::visit(ast::Return& node) {
     }
 
     if (!_can_implicit_convert(expr_type, ret_type)) {
-        throw std::runtime_error("Return statement has a wrong return op.");
+        throw std::runtime_error("Return statement has a wrong return op");
     }
 
     auto casted_expression = _cast(node.expression(), expr_type, ret_type);
@@ -164,7 +164,7 @@ void TypeResolver::visit(ast::Identifier& node) {
         const auto& variable = std::get<Variable>(*node.symbol());
         _current_type = variable.type();
     } else {
-        throw std::runtime_error("This kind of identifier is not yet implemented.");
+        throw utils::InternalError("This kind of identifier is not yet implemented");
     }
 }
 
@@ -262,7 +262,7 @@ void TypeResolver::visit(ast::Cast& node) {
     _current_type = to_type;
 
     if (!_can_implicit_convert(expr_type, to_type)) {
-        throw std::runtime_error("This cast is not valid.");
+        throw std::runtime_error("This cast is not valid");
     }
 }
 
@@ -275,7 +275,7 @@ void TypeResolver::visit(ast::Assign& node) {
     }
 
     if (!_can_implicit_convert(expr_type, assignee_type)) {
-        throw std::runtime_error("Assign source has a wrong type.");
+        throw std::runtime_error("Assign source has a wrong type");
     }
 
     auto casted_expression = _cast(node.expression(), expr_type, assignee_type);
@@ -287,11 +287,11 @@ void TypeResolver::visit(ast::Call& node) {
 
     const auto& function = std::get<Function>(*node.name().symbol());
     if(function.return_type() != return_type) {
-        throw std::runtime_error("The resolved function type doesn't match the declared function type.");
+        throw std::runtime_error("The resolved function type doesn't match the declared function type");
     }
 
     if (function.parameters().size() != node.arguments().size()) {
-        throw std::runtime_error("The argument count doesn't equal to the parameters count.");
+        throw std::runtime_error("The number of arguments doesn't match the number of parameters");
     }
 
     for (size_t index = 0; index < node.arguments().size(); index++) {
@@ -305,7 +305,7 @@ void TypeResolver::visit(ast::Call& node) {
         }
 
         if (!_can_implicit_convert(arg_type, param_type)) {
-            throw std::runtime_error("The arguments type doesn't match the parameters one.");
+            throw std::runtime_error("The arguments type doesn't match the parameters one");
         }
 
         // Replace the argument with its implicit conversion.
@@ -320,7 +320,7 @@ void TypeResolver::visit(ast::If& node) {
     const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
 
     if (!_can_implicit_convert(cond_type, BOOL_TYPE)) {
-        throw std::runtime_error("If statement has a wrong condition type.");
+        throw std::runtime_error("If statement has a wrong condition type");
     }
 
     if (!std::holds_alternative<Boolean>(cond_type)) {
@@ -337,7 +337,7 @@ void TypeResolver::visit(ast::While& node) {
     const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
 
     if (!_can_implicit_convert(cond_type, BOOL_TYPE)) {
-        throw std::runtime_error("While statement has a wrong condition type.");
+        throw std::runtime_error("While statement has a wrong condition type");
     }
 
     if (!std::holds_alternative<Boolean>(cond_type)) {
@@ -355,7 +355,7 @@ Type TypeResolver::_resolve_type(ast::Node& operand, const std::optional<Type>& 
     operand.accept(*this);
 
     if (!_current_type.has_value()) {
-        throw std::runtime_error("Couldn't resolve the type for this node.");
+        throw utils::InternalError("Couldn't resolve the type of an expression");
     }
 
     return _current_type.value();
@@ -388,7 +388,7 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
         match{
             [](const Integral& type) -> Integral { return type; },
             [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type."); }
+            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type"); }
         },
         left_type
     );
@@ -396,7 +396,7 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
         match{
             [](const Integral& type) -> Integral { return type; },
             [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type."); }
+            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type"); }
         },
         right_type
     );

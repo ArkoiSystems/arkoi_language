@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/interference_graph.hpp"

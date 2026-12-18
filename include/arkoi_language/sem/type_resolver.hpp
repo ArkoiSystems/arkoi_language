@@ -20,8 +20,8 @@ public:
     /**
      * @brief Constructs a `TypeResolver`.
      */
-    explicit TypeResolver(utils::Diagnostics& diagnostics) :
-        _diagnostics(diagnostics) { }
+    explicit TypeResolver(pretty_diagnostics::DiagnosticSink& diagnostics) 
+        : _diagnostics(diagnostics) { }
 
     /**
      * @brief Resolves types in the global program scope.
@@ -204,7 +204,7 @@ private:
 
 private:
     std::optional<Type> _current_type{ }, _return_type{ }, _hint_type{ };
-    utils::Diagnostics& _diagnostics;
+    pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 } // namespace arkoi::sem
 

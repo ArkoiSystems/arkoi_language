@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <stack>
 
 #include "arkoi_language/il/cfg.hpp"

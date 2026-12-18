@@ -5,8 +5,8 @@
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/front/token.hpp"
-#include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/sem/type.hpp"
+#include "arkoi_language/utils/reports.hpp"
 
 namespace arkoi::sem {
 
@@ -49,7 +49,7 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
  *
  * @param node The numeric immediate to parse.
  * @return The exact integral representation or parsed floating-point value.
- * @throws NumericLiteralOutOfRange If the literal exceeds the supported range.
+ * @throws utils::Error<reports::NumericLiteralOutOfRange> If the literal exceeds the supported range.
  */
 [[nodiscard]] ResolvedNumeric parse_numeric(const ast::Immediate& node);
 
@@ -82,35 +82,17 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
 [[nodiscard]] bool fits_numeric_type(const ResolvedNumeric& value, const Type& target);
 
 /**
- * @brief Semantic error indicating a numeric literal that exceeds the range
- *        supported by the compiler (64-bit integers, extended floating-point).
+ * @brief Describes why a parsed literal isn't representable by a target type.
+ *
+ * @param literal The token of the numeric literal.
+ * @param value The parsed value of the literal.
+ * @param target The type that can't represent the literal.
+ * @return The struct that describes the report.
  */
-class NumericLiteralOutOfRange final : public SemanticError {
-public:
-    /**
-     * @brief Constructs a `NumericLiteralOutOfRange` error.
-     *
-     * @param literal The token of the offending numeric literal.
-     * @param reason A short explanation of the exceeded range.
-     */
-    NumericLiteralOutOfRange(const front::Token& literal, const std::string& reason);
-};
-
-/**
- * @brief Semantic error indicating a numeric literal whose value cannot be
- *        represented by the type it resolved to.
- */
-class NumericLiteralNotRepresentable final : public SemanticError {
-public:
-    /**
-     * @brief Constructs a `NumericLiteralNotRepresentable` error.
-     *
-     * @param literal The token of the offending numeric literal.
-     * @param value The parsed value of the literal.
-     * @param target The type the literal could not be represented by.
-     */
-    NumericLiteralNotRepresentable(const front::Token& literal, const ResolvedNumeric& value, const Type& target);
-};
+[[nodiscard]] reports::NumericLiteralNotRepresentable describe_not_representable(
+    const front::Token& literal, 
+    const ResolvedNumeric& value, 
+    const Type& target);
 } // namespace arkoi::sem
 
 //==============================================================================

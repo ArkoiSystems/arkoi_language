@@ -1,6 +1,7 @@
 #include "arkoi_language/x86_64/resolver.hpp"
 
 #include "arkoi_language/il/cfg.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/allocator.hpp"
 
@@ -50,7 +51,7 @@ size_t Resolver::align_size(const size_t input) {
 }
 
 void Resolver::visit(il::Module&) {
-    throw std::runtime_error("Resolver::visit(Module) should never be called.");
+    throw utils::InternalError("The resolver can't visit a module");
 }
 
 void Resolver::visit(il::Function& function) {

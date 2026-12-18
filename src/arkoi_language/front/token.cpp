@@ -7,6 +7,90 @@
 using namespace arkoi::front;
 using namespace arkoi;
 
+std::string Token::describe() const {
+    switch (_type) {
+        case Type::Indentation: return "indentation";
+        case Type::Dedentation: return "end of the block";
+        case Type::Newline: return "end of the line";
+        case Type::EndOfFile: return "end of the file";
+        default: break;
+    }
+
+    const auto text = _span.substr();
+    if (_type == Type::Identifier) {
+        return "identifier '" + text + "'";
+    }
+
+    if (_type != Type::Numeric) {
+        return "'" + text + "'";
+    }
+
+    if (text.starts_with('\'')) {
+        return "character literal " + text;
+    } else {
+        return "number '" + text + "'";
+    }
+}
+
+std::string Token::describe_expected(const Type type) {
+    switch (type) {
+        case Type::Indentation: return "an indented block";
+        case Type::Dedentation: return "the end of the block";
+        case Type::Newline: return "the end of the line";
+
+        case Type::Numeric: return "a number";
+        case Type::Identifier: return "an identifier";
+        case Type::Comment: return "a comment";
+
+        case Type::If:
+        case Type::Else:
+        case Type::Fun:
+        case Type::Return:
+        case Type::U8:
+        case Type::S8:
+        case Type::U16:
+        case Type::S16:
+        case Type::U32:
+        case Type::S32:
+        case Type::U64:
+        case Type::S64:
+        case Type::USize:
+        case Type::SSize:
+        case Type::F32:
+        case Type::F64:
+        case Type::Bool:
+        case Type::True:
+        case Type::False:
+        case Type::While:
+            return "'" + to_string(type) + "'";
+
+        case Type::LParent: return "'('";
+        case Type::RParent: return "')'";
+        case Type::At: return "'@'";
+        case Type::Comma: return "','";
+        case Type::Plus: return "'+'";
+        case Type::Minus: return "'-'";
+        case Type::Slash: return "'/'";
+        case Type::Asterisk: return "'*'";
+        case Type::GreaterThan: return "'>'";
+        case Type::LessThan: return "'<'";
+        case Type::EqualSign: return "'='";
+        case Type::GreaterEqual: return "'>='";
+        case Type::LessEqual: return "'<='";
+        case Type::Equal: return "'=='";
+        case Type::NotEqual: return "'!='";
+        case Type::And: return "'&&'";
+        case Type::Or: return "'||'";
+        case Type::Colon: return "':'";
+
+        case Type::EndOfFile: return "the end of the file";
+        case Type::Unknown: return "an unknown token";
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
+}
+
 std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> KEYWORDS = {
         { "if", Type::If },

@@ -16,6 +16,10 @@ namespace arkoi::sem {
  */
 class Variable {
 public:
+    /// How a symbol of this type is called in messages.
+    static constexpr auto KIND = "variable";
+
+public:
     /**
      * @brief Constructs a `Variable` symbol with an explicit name and type.
      *
@@ -69,6 +73,10 @@ private:
  * symbols, and its return type.
  */
 class Function {
+public:
+    /// How a symbol of this type is called in messages.
+    static constexpr auto KIND = "function";
+
 public:
     /**
      * @brief Constructs a `Function` symbol.

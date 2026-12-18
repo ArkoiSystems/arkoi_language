@@ -61,7 +61,6 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/sem/name_resolver.tpp
         src/arkoi_language/sem/name_resolver.cpp
         src/arkoi_language/sem/symbol_table.tpp
-        src/arkoi_language/sem/symbol_table.cpp
         src/arkoi_language/sem/symbol.cpp
         src/arkoi_language/sem/numeric_literal.cpp
         src/arkoi_language/sem/type_resolver.cpp
@@ -144,6 +143,7 @@ set(PUBLIC_HEADERS
         include/arkoi_language/utils/driver.hpp
         include/arkoi_language/utils/interference_graph.hpp
         include/arkoi_language/utils/diagnostics.hpp
+        include/arkoi_language/utils/reports.hpp
         include/arkoi_language/utils/ordered_set.hpp
         include/arkoi_language/utils/size.hpp
         include/arkoi_language/utils/utils.hpp

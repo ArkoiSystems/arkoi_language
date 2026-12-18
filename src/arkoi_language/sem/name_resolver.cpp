@@ -1,6 +1,7 @@
 #include "arkoi_language/sem/name_resolver.hpp"
 
 #include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 
 using namespace arkoi::sem;
 
@@ -22,7 +23,7 @@ void NameResolver::visit(ast::Program& node) {
 
 void NameResolver::visit_as_prototype(ast::Function& node) {
     // Always check nonexistence beforehand
-    std::ignore = _check_non_existence<Function>(node.name().value());
+    _check_non_existence<Function>(node.name().value());
     node.name().accept(*this);
 }
 
@@ -53,7 +54,7 @@ void NameResolver::visit(ast::Block& node) {
 }
 
 void NameResolver::visit(ast::Parameter& node) {
-    std::ignore = _check_non_existence<Variable>(node.name().value());
+    _check_non_existence<Variable>(node.name().value());
     node.name().accept(*this);
 }
 
@@ -65,12 +66,12 @@ void NameResolver::visit(ast::Identifier& node) {
         const auto symbol = _check_existence<Variable>(node.value());
         node.set_symbol(symbol);
     } else {
-        throw std::runtime_error("This kind of identifier is not yet implemented.");
+        throw utils::InternalError("This kind of identifier is not yet implemented");
     }
 }
 
 void NameResolver::visit(ast::Variable& node) {
-    std::ignore = _check_non_existence<Variable>(node.name().value());
+    _check_non_existence<Variable>(node.name().value());
     node.name().accept(*this);
 
     node.expression()->accept(*this);

@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
-#include <memory>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -9,7 +8,12 @@
 
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/renderers/text_renderer.hpp"
+
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
+
+#include "../../support/temporary_directory.hpp"
 
 using namespace arkoi;
 
@@ -44,46 +48,43 @@ static std::string test_name(const testing::TestParamInfo<Parameters>& info) {
     std::unreachable();
 }
 
-class EndToEnd : public testing::TestWithParam<Parameters> {
+class EndToEnd : public TemporaryDirectoryTest, public testing::WithParamInterface<Parameters> {
 protected:
     void SetUp() override {
-        // Every test uses its own directory, so they can run in parallel and never write to the source tree.
-        _directory = utils::generate_temp_path();
-        std::filesystem::create_directory(_directory);
+        TemporaryDirectoryTest::SetUp();
+
+        _diagnostics.set_filter(utils::hide_progress);
     }
 
-    void TearDown() override {
-        std::filesystem::remove_all(_directory);
-    }
-
-    std::filesystem::path _directory;
+    pretty_diagnostics::TextRenderer _renderer;
+    pretty_diagnostics::DiagnosticSink _diagnostics{ _renderer };
 };
 
 TEST_P(EndToEnd, ExitsSuccessfully) {
     const auto& [program_path, level] = GetParam();
 
-    const auto source = std::make_shared<pretty_diagnostics::FileSource>(program_path.string());
+    const auto source = pretty_diagnostics::load_source(program_path);
 
     const auto asm_path = (_directory / "program.s").string();
     { // Compile the source to assembly
         std::ofstream asm_ostream(asm_path);
-        ASSERT_EQ(0, utils::compile(source, nullptr, nullptr, &asm_ostream, level));
+        ASSERT_TRUE(utils::compile(source, nullptr, nullptr, &asm_ostream, level, _diagnostics));
     }
 
     const auto obj_path = (_directory / "program.o").string();
     { // Assemble the compiled source
         std::ofstream obj_ostream(obj_path);
-        ASSERT_EQ(0, utils::assemble(asm_path, obj_ostream));
+        ASSERT_TRUE(utils::assemble(asm_path, obj_ostream, _diagnostics));
     }
 
     const auto bin_path = (_directory / "program.out").string();
     { // Link the assembled source
         std::ofstream bin_ostream(bin_path);
-        ASSERT_EQ(0, utils::link({ obj_path }, bin_ostream));
+        ASSERT_TRUE(utils::link({ obj_path }, bin_ostream, _diagnostics));
     }
 
     // Run the resulting binary
-    EXPECT_EQ(0, utils::run_binary(bin_path));
+    EXPECT_EQ(0, utils::run_binary(bin_path, _diagnostics));
 }
 
 INSTANTIATE_TEST_SUITE_P(

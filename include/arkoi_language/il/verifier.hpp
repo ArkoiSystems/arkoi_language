@@ -104,7 +104,7 @@ private:
  *
  * @param module The module to check.
  * @param stage What has been done last (e.g. the name of a pass), which is part of the error message.
- * @throws std::logic_error If at least one function is invalid.
+ * @throws utils::InternalError If at least one function is invalid.
  */
 void verify_module(Module& module, const std::string& stage);
 } // namespace arkoi::il

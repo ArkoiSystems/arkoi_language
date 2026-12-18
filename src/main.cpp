@@ -1,13 +1,19 @@
-#include <fstream>
-#include <iostream>
+#include <cstdlib>
+#include <exception>
 #include <filesystem>
-#include <ostream>
-#include <sstream>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <string>
 #include <vector>
 
 #include "argparse/argparse.hpp"
 
+#include "pretty_diagnostics/renderers/text_renderer.hpp"
+
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
+#include "arkoi_language/utils/reports.hpp"
 
 using namespace arkoi;
 
@@ -27,7 +33,6 @@ struct PipelineContext {
     bool emit_cfg = false;
     bool emit_asm = false;
     bool emit_il = false;
-    bool verbose = false;
 };
 
 enum class PipelineMode {
@@ -38,74 +43,101 @@ enum class PipelineMode {
     Full
 };
 
-using Stage = std::function<int(PipelineContext&)>;
+// Exit codes of the compiler itself. If the compiled program is executed, its own exit code is returned instead.
+static constexpr int EXIT_REPORTED_ERROR = 1;
+static constexpr int EXIT_INTERNAL_ERROR = 2;
 
-int compile_stage(PipelineContext& context) {
+using Stage = std::function<int(PipelineContext&, pretty_diagnostics::DiagnosticSink&)>;
+
+static int compile_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
-        const auto source = std::make_shared<pretty_diagnostics::FileSource>(file_unit.input_path);
+        const auto source = utils::read_source(file_unit.input_path, diagnostics);
+        if (!source) { 
+            return EXIT_REPORTED_ERROR;
+        }
 
         std::ofstream il_file, cfg_file, asm_file;
+        if (context.emit_il) il_file = utils::open_output(file_unit.il_path, diagnostics);
+        if (context.emit_cfg) cfg_file = utils::open_output(file_unit.cfg_path, diagnostics);
+        if (context.emit_asm) asm_file = utils::open_output(file_unit.asm_path, diagnostics);
 
-        std::ofstream* il_ostream = nullptr;
-        if (context.emit_il) {
-            il_file.open(file_unit.il_path);
-            if (!il_file.is_open()) return 1;
-            il_ostream = &il_file;
+        if (diagnostics.has_errors()) { 
+            return EXIT_REPORTED_ERROR;
         }
 
-        std::ofstream* cfg_ostream = nullptr;
-        if (context.emit_cfg) {
-            cfg_file.open(file_unit.cfg_path);
-            if (!cfg_file.is_open()) return 1;
-            cfg_ostream = &cfg_file;
-        }
-
-        std::ofstream* asm_ostream = nullptr;
-        if (context.emit_asm) {
-            asm_file.open(file_unit.asm_path);
-            asm_ostream = &asm_file;
-        }
-
-        int compile_exit = utils::compile(source, il_ostream, cfg_ostream, asm_ostream, context.opt_level, context.verbose);
-        if (compile_exit != 0) {
-             return compile_exit;
-        }
+        const auto compiled = utils::compile(
+            source,
+            context.emit_il ? &il_file : nullptr,
+            context.emit_cfg ? &cfg_file : nullptr,
+            context.emit_asm ? &asm_file : nullptr,
+            context.opt_level,
+            diagnostics
+        );
+        if (!compiled) return EXIT_REPORTED_ERROR;
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
-int assemble_stage(PipelineContext& context) {
+static int assemble_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
-        const auto obj_path = file_unit.obj_path;
-        const auto asm_path = file_unit.asm_path;
-        
-        auto obj_ostream = std::ofstream(obj_path);
+        auto obj_ostream = utils::open_output(file_unit.obj_path, diagnostics);
+        if (!obj_ostream.is_open()) { 
+            return EXIT_REPORTED_ERROR;
+        }
 
-        int assemble_exit = utils::assemble(asm_path, obj_ostream, context.verbose);
-        if (assemble_exit != 0) {
-             return assemble_exit;
+        if (!utils::assemble(file_unit.asm_path, obj_ostream, diagnostics)) {
+            return EXIT_REPORTED_ERROR;
         }
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
-int link_stage(PipelineContext& context) {
-    auto output_ostream = std::ofstream(context.output_path);
+static int link_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
+    auto output_ostream = utils::open_output(context.output_path, diagnostics);
+    if (!output_ostream.is_open()) { 
+        return EXIT_REPORTED_ERROR;
+    }
 
     std::vector<std::string> obj_paths;
     for (const auto& file_unit : context.file_units) {
         obj_paths.push_back(file_unit.obj_path);
     }
 
-    return utils::link(obj_paths, output_ostream, context.verbose);
+    return utils::link(obj_paths, output_ostream, diagnostics) ? EXIT_SUCCESS : EXIT_REPORTED_ERROR;
 }
 
-int run_stage(PipelineContext& context) {
-    int result = utils::run_binary(context.output_path);
+static int run_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
+    const auto result = utils::run_binary(context.output_path, diagnostics);
     std::filesystem::remove(context.output_path);
-    return result; 
+    return result;
+}
+
+static int run_pipeline(
+    const std::vector<Stage>& pipeline, 
+    PipelineContext& context,
+     pretty_diagnostics::DiagnosticSink& diagnostics) {
+    try {
+        for (const auto& stage : pipeline) {
+            const auto exit_code = stage(context, diagnostics);
+            if (exit_code != EXIT_SUCCESS) return exit_code;
+        }
+
+        return EXIT_SUCCESS;
+    } catch (const utils::ReportError& error) {
+        diagnostics.report(error.report());
+
+        const auto is_bug = error.report().severity() == pretty_diagnostics::Severity::Bug;
+        return is_bug ? EXIT_INTERNAL_ERROR : EXIT_REPORTED_ERROR;
+    } catch (const std::exception& error) {
+        diagnostics.report(reports::CompilerBug{
+            .message = "An unexpected exception was thrown",
+            .details = error.what(),
+        });
+
+        return EXIT_INTERNAL_ERROR;
+    }
 }
 
 int main(const int argc, const char* argv[]) {
@@ -179,12 +211,18 @@ int main(const int argc, const char* argv[]) {
                    .help("Most common optimization without compromising speed for size")
                    .flag();
 
+    pretty_diagnostics::TextRenderer renderer;
+    pretty_diagnostics::DiagnosticSink diagnostics(renderer);
+
     try {
         argument_parser.parse_args(argc, argv);
     } catch (const std::exception& error) {
-        std::cerr << error.what() << std::endl;
-        std::cerr << argument_parser;
-        return 1;
+        diagnostics.report(reports::InvalidArguments{ .reason = error.what() });
+        return EXIT_REPORTED_ERROR;
+    }
+
+    if (!argument_parser.get<bool>("--verbose")) { 
+        diagnostics.set_filter(utils::hide_progress);
     }
 
     std::vector<PipelineFileUnit> file_units;    
@@ -216,7 +254,6 @@ int main(const int argc, const char* argv[]) {
         .emit_cfg = argument_parser.get<bool>("--emit-cfg"),
         .emit_asm = argument_parser.get<bool>("--emit-asm"),
         .emit_il = argument_parser.get<bool>("--emit-il"),
-        .verbose = argument_parser.get<bool>("--verbose"),
     };
 
     PipelineMode mode;
@@ -249,14 +286,7 @@ int main(const int argc, const char* argv[]) {
             break;
     }
 
-    for (const auto& stage : pipeline) {
-        int stage_exit = stage(context);
-        if (stage_exit != 0) {
-            return stage_exit;
-        }
-    }
-
-    return 0;
+    return run_pipeline(pipeline, context, diagnostics);
 }
 
 //==============================================================================

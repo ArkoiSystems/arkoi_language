@@ -5,6 +5,7 @@
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::il;
@@ -17,7 +18,6 @@ static constexpr sem::ResolvedInteger INTEGER_ZERO{
     .character = false,
 };
 
-// Subtracting from -0.0 negates every float, as 0.0 - 0.0 would result in 0.0 instead of -0.0.
 static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
 
 namespace {
@@ -58,7 +58,7 @@ Immediate make_floating_immediate(const long double value, const sem::Floating& 
     switch (type.size()) {
         case Size::DWORD: return static_cast<float>(value);
         case Size::QWORD: return static_cast<double>(value);
-        default: throw std::logic_error("Invalid floating-point literal type.");
+        default: throw utils::InternalError("Invalid floating-point literal type");
     }
 }
 } // namespace
@@ -156,7 +156,7 @@ void Generator::visit_numeric(const ast::Immediate& node) {
                             return make_floating_immediate(converted, type);
                         },
                         [](const sem::Boolean&) -> Immediate {
-                            throw std::logic_error("Numeric literal resolved to a boolean type.");
+                            throw utils::InternalError("Numeric literal resolved to a boolean type");
                         },
                     },
                     node.type()
@@ -169,7 +169,7 @@ void Generator::visit_numeric(const ast::Immediate& node) {
                             return make_floating_immediate(value.value, type);
                         },
                         [](const auto&) -> Immediate {
-                            throw std::logic_error("Floating-point literal resolved to a non-floating type.");
+                            throw utils::InternalError("Floating-point literal resolved to a non-floating type");
                         },
                     },
                     node.type()
@@ -212,7 +212,7 @@ void Generator::visit(ast::Return& node) {
 
 void Generator::visit(ast::Identifier& node) {
     if (node.kind() != ast::Identifier::Kind::Variable) {
-        throw std::runtime_error("This kind of identifier is not yet implemented.");
+        throw utils::InternalError("This kind of identifier is not yet implemented");
     }
 
     // TODO(timo): In the future there will be local/global and parameter variables,
@@ -362,7 +362,7 @@ void Generator::visit(ast::Unary& node) {
                 return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
             },
             [](const sem::Boolean&) -> Immediate {
-                throw std::logic_error("Negation resolved to a boolean type.");
+                throw utils::InternalError("Negation resolved to a boolean type");
             },
         },
         type
@@ -510,7 +510,7 @@ Operand Generator::_generate_operand(ast::Node& node) {
     node.accept(*this);
 
     if (!_current_operand.has_value()) {
-        throw std::logic_error("Expression visitor did not produce an operand.");
+        throw utils::InternalError("Expression visitor did not produce an operand");
     }
 
     return _current_operand.value();

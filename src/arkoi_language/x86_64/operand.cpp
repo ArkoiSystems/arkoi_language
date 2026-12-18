@@ -3,6 +3,8 @@
 #include <utility>
 #include <variant>
 
+#include "arkoi_language/utils/diagnostics.hpp"
+
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
@@ -55,7 +57,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Register& reg) {
         return os << reg.base();
     }
 
-    throw std::invalid_argument("This register is not implemented.");
+    throw utils::InternalError("This register is not implemented");
 }
 
 std::ostream& x86_64::operator<<(std::ostream& os, const Register::Base& base) {

@@ -1,23 +1,31 @@
 #pragma once
 
 template <typename Type, typename... Args>
-std::shared_ptr<Symbol> NameResolver::_check_non_existence(const front::Token& token, Args&&... args) {
-    try {
-        return _scopes.top()->insert<Type>(token, std::forward<Args>(args)...);
-    } catch (const SemanticError& error) {
-        _diagnostics.add(error.report());
-        return nullptr;
-    }
+void NameResolver::_check_non_existence(const front::Token& token, Args&&... args) {
+    const auto [symbol, is_inserted] = _scopes.top()->insert<Type>(token, std::forward<Args>(args)...);
+    if (is_inserted) return;
+
+    _diagnostics.report(reports::IdentifierAlreadyTaken{
+        .name = token.span().substr(),
+        .first_span = symbol->name().span(),
+        .second_span = token.span(),
+    });
 }
 
-template <typename... Types>
+template <typename Type>
 std::shared_ptr<Symbol> NameResolver::_check_existence(const front::Token& token) {
-    try {
-        return _scopes.top()->lookup<Types...>(token);
-    } catch (const SemanticError& error) {
-        _diagnostics.add(error.report());
-        return nullptr;
+    const auto symbol = _scopes.top()->lookup<Type>(token);
+    if (!symbol) {
+        _diagnostics.report(reports::IdentifierNotFound{
+            .kind = Type::KIND,
+            .name = {
+                .value = token.span().substr(),
+                .span = token.span(),
+            },
+        });
     }
+
+    return symbol;
 }
 
 //==============================================================================

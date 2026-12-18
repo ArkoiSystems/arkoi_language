@@ -3,7 +3,8 @@
 #include <algorithm>
 #include <ranges>
 #include <set>
-#include <stdexcept>
+
+#include "arkoi_language/utils/diagnostics.hpp"
 
 using namespace arkoi::il;
 using namespace arkoi;
@@ -133,14 +134,15 @@ void Verifier::_report(const BasicBlock& block, const std::string& message) {
 
 void il::verify_module([[maybe_unused]] Module& module, [[maybe_unused]] const std::string& stage) {
 #ifdef ENABLE_IL_VERIFIER
-    std::string message;
+    std::string violations;
     for (const auto& function : module) {
         for (const auto& violation : Verifier(function).verify()) {
-            message += "\n  " + function.name() + ": " + violation;
+            if (!violations.empty()) violations += "\n";
+            violations += function.name() + ": " + violation;
         }
     }
 
-    if (!message.empty()) throw std::logic_error("The IL is invalid after " + stage + ":" + message);
+    if (!violations.empty()) throw utils::InternalError("The IL is invalid after " + stage, violations);
 #endif
 }
 

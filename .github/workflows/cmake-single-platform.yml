@@ -13,11 +13,8 @@ env:
   MAKE_INSTALLABLE: ON
   BUILD_EXECUTABLE: ON
   BUILD_TESTING: ON
-  # Pinned, so CI doesn't break whenever pretty_diagnostics changes. Update it deliberately to pick up new changes.
-  PRETTY_DIAGNOSTICS_COMMIT: 6041b439a2c0d9a181413780d99a1f9e6b4b8e2c
-  # The tests also run the compiler itself, thus it's built with the sanitizers to catch memory errors in CI
+  PRETTY_DIAGNOSTICS_COMMIT: b88714fbb9c98ea30e6d79b01605d1692ba1dfe1
   ENABLE_SANITIZERS: ON
-  # Off by default in release builds, but the tests should notice when a pass breaks the control flow graph
   ENABLE_IL_VERIFIER: ON
   CC: gcc-16
   CXX: g++-16
