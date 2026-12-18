@@ -6,7 +6,17 @@
       "type": "shell",
       "command": "cmake",
       "args": ["--build", "${workspaceFolder}/build"],
+      "problemMatcher": "$gcc",
       "group": "build"
+    },
+    {
+      "label": "check-current-file",
+      "type": "shell",
+      "command": "cmake",
+      "args": ["--build", "${workspaceFolder}/build", "--target", "${file}^"],
+      "problemMatcher": "$gcc",
+      "presentation": { "reveal": "never" },
+      "group": { "kind": "build", "isDefault": true }
     },
     {
       "label": "check-ark-file",
