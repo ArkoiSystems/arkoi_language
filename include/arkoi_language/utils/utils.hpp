@@ -11,10 +11,10 @@
  * Example usage:
  * @code
  * std::variant<int, float> v = 10;
- * std::visit(match {
+ * v.visit(match{
  *     [](int i) { std::cout << "int: " << i << "\n"; },
- *     [](float f) { std::cout << "float: " << f << "\n"; }
- * }, v);
+ *     [](float f) { std::cout << "float: " << f << "\n"; },
+ * });
  * @endcode
  *
  * @tparam Ts The types (usually lambdas) to be overloaded.
@@ -23,12 +23,6 @@ template <class... Ts>
 struct match : Ts... {
     using Ts::operator()...;
 };
-
-/**
- * @brief Deduction guide for the `match` helper.
- */
-template <class... Ts>
-match(Ts...) -> match<Ts...>;
 
 /**
  * @brief Temporarily replaces a value and restores it when leaving scope.

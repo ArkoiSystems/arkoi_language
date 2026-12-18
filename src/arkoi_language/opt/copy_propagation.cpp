@@ -48,32 +48,31 @@ bool CopyPropagation::on_block(il::BasicBlock& block) {
 bool CopyPropagation::_propagate(il::Instruction& target) {
     auto propagated = false;
 
-    std::visit(match{
-                   [&](il::Binary& instruction) {
-                       propagated |= _propagate(instruction.left());
-                       propagated |= _propagate(instruction.right());
-                   },
-                   [&](il::Return& instruction) { propagated |= _propagate(instruction.value()); },
-                   [&](il::Cast& instruction) { propagated |= _propagate(instruction.source()); },
-                   [&](il::If& instruction) { propagated |= _propagate(instruction.condition()); },
-                   [&](il::Store& instruction) { propagated |= _propagate(instruction.source()); },
-                   [&](il::Argument& instruction) { propagated |= _propagate(instruction.source()); },
-                   [&](il::Assign& instruction) { propagated |= _propagate(instruction.value()); },
-                   [&](il::Call& instruction) {
-                       for (auto& argument : instruction.arguments()) {
-                           propagated |= _propagate(argument);
-                       }
-                   },
-                   [&](il::Phi& instruction) {
-                       for (auto& variable : instruction.incoming() | std::views::values) {
-                           propagated |= _propagate(variable);
-                       }
-                   },
-                   [&](il::Alloca&) { },
-                   [&](il::Load&) { },
-                   [&](il::Goto&) { },
-               },
-               target);
+    target.visit(match{
+        [&](il::Binary& instruction) {
+            propagated |= _propagate(instruction.left());
+            propagated |= _propagate(instruction.right());
+        },
+        [&](il::Return& instruction) { propagated |= _propagate(instruction.value()); },
+        [&](il::Cast& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::If& instruction) { propagated |= _propagate(instruction.condition()); },
+        [&](il::Store& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::Argument& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::Assign& instruction) { propagated |= _propagate(instruction.value()); },
+        [&](il::Call& instruction) {
+            for (auto& argument : instruction.arguments()) {
+                propagated |= _propagate(argument);
+            }
+        },
+        [&](il::Phi& instruction) {
+            for (auto& variable : instruction.incoming() | std::views::values) {
+                propagated |= _propagate(variable);
+            }
+        },
+        [&](il::Alloca&) { },
+        [&](il::Load&) { },
+        [&](il::Goto&) { },
+    });
 
     return propagated;
 }

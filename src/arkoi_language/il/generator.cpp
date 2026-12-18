@@ -141,35 +141,29 @@ void Generator::visit(ast::Immediate& node) {
 
 void Generator::visit_numeric(const ast::Immediate& node) {
     const auto parsed = sem::parse_numeric(node);
-    const auto immediate = std::visit(
-        match{
-            [&](const sem::ResolvedInteger& value) -> Immediate {
-                return std::visit(match{
-                                      [&](const sem::Integral& type) { return make_integral_immediate(value, type); },
-                                      [&](const sem::Floating& type) {
-                                          const auto converted = value.negative
-                                              ? -static_cast<long double>(value.magnitude)
-                                              : static_cast<long double>(value.magnitude);
-                                          return make_floating_immediate(converted, type);
-                                      },
-                                      [](const sem::Boolean&) -> Immediate {
-                                          throw utils::InternalError("Numeric literal resolved to a boolean type");
-                                      },
-                                  },
-                                  node.type());
-            },
-            [&](const sem::ResolvedFloating& value) -> Immediate {
-                return std::visit(
-                    match{
-                        [&](const sem::Floating& type) { return make_floating_immediate(value.value, type); },
-                        [](const auto&) -> Immediate {
-                            throw utils::InternalError("Floating-point literal resolved to a non-floating type");
-                        },
-                    },
-                    node.type());
-            },
+    const auto immediate = parsed.visit(match{
+        [&](const sem::ResolvedInteger& value) -> Immediate {
+            return node.type().visit(match{
+                [&](const sem::Integral& type) { return make_integral_immediate(value, type); },
+                [&](const sem::Floating& type) {
+                    const auto converted = value.negative ? -static_cast<long double>(value.magnitude)
+                                                          : static_cast<long double>(value.magnitude);
+                    return make_floating_immediate(converted, type);
+                },
+                [](const sem::Boolean&) -> Immediate {
+                    throw utils::InternalError("Numeric literal resolved to a boolean type");
+                },
+            });
         },
-        parsed);
+        [&](const sem::ResolvedFloating& value) -> Immediate {
+            return node.type().visit(match{
+                [&](const sem::Floating& type) { return make_floating_immediate(value.value, type); },
+                [](const auto&) -> Immediate {
+                    throw utils::InternalError("Floating-point literal resolved to a non-floating type");
+                },
+            });
+        },
+    });
 
     auto temp = _make_temporary(node.type());
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
@@ -345,15 +339,13 @@ void Generator::visit(ast::Unary& node) {
     }
 
     // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
-    const auto zero = std::visit(
-        match{
-            [](const sem::Integral& integral) -> Immediate { return make_integral_immediate(INTEGER_ZERO, integral); },
-            [](const sem::Floating& floating) -> Immediate {
-                return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
-            },
-            [](const sem::Boolean&) -> Immediate { throw utils::InternalError("Negation resolved to a boolean type"); },
+    const auto zero = type.visit(match{
+        [](const sem::Integral& integral) -> Immediate { return make_integral_immediate(INTEGER_ZERO, integral); },
+        [](const sem::Floating& floating) -> Immediate {
+            return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
         },
-        type);
+        [](const sem::Boolean&) -> Immediate { throw utils::InternalError("Negation resolved to a boolean type"); },
+    });
 
     auto temp = _make_temporary(type);
     _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());

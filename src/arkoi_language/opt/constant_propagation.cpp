@@ -30,24 +30,23 @@ bool ConstantPropagation::on_block(il::BasicBlock& block) {
 bool ConstantPropagation::_propagate(il::Instruction& target) {
     auto propagated = false;
 
-    std::visit(match{
-                   [&](il::Binary& instruction) {
-                       propagated |= _propagate(instruction.left());
-                       propagated |= _propagate(instruction.right());
-                   },
-                   [&](il::Return& instruction) { propagated |= _propagate(instruction.value()); },
-                   [&](il::Cast& instruction) { propagated |= _propagate(instruction.source()); },
-                   [&](il::If& instruction) { propagated |= _propagate(instruction.condition()); },
-                   [&](il::Store& instruction) { propagated |= _propagate(instruction.source()); },
-                   [&](il::Argument& instruction) { propagated |= _propagate(instruction.source()); },
-                   [&](il::Assign& instruction) { propagated |= _propagate(instruction.value()); },
-                   [&](il::Call&) { },
-                   [&](il::Alloca&) { },
-                   [&](il::Load&) { },
-                   [&](il::Goto&) { },
-                   [&](il::Phi&) { },
-               },
-               target);
+    target.visit(match{
+        [&](il::Binary& instruction) {
+            propagated |= _propagate(instruction.left());
+            propagated |= _propagate(instruction.right());
+        },
+        [&](il::Return& instruction) { propagated |= _propagate(instruction.value()); },
+        [&](il::Cast& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::If& instruction) { propagated |= _propagate(instruction.condition()); },
+        [&](il::Store& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::Argument& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::Assign& instruction) { propagated |= _propagate(instruction.value()); },
+        [&](il::Call&) { },
+        [&](il::Alloca&) { },
+        [&](il::Load&) { },
+        [&](il::Goto&) { },
+        [&](il::Phi&) { },
+    });
 
     return propagated;
 }

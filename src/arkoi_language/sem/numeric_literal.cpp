@@ -290,27 +290,27 @@ static Integral smallest_integer_type(const ResolvedInteger& literal) {
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
-    return std::visit(match{
-                          [](const ResolvedInteger& value) -> Type {
-                              if (value.character) {
-                                  return CHARACTER_TYPE;
-                              }
-                              return smallest_integer_type(value);
-                          },
-                          [](const ResolvedFloating&) -> Type { return F64_TYPE; },
-                      },
-                      resolved);
+    return resolved.visit(match{
+        [](const ResolvedInteger& value) -> Type {
+            if (value.character) {
+                return CHARACTER_TYPE;
+            }
+            return smallest_integer_type(value);
+        },
+        [](const ResolvedFloating&) -> Type { return F64_TYPE; },
+    });
 }
 
 bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
-    return std::visit(
-        match{ [](const ResolvedInteger& value, const Integral& target) { return fits_integral(value, target); },
-               [](const ResolvedInteger& value, const Floating& target) { return fits_floating(value, target); },
-               [](const ResolvedFloating& value, const Integral& target) { return fits_integral(value, target); },
-               [](const ResolvedFloating& value, const Floating& target) { return fits_floating(value, target); },
-               [](const auto&, const Boolean&) { return false; } },
-        value,
-        target);
+    const auto fits = match{
+        [](const ResolvedInteger& value, const Integral& target) { return fits_integral(value, target); },
+        [](const ResolvedInteger& value, const Floating& target) { return fits_floating(value, target); },
+        [](const ResolvedFloating& value, const Integral& target) { return fits_integral(value, target); },
+        [](const ResolvedFloating& value, const Floating& target) { return fits_floating(value, target); },
+        [](const auto&, const Boolean&) { return false; },
+    };
+
+    return std::visit(fits, value, target);
 }
 
 reports::NumericLiteralNotRepresentable

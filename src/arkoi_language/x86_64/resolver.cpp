@@ -18,12 +18,13 @@ void Resolver::run(il::Function& function, const Mapping& mapping) {
 }
 
 Operand Resolver::operator[](const il::Operand& operand) const {
-    return std::visit(match{ [&](const il::Variable& variable) -> Operand { return _mappings.at(variable); },
-                             [&](const il::Memory& memory) -> Operand { return _mappings.at(memory); },
-                             [&](const il::Immediate& immediate) -> Operand {
-                                 return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
-                             } },
-                      operand);
+    return operand.visit(match{
+        [&](const il::Variable& variable) -> Operand { return _mappings.at(variable); },
+        [&](const il::Memory& memory) -> Operand { return _mappings.at(memory); },
+        [&](const il::Immediate& immediate) -> Operand {
+            return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
+        },
+    });
 }
 
 size_t Resolver::stack_size() const {

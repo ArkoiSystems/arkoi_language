@@ -12,42 +12,43 @@ void PreColorer::run() {
 }
 
 Register PreColorer::return_register(const sem::Type& target) {
-    return std::visit(
-        match{ [&](const sem::Integral& type) -> Register { return { Register::Base::A, type.size() }; },
-               [&](const sem::Floating& type) -> Register { return { Register::Base::XMM0, type.size() }; },
-               [&](const sem::Boolean&) -> Register { return { Register::Base::A, Size::BYTE }; } },
-        target);
+    return target.visit(match{
+        [&](const sem::Integral& type) -> Register { return { Register::Base::A, type.size() }; },
+        [&](const sem::Floating& type) -> Register { return { Register::Base::XMM0, type.size() }; },
+        [&](const sem::Boolean&) -> Register { return { Register::Base::A, Size::BYTE }; },
+    });
 }
 
 void PreColorer::visit(il::Function& function) {
     size_t integer = 0, floating = 0;
 
     for (auto& parameter : function.parameters()) {
-        std::visit(match{ [&](const sem::Floating& type) {
-                             if (floating >= SSE_ARGUMENT_REGISTERS.size()) {
-                                 return;
-                             }
+        parameter.type().visit(match{
+            [&](const sem::Floating& type) {
+                if (floating >= SSE_ARGUMENT_REGISTERS.size()) {
+                    return;
+                }
 
-                             const auto reg = Register(SSE_ARGUMENT_REGISTERS[floating++], type.size());
-                             _assigned.insert_or_assign(parameter, reg.base());
-                         },
-                          [&](const sem::Boolean& type) {
-                              if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) {
-                                  return;
-                              }
+                const auto reg = Register(SSE_ARGUMENT_REGISTERS[floating++], type.size());
+                _assigned.insert_or_assign(parameter, reg.base());
+            },
+            [&](const sem::Boolean& type) {
+                if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) {
+                    return;
+                }
 
-                              const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
-                              _assigned.insert_or_assign(parameter, reg.base());
-                          },
-                          [&](const sem::Integral& type) {
-                              if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) {
-                                  return;
-                              }
+                const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
+                _assigned.insert_or_assign(parameter, reg.base());
+            },
+            [&](const sem::Integral& type) {
+                if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) {
+                    return;
+                }
 
-                              const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
-                              _assigned.insert_or_assign(parameter, reg.base());
-                          } },
-                   parameter.type());
+                const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
+                _assigned.insert_or_assign(parameter, reg.base());
+            },
+        });
     }
 
     for (auto& block : function) {

@@ -383,18 +383,20 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
     }
 
     // Stage 5: Both operands are converted to a common op C.
-    auto t1 = std::visit(match{ [](const Integral& type) -> Integral { return type; },
-                                [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-                                [](const Floating&) -> Integral {
-                                    throw utils::InternalError("A floating-point type can't be promoted to an integer");
-                                } },
-                         left_type);
-    auto t2 = std::visit(match{ [](const Integral& type) -> Integral { return type; },
-                                [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-                                [](const Floating&) -> Integral {
-                                    throw utils::InternalError("A floating-point type can't be promoted to an integer");
-                                } },
-                         right_type);
+    auto t1 = left_type.visit(match{
+        [](const Integral& type) -> Integral { return type; },
+        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
+        [](const Floating&) -> Integral {
+            throw utils::InternalError("A floating-point type can't be promoted to an integer");
+        },
+    });
+    auto t2 = right_type.visit(match{
+        [](const Integral& type) -> Integral { return type; },
+        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
+        [](const Floating&) -> Integral {
+            throw utils::InternalError("A floating-point type can't be promoted to an integer");
+        },
+    });
 
     // Given the types T1 and T2 as the promoted op (under the rules of integral promotions) of the operands, the
     // following rules are applied to determine C:

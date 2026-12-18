@@ -32,35 +32,35 @@ il::Immediate ConstantFolding::_cast(il::Cast& instruction) {
 }
 
 il::Immediate ConstantFolding::_evaluate_cast(const sem::Type& to, auto expression) {
-    return std::visit(match{ [&](const sem::Integral& type) -> il::Immediate {
-                                if (type.sign()) {
-                                    switch (type.size()) {
-                                        case Size::BYTE: return static_cast<int32_t>(static_cast<int8_t>(expression));
-                                        case Size::WORD: return static_cast<int32_t>(static_cast<int16_t>(expression));
-                                        case Size::DWORD: return static_cast<int32_t>(expression);
-                                        case Size::QWORD: return static_cast<int64_t>(expression);
-                                    }
-                                } else {
-                                    switch (type.size()) {
-                                        case Size::BYTE: return static_cast<uint32_t>(static_cast<uint8_t>(expression));
-                                        case Size::WORD:
-                                            return static_cast<uint32_t>(static_cast<uint16_t>(expression));
-                                        case Size::DWORD: return static_cast<uint32_t>(expression);
-                                        case Size::QWORD: return static_cast<uint64_t>(expression);
-                                    }
-                                }
+    return to.visit(match{
+        [&](const sem::Integral& type) -> il::Immediate {
+            if (type.sign()) {
+                switch (type.size()) {
+                    case Size::BYTE: return static_cast<int32_t>(static_cast<int8_t>(expression));
+                    case Size::WORD: return static_cast<int32_t>(static_cast<int16_t>(expression));
+                    case Size::DWORD: return static_cast<int32_t>(expression);
+                    case Size::QWORD: return static_cast<int64_t>(expression);
+                }
+            } else {
+                switch (type.size()) {
+                    case Size::BYTE: return static_cast<uint32_t>(static_cast<uint8_t>(expression));
+                    case Size::WORD: return static_cast<uint32_t>(static_cast<uint16_t>(expression));
+                    case Size::DWORD: return static_cast<uint32_t>(expression);
+                    case Size::QWORD: return static_cast<uint64_t>(expression);
+                }
+            }
 
-                                std::unreachable();
-                            },
-                             [&](const sem::Floating& type) -> il::Immediate {
-                                 switch (type.size()) {
-                                     case Size::DWORD: return static_cast<float>(expression);
-                                     case Size::QWORD: return static_cast<double>(expression);
-                                     default: std::unreachable();
-                                 }
-                             },
-                             [&](const sem::Boolean&) -> il::Immediate { return static_cast<bool>(expression); } },
-                      to);
+            std::unreachable();
+        },
+        [&](const sem::Floating& type) -> il::Immediate {
+            switch (type.size()) {
+                case Size::DWORD: return static_cast<float>(expression);
+                case Size::QWORD: return static_cast<double>(expression);
+                default: std::unreachable();
+            }
+        },
+        [&](const sem::Boolean&) -> il::Immediate { return static_cast<bool>(expression); },
+    });
 }
 
 //==============================================================================

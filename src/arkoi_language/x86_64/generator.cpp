@@ -27,12 +27,11 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
     }
 
     // The immediate is sign-extended to 64 bits, thus e.g. 2^64 - 1 is still encodable as -1.
-    return std::visit(match{
-                          [](const int64_t value) { return !std::in_range<int32_t>(value); },
-                          [](const uint64_t value) { return !std::in_range<int32_t>(static_cast<int64_t>(value)); },
-                          [](const auto&) { return false; },
-                      },
-                      *immediate);
+    return immediate->visit(match{
+        [](const int64_t value) { return !std::in_range<int32_t>(value); },
+        [](const uint64_t value) { return !std::in_range<int32_t>(static_cast<int64_t>(value)); },
+        [](const auto&) { return false; },
+    });
 }
 
 void Generator::run() {
@@ -332,21 +331,19 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
 
         // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or D, as both are
         // overwritten before the division, thus their saved copies are used instead.
-        right = std::visit(
-            match{
-                [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
-                [&](const Register& reg) -> Operand {
-                    if (reg.base() == Register::Base::A) {
-                        return Register(saved_a.base(), reg.size());
-                    }
-                    if (reg.base() == Register::Base::D) {
-                        return Register(saved_d.base(), reg.size());
-                    }
-                    return reg;
-                },
-                [&](const Memory& memory) -> Operand { return memory; },
+        right = right.visit(match{
+            [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
+            [&](const Register& reg) -> Operand {
+                if (reg.base() == Register::Base::A) {
+                    return Register(saved_a.base(), reg.size());
+                }
+                if (reg.base() == Register::Base::D) {
+                    return Register(saved_d.base(), reg.size());
+                }
+                return reg;
             },
-            right);
+            [&](const Memory& memory) -> Operand { return memory; },
+        });
 
         // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
         const auto a_reg = Register(Register::Base::A, type.size());
@@ -1020,30 +1017,29 @@ std::string Generator::_local_label() {
 }
 
 Operand Generator::_load(const il::Operand& operand) {
-    return std::visit(match{
-                          [&](const il::Immediate& immediate) -> Operand {
-                              // The floating-point values are written in their shortest form that is still read back
-                              // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
-                              if (std::holds_alternative<double>(immediate)) {
-                                  const auto name = "float" + std::to_string(_constants++);
-                                  const auto value = std::format("{}", std::get<double>(immediate));
-                                  _directive("\t" + name + ": .double\t" + value, _data);
-                                  return Memory(Size::QWORD, name);
-                              }
+    return operand.visit(match{
+        [&](const il::Immediate& immediate) -> Operand {
+            // The floating-point values are written in their shortest form that is still read back
+            // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
+            if (std::holds_alternative<double>(immediate)) {
+                const auto name = "float" + std::to_string(_constants++);
+                const auto value = std::format("{}", std::get<double>(immediate));
+                _directive("\t" + name + ": .double\t" + value, _data);
+                return Memory(Size::QWORD, name);
+            }
 
-                              if (std::holds_alternative<float>(immediate)) {
-                                  auto name = "float" + std::to_string(_constants++);
-                                  const auto value = std::format("{}", std::get<float>(immediate));
-                                  _directive("\t" + name + ": .float\t" + value, _data);
-                                  return Memory(Size::DWORD, name);
-                              }
+            if (std::holds_alternative<float>(immediate)) {
+                auto name = "float" + std::to_string(_constants++);
+                const auto value = std::format("{}", std::get<float>(immediate));
+                _directive("\t" + name + ": .float\t" + value, _data);
+                return Memory(Size::DWORD, name);
+            }
 
-                              return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
-                          },
-                          [&](const il::Memory& memory) -> Operand { return current_resolver()[memory]; },
-                          [&](const il::Variable& variable) -> Operand { return current_resolver()[variable]; },
-                      },
-                      operand);
+            return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
+        },
+        [&](const il::Memory& memory) -> Operand { return current_resolver()[memory]; },
+        [&](const il::Variable& variable) -> Operand { return current_resolver()[variable]; },
+    });
 }
 
 void Generator::_store(Operand source, const Operand& destination, const sem::Type& type) {
