@@ -52,28 +52,34 @@ using Stage = std::function<int(PipelineContext&, pretty_diagnostics::Diagnostic
 static int compile_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
         const auto source = utils::read_source(file_unit.input_path, diagnostics);
-        if (!source) { 
+        if (!source) {
             return EXIT_REPORTED_ERROR;
         }
 
         std::ofstream il_file, cfg_file, asm_file;
-        if (context.emit_il) il_file = utils::open_output(file_unit.il_path, diagnostics);
-        if (context.emit_cfg) cfg_file = utils::open_output(file_unit.cfg_path, diagnostics);
-        if (context.emit_asm) asm_file = utils::open_output(file_unit.asm_path, diagnostics);
+        if (context.emit_il) {
+            il_file = utils::open_output(file_unit.il_path, diagnostics);
+        }
+        if (context.emit_cfg) {
+            cfg_file = utils::open_output(file_unit.cfg_path, diagnostics);
+        }
+        if (context.emit_asm) {
+            asm_file = utils::open_output(file_unit.asm_path, diagnostics);
+        }
 
-        if (diagnostics.has_errors()) { 
+        if (diagnostics.has_errors()) {
             return EXIT_REPORTED_ERROR;
         }
 
-        const auto compiled = utils::compile(
-            source,
-            context.emit_il ? &il_file : nullptr,
-            context.emit_cfg ? &cfg_file : nullptr,
-            context.emit_asm ? &asm_file : nullptr,
-            context.opt_level,
-            diagnostics
-        );
-        if (!compiled) return EXIT_REPORTED_ERROR;
+        const auto compiled = utils::compile(source,
+                                             context.emit_il ? &il_file : nullptr,
+                                             context.emit_cfg ? &cfg_file : nullptr,
+                                             context.emit_asm ? &asm_file : nullptr,
+                                             context.opt_level,
+                                             diagnostics);
+        if (!compiled) {
+            return EXIT_REPORTED_ERROR;
+        }
     }
 
     return EXIT_SUCCESS;
@@ -82,7 +88,7 @@ static int compile_stage(PipelineContext& context, pretty_diagnostics::Diagnosti
 static int assemble_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
         auto obj_ostream = utils::open_output(file_unit.obj_path, diagnostics);
-        if (!obj_ostream.is_open()) { 
+        if (!obj_ostream.is_open()) {
             return EXIT_REPORTED_ERROR;
         }
 
@@ -96,7 +102,7 @@ static int assemble_stage(PipelineContext& context, pretty_diagnostics::Diagnost
 
 static int link_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     auto output_ostream = utils::open_output(context.output_path, diagnostics);
-    if (!output_ostream.is_open()) { 
+    if (!output_ostream.is_open()) {
         return EXIT_REPORTED_ERROR;
     }
 
@@ -114,14 +120,15 @@ static int run_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSin
     return result;
 }
 
-static int run_pipeline(
-    const std::vector<Stage>& pipeline, 
-    PipelineContext& context,
-     pretty_diagnostics::DiagnosticSink& diagnostics) {
+static int run_pipeline(const std::vector<Stage>& pipeline,
+                        PipelineContext& context,
+                        pretty_diagnostics::DiagnosticSink& diagnostics) {
     try {
         for (const auto& stage : pipeline) {
             const auto exit_code = stage(context, diagnostics);
-            if (exit_code != EXIT_SUCCESS) return exit_code;
+            if (exit_code != EXIT_SUCCESS) {
+                return exit_code;
+            }
         }
 
         return EXIT_SUCCESS;
@@ -143,73 +150,65 @@ static int run_pipeline(
 int main(const int argc, const char* argv[]) {
     argparse::ArgumentParser argument_parser(PROJECT_NAME, PROJECT_VERSION, argparse::default_arguments::none);
 
-    argument_parser.add_description(
-        "The Arkoi Compiler is a lightweight experimental compiler for the Arkoi\n"
-        "Programming Language, designed to explore a mix of Python and C programming\n"
-        "principles. It is primarily a learning and experimentation tool for testing\n"
-        "new language features, compiler techniques, and language design concepts."
-    );
+    argument_parser.add_description("The Arkoi Compiler is a lightweight experimental compiler for the Arkoi\n"
+                                    "Programming Language, designed to explore a mix of Python and C programming\n"
+                                    "principles. It is primarily a learning and experimentation tool for testing\n"
+                                    "new language features, compiler techniques, and language design concepts.");
 
     argument_parser.add_argument("-h", "--help")
-                   .action([&](const auto&) {
-                        std::cout << argument_parser.help().str();
-                        std::exit(0);
-                    })
-                   .help("Shows the help message and exits")
-                   .flag();
+        .action([&](const auto&) {
+            std::cout << argument_parser.help().str();
+            std::exit(0);
+        })
+        .help("Shows the help message and exits")
+        .flag();
     argument_parser.add_argument("--version")
-                   .action([&](const auto&) {
-                        std::cout << PROJECT_VERSION << std::endl;
-                        std::exit(0);
-                    })
-                   .help("Prints version information and exits")
-                   .flag();
+        .action([&](const auto&) {
+            std::cout << PROJECT_VERSION << std::endl;
+            std::exit(0);
+        })
+        .help("Prints version information and exits")
+        .flag();
 
     argument_parser.add_group("Input and output control");
     argument_parser.add_argument("inputs")
-                   .help("All input files that should be compiled\n\b")
-                   .nargs(argparse::nargs_pattern::at_least_one);
+        .help("All input files that should be compiled\n\b")
+        .nargs(argparse::nargs_pattern::at_least_one);
     argument_parser.add_argument("--output", "-o")
-                   .help("The output file name of the compiled files\n\b")
-                   .default_value("a.out");
+        .help("The output file name of the compiled files\n\b")
+        .default_value("a.out");
     argument_parser.add_argument("--verbose", "-v")
-                   .help("Print (on the standard error output) the commands executed to run the stages of compilation")
-                   .flag();
+        .help("Print (on the standard error output) the commands executed to run the stages of compilation")
+        .flag();
 
     argument_parser.add_group("Compilation modes");
     argument_parser.add_argument("--compile-only", "-c")
-                   .help("Only compile but do not assemble.\nFor each source an assembly file \".s\" is generated")
-                   .flag();
+        .help("Only compile but do not assemble.\nFor each source an assembly file \".s\" is generated")
+        .flag();
     argument_parser.add_argument("--assemble-only", "-a")
-                   .help("Only compile and assemble, but do not link.\nFor each source an object file \".o\" is generated")
-                   .flag();
+        .help("Only compile and assemble, but do not link.\nFor each source an object file \".o\" is generated")
+        .flag();
     argument_parser.add_argument("--link-only", "-l")
-                   .help("Only compile, assemble and link, but do not run the program afterwards")
-                   .flag();
-    argument_parser.add_argument("--run", "-r")
-                   .help("Compile, assemble, link and run the program afterwards")
-                   .flag();
+        .help("Only compile, assemble and link, but do not run the program afterwards")
+        .flag();
+    argument_parser.add_argument("--run", "-r").help("Compile, assemble, link and run the program afterwards").flag();
 
     argument_parser.add_group("Output control of compilation stages");
     argument_parser.add_argument("--emit-asm")
-                   .help("Emits the assembly code of each source to a file ending in \".s\"")
-                   .flag();
+        .help("Emits the assembly code of each source to a file ending in \".s\"")
+        .flag();
 
     argument_parser.add_argument("--emit-cfg")
-                   .help("Emits the Control-Flow-Graph of each source to a file ending in \".dot\"")
-                   .flag();
+        .help("Emits the Control-Flow-Graph of each source to a file ending in \".dot\"")
+        .flag();
 
     argument_parser.add_argument("--emit-il")
-                   .help("Emits the Intermediate Language of each source to a file ending in \".il\"")
-                   .flag();
+        .help("Emits the Intermediate Language of each source to a file ending in \".il\"")
+        .flag();
 
     argument_parser.add_group("Optimiozation control");
-    argument_parser.add_argument("-O0")
-                   .help("No optimizations are performed (default)")
-                   .flag();
-    argument_parser.add_argument("-O1")
-                   .help("Most common optimization without compromising speed for size")
-                   .flag();
+    argument_parser.add_argument("-O0").help("No optimizations are performed (default)").flag();
+    argument_parser.add_argument("-O1").help("Most common optimization without compromising speed for size").flag();
 
     pretty_diagnostics::TextRenderer renderer;
     pretty_diagnostics::DiagnosticSink diagnostics(renderer);
@@ -217,15 +216,17 @@ int main(const int argc, const char* argv[]) {
     try {
         argument_parser.parse_args(argc, argv);
     } catch (const std::exception& error) {
-        diagnostics.report(reports::InvalidArguments{ .reason = error.what() });
+        diagnostics.report(reports::InvalidArguments{
+            .reason = error.what(),
+        });
         return EXIT_REPORTED_ERROR;
     }
 
-    if (!argument_parser.get<bool>("--verbose")) { 
+    if (!argument_parser.get<bool>("--verbose")) {
         diagnostics.set_filter(utils::hide_progress);
     }
 
-    std::vector<PipelineFileUnit> file_units;    
+    std::vector<PipelineFileUnit> file_units;
     for (const auto& input_path : argument_parser.get<std::vector<std::string>>("inputs")) {
         const auto base_path = std::filesystem::path(input_path).replace_extension();
 
@@ -247,7 +248,7 @@ int main(const int argc, const char* argv[]) {
         opt_level = utils::OptimizationLevel::None;
     }
 
-    PipelineContext context {
+    PipelineContext context{
         .file_units = file_units,
         .opt_level = opt_level,
         .output_path = argument_parser.get<std::string>("output"),
@@ -257,7 +258,7 @@ int main(const int argc, const char* argv[]) {
     };
 
     PipelineMode mode;
-    if(argument_parser.get<bool>("--compile-only")) {
+    if (argument_parser.get<bool>("--compile-only")) {
         mode = PipelineMode::CompileOnly;
     } else if (argument_parser.get<bool>("--assemble-only")) {
         mode = PipelineMode::AssembleOnly;
@@ -271,19 +272,11 @@ int main(const int argc, const char* argv[]) {
 
     std::vector<Stage> pipeline;
     switch (mode) {
-        case PipelineMode::CompileOnly:
-            pipeline = {compile_stage};
-            break;
-        case PipelineMode::AssembleOnly:
-            pipeline = {compile_stage, assemble_stage};
-            break;
+        case PipelineMode::CompileOnly: pipeline = { compile_stage }; break;
+        case PipelineMode::AssembleOnly: pipeline = { compile_stage, assemble_stage }; break;
         case PipelineMode::Full:
-        case PipelineMode::LinkOnly:
-            pipeline = {compile_stage, assemble_stage, link_stage};
-            break;
-        case PipelineMode::Run:
-            pipeline = {compile_stage, assemble_stage, link_stage, run_stage};
-            break;
+        case PipelineMode::LinkOnly: pipeline = { compile_stage, assemble_stage, link_stage }; break;
+        case PipelineMode::Run: pipeline = { compile_stage, assemble_stage, link_stage, run_stage }; break;
     }
 
     return run_pipeline(pipeline, context, diagnostics);

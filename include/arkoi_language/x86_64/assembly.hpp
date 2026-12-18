@@ -69,9 +69,65 @@ public:
      * @brief Supported x86-64 opcodes in the assembly generation.
      */
     enum class Opcode {
-        CALL, MOV, SYSCALL, ENTER, LEAVE, RET, ADDSD, ADDSS, ADD, SUBSD, SUBSS, SUB, MULSD, MULSS, IMUL, DIVSD, DIVSS,
-        IDIV, DIV, CDQ, CQO, UCOMISD, UCOMISS, SETA, SETAE, CMP, SETG, SETGE, SETB, SETBE, SETL, SETLE, CVTSS2SD, CVTSD2SS, MOVSXD, MOVSX, MOVZX, CVTTSD2SI,
-        CVTTSS2SI, XORPS, SETE, SETNE, SETP, OR, XOR, AND, SHR, BTC, CVTSI2SD, CVTSI2SS, TEST, JNZ, JS, JAE, JMP, MOVSD, MOVSS, PUSH, POP
+        CALL,
+        MOV,
+        SYSCALL,
+        ENTER,
+        LEAVE,
+        RET,
+        ADDSD,
+        ADDSS,
+        ADD,
+        SUBSD,
+        SUBSS,
+        SUB,
+        MULSD,
+        MULSS,
+        IMUL,
+        DIVSD,
+        DIVSS,
+        IDIV,
+        DIV,
+        CDQ,
+        CQO,
+        UCOMISD,
+        UCOMISS,
+        SETA,
+        SETAE,
+        CMP,
+        SETG,
+        SETGE,
+        SETB,
+        SETBE,
+        SETL,
+        SETLE,
+        CVTSS2SD,
+        CVTSD2SS,
+        MOVSXD,
+        MOVSX,
+        MOVZX,
+        CVTTSD2SI,
+        CVTTSS2SI,
+        XORPS,
+        SETE,
+        SETNE,
+        SETP,
+        OR,
+        XOR,
+        AND,
+        SHR,
+        BTC,
+        CVTSI2SD,
+        CVTSI2SS,
+        TEST,
+        JNZ,
+        JS,
+        JAE,
+        JMP,
+        MOVSD,
+        MOVSS,
+        PUSH,
+        POP
     };
 
 public:
@@ -82,7 +138,8 @@ public:
      * @param operands The list of machine operands (registers, immediates, or memory).
      */
     Instruction(const Opcode opcode, std::vector<Operand> operands) :
-        _operands(std::move(operands)), _opcode(opcode) { }
+        _operands(std::move(operands)),
+        _opcode(opcode) { }
 
     /**
      * @brief Returns the instruction's operands.

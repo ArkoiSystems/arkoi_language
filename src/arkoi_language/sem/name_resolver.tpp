@@ -3,7 +3,9 @@
 template <typename Type, typename... Args>
 void NameResolver::_check_non_existence(const front::Token& token, Args&&... args) {
     const auto [symbol, is_inserted] = _scopes.top()->insert<Type>(token, std::forward<Args>(args)...);
-    if (is_inserted) return;
+    if (is_inserted) {
+        return;
+    }
 
     _diagnostics.report(reports::IdentifierAlreadyTaken{
         .name = token.span().substr(),

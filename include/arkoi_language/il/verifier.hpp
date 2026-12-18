@@ -63,10 +63,10 @@ private:
      * @param target The block the edge leads to, or nullptr if there is none.
      * @param label The label the terminator jumps to, or std::nullopt if it doesn't use this edge.
      */
-    void _verify_edge(
-        const BasicBlock& block, const std::string& name, const BasicBlock* target,
-        const std::optional<std::string>& label
-    );
+    void _verify_edge(const BasicBlock& block,
+                      const std::string& name,
+                      const BasicBlock* target,
+                      const std::optional<std::string>& label);
 
     /**
      * @brief Checks that every predecessor still exists and leads to the block.

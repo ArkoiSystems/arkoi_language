@@ -40,8 +40,8 @@ bool Instruction::is_constant() const {
 }
 
 bool Instruction::is_terminator() const {
-    return std::holds_alternative<Goto>(*this) || std::holds_alternative<If>(*this)
-           || std::holds_alternative<Return>(*this);
+    return std::holds_alternative<Goto>(*this) || std::holds_alternative<If>(*this) ||
+        std::holds_alternative<Return>(*this);
 }
 
 std::optional<pretty_diagnostics::Span> Instruction::span() const {

@@ -84,13 +84,11 @@ void Generator::visit(ast::Function& node) {
     auto entry_label = _make_label_symbol();
     auto exit_label = _make_label_symbol();
 
-    auto& function = _module.emplace_back(
-        function_symbol.name().span().substr(),
-        parameters,
-        function_symbol.return_type(),
-        entry_label,
-        exit_label
-    );
+    auto& function = _module.emplace_back(function_symbol.name().span().substr(),
+                                          parameters,
+                                          function_symbol.return_type(),
+                                          entry_label,
+                                          exit_label);
     _current_function = &function;
 
     _current_block = function.entry();
@@ -128,7 +126,9 @@ void Generator::visit(ast::Block& node) {
         statement->accept(*this);
 
         // The remaining statements can't be reached once the block has ended (e.g. after a return statement).
-        if (_is_terminated()) break;
+        if (_is_terminated()) {
+            break;
+        }
     }
 }
 
@@ -144,40 +144,32 @@ void Generator::visit_numeric(const ast::Immediate& node) {
     const auto immediate = std::visit(
         match{
             [&](const sem::ResolvedInteger& value) -> Immediate {
-                return std::visit(
-                    match{
-                        [&](const sem::Integral& type) {
-                            return make_integral_immediate(value, type);
-                        },
-                        [&](const sem::Floating& type) {
-                            const auto converted = value.negative
-                                ? -static_cast<long double>(value.magnitude)
-                                : static_cast<long double>(value.magnitude);
-                            return make_floating_immediate(converted, type);
-                        },
-                        [](const sem::Boolean&) -> Immediate {
-                            throw utils::InternalError("Numeric literal resolved to a boolean type");
-                        },
-                    },
-                    node.type()
-                );
+                return std::visit(match{
+                                      [&](const sem::Integral& type) { return make_integral_immediate(value, type); },
+                                      [&](const sem::Floating& type) {
+                                          const auto converted = value.negative
+                                              ? -static_cast<long double>(value.magnitude)
+                                              : static_cast<long double>(value.magnitude);
+                                          return make_floating_immediate(converted, type);
+                                      },
+                                      [](const sem::Boolean&) -> Immediate {
+                                          throw utils::InternalError("Numeric literal resolved to a boolean type");
+                                      },
+                                  },
+                                  node.type());
             },
             [&](const sem::ResolvedFloating& value) -> Immediate {
                 return std::visit(
                     match{
-                        [&](const sem::Floating& type) {
-                            return make_floating_immediate(value.value, type);
-                        },
+                        [&](const sem::Floating& type) { return make_floating_immediate(value.value, type); },
                         [](const auto&) -> Immediate {
                             throw utils::InternalError("Floating-point literal resolved to a non-floating type");
                         },
                     },
-                    node.type()
-                );
+                    node.type());
             },
         },
-        parsed
-    );
+        parsed);
 
     auto temp = _make_temporary(node.type());
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
@@ -221,7 +213,7 @@ void Generator::visit(ast::Identifier& node) {
     const auto& variable = std::get<sem::Variable>(*node.symbol());
 
     auto alloca_temp = _allocas.at(node.symbol());
-    
+
     auto temp = _make_temporary(variable.type());
     _current_block->emplace_back<Load>(temp, alloca_temp, node.span());
     _current_operand = temp;
@@ -355,18 +347,13 @@ void Generator::visit(ast::Unary& node) {
     // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
     const auto zero = std::visit(
         match{
-            [](const sem::Integral& integral) -> Immediate {
-                return make_integral_immediate(INTEGER_ZERO, integral);
-            },
+            [](const sem::Integral& integral) -> Immediate { return make_integral_immediate(INTEGER_ZERO, integral); },
             [](const sem::Floating& floating) -> Immediate {
                 return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
             },
-            [](const sem::Boolean&) -> Immediate {
-                throw utils::InternalError("Negation resolved to a boolean type");
-            },
+            [](const sem::Boolean&) -> Immediate { throw utils::InternalError("Negation resolved to a boolean type"); },
         },
-        type
-    );
+        type);
 
     auto temp = _make_temporary(type);
     _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
@@ -442,7 +429,9 @@ void Generator::visit(ast::If& node) {
     { // Next block
         _current_block = next_block;
 
-        if (node.next()) node.next()->accept(*this);
+        if (node.next()) {
+            node.next()->accept(*this);
+        }
 
         _connect(after_block);
     }
@@ -498,7 +487,9 @@ bool Generator::_is_terminated() const {
 }
 
 void Generator::_connect(BasicBlock* target, const std::optional<pretty_diagnostics::Span>& span) {
-    if (_is_terminated()) return;
+    if (_is_terminated()) {
+        return;
+    }
 
     _current_block->emplace_back<Goto>(target->label(), span);
     _current_block->set_next(target);

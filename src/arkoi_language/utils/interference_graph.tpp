@@ -9,7 +9,9 @@ void InterferenceGraph<Node>::add_node(const Node& node) {
 template <typename Node>
 void InterferenceGraph<Node>::remove_node(const Node& node) {
     auto found = _adjacent.find(node);
-    if (found == _adjacent.end()) return;
+    if (found == _adjacent.end()) {
+        return;
+    }
 
     for (const auto& adjacent : found->second) {
         _adjacent[adjacent].erase(node);
@@ -20,7 +22,9 @@ void InterferenceGraph<Node>::remove_node(const Node& node) {
 
 template <typename Node>
 void InterferenceGraph<Node>::add_edge(const Node& first, const Node& second) {
-    if (first == second) return;
+    if (first == second) {
+        return;
+    }
 
     add_node(first);
     add_node(second);
@@ -31,21 +35,27 @@ void InterferenceGraph<Node>::add_edge(const Node& first, const Node& second) {
 template <typename Node>
 bool InterferenceGraph<Node>::is_interfering(const Node& first, const Node& second) const {
     auto found = _adjacent.find(first);
-    if (found == _adjacent.end()) return false;
+    if (found == _adjacent.end()) {
+        return false;
+    }
     return found->second.count(second) > 0;
 }
 
 template <typename Node>
 std::unordered_set<Node> InterferenceGraph<Node>::interferences(const Node& node) const {
     auto found = _adjacent.find(node);
-    if (found == _adjacent.end()) return { };
+    if (found == _adjacent.end()) {
+        return { };
+    }
     return found->second;
 }
 
 template <typename Node>
 std::unordered_set<Node> InterferenceGraph<Node>::nodes() const {
     std::unordered_set<Node> nodes;
-    for (const auto& [node, _] : _adjacent) nodes.insert(node);
+    for (const auto& [node, _] : _adjacent) {
+        nodes.insert(node);
+    }
     return nodes;
 }
 
@@ -53,11 +63,15 @@ template <typename Node>
 std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph) {
     os << "graph InterferenceGraph {\n";
 
-    for (const auto& [node, _] : graph.adjacent()) os << "    \"" << node << "\"\n";
+    for (const auto& [node, _] : graph.adjacent()) {
+        os << "    \"" << node << "\"\n";
+    }
 
     for (const auto& [node, neighbors] : graph.adjacent()) {
         for (const auto& neighbor : neighbors) {
-            if (node < neighbor) continue;
+            if (node < neighbor) {
+                continue;
+            }
 
             os << "    \"" << node << "\" -- \"" << neighbor << "\"\n";
         }

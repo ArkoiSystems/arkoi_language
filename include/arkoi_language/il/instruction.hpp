@@ -20,7 +20,8 @@ public:
      * @param span The source location of this instruction.
      */
     explicit Goto(std::string label, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _label(std::move(label)) { }
+        _span(std::move(span)),
+        _label(std::move(label)) { }
 
     /**
      * @brief Accepts a visitor to process this `Goto` instruction.
@@ -93,7 +94,9 @@ public:
      * @param span The source location of this instruction.
      */
     If(Operand condition, std::string next, std::string branch, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _next(std::move(next)), _branch(std::move(branch)),
+        _span(std::move(span)),
+        _next(std::move(next)),
+        _branch(std::move(branch)),
         _condition(std::move(condition)) { }
 
     /**
@@ -178,11 +181,13 @@ public:
      * @param arguments The list of operands passed as arguments.
      * @param span The source location of this instruction.
      */
-    Call(
-        Variable result, std::string name, std::vector<Operand>&& arguments,
-        std::optional<pretty_diagnostics::Span> span
-    ) :
-        _span(std::move(span)), _arguments(std::move(arguments)), _name(std::move(name)),
+    Call(Variable result,
+         std::string name,
+         std::vector<Operand>&& arguments,
+         std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _arguments(std::move(arguments)),
+        _name(std::move(name)),
         _result(std::move(result)) { }
 
     /**
@@ -267,7 +272,8 @@ public:
      * @param span The source location of this instruction.
      */
     explicit Return(Operand value, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _value(std::move(value)) { }
+        _span(std::move(span)),
+        _value(std::move(value)) { }
 
     /**
      * @brief Accepts a visitor to process this `Return` instruction.
@@ -354,12 +360,18 @@ public:
      * @param op_type The semantic type of the operands.
      * @param span The source location of this instruction.
      */
-    Binary(
-        Variable result, Operand left, const Operator op, Operand right, sem::Type op_type,
-        std::optional<pretty_diagnostics::Span> span
-    ) :
-        _span(std::move(span)), _left(std::move(left)), _right(std::move(right)),
-        _op_type(std::move(op_type)), _result(std::move(result)), _op(op) { }
+    Binary(Variable result,
+           Operand left,
+           const Operator op,
+           Operand right,
+           sem::Type op_type,
+           std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _left(std::move(left)),
+        _right(std::move(right)),
+        _op_type(std::move(op_type)),
+        _result(std::move(result)),
+        _op(op) { }
 
     /**
      * @brief Accepts a visitor to process this `Binary` instruction.
@@ -467,7 +479,9 @@ public:
      * @param span The source location of this instruction.
      */
     Cast(Variable result, Operand source, sem::Type from, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)), _source(std::move(source)),
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _source(std::move(source)),
         _from(std::move(from)) { }
 
     /**
@@ -551,7 +565,8 @@ public:
      * @param span The source location of this instruction.
      */
     Alloca(Memory result, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)) { }
+        _span(std::move(span)),
+        _result(std::move(result)) { }
 
     /**
      * @brief Accepts a visitor to process this `Alloca` instruction.
@@ -621,7 +636,9 @@ public:
      * @param span The source location of this instruction.
      */
     Load(Variable result, Memory source, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)), _source(std::move(source)) { }
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _source(std::move(source)) { }
 
     /**
      * @brief Accepts a visitor to process this `Load` instruction.
@@ -698,7 +715,9 @@ public:
      * @param span The source location of this instruction.
      */
     Store(Memory result, Operand source, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _source(std::move(source)), _result(std::move(result)) { }
+        _span(std::move(span)),
+        _source(std::move(source)),
+        _result(std::move(result)) { }
 
     /**
      * @brief Accepts a visitor to process this `Store` instruction.
@@ -765,7 +784,9 @@ private:
 class Argument final {
 public:
     Argument(Variable result, Operand source, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)), _source(std::move(source)) { }
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _source(std::move(source)) { }
 
     /**
      * @brief Accepts a visitor to process this `Parameter` instruction.
@@ -851,7 +872,9 @@ public:
      * @param span An optional source span for diagnostic purposes.
      */
     Phi(Variable result, Incoming incoming, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _incoming(std::move(incoming)), _result(std::move(result)) { }
+        _span(std::move(span)),
+        _incoming(std::move(incoming)),
+        _result(std::move(result)) { }
 
     /**
      * @brief Accepts a visitor to process this `Phi` instruction.
@@ -924,8 +947,10 @@ public:
      * @param value The operand assigned to the result.
      * @param span Optional source span for diagnostics.
      */
-    Assign(Variable result, Operand value, std::optional<pretty_diagnostics::Span> span)
-        : _span(std::move(span)), _result(std::move(result)), _value(std::move(value)) { }
+    Assign(Variable result, Operand value, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _value(std::move(value)) { }
 
     /**
      * @brief Accepts a visitor to process this instruction.
@@ -994,11 +1019,8 @@ private:
  * the overhead of virtual calls for every operation, while still supporting
  * the `Visitor` pattern.
  */
-struct Instruction final : std::variant<
-        Goto, If, Cast, Call, Return,
-        Binary, Alloca, Store, Load,
-        Argument, Phi, Assign
-    > {
+struct Instruction final :
+    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign> {
     using variant::variant;
 
     /**

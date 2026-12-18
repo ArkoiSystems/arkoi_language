@@ -81,7 +81,8 @@ public:
      * @param span The precise location of the token in the source.
      */
     Token(const Type type, pretty_diagnostics::Span span) :
-        _span(std::move(span)), _type(type) { }
+        _span(std::move(span)),
+        _type(type) { }
 
     /**
      * @brief Returns the source code span of the token.

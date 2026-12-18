@@ -27,8 +27,10 @@ public:
      * @param source A shared pointer to the `pretty_diagnostics::Source` containing the code.
      * @param diagnostics The sink that receives all errors.
      */
-    Scanner(const std::shared_ptr<pretty_diagnostics::Source>& source, pretty_diagnostics::DiagnosticSink& diagnostics) 
-        : _source(source), _diagnostics(diagnostics) { }
+    Scanner(const std::shared_ptr<pretty_diagnostics::Source>& source,
+            pretty_diagnostics::DiagnosticSink& diagnostics) :
+        _source(source),
+        _diagnostics(diagnostics) { }
 
     /**
      * @brief Performs lexical analysis and returns the full list of tokens.

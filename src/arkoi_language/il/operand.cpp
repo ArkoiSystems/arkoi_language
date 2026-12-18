@@ -21,7 +21,9 @@ bool Memory::operator!=(const Memory& rhs) const {
 }
 
 bool Variable::operator<(const Variable& rhs) const {
-    if (_name != rhs._name) return _name < rhs._name;
+    if (_name != rhs._name) {
+        return _name < rhs._name;
+    }
     return _version < rhs._version;
 }
 
@@ -34,18 +36,16 @@ bool Variable::operator!=(const Variable& rhs) const {
 }
 
 sem::Type Immediate::type() const {
-    return std::visit(
-        match{
-            [](const double&) -> sem::Type { return sem::F64_TYPE; },
-            [](const float&) -> sem::Type { return sem::F32_TYPE; },
-            [](const bool&) -> sem::Type { return sem::BOOL_TYPE; },
-            [](const uint32_t&) -> sem::Type { return sem::U32_TYPE; },
-            [](const int32_t&) -> sem::Type { return sem::S32_TYPE; },
-            [](const uint64_t&) -> sem::Type { return sem::U64_TYPE; },
-            [](const int64_t&) -> sem::Type { return sem::S64_TYPE; },
-        },
-        *this
-    );
+    return std::visit(match{
+                          [](const double&) -> sem::Type { return sem::F64_TYPE; },
+                          [](const float&) -> sem::Type { return sem::F32_TYPE; },
+                          [](const bool&) -> sem::Type { return sem::BOOL_TYPE; },
+                          [](const uint32_t&) -> sem::Type { return sem::U32_TYPE; },
+                          [](const int32_t&) -> sem::Type { return sem::S32_TYPE; },
+                          [](const uint64_t&) -> sem::Type { return sem::U64_TYPE; },
+                          [](const int64_t&) -> sem::Type { return sem::S64_TYPE; },
+                      },
+                      *this);
 }
 
 sem::Type Operand::type() const {
@@ -53,15 +53,13 @@ sem::Type Operand::type() const {
 }
 
 std::ostream& il::operator<<(std::ostream& os, const Immediate& operand) {
-    std::visit(
-        match{
-            [&os](const bool& value) { os << (value ? "1" : "0"); },
-            // Floating-point values are written in their shortest form that is still read back exactly (e.g. 1e-07),
-            // as the stream would only keep six significant digits.
-            [&os](const auto& value) { os << std::format("{}", value); },
-        },
-        operand
-    );
+    std::visit(match{
+                   [&os](const bool& value) { os << (value ? "1" : "0"); },
+                   // Floating-point values are written in their shortest form that is still read back exactly (e.g.
+                   // 1e-07), as the stream would only keep six significant digits.
+                   [&os](const auto& value) { os << std::format("{}", value); },
+               },
+               operand);
     return os;
 }
 
@@ -92,21 +90,13 @@ size_t std::hash<Memory>::operator()(const Memory& memory) const noexcept {
 }
 
 size_t std::hash<Immediate>::operator()(const Immediate& immediate) const noexcept {
-    return std::visit(
-        []<typename T>(const T& value) -> size_t {
-            return std::hash<std::decay_t<T>>{ }(value);
-        },
-        immediate
-    );
+    return std::visit([]<typename T>(const T& value) -> size_t { return std::hash<std::decay_t<T>>{ }(value); },
+                      immediate);
 }
 
 size_t std::hash<Operand>::operator()(const Operand& operand) const noexcept {
-    return std::visit(
-        []<typename T>(const T& value) -> size_t {
-            return std::hash<std::decay_t<T>>{ }(value);
-        },
-        operand
-    );
+    return std::visit([]<typename T>(const T& value) -> size_t { return std::hash<std::decay_t<T>>{ }(value); },
+                      operand);
 }
 
 //==============================================================================

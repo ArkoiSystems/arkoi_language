@@ -127,9 +127,7 @@ TEST_F(Verifier, RejectsAPhiWithAMissingValue) {
         verify(),
         ElementsAre(
             "Block 'main_exit' has a phi for 'result' with values from 'right', but its predecessors are 'left', "
-            "'right'."
-        )
-    );
+            "'right'."));
 }
 
 TEST_F(Verifier, RejectsAPhiWithAnOutdatedLabel) {
@@ -141,7 +139,5 @@ TEST_F(Verifier, RejectsAPhiWithAnOutdatedLabel) {
         verify(),
         ElementsAre(
             "Block 'main_exit' has a phi for 'result' with values from 'removed', 'right', but its predecessors are "
-            "'left', 'right'."
-        )
-    );
+            "'left', 'right'."));
 }

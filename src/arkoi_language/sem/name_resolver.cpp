@@ -11,7 +11,9 @@ void NameResolver::visit(ast::Program& node) {
     // At first all function prototypes are name resolved.
     for (const auto& item : node.statements()) {
         auto* function = dynamic_cast<ast::Function*>(item.get());
-        if (function) visit_as_prototype(*function);
+        if (function) {
+            visit_as_prototype(*function);
+        }
     }
 
     for (const auto& item : node.statements()) {
@@ -113,7 +115,9 @@ void NameResolver::visit(ast::If& node) {
 
     node.branch()->accept(*this);
 
-    if (node.next()) node.next()->accept(*this);
+    if (node.next()) {
+        node.next()->accept(*this);
+    }
 }
 
 void NameResolver::visit(ast::While& node) {

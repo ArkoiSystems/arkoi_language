@@ -57,11 +57,12 @@ public:
      * @param span The source code span covering the entire program.
      * @param table The global symbol table for this program.
      */
-    Program(
-        std::vector<std::unique_ptr<Node>>&& statements,
-        pretty_diagnostics::Span span,
-        std::shared_ptr<sem::SymbolTable> table
-    ) : _statements(std::move(statements)), _table(std::move(table)), _span(std::move(span)) { }
+    Program(std::vector<std::unique_ptr<Node>>&& statements,
+            pretty_diagnostics::Span span,
+            std::shared_ptr<sem::SymbolTable> table) :
+        _statements(std::move(statements)),
+        _table(std::move(table)),
+        _span(std::move(span)) { }
 
     /**
      * @brief Accepts a visitor to process this `Program` node.
@@ -111,11 +112,12 @@ public:
      * @param span The source code span from the opening brace to the closing brace.
      * @param table The symbol table for the scope introduced by this block.
      */
-    Block(
-        std::vector<std::unique_ptr<Node>>&& statements,
-        pretty_diagnostics::Span span,
-        std::shared_ptr<sem::SymbolTable> table
-    ) : _statements(std::move(statements)), _table(std::move(table)), _span(std::move(span)) { }
+    Block(std::vector<std::unique_ptr<Node>>&& statements,
+          pretty_diagnostics::Span span,
+          std::shared_ptr<sem::SymbolTable> table) :
+        _statements(std::move(statements)),
+        _table(std::move(table)),
+        _span(std::move(span)) { }
 
     /**
      * @brief Accepts a visitor to process this `Block` node.
@@ -181,7 +183,9 @@ public:
      * @param span The source code span of the identifier.
      */
     Identifier(front::Token value, const Kind kind, pretty_diagnostics::Span span) :
-        _span(std::move(span)), _value(std::move(value)), _kind(kind) { }
+        _span(std::move(span)),
+        _value(std::move(value)),
+        _kind(kind) { }
 
     /**
      * @brief Accepts a visitor to process this `Identifier` node.
@@ -236,7 +240,8 @@ public:
      */
     static const char* to_string(const Kind kind) {
         switch (kind) {
-#define X(element) case Kind::element: return #element;
+#define X(element) \
+    case Kind::element: return #element;
             IDENTIFIER_KIND_TYPES
 #undef X
         }
@@ -265,7 +270,9 @@ public:
      * @param span The source code span of the parameter declaration.
      */
     Parameter(Identifier name, sem::Type type, pretty_diagnostics::Span span) :
-        _span(std::move(span)), _name(std::move(name)), _type(std::move(type)) { }
+        _span(std::move(span)),
+        _name(std::move(name)),
+        _type(std::move(type)) { }
 
     /**
      * @brief Accepts a visitor to process this `Parameter` node.
@@ -319,15 +326,18 @@ public:
      * @param span The source code span of the entire function definition.
      * @param table The symbol table for the function's scope.
      */
-    Function(
-        Identifier name,
-        std::vector<Parameter>&& parameters,
-        sem::Type type,
-        std::unique_ptr<Block>&& block,
-        pretty_diagnostics::Span span,
-        std::shared_ptr<sem::SymbolTable> table
-    ) : _table(std::move(table)), _parameters(std::move(parameters)), _span(std::move(span)),
-        _block(std::move(block)), _name(std::move(name)), _type(std::move(type)) { }
+    Function(Identifier name,
+             std::vector<Parameter>&& parameters,
+             sem::Type type,
+             std::unique_ptr<Block>&& block,
+             pretty_diagnostics::Span span,
+             std::shared_ptr<sem::SymbolTable> table) :
+        _table(std::move(table)),
+        _parameters(std::move(parameters)),
+        _span(std::move(span)),
+        _block(std::move(block)),
+        _name(std::move(name)),
+        _type(std::move(type)) { }
 
     /**
      * @brief Accepts a visitor to process this `Function` node.
@@ -401,7 +411,8 @@ public:
      * @param span The source code span of the return statement.
      */
     Return(std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
-        _expression(std::move(expression)), _span(std::move(span)) { }
+        _expression(std::move(expression)),
+        _span(std::move(span)) { }
 
     /**
      * @brief Accepts a visitor to process this `Return` node.
@@ -470,12 +481,13 @@ public:
      * @param next The optional statement or block to execute if the condition is false.
      * @param span The source code span of the entire if-else statement.
      */
-    If(
-        std::unique_ptr<Node>&& condition,
-        std::unique_ptr<Node>&& branch,
-        std::unique_ptr<Node>&& next,
-        pretty_diagnostics::Span span
-    ) : _next(std::move(next)), _branch(std::move(branch)), _condition(std::move(condition)),
+    If(std::unique_ptr<Node>&& condition,
+       std::unique_ptr<Node>&& branch,
+       std::unique_ptr<Node>&& next,
+       pretty_diagnostics::Span span) :
+        _next(std::move(next)),
+        _branch(std::move(branch)),
+        _condition(std::move(condition)),
         _span(std::move(span)) { }
 
     /**
@@ -539,11 +551,9 @@ public:
      * @param then The node that gets executed if the condition is true.
      * @param span The source code span of the entire while statement.
      */
-    While(
-        std::unique_ptr<Node>&& condition,
-        std::unique_ptr<Node>&& then,
-        pretty_diagnostics::Span span
-    ) : _condition(std::move(condition)), _span(std::move(span)),
+    While(std::unique_ptr<Node>&& condition, std::unique_ptr<Node>&& then, pretty_diagnostics::Span span) :
+        _condition(std::move(condition)),
+        _span(std::move(span)),
         _then(std::move(then)) { }
 
     /**
@@ -602,7 +612,9 @@ public:
      * @param span The source code span of the assignment statement.
      */
     Assign(Identifier name, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
-        _expression(std::move(expression)), _span(std::move(span)), _name(std::move(name)) { }
+        _expression(std::move(expression)),
+        _span(std::move(span)),
+        _name(std::move(name)) { }
 
     /**
      * @brief Accepts a visitor to process this `Assign` node.
@@ -660,12 +672,10 @@ public:
      * @param expression The optional initial value expression.
      * @param span The source code span of the variable declaration.
      */
-    Variable(
-        Identifier name,
-        sem::Type type,
-        std::unique_ptr<Node>&& expression,
-        pretty_diagnostics::Span span
-    ) : _expression(std::move(expression)), _span(std::move(span)), _name(std::move(name)),
+    Variable(Identifier name, sem::Type type, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
+        _expression(std::move(expression)),
+        _span(std::move(span)),
+        _name(std::move(name)),
         _type(std::move(type)) { }
 
     /**
@@ -732,7 +742,9 @@ public:
      * @param span The source code span of the function call.
      */
     Call(Identifier name, std::vector<std::unique_ptr<Node>>&& arguments, pretty_diagnostics::Span span) :
-        _arguments(std::move(arguments)), _span(std::move(span)), _name(std::move(name)) { }
+        _arguments(std::move(arguments)),
+        _span(std::move(span)),
+        _name(std::move(name)) { }
 
     /**
      * @brief Accepts a visitor to process this `Call` node.
@@ -776,7 +788,7 @@ private:
 class Immediate final : public Node {
 public:
 #define IMMEDIATE_KIND_TYPES \
-    X(Numeric)     \
+    X(Numeric)               \
     X(Boolean)
 
     /**
@@ -797,7 +809,9 @@ public:
      * @param span The source code span of the literal.
      */
     Immediate(front::Token value, const Kind kind, pretty_diagnostics::Span span) :
-        _span(std::move(span)), _value(std::move(value)), _kind(kind) { }
+        _span(std::move(span)),
+        _value(std::move(value)),
+        _kind(kind) { }
 
     /**
      * @brief Accepts a visitor to process this `Immediate` node.
@@ -851,7 +865,8 @@ public:
      */
     static const char* to_string(const Kind kind) {
         switch (kind) {
-#define X(element) case Kind::element: return #element;
+#define X(element) \
+    case Kind::element: return #element;
             IMMEDIATE_KIND_TYPES
 #undef X
         }
@@ -872,6 +887,7 @@ private:
  */
 class Binary final : public Node {
 public:
+    // clang-format off
 #define BINARY_OPERATOR_TYPES(X) \
     X(Add,          Arithmetic)  \
     X(Sub,          Arithmetic)  \
@@ -890,6 +906,7 @@ public:
     X(Arithmetic, arithmetic)         \
     X(Comparison, comparison)         \
     X(Logical,    logical)
+    // clang-format on
 
     /**
      * @brief Specifies the binary operator.
@@ -919,12 +936,14 @@ public:
      * @param right The right operand expression.
      * @param span The source code span of the entire binary expression.
      */
-    Binary(
-        std::unique_ptr<Node>&& left,
-        const Operator op,
-        std::unique_ptr<Node>&& right,
-        pretty_diagnostics::Span span
-    ) : _left(std::move(left)), _right(std::move(right)), _span(std::move(span)), _op(op) { }
+    Binary(std::unique_ptr<Node>&& left,
+           const Operator op,
+           std::unique_ptr<Node>&& right,
+           pretty_diagnostics::Span span) :
+        _left(std::move(left)),
+        _right(std::move(right)),
+        _span(std::move(span)),
+        _op(op) { }
 
     /**
      * @brief Accepts a visitor to process this `Binary` node.
@@ -1018,7 +1037,7 @@ public:
     [[nodiscard]] static const char* to_string(const Operator op) {
         switch (op) {
 #define X(element, category) \
-            case Operator::element: return #element;
+    case Operator::element: return #element;
             BINARY_OPERATOR_TYPES(X)
 #undef X
         }
@@ -1031,7 +1050,7 @@ public:
     [[nodiscard]] static constexpr OperatorCategory category(const Operator op) {
         switch (op) {
 #define X(name, category) \
-            case Operator::name: return OperatorCategory::category;
+    case Operator::name: return OperatorCategory::category;
             BINARY_OPERATOR_TYPES(X)
 #undef X
         }
@@ -1039,9 +1058,9 @@ public:
     }
 
     /*
-     * Used to generate functions to check whether a binary node is 
+     * Used to generate functions to check whether a binary node is
      * a arithmetic, logical or comparison operation.
-     * 
+     *
      * This will generate a global function and local method e.g.:
      * static bool is_arithmetic(Operator);
      * bool is_arithmetic() const;
@@ -1086,7 +1105,9 @@ public:
      * @param span The source code span of the entire unary expression.
      */
     Unary(const Operator op, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
-        _expression(std::move(expression)), _span(std::move(span)), _op(op) { }
+        _expression(std::move(expression)),
+        _span(std::move(span)),
+        _op(op) { }
 
     /**
      * @brief Accepts a visitor to process this `Unary` node.
@@ -1177,7 +1198,10 @@ public:
      * @param span The source code span of the entire cast.
      */
     Cast(std::unique_ptr<Node>&& expression, sem::Type from, sem::Type to, pretty_diagnostics::Span span) :
-        _from(from), _expression(std::move(expression)), _span(std::move(span)), _to(std::move(to)) { }
+        _from(from),
+        _expression(std::move(expression)),
+        _span(std::move(span)),
+        _to(std::move(to)) { }
 
     /**
      * @brief Constructs a `Cast` node with only the target type.
@@ -1189,7 +1213,9 @@ public:
      * @param span The source code span of the entire cast.
      */
     Cast(std::unique_ptr<Node>&& expression, sem::Type to, pretty_diagnostics::Span span) :
-        _expression(std::move(expression)), _span(std::move(span)), _to(std::move(to)) { }
+        _expression(std::move(expression)),
+        _span(std::move(span)),
+        _to(std::move(to)) { }
 
     /**
      * @brief Accepts a visitor to process this `Cast` node.

@@ -18,7 +18,8 @@ public:
      * @param sign True if the integer is signed, false if unsigned.
      */
     constexpr Integral(const Size size, const bool sign) :
-        _size(size), _sign(sign) { }
+        _size(size),
+        _sign(sign) { }
 
     /**
      * @brief Returns the storage size of the integer.
@@ -153,7 +154,7 @@ struct Type final : std::variant<Integral, Floating, Boolean> {
 
     /**
      * @brief Returns whether the underlying type is arithmetic (Integral, Floating) or not.
-     * 
+     *
      * @return Whether the underlying type is arithmetic.
      */
     [[nodiscard]] bool is_arithmetic() const;

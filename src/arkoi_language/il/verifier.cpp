@@ -12,7 +12,9 @@ using namespace arkoi;
 static std::string quote_all(const std::set<std::string>& labels) {
     std::string result;
     for (const auto& label : labels) {
-        if (!result.empty()) result += ", ";
+        if (!result.empty()) {
+            result += ", ";
+        }
         result += "'" + label + "'";
     }
 
@@ -31,7 +33,9 @@ Verifier::Violations Verifier::verify() {
 
     for (const auto* block : _blocks) {
         // Without a terminator it's unknown which edges the block should have.
-        if (_verify_terminator(*block)) _verify_edges(*block);
+        if (_verify_terminator(*block)) {
+            _verify_edges(*block);
+        }
 
         _verify_predecessors(*block);
         _verify_phis(*block);
@@ -72,11 +76,14 @@ void Verifier::_verify_edges(const BasicBlock& block) {
     _verify_edge(block, "branch", block.branch(), branch);
 }
 
-void Verifier::_verify_edge(
-    const BasicBlock& block, const std::string& name, const BasicBlock* target, const std::optional<std::string>& label
-) {
+void Verifier::_verify_edge(const BasicBlock& block,
+                            const std::string& name,
+                            const BasicBlock* target,
+                            const std::optional<std::string>& label) {
     if (!label) {
-        if (target) _report(block, "has a " + name + " edge that its terminator doesn't use");
+        if (target) {
+            _report(block, "has a " + name + " edge that its terminator doesn't use");
+        }
         return;
     }
 
@@ -109,22 +116,26 @@ void Verifier::_verify_predecessors(const BasicBlock& block) {
 void Verifier::_verify_phis(const BasicBlock& block) {
     std::set<std::string> predecessors;
     for (const auto* predecessor : block.predecessors()) {
-        if (_blocks.contains(predecessor)) predecessors.insert(predecessor->label());
+        if (_blocks.contains(predecessor)) {
+            predecessors.insert(predecessor->label());
+        }
     }
 
     for (const auto& instruction : block.instructions()) {
         const auto* phi = std::get_if<Phi>(&instruction);
-        if (!phi) continue;
+        if (!phi) {
+            continue;
+        }
 
         const auto labels = phi->incoming() | std::views::keys;
         const std::set<std::string> incoming(labels.begin(), labels.end());
-        if (incoming == predecessors) continue;
+        if (incoming == predecessors) {
+            continue;
+        }
 
-        _report(
-            block,
-            "has a phi for '" + phi->result().name() + "' with values from " + quote_all(incoming)
-            + ", but its predecessors are " + quote_all(predecessors)
-        );
+        _report(block,
+                "has a phi for '" + phi->result().name() + "' with values from " + quote_all(incoming) +
+                    ", but its predecessors are " + quote_all(predecessors));
     }
 }
 
@@ -137,12 +148,16 @@ void il::verify_module([[maybe_unused]] Module& module, [[maybe_unused]] const s
     std::string violations;
     for (const auto& function : module) {
         for (const auto& violation : Verifier(function).verify()) {
-            if (!violations.empty()) violations += "\n";
+            if (!violations.empty()) {
+                violations += "\n";
+            }
             violations += function.name() + ": " + violation;
         }
     }
 
-    if (!violations.empty()) throw utils::InternalError("The IL is invalid after " + stage, violations);
+    if (!violations.empty()) {
+        throw utils::InternalError("The IL is invalid after " + stage, violations);
+    }
 #endif
 }
 

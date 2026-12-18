@@ -46,13 +46,15 @@ struct ToolResult {
     int32_t exit_code;
 };
 
-static std::optional<ToolResult> run_tool(
-    const std::string_view name, 
-    const std::string_view stage, 
-    const std::string& arguments, 
-    DiagnosticSink& diagnostics) {
+static std::optional<ToolResult> run_tool(const std::string_view name,
+                                          const std::string_view stage,
+                                          const std::string& arguments,
+                                          DiagnosticSink& diagnostics) {
     const auto command = std::format("{} {}", name, arguments);
-    diagnostics.report(reports::Progress { .stage = stage, .details = command, });
+    diagnostics.report(reports::Progress{
+        .stage = stage,
+        .details = command,
+    });
 
     auto* pipe = popen((command + " 2>&1").c_str(), "r");
     if (!pipe) {
@@ -68,11 +70,13 @@ static std::optional<ToolResult> run_tool(
     const auto status = pclose(pipe);
     const auto exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : EXIT_SIGNAL_OFFSET + WTERMSIG(status);
     if (exit_code == EXIT_COMMAND_NOT_FOUND) {
-        diagnostics.report(reports::MissingTool { .name = name, });
+        diagnostics.report(reports::MissingTool{
+            .name = name,
+        });
         return std::nullopt;
     }
 
-    return ToolResult { output, exit_code };
+    return ToolResult{ output, exit_code };
 }
 
 static void move_contents(const std::string& from_path, std::ofstream& to) {
@@ -95,7 +99,9 @@ static std::string random_hex(size_t length) {
     std::string result;
     result.reserve(length);
 
-    while (length--) result += HEX_CHARACTERS[dist(rng)];
+    while (length--) {
+        result += HEX_CHARACTERS[dist(rng)];
+    }
     return result;
 }
 
@@ -111,9 +117,13 @@ std::shared_ptr<Source> utils::read_source(const std::filesystem::path& path, Di
     }
 
     if (std::filesystem::exists(path)) {
-        diagnostics.report(reports::UnreadableFile { .path = path.string(), });
+        diagnostics.report(reports::UnreadableFile{
+            .path = path.string(),
+        });
     } else {
-        diagnostics.report(reports::MissingFile { .path = path.string(), });
+        diagnostics.report(reports::MissingFile{
+            .path = path.string(),
+        });
     }
 
     return nullptr;
@@ -122,7 +132,9 @@ std::shared_ptr<Source> utils::read_source(const std::filesystem::path& path, Di
 std::ofstream utils::open_output(const std::filesystem::path& path, DiagnosticSink& diagnostics) {
     std::ofstream output(path, std::ios::binary);
     if (!output.is_open()) {
-         diagnostics.report(reports::UnwritableFile { .path = path.string(), });
+        diagnostics.report(reports::UnwritableFile{
+            .path = path.string(),
+        });
     }
 
     return output;
@@ -131,45 +143,67 @@ std::ofstream utils::open_output(const std::filesystem::path& path, DiagnosticSi
 std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source, DiagnosticSink& diagnostics) {
     const auto path = source->path();
 
-    diagnostics.report(reports::Progress { .stage = "scanning", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "scanning",
+        .details = path,
+    });
 
     front::Scanner scanner(source, diagnostics);
     auto tokens = scanner.tokenize();
 
-    diagnostics.report(reports::Progress { .stage = "parsing", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "parsing",
+        .details = path,
+    });
 
     front::Parser parser(source, std::move(tokens), diagnostics);
     auto program = parser.parse_program();
-    if (diagnostics.has_errors()) return std::nullopt;
+    if (diagnostics.has_errors()) {
+        return std::nullopt;
+    }
 
-    diagnostics.report(reports::Progress { .stage = "name resolution", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "name resolution",
+        .details = path,
+    });
 
     auto name_resolver = sem::NameResolver(diagnostics);
     name_resolver.visit(program);
-    if (diagnostics.has_errors()) return std::nullopt;
+    if (diagnostics.has_errors()) {
+        return std::nullopt;
+    }
 
-    diagnostics.report(reports::Progress { .stage = "type resolution", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "type resolution",
+        .details = path,
+    });
 
     auto type_resolver = sem::TypeResolver(diagnostics);
     type_resolver.visit(program);
-    if (diagnostics.has_errors()) return std::nullopt;
+    if (diagnostics.has_errors()) {
+        return std::nullopt;
+    }
 
     return program;
 }
 
-bool utils::compile(
-    const std::shared_ptr<Source>& source,
-    std::ofstream* il_ostream,
-    std::ofstream* cfg_ostream,
-    std::ofstream* asm_ostream,
-    const OptimizationLevel opt_level,
-    DiagnosticSink& diagnostics) {
+bool utils::compile(const std::shared_ptr<Source>& source,
+                    std::ofstream* il_ostream,
+                    std::ofstream* cfg_ostream,
+                    std::ofstream* asm_ostream,
+                    const OptimizationLevel opt_level,
+                    DiagnosticSink& diagnostics) {
     auto program = analyze(source, diagnostics);
-    if (!program) return false;
+    if (!program) {
+        return false;
+    }
 
     const auto path = source->path();
 
-    diagnostics.report(reports::Progress{ .stage = "IL generation", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "IL generation",
+        .details = path,
+    });
 
     auto il_generator = il::Generator();
     il_generator.visit(*program);
@@ -177,7 +211,10 @@ bool utils::compile(
     auto module = il_generator.module();
     il::verify_module(module, "the IL generation");
 
-    diagnostics.report(reports::Progress{ .stage = "SSA promotion", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "SSA promotion",
+        .details = path,
+    });
 
     for (auto& function : module) {
         auto ssa_promoter = il::SSAPromoter(function);
@@ -187,7 +224,10 @@ bool utils::compile(
     il::verify_module(module, "the SSA promotion");
 
     if (opt_level == OptimizationLevel::Common) {
-        diagnostics.report(reports::Progress{ .stage = "optimization", .details = path });
+        diagnostics.report(reports::Progress{
+            .stage = "optimization",
+            .details = path,
+        });
 
         opt::PassManager manager;
         manager.add<opt::ConstantFolding>();
@@ -199,7 +239,10 @@ bool utils::compile(
     }
 
     if (il_ostream) {
-        diagnostics.report(reports::Progress{ .stage = "IL printing", .details = path });
+        diagnostics.report(reports::Progress{
+            .stage = "IL printing",
+            .details = path,
+        });
 
         auto il_printer = il::ILPrinter(*il_ostream);
         il_printer.visit(module);
@@ -207,14 +250,20 @@ bool utils::compile(
     }
 
     if (cfg_ostream) {
-        diagnostics.report(reports::Progress{ .stage = "CFG printing", .details = path });
+        diagnostics.report(reports::Progress{
+            .stage = "CFG printing",
+            .details = path,
+        });
 
         auto cfg_printer = il::CFGPrinter(*cfg_ostream);
         cfg_printer.visit(module);
         cfg_ostream->flush();
     }
 
-    diagnostics.report(reports::Progress{ .stage = "phi lowering", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "phi lowering",
+        .details = path,
+    });
 
     for (auto& function : module) {
         auto phi_lowerer = il::PhiLowerer(function);
@@ -225,12 +274,18 @@ bool utils::compile(
     for (auto& function : module) {
         const auto details = std::format("{}, function '{}'", path, function.name());
 
-        diagnostics.report(reports::Progress{ .stage = "register allocation", .details = details });
+        diagnostics.report(reports::Progress{
+            .stage = "register allocation",
+            .details = details,
+        });
 
         auto allocator = x86_64::RegisterAllocator(function);
         allocator.run();
 
-        diagnostics.report(reports::Progress{ .stage = "operand resolution", .details = details });
+        diagnostics.report(reports::Progress{
+            .stage = "operand resolution",
+            .details = details,
+        });
 
         auto resolver = x86_64::Resolver();
         resolver.run(function, allocator.assigned());
@@ -239,7 +294,10 @@ bool utils::compile(
     }
 
     if (asm_ostream) {
-        diagnostics.report(reports::Progress{ .stage = "assembly generation", .details = path });
+        diagnostics.report(reports::Progress{
+            .stage = "assembly generation",
+            .details = path,
+        });
 
         auto asm_generator = x86_64::Generator(source, module, resolvers);
         asm_generator.run();
@@ -253,7 +311,9 @@ bool utils::compile(
 
 bool utils::assemble(const std::string& input_file, std::ofstream& output, DiagnosticSink& diagnostics) {
     if (!std::filesystem::exists(input_file)) {
-        diagnostics.report(reports::MissingFile{ .path = input_file });
+        diagnostics.report(reports::MissingFile{
+            .path = input_file,
+        });
         return false;
     }
 
@@ -263,11 +323,11 @@ bool utils::assemble(const std::string& input_file, std::ofstream& output, Diagn
     arguments << "-o " << std::quoted(temp_path) << " " << std::quoted(input_file);
 
     const auto result = run_tool("as", "assembling", arguments.str(), diagnostics);
-    if (!result) { 
+    if (!result) {
         return false;
     }
 
-    if (result->exit_code != 0) { 
+    if (result->exit_code != 0) {
         throw InternalError("The generated assembly is invalid", result->output);
     }
 
@@ -280,17 +340,19 @@ bool utils::link(const std::vector<std::string>& object_files, std::ofstream& ou
 
     std::ostringstream arguments;
     arguments << "-o " << std::quoted(temp_path);
-    for (const auto& object_file : object_files) { 
+    for (const auto& object_file : object_files) {
         arguments << " " << std::quoted(object_file);
     }
 
     const auto result = run_tool("ld", "linking", arguments.str(), diagnostics);
-    if (!result) { 
+    if (!result) {
         return false;
     }
 
     if (result->exit_code != 0) {
-        diagnostics.report(reports::LinkerFailed{ .output = result->output });
+        diagnostics.report(reports::LinkerFailed{
+            .output = result->output,
+        });
         return false;
     }
 
@@ -303,29 +365,41 @@ int32_t utils::run_binary(const std::string& path, DiagnosticSink& diagnostics) 
     std::filesystem::permissions(path, std::filesystem::perms::owner_exec, std::filesystem::perm_options::add, error);
 
     if (error) {
-        diagnostics.report(reports::StartFailed{ .path = path, .reason = error.message() });
+        diagnostics.report(reports::StartFailed{
+            .path = path,
+            .reason = error.message(),
+        });
         return EXIT_COMMAND_NOT_FOUND;
     }
 
-    diagnostics.report(reports::Progress{ .stage = "running", .details = path });
+    diagnostics.report(reports::Progress{
+        .stage = "running",
+        .details = path,
+    });
 
     auto program_name = path;
     char* const arguments[] = { program_name.data(), nullptr };
 
     pid_t pid;
     if (const auto spawn_error = posix_spawn(&pid, path.c_str(), nullptr, nullptr, arguments, environ)) {
-        diagnostics.report(reports::StartFailed{ .path = path, .reason = std::strerror(spawn_error) });
+        diagnostics.report(reports::StartFailed{
+            .path = path,
+            .reason = std::strerror(spawn_error),
+        });
         return EXIT_COMMAND_NOT_FOUND;
     }
 
     int status;
-    if (waitpid(pid, &status, 0) == -1) { 
+    if (waitpid(pid, &status, 0) == -1) {
         throw InternalError("The program can't be waited for", std::strerror(errno));
     }
 
     if (WIFSIGNALED(status)) {
         const auto signal = WTERMSIG(status);
-        diagnostics.report(reports::TerminatedBySignal{ .signal = signal, .name = strsignal(signal) });
+        diagnostics.report(reports::TerminatedBySignal{
+            .signal = signal,
+            .name = strsignal(signal),
+        });
         return EXIT_SIGNAL_OFFSET + signal;
     }
 

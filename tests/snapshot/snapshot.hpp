@@ -5,15 +5,15 @@
 #include <filesystem>
 #include <string>
 
-#define EXPECT_SNAPSHOT_EQ(name, path, actual) \
-    expect_snapshot_eq(name, path, actual);
+#define EXPECT_SNAPSHOT_EQ(name, path, actual) expect_snapshot_eq(name, path, actual);
 
 void expect_snapshot_eq(const std::string& name, const std::filesystem::path& path, const std::string& actual);
 
 class Snapshot {
 public:
     Snapshot(std::string name, std::filesystem::path path) :
-        _path(std::move(path)), _name(std::move(name)) { }
+        _path(std::move(path)),
+        _name(std::move(name)) { }
 
     void save(const std::string& data) const;
 

@@ -19,7 +19,9 @@ std::vector<pretty_diagnostics::Report> analyze(const std::string& contents) {
 std::vector<std::string> error_codes(const std::vector<pretty_diagnostics::Report>& reports) {
     std::vector<std::string> codes;
     for (const auto& report : reports) {
-        if (report.severity() == pretty_diagnostics::Severity::Error) codes.push_back(report.code().value_or("<none>"));
+        if (report.severity() == pretty_diagnostics::Severity::Error) {
+            codes.push_back(report.code().value_or("<none>"));
+        }
     }
 
     return codes;

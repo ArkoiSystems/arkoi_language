@@ -2,7 +2,9 @@
 
 template <typename T>
 bool OrderedSet<T>::insert(const T& value) {
-    if (this->contains(value)) return false;
+    if (this->contains(value)) {
+        return false;
+    }
 
     _indices[value] = _vector.size();
     _vector.push_back(value);
@@ -13,14 +15,16 @@ bool OrderedSet<T>::insert(const T& value) {
 template <typename T>
 bool OrderedSet<T>::erase(const T& value) {
     auto it = _indices.find(value);
-    if (it == _indices.end()) return false;
+    if (it == _indices.end()) {
+        return false;
+    }
 
     size_t index = it->second;
 
     // Swap with the last element to avoid shifting all elements
     if (index != _vector.size() - 1) {
         _vector[index] = std::move(_vector.back());
-        _indices[_vector[index]] = index;  // Update the swapped element's index
+        _indices[_vector[index]] = index; // Update the swapped element's index
     }
 
     _vector.pop_back();

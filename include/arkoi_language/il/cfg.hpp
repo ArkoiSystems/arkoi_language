@@ -78,7 +78,7 @@ public:
      *
      * @return A pointer to the next `BasicBlock`, const-qualified when this object is const.
      */
-    [[nodiscard]] auto* next(this auto& self) { return self. _next; }
+    [[nodiscard]] auto* next(this auto& self) { return self._next; }
 
     /**
      * @brief Sets the sequential fallthrough target.
@@ -189,12 +189,10 @@ private:
      * @param visited Set of blocks that have already been visited (prevents cycles).
      * @param blocks Vector to append blocks to, in the order dictated by `order`.
      */
-    static void _dfs(
-        BasicBlock* current,
-        DFSOrder order,
-        std::unordered_set<BasicBlock*>& visited,
-        std::vector<BasicBlock*>& blocks
-    );
+    static void _dfs(BasicBlock* current,
+                     DFSOrder order,
+                     std::unordered_set<BasicBlock*>& visited,
+                     std::vector<BasicBlock*>& blocks);
 };
 
 /**
@@ -249,12 +247,10 @@ private:
      * @param rpo_indices Reverse postorder indices for the blocks, used to guide traversal.
      * @return The nearest common dominator of u and v.
      */
-    static BasicBlock* _intersect(
-        BasicBlock* u,
-        BasicBlock* v,
-        const Immediates& immediates,
-        const BlockTraversal::BlockOrder::Indices& rpo_indices
-    );
+    static BasicBlock* _intersect(BasicBlock* u,
+                                  BasicBlock* v,
+                                  const Immediates& immediates,
+                                  const BlockTraversal::BlockOrder::Indices& rpo_indices);
 };
 
 /**
@@ -368,9 +364,7 @@ public:
     /**
      * @brief Inequality comparison for iterators.
      */
-    friend bool operator!=(const BlockIterator& left, const BlockIterator& right) {
-        return !(left == right);
-    }
+    friend bool operator!=(const BlockIterator& left, const BlockIterator& right) { return !(left == right); }
 
 private:
     BlockTraversal::BlockOrder _order;
@@ -405,10 +399,11 @@ public:
      * @param entry_label The label for the start of the function.
      * @param exit_label The label for the return point.
      */
-    Function(
-        std::string name, std::vector<Variable> parameters, const sem::Type& type,
-        std::string entry_label, std::string exit_label
-    );
+    Function(std::string name,
+             std::vector<Variable> parameters,
+             const sem::Type& type,
+             std::string entry_label,
+             std::string exit_label);
 
     /**
      * @brief Dispatches the visitor to this function and all its blocks.
@@ -478,7 +473,8 @@ public:
     /**
      * @brief Returns all the blocks of this function mapped by their label.
      *
-     * @return A reference to the unordered map of blocks used by this function, const-qualified when this object is const.
+     * @return A reference to the unordered map of blocks used by this function,
+     * const-qualified when this object is const.
      */
     [[nodiscard]] auto& block_pool(this auto& self) { return self._block_pool; }
 

@@ -19,8 +19,38 @@ public:
      * @brief Architectural register bases for x86-64.
      */
     enum class Base {
-        A, C, D, B, SI, DI, SP, BP, R8, R9, R10, R11, R12, R13, R14, R15,
-        XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7, XMM8, XMM9, XMM10, XMM11, XMM12, XMM13, XMM14, XMM15,
+        A,
+        C,
+        D,
+        B,
+        SI,
+        DI,
+        SP,
+        BP,
+        R8,
+        R9,
+        R10,
+        R11,
+        R12,
+        R13,
+        R14,
+        R15,
+        XMM0,
+        XMM1,
+        XMM2,
+        XMM3,
+        XMM4,
+        XMM5,
+        XMM6,
+        XMM7,
+        XMM8,
+        XMM9,
+        XMM10,
+        XMM11,
+        XMM12,
+        XMM13,
+        XMM14,
+        XMM15,
     };
 
 public:
@@ -31,7 +61,8 @@ public:
      * @param size The bit-width to use for access.
      */
     constexpr Register(const Base base, const Size size) :
-        _size(size), _base(base) { }
+        _size(size),
+        _base(base) { }
 
     /**
      * @brief Equality compares the size and base.
@@ -102,7 +133,11 @@ public:
      * @param displacement The constant displacement.
      */
     Memory(const Size size, Register address, const int64_t index, const int64_t scale, const int64_t displacement) :
-        _index(index), _scale(scale), _displacement(displacement), _address(address), _size(size) { }
+        _index(index),
+        _scale(scale),
+        _displacement(displacement),
+        _address(address),
+        _size(size) { }
 
     /**
      * @brief Short constructor for common base+displacement addressing.
@@ -112,7 +147,11 @@ public:
      * @param displacement The constant offset.
      */
     Memory(const Size size, Register address, const int64_t displacement) :
-        _index(1), _scale(1), _displacement(displacement), _address(address), _size(size) { }
+        _index(1),
+        _scale(1),
+        _displacement(displacement),
+        _address(address),
+        _size(size) { }
 
     /**
      * @brief Minimal constructor for simple symbolic or fixed addresses.
@@ -121,7 +160,11 @@ public:
      * @param address The symbolic or fixed base address.
      */
     Memory(const Size size, Address address) :
-        _index(1), _scale(1), _displacement(0), _address(std::move(address)), _size(size) { }
+        _index(1),
+        _scale(1),
+        _displacement(0),
+        _address(std::move(address)),
+        _size(size) { }
 
     /**
      * @brief Equality compares index, scale, displacement, address, and size.
@@ -260,29 +303,24 @@ std::ostream& operator<<(std::ostream& os, const Immediate& immediate);
 std::ostream& operator<<(std::ostream& os, const Operand& operand);
 
 static constexpr std::array INTEGER_CALLEE_SAVED{
-    Register::Base::B, Register::Base::R12, Register::Base::R13, Register::Base::R14,
-    Register::Base::R15,
+    Register::Base::B, Register::Base::R12, Register::Base::R13, Register::Base::R14, Register::Base::R15,
 };
 
-static constexpr std::array INTEGER_CALLER_SAVED{
-    Register::Base::A, Register::Base::C, Register::Base::D, Register::Base::SI,
-    Register::Base::DI, Register::Base::R8, Register::Base::R9
-};
+static constexpr std::array INTEGER_CALLER_SAVED{ Register::Base::A,  Register::Base::C,  Register::Base::D,
+                                                  Register::Base::SI, Register::Base::DI, Register::Base::R8,
+                                                  Register::Base::R9 };
 
 static constexpr std::array FLOATING_REGISTERS{
-    Register::Base::XMM8, Register::Base::XMM9, Register::Base::XMM12, Register::Base::XMM13,
-    Register::Base::XMM14, Register::Base::XMM15,
+    Register::Base::XMM8,  Register::Base::XMM9,  Register::Base::XMM12,
+    Register::Base::XMM13, Register::Base::XMM14, Register::Base::XMM15,
 };
 
-static constexpr std::array INTEGER_ARGUMENT_REGISTERS{
-    Register::Base::DI, Register::Base::SI, Register::Base::D,
-    Register::Base::C, Register::Base::R8, Register::Base::R9
-};
+static constexpr std::array INTEGER_ARGUMENT_REGISTERS{ Register::Base::DI, Register::Base::SI, Register::Base::D,
+                                                        Register::Base::C,  Register::Base::R8, Register::Base::R9 };
 
-static constexpr std::array SSE_ARGUMENT_REGISTERS{
-    Register::Base::XMM0, Register::Base::XMM1, Register::Base::XMM2, Register::Base::XMM3,
-    Register::Base::XMM4, Register::Base::XMM5, Register::Base::XMM6, Register::Base::XMM7
-};
+static constexpr std::array SSE_ARGUMENT_REGISTERS{ Register::Base::XMM0, Register::Base::XMM1, Register::Base::XMM2,
+                                                    Register::Base::XMM3, Register::Base::XMM4, Register::Base::XMM5,
+                                                    Register::Base::XMM6, Register::Base::XMM7 };
 
 static constexpr Register RSP(Register::Base::SP, Size::QWORD);
 static constexpr Register RBP(Register::Base::BP, Size::QWORD);

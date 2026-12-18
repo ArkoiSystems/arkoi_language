@@ -20,8 +20,8 @@ public:
     /**
      * @brief Constructs a `TypeResolver`.
      */
-    explicit TypeResolver(pretty_diagnostics::DiagnosticSink& diagnostics) 
-        : _diagnostics(diagnostics) { }
+    explicit TypeResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
+        _diagnostics(diagnostics) { }
 
     /**
      * @brief Resolves types in the global program scope.
@@ -152,10 +152,10 @@ private:
 
     /**
      * @brief Resolves a type of a given node with an optional target hint type
-     * 
+     *
      * @param operand The node to resolve the type for
      * @param target An optional target type hint for internal type resolution
-     * @return The resolved `Type` for the given node 
+     * @return The resolved `Type` for the given node
      * @throws
      */
     Type _resolve_type(ast::Node& operand, const std::optional<Type>& target);

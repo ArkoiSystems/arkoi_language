@@ -216,7 +216,7 @@ private:
     void _add_local(const il::Operand& operand);
 
     /**
-    * @brief Creates a mapping to a relative memory address (on the stack).
+     * @brief Creates a mapping to a relative memory address (on the stack).
      *
      * @param variable The variable which should get mapped.
      * @param memory The target memory location of the mapped variable.

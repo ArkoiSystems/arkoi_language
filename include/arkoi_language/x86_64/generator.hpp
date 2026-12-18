@@ -38,11 +38,13 @@ public:
      * @param module The `il::Module` to be translated.
      * @param resolvers The function resolvers for IL operands.
      */
-    Generator(
-        const std::shared_ptr<pretty_diagnostics::Source>& source, il::Module& module,
-        const std::unordered_map<il::Function*, Resolver>& resolvers
-    ) :
-        _mappings(std::move(resolvers)), _source(source), _function(nullptr), _module(module) { }
+    Generator(const std::shared_ptr<pretty_diagnostics::Source>& source,
+              il::Module& module,
+              const std::unordered_map<il::Function*, Resolver>& resolvers) :
+        _mappings(std::move(resolvers)),
+        _source(source),
+        _function(nullptr),
+        _module(module) { }
 
     void run();
 
@@ -85,7 +87,7 @@ private:
     void visit(il::Return& instruction) override;
 
     /**
-    * @brief Translates an IL binary operation into machine code.
+     * @brief Translates an IL binary operation into machine code.
      *
      * @param instruction The `il::Binary` node to visit.
      */
@@ -229,7 +231,8 @@ private:
      * @param from The from-type that should be changed @p to.
      * @param to The target to-type of the cast.
      */
-    void _float_to_int(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Integral& to);
+    void
+    _float_to_int(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Integral& to);
 
     /**
      * @brief Converts a floating-point value to an unsigned 64-bit integer (truncation).
@@ -250,7 +253,8 @@ private:
      * @param from The from-type that should be changed @p to.
      * @param to The target to-type of the cast.
      */
-    void _float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Boolean& to);
+    void
+    _float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Boolean& to);
 
     /**
      * @brief Converts an integer to a floating-point value.
@@ -435,7 +439,7 @@ private:
     [[nodiscard]] Register _store_temp_2(const Operand& source, const sem::Type& type);
 
     /**
-    * @brief Returns the secondary scratch register base for a given type.
+     * @brief Returns the secondary scratch register base for a given type.
      *
      * @param type The type of register that should be returned.
      * @return The second temporary register of the type asked for.

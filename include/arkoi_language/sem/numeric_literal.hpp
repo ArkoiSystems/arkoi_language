@@ -11,10 +11,10 @@
 namespace arkoi::sem {
 
 enum class NumericBase : std::uint8_t {
-    Binary  = 2,
-    Octal   = 8,
+    Binary = 2,
+    Octal = 8,
     Decimal = 10,
-    Hex     = 16,
+    Hex = 16,
 };
 
 /**
@@ -89,10 +89,8 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
  * @param target The type that can't represent the literal.
  * @return The struct that describes the report.
  */
-[[nodiscard]] reports::NumericLiteralNotRepresentable describe_not_representable(
-    const front::Token& literal, 
-    const ResolvedNumeric& value, 
-    const Type& target);
+[[nodiscard]] reports::NumericLiteralNotRepresentable
+describe_not_representable(const front::Token& literal, const ResolvedNumeric& value, const Type& target);
 } // namespace arkoi::sem
 
 //==============================================================================

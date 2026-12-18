@@ -24,11 +24,11 @@ public:
     /**
      * @brief Constructs a `NameResolver`.
      */
-    explicit NameResolver(pretty_diagnostics::DiagnosticSink& diagnostics) 
-        : _diagnostics(diagnostics) { }
+    explicit NameResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
+        _diagnostics(diagnostics) { }
 
     /**
-    * @brief Resolves names in the global program scope.
+     * @brief Resolves names in the global program scope.
      *
      * @param node The `ast::Program` node to visit.
      */

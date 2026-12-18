@@ -18,20 +18,12 @@ void Resolver::run(il::Function& function, const Mapping& mapping) {
 }
 
 Operand Resolver::operator[](const il::Operand& operand) const {
-    return std::visit(
-        match{
-            [&](const il::Variable& variable) -> Operand {
-                return _mappings.at(variable);
-            },
-            [&](const il::Memory& memory) -> Operand {
-                return _mappings.at(memory);
-            },
-            [&](const il::Immediate& immediate) -> Operand {
-                return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
-            }
-        },
-        operand
-    );
+    return std::visit(match{ [&](const il::Variable& variable) -> Operand { return _mappings.at(variable); },
+                             [&](const il::Memory& memory) -> Operand { return _mappings.at(memory); },
+                             [&](const il::Immediate& immediate) -> Operand {
+                                 return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
+                             } },
+                      operand);
 }
 
 size_t Resolver::stack_size() const {
@@ -73,13 +65,19 @@ void Resolver::visit(il::Function& function) {
         // to use RSP instead of RBP.
         for (auto& [source, target] : _mappings) {
             auto* variable = std::get_if<il::Variable>(&source);
-            if (!variable) continue;
+            if (!variable) {
+                continue;
+            }
 
             auto* memory = std::get_if<Memory>(&target);
-            if (!memory) continue;
+            if (!memory) {
+                continue;
+            }
 
             auto* reg = std::get_if<Register>(&memory->address());
-            if (!reg || *reg != RBP) continue;
+            if (!reg || *reg != RBP) {
+                continue;
+            }
 
             memory->set_address(stack_reg);
         }
@@ -111,12 +109,7 @@ void Resolver::visit(il::Cast& instruction) {
 }
 
 void Resolver::visit(il::Argument& argument) {
-    auto& [
-        integer,
-        floating,
-        stack,
-        stack_size
-    ] = _current_call_frame;
+    auto& [integer, floating, stack, stack_size] = _current_call_frame;
 
     const auto& result = argument.result();
     const auto& type = result.type();
@@ -162,13 +155,17 @@ void Resolver::visit(il::Assign& instruction) {
 }
 
 void Resolver::_add_local(const il::Operand& operand) {
-    if (_mappings.contains(operand)) return;
+    if (_mappings.contains(operand)) {
+        return;
+    }
 
     _locals.insert(operand);
 }
 
 void Resolver::_add_memory(const il::Variable& variable, const Memory& memory) {
-    if (_mappings.contains(variable)) return;
+    if (_mappings.contains(variable)) {
+        return;
+    }
 
     _mappings.insert_or_assign(variable, memory);
     _locals.erase(variable);

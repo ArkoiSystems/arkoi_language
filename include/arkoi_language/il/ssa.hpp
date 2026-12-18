@@ -37,7 +37,7 @@ public:
 private:
     Function& _function;
 };
-}
+} // namespace arkoi::il
 
 //==============================================================================
 // BSD 3-Clause License

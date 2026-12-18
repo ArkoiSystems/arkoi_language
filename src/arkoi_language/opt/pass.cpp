@@ -26,7 +26,9 @@ void PassManager::run(il::Module& module) const {
             il::verify_module(module, pass->name());
         }
 
-        if (!changed) break;
+        if (!changed) {
+            break;
+        }
     }
 }
 

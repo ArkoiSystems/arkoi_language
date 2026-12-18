@@ -23,8 +23,12 @@ static std::vector<std::filesystem::path> collect_programs() {
     std::vector<std::filesystem::path> programs;
 
     for (const auto& entry : std::filesystem::directory_iterator(PROGRAM_FILES)) {
-        if (!entry.is_regular_file()) continue;
-        if (entry.path().extension() != ".ark") continue;
+        if (!entry.is_regular_file()) {
+            continue;
+        }
+        if (entry.path().extension() != ".ark") {
+            continue;
+        }
 
         programs.push_back(entry.path());
     }
@@ -90,9 +94,6 @@ TEST_P(EndToEnd, ExitsSuccessfully) {
 INSTANTIATE_TEST_SUITE_P(
     Programs,
     EndToEnd,
-    testing::Combine(
-        testing::ValuesIn(collect_programs()),
-        testing::Values(utils::OptimizationLevel::None, utils::OptimizationLevel::Common)
-    ),
-    test_name
-);
+    testing::Combine(testing::ValuesIn(collect_programs()),
+                     testing::Values(utils::OptimizationLevel::None, utils::OptimizationLevel::Common)),
+    test_name);

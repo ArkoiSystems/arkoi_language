@@ -41,7 +41,7 @@ public:
      * @param function The `il::Function` being optimized.
      * @return True if the function structure was modified.
      */
-    bool exit_function([[maybe_unused]] il::Function& function)  override;
+    bool exit_function([[maybe_unused]] il::Function& function) override;
 
     /**
      * @brief No-op for basic blocks.

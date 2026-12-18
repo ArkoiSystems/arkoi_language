@@ -19,7 +19,8 @@ namespace arkoi::opt {
  * becomes:
  * `$18.0 = $03.1`
  *
- * Copies of parameters are kept, as a parameter is bound to its argument register, which is overwritten by the next call.
+ * Copies of parameters are kept, as a parameter is bound to its argument register, which is overwritten
+ * by the next call.
  *
  * @see Pass, DeadCodeElimination
  */

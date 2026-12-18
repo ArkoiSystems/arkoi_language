@@ -16,9 +16,7 @@ protected:
         std::filesystem::create_directory(_directory);
     }
 
-    void TearDown() override {
-        std::filesystem::remove_all(_directory);
-    }
+    void TearDown() override { std::filesystem::remove_all(_directory); }
 
     std::filesystem::path _directory;
 };

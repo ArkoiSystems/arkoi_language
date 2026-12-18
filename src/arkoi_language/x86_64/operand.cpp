@@ -18,7 +18,7 @@ bool Register::operator!=(const Register& other) const {
 
 bool Memory::operator==(const Memory& other) const {
     return _index == other._index && _scale == other._scale && _displacement == other._displacement &&
-           _address == other._address && _size == other._size;
+        _address == other._address && _size == other._size;
 }
 
 bool Memory::operator!=(const Memory& other) const {

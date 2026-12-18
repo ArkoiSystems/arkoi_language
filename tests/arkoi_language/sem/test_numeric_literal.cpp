@@ -102,21 +102,21 @@ TEST(NumericLiteral, ChecksRepresentability) {
 }
 
 TEST(NumericLiteralDiagnostics, AcceptsValidLiterals) {
-    const auto errors = error_codes(analyze(
-        "fun main() @s32:\n"
-        "    a @u8 = 255\n"
-        "    b @s8 = -128\n"
-        "    c @u32 = -0\n"
-        "    d @u64 = 18446744073709551615\n"
-        "    e @f32 = 1.5\n"
-        "    return 'e'\n"
-    ));
+    const auto errors = error_codes(analyze("fun main() @s32:\n"
+                                            "    a @u8 = 255\n"
+                                            "    b @s8 = -128\n"
+                                            "    c @u32 = -0\n"
+                                            "    d @u64 = 18446744073709551615\n"
+                                            "    e @f32 = 1.5\n"
+                                            "    return 'e'\n"));
     EXPECT_TRUE(errors.empty());
 }
 
 TEST(NumericLiteralDiagnostics, ReportsNotRepresentable) {
-    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @u8 = 256\n    return 0\n")), std::vector<std::string>{ "E3004" });
-    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @s32 = 1.5\n    return 0\n")), std::vector<std::string>{ "E3004" });
+    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @u8 = 256\n    return 0\n")),
+              std::vector<std::string>{ "E3004" });
+    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @s32 = 1.5\n    return 0\n")),
+              std::vector<std::string>{ "E3004" });
     EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    return 300@u8\n")), std::vector<std::string>{ "E3004" });
 }
 
@@ -126,12 +126,10 @@ TEST(NumericLiteralDiagnostics, ReportsOutOfRange) {
 }
 
 TEST(NumericLiteralDiagnostics, ContinuesAfterAnError) {
-    const auto errors = error_codes(analyze(
-        "fun main() @s32:\n"
-        "    x @u8 = 256\n"
-        "    y @u64 = 99999999999999999999\n"
-        "    return 2.5@s32\n"
-    ));
+    const auto errors = error_codes(analyze("fun main() @s32:\n"
+                                            "    x @u8 = 256\n"
+                                            "    y @u64 = 99999999999999999999\n"
+                                            "    return 2.5@s32\n"));
     EXPECT_EQ(errors, (std::vector<std::string>{ "E3004", "E3003", "E3004" }));
 }
 

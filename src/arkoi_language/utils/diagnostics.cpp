@@ -9,7 +9,7 @@ using namespace arkoi::utils;
 using namespace arkoi;
 
 std::optional<Severity> utils::hide_progress(const Report& report) {
-    if (report.severity() == Severity::Info) { 
+    if (report.severity() == Severity::Info) {
         return std::nullopt;
     }
 
@@ -17,16 +17,17 @@ std::optional<Severity> utils::hide_progress(const Report& report) {
 }
 
 ReportError::ReportError(Report report) :
-    _report(std::move(report)), _what(_report.message()) {
+    _report(std::move(report)),
+    _what(_report.message()) {
     for (const auto& note : _report.notes()) {
         _what += "\n" + note;
     }
 }
 
 InternalError::InternalError(const std::string& message, const std::optional<std::string>& note) :
-    ReportError(create_report(reports::CompilerBug{ 
-        .message = message, 
-        .details = note 
+    ReportError(create_report(reports::CompilerBug{
+        .message = message,
+        .details = note,
     })) { }
 
 //==============================================================================

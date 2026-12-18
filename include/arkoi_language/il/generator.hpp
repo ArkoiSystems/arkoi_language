@@ -141,8 +141,8 @@ private:
     /**
      * @brief Ends the current block with a jump to the target block.
      *
-     * Does nothing if the current block has already ended (e.g. with a return), as every block must end with exactly one
-     * jump that matches its outgoing edge.
+     * Does nothing if the current block has already ended (e.g. with a return), as every block must end with exactly
+     * one jump that matches its outgoing edge.
      *
      * @param target The block to continue with.
      * @param span An optional source span for diagnostic purposes.

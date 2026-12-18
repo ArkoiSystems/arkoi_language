@@ -14,8 +14,12 @@ static const std::string SCANNER_FILES = TEST_PATH "/arkoi_language/snapshot/sca
 
 TEST(Snapshot, Scanner) {
     for (const auto& entry : std::filesystem::directory_iterator(SCANNER_FILES)) {
-        if (!entry.is_regular_file()) continue;
-        if (entry.path().extension() != ".ark") continue;
+        if (!entry.is_regular_file()) {
+            continue;
+        }
+        if (entry.path().extension() != ".ark") {
+            continue;
+        }
 
         const auto file_name = entry.path().filename().stem().string();
         const auto file_path = entry.path().string();
@@ -42,8 +46,12 @@ static const std::string PARSER_FILES = TEST_PATH "/arkoi_language/snapshot/pars
 
 TEST(Snapshot, Parser) {
     for (const auto& entry : std::filesystem::directory_iterator(PARSER_FILES)) {
-        if (!entry.is_regular_file()) continue;
-        if (entry.path().extension() != ".ark") continue;
+        if (!entry.is_regular_file()) {
+            continue;
+        }
+        if (entry.path().extension() != ".ark") {
+            continue;
+        }
 
         const auto file_name = entry.path().filename().stem().string();
         const auto file_path = entry.path().string();

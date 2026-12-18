@@ -68,14 +68,12 @@ static bool is_floating(std::string_view text) {
     }
 
     if (is_hex(text)) {
-        return text.find('.') != std::string_view::npos ||
-               text.find('p') != std::string_view::npos ||
-               text.find('P') != std::string_view::npos;
+        return text.find('.') != std::string_view::npos || text.find('p') != std::string_view::npos ||
+            text.find('P') != std::string_view::npos;
     }
 
-    return text.find('.') != std::string_view::npos ||
-           text.find('e') != std::string_view::npos ||
-           text.find('E') != std::string_view::npos;
+    return text.find('.') != std::string_view::npos || text.find('e') != std::string_view::npos ||
+        text.find('E') != std::string_view::npos;
 }
 
 static bool fits_integral(const ResolvedInteger& value, const Integral& target) {
@@ -97,9 +95,8 @@ static bool fits_integral(const ResolvedFloating&, const Integral&) {
 }
 
 static bool fits_floating(const ResolvedInteger& value, const Floating& target) {
-    const auto signed_value = value.negative 
-        ? -static_cast<long double>(value.magnitude) 
-        :  static_cast<long double>(value.magnitude);
+    const auto signed_value =
+        value.negative ? -static_cast<long double>(value.magnitude) : static_cast<long double>(value.magnitude);
 
     switch (target.size()) {
         case Size::DWORD: {
@@ -147,7 +144,7 @@ static ResolvedInteger parse_char(std::string_view text) {
         value = *escaped;
     }
 
-    return ResolvedInteger {
+    return ResolvedInteger{
         .magnitude = static_cast<unsigned char>(value),
         .base = NumericBase::Decimal,
         .negative = false,
@@ -194,11 +191,11 @@ static ResolvedInteger parse_integer(const front::Token& literal, std::string_vi
         });
     }
 
-    if (error != std::errc{} || end != digits_end) {
+    if (error != std::errc{ } || end != digits_end) {
         throw utils::InternalError("The scanner accepted an invalid integer literal");
     }
 
-    return ResolvedInteger {
+    return ResolvedInteger{
         .magnitude = magnitude,
         .base = base,
         // -0 is the same value as 0, normalizing it lets unsigned types represent it
@@ -234,7 +231,7 @@ static ResolvedFloating parse_floating(const front::Token& literal, const std::s
         throw utils::InternalError("The scanner accepted an invalid floating-point literal");
     }
 
-    return ResolvedFloating {
+    return ResolvedFloating{
         .value = value,
     };
 }
@@ -257,15 +254,15 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
 
 static Integral smallest_integer_type(const ResolvedInteger& literal) {
     if (literal.negative) {
-        if (literal.magnitude <= (std::uint64_t{1} << 7)) {
+        if (literal.magnitude <= (std::uint64_t{ 1 } << 7)) {
             return S8_TYPE;
         }
 
-        if (literal.magnitude <= (std::uint64_t{1} << 15)) {
+        if (literal.magnitude <= (std::uint64_t{ 1 } << 15)) {
             return S16_TYPE;
         }
 
-        if (literal.magnitude <= (std::uint64_t{1} << 31)) {
+        if (literal.magnitude <= (std::uint64_t{ 1 } << 31)) {
             return S32_TYPE;
         }
 
@@ -293,48 +290,31 @@ static Integral smallest_integer_type(const ResolvedInteger& literal) {
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
-    return std::visit(
-        match{
-            [](const ResolvedInteger& value) -> Type {
-                if (value.character) return CHARACTER_TYPE;
-                return smallest_integer_type(value);
-            },
-            [](const ResolvedFloating&) -> Type {
-                return F64_TYPE;
-            },
-        },
-        resolved
-    );
+    return std::visit(match{
+                          [](const ResolvedInteger& value) -> Type {
+                              if (value.character) {
+                                  return CHARACTER_TYPE;
+                              }
+                              return smallest_integer_type(value);
+                          },
+                          [](const ResolvedFloating&) -> Type { return F64_TYPE; },
+                      },
+                      resolved);
 }
 
 bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
     return std::visit(
-        match{
-            [](const ResolvedInteger& value, const Integral& target) {
-                return fits_integral(value, target);
-            },
-            [](const ResolvedInteger& value, const Floating& target) {
-                return fits_floating(value, target);
-            },
-            [](const ResolvedFloating& value, const Integral& target) {
-                return fits_integral(value, target);
-            },
-            [](const ResolvedFloating& value, const Floating& target) {
-                return fits_floating(value, target);
-            },
-            [](const auto&, const Boolean&) {
-                return false;
-            }
-        },
+        match{ [](const ResolvedInteger& value, const Integral& target) { return fits_integral(value, target); },
+               [](const ResolvedInteger& value, const Floating& target) { return fits_floating(value, target); },
+               [](const ResolvedFloating& value, const Integral& target) { return fits_integral(value, target); },
+               [](const ResolvedFloating& value, const Floating& target) { return fits_floating(value, target); },
+               [](const auto&, const Boolean&) { return false; } },
         value,
-        target
-    );
+        target);
 }
 
-reports::NumericLiteralNotRepresentable sem::describe_not_representable(
-    const front::Token& literal, 
-    const ResolvedNumeric& value, 
-    const Type& target) {
+reports::NumericLiteralNotRepresentable
+sem::describe_not_representable(const front::Token& literal, const ResolvedNumeric& value, const Type& target) {
     const auto type = "@" + to_string(target);
 
     reports::NumericLiteralNotRepresentable report{
@@ -347,7 +327,7 @@ reports::NumericLiteralNotRepresentable sem::describe_not_representable(
     };
 
     const auto* integral = std::get_if<Integral>(&target);
-    if (!integral) { 
+    if (!integral) {
         return report;
     }
 

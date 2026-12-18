@@ -27,7 +27,8 @@ public:
      * @param type The semantic type of the variable.
      */
     Variable(front::Token name, Type type) :
-        _type(type), _name(std::move(name)) { }
+        _type(type),
+        _name(std::move(name)) { }
 
     /**
      * @brief Constructs a `Variable` symbol with only a name.
