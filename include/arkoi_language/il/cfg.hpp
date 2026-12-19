@@ -406,8 +406,8 @@ public:
     Function(std::string name,
              std::vector<Variable> parameters,
              const sem::Type& type,
-             std::string entry_label,
-             std::string exit_label);
+             const std::string& entry_label,
+             const std::string& exit_label);
 
     /**
      * @brief Dispatches the visitor to this function and all its blocks.

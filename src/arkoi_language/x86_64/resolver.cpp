@@ -9,7 +9,7 @@ using namespace arkoi::x86_64;
 using namespace arkoi;
 
 void Resolver::run(il::Function& function, const Mapping& mapping) {
-    for (auto& [variable, reg_base] : mapping) {
+    for (const auto& [variable, reg_base] : mapping) {
         auto reg = Register(reg_base, variable.type().size());
         _mappings.insert_or_assign(variable, reg);
     }
@@ -65,7 +65,7 @@ void Resolver::visit(il::Function& function) {
         // If we can use the redzone, overwrite all the stack-allocated memory operands
         // to use RSP instead of RBP.
         for (auto& [source, target] : _mappings) {
-            auto* variable = std::get_if<il::Variable>(&source);
+            const auto* variable = std::get_if<il::Variable>(&source);
             if (!variable) {
                 continue;
             }
@@ -115,16 +115,16 @@ void Resolver::visit(il::Argument& argument) {
     const auto& result = argument.result();
     const auto& type = result.type();
 
-    if (std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type)) {
-        if (integer.size() < INTEGER_ARGUMENT_REGISTERS.size()) {
-            integer.push_back(&argument);
-            return;
-        }
-    } else if (std::holds_alternative<sem::Floating>(type)) {
-        if (floating.size() < SSE_ARGUMENT_REGISTERS.size()) {
-            floating.push_back(&argument);
-            return;
-        }
+    const auto is_integer = std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type);
+    const auto is_floating = std::holds_alternative<sem::Floating>(type);
+
+    if (is_integer && integer.size() < INTEGER_ARGUMENT_REGISTERS.size()) {
+        integer.push_back(&argument);
+        return;
+    }
+    if (is_floating && floating.size() < SSE_ARGUMENT_REGISTERS.size()) {
+        floating.push_back(&argument);
+        return;
     }
 
     _add_memory(result, Memory(type.size(), RSP));

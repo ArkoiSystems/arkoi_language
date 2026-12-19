@@ -175,7 +175,8 @@ private:
 private:
     std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas;
     std::optional<Memory> _return_temp;
-    size_t _temp_index{ }, _label_index{ };
+    size_t _temp_index{ };
+    size_t _label_index{ };
     Function* _current_function{ };
     BasicBlock* _current_block{ };
     std::optional<Operand> _current_operand;

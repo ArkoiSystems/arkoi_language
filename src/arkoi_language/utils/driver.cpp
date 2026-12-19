@@ -93,8 +93,8 @@ static void move_contents(const std::string& from_path, std::ofstream& to) {
 
 static std::string random_hex(size_t length) {
     static std::mt19937_64 rng{ std::random_device{ }() };
-    static std::uniform_int_distribution dist(0, 15);
-    const static auto HEX_CHARACTERS = "0123456789abcdef";
+    static constexpr std::string_view HEX_CHARACTERS = "0123456789abcdef";
+    static std::uniform_int_distribution<size_t> dist(0, HEX_CHARACTERS.size() - 1);
 
     std::string result;
     result.reserve(length);

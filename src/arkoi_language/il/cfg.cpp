@@ -1,5 +1,6 @@
 #include "arkoi_language/il/cfg.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <ranges>
 #include <utility>
@@ -48,7 +49,7 @@ BlockTraversal::BlockOrder BlockTraversal::build(BasicBlock* start, const DFSOrd
     _dfs(start, order, visited, block_order.blocks);
 
     if (order == DFSOrder::ReversePostOrder || order == DFSOrder::ReversePreOrder) {
-        std::reverse(block_order.blocks.begin(), block_order.blocks.end());
+        std::ranges::reverse(block_order.blocks);
     }
 
     for (size_t index = 0; index < block_order.blocks.size(); index++) {
@@ -242,13 +243,13 @@ Function::Function(const std::string& name, std::vector<Variable> parameters, co
 Function::Function(std::string name,
                    std::vector<Variable> parameters,
                    const sem::Type& type,
-                   std::string entry_label,
-                   std::string exit_label) :
+                   const std::string& entry_label,
+                   const std::string& exit_label) :
     _parameters(std::move(parameters)),
     _name(std::move(name)),
     _type(type) {
-    _entry = emplace_back(std::move(entry_label));
-    _exit = emplace_back(std::move(exit_label));
+    _entry = emplace_back(entry_label);
+    _exit = emplace_back(exit_label);
 }
 
 BasicBlock* Function::emplace_back(const std::string& label) {

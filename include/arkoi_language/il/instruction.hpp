@@ -162,7 +162,8 @@ public:
 
 private:
     std::optional<pretty_diagnostics::Span> _span;
-    std::string _next, _branch;
+    std::string _next;
+    std::string _branch;
     Operand _condition;
 };
 
@@ -369,7 +370,7 @@ public:
         _span(std::move(span)),
         _left(std::move(left)),
         _right(std::move(right)),
-        _op_type(std::move(op_type)),
+        _op_type(op_type),
         _result(std::move(result)),
         _op(op) { }
 
@@ -459,7 +460,8 @@ public:
 
 private:
     std::optional<pretty_diagnostics::Span> _span;
-    Operand _left, _right;
+    Operand _left;
+    Operand _right;
     sem::Type _op_type;
     Variable _result;
     Operator _op;
@@ -482,7 +484,7 @@ public:
         _span(std::move(span)),
         _result(std::move(result)),
         _source(std::move(source)),
-        _from(std::move(from)) { }
+        _from(from) { }
 
     /**
      * @brief Accepts a visitor to process this `Cast` instruction.

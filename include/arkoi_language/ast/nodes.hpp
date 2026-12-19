@@ -272,7 +272,7 @@ public:
     Parameter(Identifier name, sem::Type type, pretty_diagnostics::Span span) :
         _span(std::move(span)),
         _name(std::move(name)),
-        _type(std::move(type)) { }
+        _type(type) { }
 
     /**
      * @brief Accepts a visitor to process this `Parameter` node.
@@ -337,7 +337,7 @@ public:
         _span(std::move(span)),
         _block(std::move(block)),
         _name(std::move(name)),
-        _type(std::move(type)) { }
+        _type(type) { }
 
     /**
      * @brief Accepts a visitor to process this `Function` node.
@@ -443,7 +443,7 @@ public:
      *
      * @param type The semantic type to set.
      */
-    void set_type(sem::Type type) { _type = std::move(type); }
+    void set_type(sem::Type type) { _type = type; }
 
     /**
      * @brief Returns the expression being returned.
@@ -533,7 +533,8 @@ public:
     void set_condition(std::unique_ptr<Node>&& condition) { _condition = std::move(condition); }
 
 private:
-    std::unique_ptr<Node> _next, _branch;
+    std::unique_ptr<Node> _next;
+    std::unique_ptr<Node> _branch;
     std::unique_ptr<Node> _condition;
     pretty_diagnostics::Span _span;
 };
@@ -676,7 +677,7 @@ public:
         _expression(std::move(expression)),
         _span(std::move(span)),
         _name(std::move(name)),
-        _type(std::move(type)) { }
+        _type(type) { }
 
     /**
      * @brief Accepts a visitor to process this `Variable` node.
@@ -855,7 +856,7 @@ public:
      *
      * @param type The semantic type to set.
      */
-    void set_type(sem::Type type) { _type = std::move(type); }
+    void set_type(sem::Type type) { _type = type; }
 
     /**
      * @brief Converts an immediate kind to its string representation.
@@ -981,7 +982,7 @@ public:
      *
      * @param type The semantic type to set.
      */
-    void set_op_type(sem::Type type) { _op_type = std::move(type); }
+    void set_op_type(sem::Type type) { _op_type = type; }
 
     /**
      * @brief Returns the right operand.
@@ -1026,7 +1027,7 @@ public:
      *
      * @param type The semantic type to set.
      */
-    void set_result_type(sem::Type type) { _result_type = std::move(type); }
+    void set_result_type(sem::Type type) { _result_type = type; }
 
     /**
      * @brief Converts a binary operator to its string representation.
@@ -1077,8 +1078,10 @@ public:
 #undef X
 
 private:
-    std::optional<sem::Type> _result_type, _op_type;
-    std::unique_ptr<Node> _left, _right;
+    std::optional<sem::Type> _result_type;
+    std::optional<sem::Type> _op_type;
+    std::unique_ptr<Node> _left;
+    std::unique_ptr<Node> _right;
     pretty_diagnostics::Span _span;
     Operator _op;
 };
@@ -1159,7 +1162,7 @@ public:
      *
      * @param type The semantic type to set.
      */
-    void set_result_type(sem::Type type) { _result_type = std::move(type); }
+    void set_result_type(sem::Type type) { _result_type = type; }
 
     /**
      * @brief Converts a unary operator to its string representation.
@@ -1201,7 +1204,7 @@ public:
         _from(from),
         _expression(std::move(expression)),
         _span(std::move(span)),
-        _to(std::move(to)) { }
+        _to(to) { }
 
     /**
      * @brief Constructs a `Cast` node with only the target type.
@@ -1215,7 +1218,7 @@ public:
     Cast(std::unique_ptr<Node>&& expression, sem::Type to, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
         _span(std::move(span)),
-        _to(std::move(to)) { }
+        _to(to) { }
 
     /**
      * @brief Accepts a visitor to process this `Cast` node.
@@ -1251,7 +1254,7 @@ public:
      *
      * @param type The source semantic type to set.
      */
-    void set_from(sem::Type type) { _from = std::move(type); }
+    void set_from(sem::Type type) { _from = type; }
 
     /**
      * @brief Returns the target type of the cast.

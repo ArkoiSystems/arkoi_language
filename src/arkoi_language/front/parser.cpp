@@ -262,7 +262,7 @@ std::unique_ptr<ast::Node> Parser::_parse_block_statement() {
         result = _parse_return(consumed);
         _consume(Token::Type::Newline);
     } else if (consumed.type() == Token::Type::Identifier) {
-        auto& current = _current();
+        const auto& current = _current();
         if (current.type() == Token::Type::LParent) {
             result = _parse_call(consumed);
         } else if (current.type() == Token::Type::EqualSign) {

@@ -1,5 +1,6 @@
 #include "arkoi_language/x86_64/allocator.hpp"
 
+#include <algorithm>
 #include <array>
 
 #include "arkoi_language/utils/utils.hpp"
@@ -20,7 +21,8 @@ Register PreColorer::return_register(const sem::Type& target) {
 }
 
 void PreColorer::visit(il::Function& function) {
-    size_t integer = 0, floating = 0;
+    size_t integer = 0;
+    size_t floating = 0;
 
     for (auto& parameter : function.parameters()) {
         parameter.type().visit(match{
@@ -66,16 +68,15 @@ void PreColorer::visit(il::Argument& argument) {
     const auto& result = argument.result();
     const auto& type = result.type();
 
-    if (std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type)) {
-        if (_integer < INTEGER_ARGUMENT_REGISTERS.size()) {
-            const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[_integer++], type.size());
-            _assigned.insert_or_assign(result, reg.base());
-        }
-    } else if (std::holds_alternative<sem::Floating>(type)) {
-        if (_floating < SSE_ARGUMENT_REGISTERS.size()) {
-            const auto reg = Register(SSE_ARGUMENT_REGISTERS[_floating++], type.size());
-            _assigned.insert_or_assign(result, reg.base());
-        }
+    const auto is_integer = std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type);
+    const auto is_floating = std::holds_alternative<sem::Floating>(type);
+
+    if (is_integer && _integer < INTEGER_ARGUMENT_REGISTERS.size()) {
+        const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[_integer++], type.size());
+        _assigned.insert_or_assign(result, reg.base());
+    } else if (is_floating && _floating < SSE_ARGUMENT_REGISTERS.size()) {
+        const auto reg = Register(SSE_ARGUMENT_REGISTERS[_floating++], type.size());
+        _assigned.insert_or_assign(result, reg.base());
     }
 }
 
@@ -116,7 +117,7 @@ void RegisterAllocator::_build() {
     for (const auto& block : _function) {
         for (const auto& instruction : block) {
             for (const auto& def : instruction.defs()) {
-                auto* def_variable = std::get_if<il::Variable>(&def);
+                const auto* def_variable = std::get_if<il::Variable>(&def);
                 if (!def_variable) {
                     continue;
                 }
@@ -124,7 +125,7 @@ void RegisterAllocator::_build() {
             }
 
             for (const auto& use : instruction.uses()) {
-                auto* use_variable = std::get_if<il::Variable>(&use);
+                const auto* use_variable = std::get_if<il::Variable>(&use);
                 if (!use_variable) {
                     continue;
                 }
@@ -156,13 +157,13 @@ void RegisterAllocator::_build() {
         const auto& uses = instruction->uses();
 
         for (const auto& def : defs) {
-            auto* def_variable = std::get_if<il::Variable>(&def);
+            const auto* def_variable = std::get_if<il::Variable>(&def);
             if (!def_variable) {
                 continue;
             }
 
             for (const auto& out : outs) {
-                auto* out_variable = std::get_if<il::Variable>(&out);
+                const auto* out_variable = std::get_if<il::Variable>(&out);
                 if (!out_variable) {
                     continue;
                 }
@@ -241,7 +242,7 @@ void RegisterAllocator::_simplify() {
             continue;
         }
 
-        const auto& candidate = *std::max_element(work_list.begin(), work_list.end(), spill_cost);
+        const auto& candidate = *std::ranges::max_element(work_list, spill_cost);
         _stack.push_back(candidate);
         remove_node(candidate);
     }
@@ -267,15 +268,13 @@ void RegisterAllocator::_select() {
         }
 
         const auto try_assign = [&](const auto& regs) -> bool {
-            for (const auto base : regs) {
-                if (taken.contains(base)) {
-                    continue;
-                }
-                _assigned[node] = base;
-                return true;
+            const auto found = std::ranges::find_if(regs, [&](const auto base) { return !taken.contains(base); });
+            if (found == regs.end()) {
+                return false;
             }
 
-            return false;
+            _assigned[node] = *found;
+            return true;
         };
 
         auto succeeded = false;

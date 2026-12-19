@@ -104,7 +104,7 @@ void Generator::visit(il::BasicBlock& block) {
         std::set<Register::Base> saved_registers;
 
         for (const auto& operand : mappings | std::views::values) {
-            auto* reg = std::get_if<Register>(&operand);
+            const auto* reg = std::get_if<Register>(&operand);
             if (!reg) {
                 continue;
             }
@@ -152,7 +152,7 @@ void Generator::visit(il::BasicBlock& block) {
         std::set<Register::Base> saved_registers;
 
         for (const auto& operand : mappings | std::views::values) {
-            auto* reg = std::get_if<Register>(&operand);
+            const auto* reg = std::get_if<Register>(&operand);
             if (!reg) {
                 continue;
             }
@@ -351,7 +351,7 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
 
         // Extend the dividend into D:A, either by sign-extending it with cdq/cqo or by zeroing D. Other sizes aren't
         // needed, as integral operands are always promoted to at least 32 bits (see _arithmetic_conversion).
-        auto* integral = std::get_if<sem::Integral>(&type);
+        const auto* integral = std::get_if<sem::Integral>(&type);
         const auto is_signed = integral && integral->sign();
         if (is_signed) {
             if (type.size() == Size::QWORD) {
@@ -916,7 +916,7 @@ void Generator::_bool_to_int(const Operand& result, Operand source, const sem::B
 }
 
 void Generator::visit(il::Call& instruction) {
-    auto& [integer, floating, stack, stack_size] = _current_resolver().call_frames().at(&instruction);
+    const auto& [integer, floating, stack, stack_size] = _current_resolver().call_frames().at(&instruction);
 
     const auto result = _load(instruction.result());
     const auto type = instruction.result().type();
@@ -1003,7 +1003,7 @@ void Generator::visit(il::Assign& instruction) {
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
     const auto name = "int" + std::to_string(_constants++);
 
-    const auto directive = (size == Size::QWORD) ? ".quad" : ".long";
+    const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
     _directive(std::format("\t{}: {}\t{}", name, directive, to_string(immediate)), _data);
 
     return Memory(size, name);
@@ -1091,10 +1091,8 @@ void Generator::_debug_line(const il::Instruction& instruction) {
     }
 
     const auto span = instruction.span().value();
-    if (_debug_span.has_value()) {
-        if (_debug_span->start().row() == span.start().row()) {
-            return;
-        }
+    if (_debug_span.has_value() && _debug_span->start().row() == span.start().row()) {
+        return;
     }
 
     _directive(std::format("\t.loc 1 {} 0", span.start().row() + 1), _text);

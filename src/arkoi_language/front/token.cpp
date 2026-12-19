@@ -28,9 +28,9 @@ std::string Token::describe() const {
 
     if (text.starts_with('\'')) {
         return "character literal " + text;
-    } else {
-        return std::format("number '{}'", text);
     }
+
+    return std::format("number '{}'", text);
 }
 
 std::string Token::describe_expected(const Type type) {

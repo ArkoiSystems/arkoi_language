@@ -85,7 +85,8 @@ private:
     void visit([[maybe_unused]] il::Assign& instruction) override { }
 
 private:
-    size_t _floating{ }, _integer{ };
+    size_t _floating{ };
+    size_t _integer{ };
     il::Function& _function;
     Mapping _assigned;
 };

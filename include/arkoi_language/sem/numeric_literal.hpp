@@ -66,10 +66,10 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
  * negative literal below the `s64` minimum), thus the result must still be
  * checked with `fits_numeric_type`.
  *
- * @param value The parsed numeric literal.
+ * @param resolved The parsed numeric literal.
  * @return The semantic type selected by the default literal rules.
  */
-[[nodiscard]] Type infer_default_numeric_type(const ResolvedNumeric& value);
+[[nodiscard]] Type infer_default_numeric_type(const ResolvedNumeric& resolved);
 
 /**
  * @brief Checks whether a parsed literal is representable by a target type.

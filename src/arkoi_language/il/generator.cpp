@@ -369,8 +369,10 @@ void Generator::visit(ast::Assign& node) {
 void Generator::visit(ast::Call& node) {
     const auto& function = std::get<sem::Function>(*node.name().symbol());
 
-    std::vector<Operand> expressions, arguments;
+    std::vector<Operand> expressions;
     expressions.reserve(node.arguments().size());
+
+    std::vector<Operand> arguments;
     arguments.reserve(node.arguments().size());
 
     for (const auto& argument : node.arguments()) {

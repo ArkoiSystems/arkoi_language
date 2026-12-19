@@ -225,7 +225,9 @@ public:
     [[nodiscard]] auto size(this auto& self) { return self._size; }
 
 private:
-    int64_t _index, _scale, _displacement;
+    int64_t _index;
+    int64_t _scale;
+    int64_t _displacement;
     Address _address;
     Size _size;
 };

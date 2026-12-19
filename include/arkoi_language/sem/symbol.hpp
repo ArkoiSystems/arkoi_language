@@ -53,7 +53,7 @@ public:
      *
      * @param type The `Type` to associate with this variable.
      */
-    void set_type(Type type) { _type = std::move(type); }
+    void set_type(Type type) { _type = type; }
 
     /**
      * @brief Returns the name of the variable.
@@ -121,7 +121,7 @@ public:
      *
      * @param type The `Type` to set as the return type.
      */
-    void set_return_type(Type type) { _return_type = std::move(type); }
+    void set_return_type(Type type) { _return_type = type; }
 
 private:
     std::vector<std::shared_ptr<Variable>> _parameters;

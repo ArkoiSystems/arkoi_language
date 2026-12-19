@@ -56,13 +56,17 @@ static int compile_stage(const PipelineContext& context, pretty_diagnostics::Dia
             return EXIT_REPORTED_ERROR;
         }
 
-        std::ofstream il_file, cfg_file, asm_file;
+        std::ofstream il_file;
         if (context.emit_il) {
             il_file = utils::open_output(file_unit.il_path, diagnostics);
         }
+
+        std::ofstream cfg_file;
         if (context.emit_cfg) {
             cfg_file = utils::open_output(file_unit.cfg_path, diagnostics);
         }
+
+        std::ofstream asm_file;
         if (context.emit_asm) {
             asm_file = utils::open_output(file_unit.asm_path, diagnostics);
         }
@@ -164,7 +168,7 @@ int main(const int argc, const char* argv[]) {
         .flag();
     argument_parser.add_argument("--version")
         .action([&](const auto&) {
-            std::cout << PROJECT_VERSION << std::endl;
+            std::cout << PROJECT_VERSION << '\n';
             std::exit(0);
         })
         .help("Prints version information and exits")

@@ -22,7 +22,7 @@ public:
      */
     Memory(std::string name, sem::Type type) :
         _name(std::move(name)),
-        _type(std::move(type)) { }
+        _type(type) { }
 
     /**
      * @brief Compares two memory locations for ordering.
@@ -89,7 +89,7 @@ public:
     Variable(std::string name, sem::Type type, const size_t version = 0) :
         _name(std::move(name)),
         _version(version),
-        _type(std::move(type)) { }
+        _type(type) { }
 
     /**
      * @brief Compares two variables for ordering (name then version).

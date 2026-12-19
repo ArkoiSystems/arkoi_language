@@ -154,11 +154,11 @@ private:
      * @brief Resolves a type of a given node with an optional target hint type
      *
      * @param operand The node to resolve the type for
-     * @param target An optional target type hint for internal type resolution
+     * @param hint An optional target type hint for internal type resolution
      * @return The resolved `Type` for the given node
      * @throws
      */
-    Type _resolve_type(ast::Node& operand, const std::optional<Type>& target);
+    Type _resolve_type(ast::Node& operand, const std::optional<Type>& hint);
 
     /**
      * @brief Determines the common result type for an operation between two types.
@@ -216,7 +216,9 @@ private:
     static bool _requires_type_hint(const ast::Node& node);
 
 private:
-    std::optional<Type> _current_type, _return_type, _hint_type;
+    std::optional<Type> _current_type;
+    std::optional<Type> _return_type;
+    std::optional<Type> _hint_type;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 } // namespace arkoi::sem

@@ -138,7 +138,8 @@ void TypeResolver::visit(ast::Identifier& node) {
 }
 
 void TypeResolver::visit(ast::Binary& node) {
-    Type left = BOOL_TYPE, right = BOOL_TYPE;
+    Type left = BOOL_TYPE;
+    Type right = BOOL_TYPE;
     if (node.is_logical()) {
         left = _resolve_type(*node.left(), BOOL_TYPE);
         right = _resolve_type(*node.right(), BOOL_TYPE);
@@ -467,7 +468,7 @@ std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node,
 }
 
 bool TypeResolver::_requires_type_hint(const ast::Node& node) {
-    if (auto* immediate = dynamic_cast<const ast::Immediate*>(&node)) {
+    if (const auto* immediate = dynamic_cast<const ast::Immediate*>(&node)) {
         return immediate->kind() == ast::Immediate::Kind::Numeric;
     }
 

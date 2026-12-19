@@ -63,7 +63,8 @@ bool Verifier::_verify_terminator(const BasicBlock& block) {
 }
 
 void Verifier::_verify_edges(const BasicBlock& block) {
-    std::optional<std::string> next, branch;
+    std::optional<std::string> next;
+    std::optional<std::string> branch;
 
     const auto& terminator = block.instructions().back();
     if (const auto* goto_instruction = std::get_if<Goto>(&terminator)) {
@@ -152,7 +153,7 @@ void il::verify_module([[maybe_unused]] Module& module, [[maybe_unused]] const s
     for (const auto& function : module) {
         for (const auto& violation : Verifier(function).verify()) {
             if (!violations.empty()) {
-                violations += "\n";
+                violations += '\n';
             }
             violations += std::format("{}: {}", function.name(), violation);
         }

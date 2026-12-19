@@ -40,7 +40,7 @@ static bool is_char(const std::string_view text) {
 }
 
 static bool is_hex(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
@@ -48,7 +48,7 @@ static bool is_hex(std::string_view text) {
 }
 
 static bool is_bin(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
@@ -56,7 +56,7 @@ static bool is_bin(std::string_view text) {
 }
 
 static bool is_oct(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
@@ -64,17 +64,15 @@ static bool is_oct(std::string_view text) {
 }
 
 static bool is_floating(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
     if (is_hex(text)) {
-        return text.find('.') != std::string_view::npos || text.find('p') != std::string_view::npos ||
-            text.find('P') != std::string_view::npos;
+        return text.contains('.') || text.contains('p') || text.contains('P');
     }
 
-    return text.find('.') != std::string_view::npos || text.find('e') != std::string_view::npos ||
-        text.find('E') != std::string_view::npos;
+    return text.contains('.') || text.contains('e') || text.contains('E');
 }
 
 static bool fits_integral(const ResolvedInteger& value, const Integral& target) {
@@ -155,7 +153,7 @@ static ResolvedInteger parse_char(std::string_view text) {
 
 static ResolvedInteger parse_integer(const front::Token& literal, std::string_view text) {
     auto negative = false;
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         negative = text.front() == '-';
         text.remove_prefix(1);
     }
@@ -173,7 +171,7 @@ static ResolvedInteger parse_integer(const front::Token& literal, std::string_vi
     }
 
     const auto digits = remove_digit_separators(text);
-    const auto digits_end = digits.data() + digits.size();
+    const auto* const digits_end = digits.data() + digits.size();
 
     if (digits.empty()) {
         throw utils::InternalError("The scanner accepted a numeric literal without digits");
@@ -207,7 +205,7 @@ static ResolvedInteger parse_integer(const front::Token& literal, std::string_vi
 
 static ResolvedFloating parse_floating(const front::Token& literal, const std::string_view text) {
     const auto digits = remove_digit_separators(text);
-    const auto digits_end = digits.c_str() + digits.size();
+    const auto* const digits_end = digits.c_str() + digits.size();
 
     if (digits.empty()) {
         throw utils::InternalError("The scanner accepted a numeric literal without digits");
@@ -269,25 +267,25 @@ static Integral smallest_integer_type(const ResolvedInteger& literal) {
 
         // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
         return S64_TYPE;
-    } else {
-        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int8_t>::max())) {
-            return S8_TYPE;
-        }
-
-        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int16_t>::max())) {
-            return S16_TYPE;
-        }
-
-        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int32_t>::max())) {
-            return S32_TYPE;
-        }
-
-        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
-            return S64_TYPE;
-        }
-
-        return U64_TYPE;
     }
+
+    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int8_t>::max())) {
+        return S8_TYPE;
+    }
+
+    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int16_t>::max())) {
+        return S16_TYPE;
+    }
+
+    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int32_t>::max())) {
+        return S32_TYPE;
+    }
+
+    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
+        return S64_TYPE;
+    }
+
+    return U64_TYPE;
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
