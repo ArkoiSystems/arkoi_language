@@ -2,7 +2,7 @@
 
 #include "gtest/gtest.h"
 
-#include "pretty_diagnostics/renderers/text_renderer.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 #include "../../snapshot/snapshot.hpp"
 

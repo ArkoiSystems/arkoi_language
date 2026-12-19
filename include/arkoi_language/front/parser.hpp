@@ -10,7 +10,7 @@
 #include "arkoi_language/front/token.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 
-#include "pretty_diagnostics/source.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 namespace arkoi::front {
 /**

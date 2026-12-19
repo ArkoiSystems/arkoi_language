@@ -3,3 +3,4 @@ include/arkoi_language/utils/reports.hpp
 
 # Third-party code
 include/argparse/*
+include/pretty_diagnostics/*

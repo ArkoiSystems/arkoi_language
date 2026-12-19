@@ -11,7 +11,7 @@
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 
-#include "pretty_diagnostics/source.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 namespace arkoi::utils {
 

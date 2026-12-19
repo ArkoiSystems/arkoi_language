@@ -5,8 +5,7 @@
 #include <string>
 #include <string_view>
 
-#include "pretty_diagnostics/annotations.hpp"
-#include "pretty_diagnostics/span.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 /**
  * @brief Every message of the compiler, where the annotations contain the texts and the members their values.

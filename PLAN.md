@@ -133,8 +133,8 @@ Independent of phases 2 and 3, so it can be moved forward.
 
 ## Phase 7: Packaging, docs and cleanup
 
-- [ ] **7.1 Installed library**: keep the folder structure, install `numeric_literal.hpp` and the `.tpp` files, and look up `pretty_diagnostics` in the package config. Add a small consumer project to CI.
-- [ ] **7.2 README and install guide**: CMake 4.2, `pretty_diagnostics`, the real binary path, `-O0`/`-O1`, and `tests/` instead of `test/`.
+- [ ] **7.1 Installed library**: keep the folder structure, install `numeric_literal.hpp`, the `.tpp` files and the header of `pretty_diagnostics`, without overwriting an installed version of it. Add a small consumer project to CI.
+- [ ] **7.2 README and install guide**: CMake 4.2, the real binary path, `-O0`/`-O1`, and `tests/` instead of `test/`.
 - [ ] **7.3 Language docs**: numeric literals, type suffixes and unary operators.
 - [ ] **7.4 Cleanup**: remove the commented-out code in `type_resolver.cpp` and `get_base_path` (unused since 1.1), and regenerate the files in `example/`.
 - [ ] **7.5 Roadmap**: add planned features, so that it shows more than finished work.

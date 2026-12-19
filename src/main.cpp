@@ -9,7 +9,7 @@
 
 #include "argparse/argparse.hpp"
 
-#include "pretty_diagnostics/renderers/text_renderer.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"

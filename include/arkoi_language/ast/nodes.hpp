@@ -7,7 +7,7 @@
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/sem/type.hpp"
 
-#include "pretty_diagnostics/span.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 namespace arkoi::ast {
 /**

@@ -13,7 +13,6 @@ env:
   MAKE_INSTALLABLE: ON
   BUILD_EXECUTABLE: ON
   BUILD_TESTING: ON
-  PRETTY_DIAGNOSTICS_COMMIT: b88714fbb9c98ea30e6d79b01605d1692ba1dfe1
   ENABLE_SANITIZERS: ON
   ENABLE_IL_VERIFIER: ON
   CC: gcc-16
@@ -38,28 +37,6 @@ jobs:
         with:
           cmake-version: '4.2.x'
 
-      - name: Cache pretty_diagnostics
-        id: cache-pretty-diagnostics
-        uses: actions/cache@v6
-        with:
-          path: ${{ github.workspace }}/pretty_diagnostics/install
-          key: pretty-diagnostics-${{ runner.os }}-${{ env.PRETTY_DIAGNOSTICS_COMMIT }}
-
-      - name: Build pretty_diagnostics
-        if: steps.cache-pretty-diagnostics.outputs.cache-hit != 'true'
-        run: |
-          git clone https://github.com/Excse/pretty_diagnostics
-          cd pretty_diagnostics
-          git -c advice.detachedHead=false checkout "${PRETTY_DIAGNOSTICS_COMMIT}"
-          cmake -S . -B "${{ github.workspace }}/pretty_diagnostics/build" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_TESTING=OFF \
-            -DMAKE_INSTALLABLE=ON \
-            -DBUILD_SHARED_LIBS=OFF \
-            -DCMAKE_INSTALL_PREFIX:PATH="${{github.workspace}}/pretty_diagnostics/install"
-          cmake --build "${{ github.workspace }}/pretty_diagnostics/build" --config Release
-          cmake --install "${{ github.workspace }}/pretty_diagnostics/build" --config Release
-
       - name: Configure Arkoi Language CMake
         run: |
           cmake -S . -B "${{ github.workspace }}/arkoi_language/build" \
@@ -71,8 +48,7 @@ jobs:
             -DBUILD_SHARED_LIBS=${{env.BUILD_SHARED_LIBS}} \
             -DENABLE_SANITIZERS=${{env.ENABLE_SANITIZERS}} \
             -DENABLE_IL_VERIFIER=${{env.ENABLE_IL_VERIFIER}} \
-            -DCMAKE_INSTALL_PREFIX:PATH="${{ github.workspace }}/arkoi_language/install" \
-            -DCMAKE_PREFIX_PATH="${{ github.workspace }}/pretty_diagnostics/install"
+            -DCMAKE_INSTALL_PREFIX:PATH="${{ github.workspace }}/arkoi_language/install"
 
       - name: Build
         working-directory: ${{ github.workspace }}/arkoi_language/build

@@ -3,8 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "pretty_diagnostics/renderers/renderer.hpp"
-#include "pretty_diagnostics/report.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 /**
  * @brief Collects the reports of a `pretty_diagnostics::DiagnosticSink` instead of writing them.

@@ -59,9 +59,6 @@ set(PROJECT_WARNINGS
         -Wextra-semi
         -Wformat=2)
 
-# Find pretty diagnostics on the system
-find_package(pretty_diagnostics CONFIG REQUIRED)
-
 ### --- CMake Modules for Installation and Fetching --- ###
 include(CMakePackageConfigHelpers) # Helper for creating config files for package managers
 include(GNUInstallDirs)            # Define standard install directories (lib, include, etc.)
@@ -111,12 +108,17 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/utils/driver.cpp
         src/arkoi_language/utils/utils.cpp
         src/arkoi_language/utils/size.cpp
+        src/pretty_diagnostics/pretty_diagnostics.cpp
 )
 # Create an alias for the library
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC pretty_diagnostics::pretty_diagnostics)
+# The public headers use reflection through pretty_diagnostics
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_26)
+target_compile_options(${PROJECT_NAME} PUBLIC -freflection)
 target_compile_options(${PROJECT_NAME} PRIVATE ${PROJECT_WARNINGS})
+# The warnings are only for our own code
+set_source_files_properties(src/pretty_diagnostics/pretty_diagnostics.cpp PROPERTIES COMPILE_OPTIONS -w)
 
 if(ENABLE_IL_VERIFIER)
     target_compile_definitions(${PROJECT_NAME} PRIVATE ENABLE_IL_VERIFIER)
@@ -189,7 +191,7 @@ if(BUILD_EXECUTABLE)
     # Create the main executable from the main source file
     add_executable(${PROJECT_NAME}_app src/main.cpp)
     # Link the library with the application
-    target_link_libraries(${PROJECT_NAME}_app PRIVATE ${PROJECT_NAME} pretty_diagnostics::pretty_diagnostics)
+    target_link_libraries(${PROJECT_NAME}_app PRIVATE ${PROJECT_NAME})
     # Includes the headers to the application
     target_include_directories(${PROJECT_NAME}_app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_compile_options(${PROJECT_NAME}_app PRIVATE ${PROJECT_WARNINGS})

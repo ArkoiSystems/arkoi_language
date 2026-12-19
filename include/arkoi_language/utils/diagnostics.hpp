@@ -4,9 +4,7 @@
 #include <optional>
 #include <string>
 
-#include "pretty_diagnostics/annotations.hpp"
-#include "pretty_diagnostics/report.hpp"
-#include "pretty_diagnostics/sink.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 namespace arkoi::utils {
 /**

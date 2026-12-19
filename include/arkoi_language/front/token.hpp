@@ -1,6 +1,6 @@
 #pragma once
 
-#include "pretty_diagnostics/span.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 #include <optional>
 #include <string>

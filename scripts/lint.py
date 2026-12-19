@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Runs clang-tidy on the source files, or only on the given ones.
 
-Clang doesn't support the reflection of C++26 yet, which two headers need: our annotated reports and the annotations of
-pretty_diagnostics. Clang reads copies of them without reflection instead, while the real headers stay untouched.
+Clang doesn't support the reflection of C++26 yet, so it rejects the annotations of our reports. It reads a copy of them
+without annotations instead, while the real header stays untouched.
 """
 
 import argparse
@@ -19,21 +19,13 @@ ROOT_PATH = Path(__file__).resolve().parent.parent
 REPORTS_PATH = ROOT_PATH / "include/arkoi_language/utils/reports.hpp"
 CLANG_TIDY_PATH = ROOT_PATH / ".venv/bin/clang-tidy"
 
+OWN_SOURCES = [ROOT_PATH / "src/arkoi_language", ROOT_PATH / "src/main.cpp", ROOT_PATH / "tests"]
+
 JOBS = max(1, (os.cpu_count() or 1) * 2 // 3)
 
 ANNOTATION = re.compile(r"\[\[\s*=.*?\]\]", re.DOTALL)
 FINDING_START = re.compile(r"^(?=/\S+:\d+:\d+: (?:warning|error): )", re.MULTILINE)
 GCC_ONLY_FLAG = re.compile(r" (-freflection|-W\S+)")
-
-ANNOTATIONS_STUB = """
-namespace pretty_diagnostics {
-template <typename Type>
-concept AnnotatedReport = std::is_class_v<Type>;
-
-template <AnnotatedReport Type>
-[[nodiscard]] Report create_report(const Type& values);
-} // namespace pretty_diagnostics
-"""
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -45,62 +37,39 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def find_annotations(build: Path) -> Path:
-    """Finds the annotations of the pretty_diagnostics that the build uses."""
-
-    cache = (build / "CMakeCache.txt").read_text()
-
-    if package := re.search(r"^pretty_diagnostics_DIR:PATH=(.+)$", cache, re.MULTILINE):
-        for directory in Path(package[1]).parents:
-            header = directory / "include/pretty_diagnostics/annotations.hpp"
-            if header.exists():
-                return header
-
-    sys.exit("The annotations of pretty_diagnostics weren't found")
-
-
-def reports_without_reflection() -> str:
+def reports_without_annotations() -> str:
     """Replaces the annotations with spaces, so that every finding keeps its line and column."""
 
     return ANNOTATION.sub(lambda match: re.sub(r"[^\n]", " ", match[0]), REPORTS_PATH.read_text())
 
 
-def annotations_without_reflection(annotations: Path) -> str:
-    """Keeps the includes, as other files rely on them, and replaces the rest with the stub."""
+def write_overlay(output: Path, fix: bool) -> Path:
+    """Writes the copy of the reports, and the overlay that makes Clang read it."""
 
-    includes = re.findall(r"^#include (?!<meta>).+$", annotations.read_text(), re.MULTILINE)
-
-    return "\n".join(["#pragma once", *includes, ANNOTATIONS_STUB])
-
-
-def write_overlay(build: Path, output: Path, fix: bool) -> Path:
-    """Writes the copies of the headers, and the overlay that makes Clang read them."""
-
-    annotations = find_annotations(build)
-    copies = {
-        REPORTS_PATH: reports_without_reflection(),
-        annotations: annotations_without_reflection(annotations),
-    }
-
-    roots = []
-    for header, content in copies.items():
-        copy = output / header.name
-        copy.write_text(content)
-        roots.append({"type": "file", "name": str(header), "external-contents": str(copy)})
+    copy = output / REPORTS_PATH.name
+    copy.write_text(reports_without_annotations())
 
     # Findings are reported for the real header. A fix has to change the copy though, as it would otherwise
     # overwrite the real header with the version that has no annotations.
     overlay = output / "overlay.yaml"
-    overlay.write_text(json.dumps({"version": 0, "use-external-names": fix, "roots": roots}))
+    overlay.write_text(json.dumps({
+        "version": 0,
+        "use-external-names": fix,
+        "roots": [{"type": "file", "name": str(REPORTS_PATH), "external-contents": str(copy)}],
+    }))
 
     return overlay
+
+
+def is_own_source(file: Path) -> bool:
+    return any(file.is_relative_to(source) for source in OWN_SOURCES)
 
 
 def write_compile_commands(build: Path, output: Path) -> list[Path]:
     """Writes the compile commands without the flags that only GCC knows, and returns our own source files."""
 
     commands = json.loads((build / "compile_commands.json").read_text())
-    commands = [command for command in commands if not Path(command["file"]).is_relative_to(build)]
+    commands = [command for command in commands if is_own_source(Path(command["file"]))]
 
     for command in commands:
         command["command"] = GCC_ONLY_FLAG.sub("", command["command"])
@@ -117,7 +86,7 @@ def select_files(files: list[Path], wanted: list[Path]) -> list[Path]:
     selected = {file.resolve() for file in wanted}
     if unknown := selected.difference(files):
         names = ", ".join(sorted(file.name for file in unknown))
-        sys.exit(f"Only source files can be checked, headers are checked with the files that include them: {names}")
+        sys.exit(f"Only our own source files can be checked, headers are checked with the files that include them: {names}")
 
     return sorted(selected)
 
@@ -159,7 +128,7 @@ def main() -> int:
     output = build / "lint"
     output.mkdir(exist_ok=True)
 
-    overlay = write_overlay(build, output, arguments.fix)
+    overlay = write_overlay(output, arguments.fix)
     files = select_files(write_compile_commands(build, output), arguments.files)
 
     command = [CLANG_TIDY_PATH, "-p", output, f"--vfsoverlay={overlay}", "--quiet"]
