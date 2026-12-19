@@ -112,6 +112,7 @@ assemble(const std::string& input_file, std::ofstream& output, pretty_diagnostic
 [[nodiscard]] int32_t run_binary(const std::string& path, pretty_diagnostics::DiagnosticSink& diagnostics);
 } // namespace arkoi::utils
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -140,3 +141,4 @@ assemble(const std::string& input_file, std::ofstream& output, pretty_diagnostic
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

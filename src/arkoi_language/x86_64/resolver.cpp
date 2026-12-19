@@ -84,7 +84,7 @@ void Resolver::visit(il::Function& function) {
         }
     }
 
-    // --- Phase 4: Transform the remaining locals to be stored on the stack ---
+    // --- Phase 3: Transform the remaining locals to be stored on the stack ---
 
     int64_t local_offset = 0;
     for (const auto& local : _locals) {

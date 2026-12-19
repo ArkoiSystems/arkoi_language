@@ -198,7 +198,7 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
     }
 
     for (auto& [name, count] : pushed_count) {
-        for (size_t index = 0; index < count; ++index) {
+        for (size_t index = 0; index < count; index++) {
             _stacks[name].pop();
         }
     }

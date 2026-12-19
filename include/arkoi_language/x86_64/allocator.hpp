@@ -13,13 +13,26 @@ namespace arkoi::x86_64 {
  */
 using Mapping = std::unordered_map<il::Variable, Register::Base>;
 
+/**
+ * @brief Assigns the registers that the calling convention requires, before all others are allocated.
+ *
+ * These are the registers of the function's parameters and of the arguments for every call. Values that don't fit into
+ * the argument registers are skipped, as they are passed on the stack.
+ *
+ * @see RegisterAllocator
+ */
 class PreColorer final : il::Visitor {
 public:
+    /**
+     * @brief Constructs a `PreColorer`.
+     *
+     * @param function The function whose parameters and arguments get their registers.
+     */
     explicit PreColorer(il::Function& function) :
         _function(function) { }
 
     /**
-     * @brief Runs the precoloring pass on all the nodes of the AST
+     * @brief Runs the precoloring pass on all instructions of the function.
      */
     void run();
 
@@ -152,6 +165,7 @@ private:
 };
 } // namespace arkoi::x86_64
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -180,3 +194,4 @@ private:
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

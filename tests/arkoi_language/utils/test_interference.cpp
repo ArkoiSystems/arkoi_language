@@ -46,6 +46,7 @@ TEST(InterferenceGraphTest, IsolatedNodeHasNoNeighbors) {
     EXPECT_TRUE(interferences.empty());
 }
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -74,3 +75,4 @@ TEST(InterferenceGraphTest, IsolatedNodeHasNoNeighbors) {
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

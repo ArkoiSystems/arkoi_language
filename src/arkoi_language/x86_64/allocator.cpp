@@ -133,14 +133,14 @@ void RegisterAllocator::_build() {
         }
     }
 
-    const auto add_clique = [&](auto const& operands) {
-        for (size_t i = 0; i < operands.size(); ++i) {
+    const auto add_clique = [&](const auto& operands) {
+        for (size_t i = 0; i < operands.size(); i++) {
             auto* i_op = std::get_if<il::Variable>(&operands[i]);
             if (!i_op) {
                 continue;
             }
 
-            for (size_t j = i + 1; j < operands.size(); ++j) {
+            for (size_t j = i + 1; j < operands.size(); j++) {
                 auto* j_op = std::get_if<il::Variable>(&operands[j]);
                 if (!j_op) {
                     continue;
@@ -298,6 +298,7 @@ void RegisterAllocator::_rewrite() {
     // TODO: Add spilled variables to the IL.
 }
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -326,3 +327,4 @@ void RegisterAllocator::_rewrite() {
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

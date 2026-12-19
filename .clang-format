@@ -17,6 +17,7 @@ IndentCaseLabels: true
 InsertNewlineAtEOF: true
 MaxEmptyLinesToKeep: 2
 PointerAlignment: Left
+QualifierAlignment: Left
 ReflowComments: Always
 SortIncludes: Never
 

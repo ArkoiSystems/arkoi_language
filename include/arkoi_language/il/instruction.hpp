@@ -781,15 +781,30 @@ private:
     Memory _result;
 };
 
+/**
+ * @brief Instruction to assign a value to an argument of the following `Call`.
+ *
+ * Every argument of a call has its own `Argument` instruction before the call, so that its result can be assigned to
+ * the register or stack slot that the calling convention requires.
+ *
+ * @see Call
+ */
 class Argument final {
 public:
+    /**
+     * @brief Constructs an `Argument` instruction.
+     *
+     * @param result The variable that is passed to the function.
+     * @param source The operand that contains the value of the argument.
+     * @param span The optional source code span of the argument.
+     */
     Argument(Variable result, Operand source, std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
         _result(std::move(result)),
         _source(std::move(source)) { }
 
     /**
-     * @brief Accepts a visitor to process this `Parameter` instruction.
+     * @brief Accepts a visitor to process this `Argument` instruction.
      *
      * @param visitor The visitor to accept.
      */
@@ -798,7 +813,7 @@ public:
     /**
      * @brief Checks if the instruction is constant.
      *
-     * @return Always false for `Parameter`.
+     * @return Always false for `Argument`.
      */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }

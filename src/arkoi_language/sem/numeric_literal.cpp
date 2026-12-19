@@ -254,34 +254,34 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
 
 static Integral smallest_integer_type(const ResolvedInteger& literal) {
     if (literal.negative) {
-        if (literal.magnitude <= (std::uint64_t{ 1 } << 7)) {
+        if (literal.magnitude <= (uint64_t{ 1 } << 7)) {
             return S8_TYPE;
         }
 
-        if (literal.magnitude <= (std::uint64_t{ 1 } << 15)) {
+        if (literal.magnitude <= (uint64_t{ 1 } << 15)) {
             return S16_TYPE;
         }
 
-        if (literal.magnitude <= (std::uint64_t{ 1 } << 31)) {
+        if (literal.magnitude <= (uint64_t{ 1 } << 31)) {
             return S32_TYPE;
         }
 
         // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
         return S64_TYPE;
     } else {
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int8_t>::max())) {
+        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int8_t>::max())) {
             return S8_TYPE;
         }
 
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int16_t>::max())) {
+        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int16_t>::max())) {
             return S16_TYPE;
         }
 
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
+        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int32_t>::max())) {
             return S32_TYPE;
         }
 
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+        if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
             return S64_TYPE;
         }
 

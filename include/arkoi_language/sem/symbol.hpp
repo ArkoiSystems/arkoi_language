@@ -156,7 +156,6 @@ struct Symbol : std::variant<Function, Variable> {
 std::ostream& operator<<(std::ostream& os, const std::shared_ptr<Symbol>& symbol);
 } // namespace arkoi::sem
 
-
 //==============================================================================
 // BSD 3-Clause License
 //

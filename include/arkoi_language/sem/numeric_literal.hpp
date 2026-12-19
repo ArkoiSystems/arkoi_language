@@ -9,8 +9,10 @@
 #include "arkoi_language/utils/reports.hpp"
 
 namespace arkoi::sem {
-
-enum class NumericBase : std::uint8_t {
+/**
+ * @brief The base in which a numeric literal is written, where the value is the base itself.
+ */
+enum class NumericBase : uint8_t {
     Binary = 2,
     Octal = 8,
     Decimal = 10,

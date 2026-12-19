@@ -20,8 +20,7 @@ static constexpr sem::ResolvedInteger INTEGER_ZERO{
 
 static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
 
-namespace {
-int64_t signed_value(const sem::ResolvedInteger& value) {
+static int64_t signed_value(const sem::ResolvedInteger& value) {
     if (!value.negative) {
         return static_cast<int64_t>(value.magnitude);
     }
@@ -33,7 +32,7 @@ int64_t signed_value(const sem::ResolvedInteger& value) {
     return -static_cast<int64_t>(value.magnitude);
 }
 
-Immediate make_integral_immediate(const sem::ResolvedInteger& value, const sem::Integral& type) {
+static Immediate make_integral_immediate(const sem::ResolvedInteger& value, const sem::Integral& type) {
     if (type.sign()) {
         const auto converted = signed_value(value);
         switch (type.size()) {
@@ -54,14 +53,13 @@ Immediate make_integral_immediate(const sem::ResolvedInteger& value, const sem::
     std::unreachable();
 }
 
-Immediate make_floating_immediate(const long double value, const sem::Floating& type) {
+static Immediate make_floating_immediate(const long double value, const sem::Floating& type) {
     switch (type.size()) {
         case Size::DWORD: return static_cast<float>(value);
         case Size::QWORD: return static_cast<double>(value);
         default: throw utils::InternalError("Invalid floating-point literal type");
     }
 }
-} // namespace
 
 void Generator::visit(ast::Program& node) {
     for (const auto& item : node.statements()) {

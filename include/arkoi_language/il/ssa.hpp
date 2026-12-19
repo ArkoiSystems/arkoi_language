@@ -6,10 +6,27 @@
 #include "arkoi_language/il/cfg.hpp"
 
 namespace arkoi::il {
+/**
+ * @brief Promotes the stack-allocated variables of a function to the static single assignment form.
+ *
+ * Every `Store` becomes an `Assign` to a new version of the variable and every `Load` reads the version that is valid
+ * at this place. Where several versions meet, a `Phi` selects the one of the executed predecessor. The `Alloca`
+ * instructions aren't needed anymore and get removed.
+ *
+ * @see PhiLowerer, DominatorTree, Phi
+ */
 class SSAPromoter {
 public:
+    /**
+     * @brief Constructs an `SSAPromoter` and collects the variables that can be promoted.
+     *
+     * @param function The function whose variables get promoted.
+     */
     explicit SSAPromoter(Function& function);
 
+    /**
+     * @brief Places the `Phi` instructions and renames all usages of the variables to their versions.
+     */
     void promote();
 
 private:
@@ -28,10 +45,25 @@ private:
     Function& _function;
 };
 
+/**
+ * @brief Replaces the `Phi` instructions of a function, as they don't exist on real hardware.
+ *
+ * Every predecessor assigns its own value to the result of the `Phi` before it jumps to the block.
+ *
+ * @see SSAPromoter, Phi
+ */
 class PhiLowerer {
 public:
+    /**
+     * @brief Constructs a `PhiLowerer`.
+     *
+     * @param function The function whose `Phi` instructions get replaced.
+     */
     explicit PhiLowerer(Function& function);
 
+    /**
+     * @brief Inserts the assignments into the predecessors and removes all `Phi` instructions.
+     */
     void lower() const;
 
 private:

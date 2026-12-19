@@ -164,7 +164,7 @@ public:
      * block pointer to its index in that vector for O(1) access.
      */
     struct BlockOrder {
-        using Indices = std::unordered_map<BasicBlock*, std::size_t>;
+        using Indices = std::unordered_map<BasicBlock*, size_t>;
         Indices indices;
 
         using Blocks = std::vector<BasicBlock*>;

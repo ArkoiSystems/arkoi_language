@@ -11,13 +11,13 @@ void BasicBlock::set_branch(BasicBlock* target) {
         return;
     }
 
-    if (_branch != nullptr) {
+    if (_branch) {
         _branch->remove_predecessor(this);
     }
 
     _branch = target;
 
-    if (_branch != nullptr) {
+    if (_branch) {
         _branch->add_predecessor(this);
     }
 }
@@ -40,7 +40,7 @@ void BasicBlock::set_next(BasicBlock* target) {
 
 BlockTraversal::BlockOrder BlockTraversal::build(BasicBlock* start, const DFSOrder order) {
     BlockOrder block_order{ };
-    if (start == nullptr) {
+    if (!start) {
         return block_order;
     }
 
@@ -87,7 +87,7 @@ void BlockTraversal::_dfs(BasicBlock* current,
 
 DominatorTree::Immediates DominatorTree::compute_immediates(const Function& function) {
     Immediates immediates{ };
-    if (function.entry() == nullptr) {
+    if (!function.entry()) {
         return immediates;
     }
 
@@ -107,7 +107,7 @@ DominatorTree::Immediates DominatorTree::compute_immediates(const Function& func
 
             BasicBlock* dominator = nullptr;
             for (auto* predecessor : current->predecessors()) {
-                if (immediates.at(predecessor) != nullptr) {
+                if (immediates.at(predecessor)) {
                     dominator = predecessor;
                     break;
                 }
@@ -118,7 +118,7 @@ DominatorTree::Immediates DominatorTree::compute_immediates(const Function& func
             }
 
             for (auto* predecessor : current->predecessors()) {
-                if (immediates.at(predecessor) != nullptr) {
+                if (immediates.at(predecessor)) {
                     dominator = _intersect(predecessor, dominator, immediates, indices);
                 }
             }
@@ -137,7 +137,7 @@ DominatorTree::Immediates DominatorTree::compute_immediates(const Function& func
 
 DominatorTree::Frontiers DominatorTree::compute_frontiers(const Function& function) {
     Frontiers frontiers{ };
-    if (function.entry() == nullptr) {
+    if (!function.entry()) {
         return frontiers;
     }
 
@@ -215,7 +215,7 @@ BlockIterator BlockIterator::operator++(int) {
 
 BlockIterator& BlockIterator::operator--() {
     if (_index > 0) {
-        --_index;
+        _index--;
         _current = _order.blocks[_index];
     }
 

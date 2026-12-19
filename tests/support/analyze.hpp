@@ -46,6 +46,7 @@ private:
  */
 [[nodiscard]] std::vector<std::string> error_codes(const std::vector<pretty_diagnostics::Report>& reports);
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend

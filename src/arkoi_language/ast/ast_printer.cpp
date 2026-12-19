@@ -37,7 +37,7 @@ void ASTPrinter::visit(Program& node) {
         [&] {
             _output << "Statements" << std::endl;
 
-            for (size_t index = 0; index < node.statements().size(); ++index) {
+            for (size_t index = 0; index < node.statements().size(); index++) {
                 const bool is_last = (index == node.statements().size() - 1);
 
                 const auto& statement = node.statements()[index];
@@ -56,7 +56,7 @@ void ASTPrinter::visit(Function& node) {
         [&] {
             _output << "Parameters" << std::endl;
 
-            for (size_t index = 0; index < node.parameters().size(); ++index) {
+            for (size_t index = 0; index < node.parameters().size(); index++) {
                 const bool is_last = (index == node.parameters().size() - 1);
 
                 auto& parameter = node.parameters()[index];
@@ -75,7 +75,7 @@ void ASTPrinter::visit(Block& node) {
         [&] {
             _output << "Statements" << std::endl;
 
-            for (size_t index = 0; index < node.statements().size(); ++index) {
+            for (size_t index = 0; index < node.statements().size(); index++) {
                 const bool is_last = (index == node.statements().size() - 1);
 
                 const auto& statement = node.statements()[index];
@@ -147,7 +147,7 @@ void ASTPrinter::visit(Call& node) {
         [&] {
             _output << "Arguments" << std::endl;
 
-            for (size_t index = 0; index < node.arguments().size(); ++index) {
+            for (size_t index = 0; index < node.arguments().size(); index++) {
                 const bool is_last = (index == node.arguments().size() - 1);
 
                 const auto& argument = node.arguments()[index];

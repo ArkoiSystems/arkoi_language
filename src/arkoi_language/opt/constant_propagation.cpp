@@ -53,7 +53,7 @@ bool ConstantPropagation::_propagate(il::Instruction& target) {
 
 bool ConstantPropagation::_propagate(il::Operand& operand) {
     const auto* variable = std::get_if<il::Variable>(&operand);
-    if (variable == nullptr) {
+    if (!variable) {
         return false;
     }
 

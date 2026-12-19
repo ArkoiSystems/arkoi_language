@@ -215,6 +215,7 @@ std::ostream& operator<<(std::ostream& os, const Instruction& instruction);
 std::ostream& operator<<(std::ostream& os, const AssemblyItem& item);
 } // namespace arkoi::x86_64
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -243,3 +244,4 @@ std::ostream& operator<<(std::ostream& os, const AssemblyItem& item);
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================
