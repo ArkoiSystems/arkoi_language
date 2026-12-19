@@ -884,11 +884,13 @@ private:
     void _setp(const Operand& destination);
 
     /**
-     * @brief Emplace an ENTER instruction (create stack frame).
+     * @brief Creates a stack frame.
      *
-     * @param size The size of the stack frame.
+     * Uses the ENTER instruction, or PUSH, MOV and SUB if the size doesn't fit into its 16 bits.
+     *
+     * @param size The size of the stack frame in bytes.
      */
-    void _enter(uint16_t size);
+    void _enter(size_t size);
 
     /**
      * @brief Emplace a SYSCALL instruction.

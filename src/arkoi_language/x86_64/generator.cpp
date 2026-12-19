@@ -1330,7 +1330,15 @@ void Generator::_setp(const Operand& destination) {
     _text.emplace_back(Instruction(Instruction::Opcode::SETP, { destination }));
 }
 
-void Generator::_enter(uint16_t size) {
+void Generator::_enter(const size_t size) {
+    // The instruction only has 16 bits for the size, thus a larger frame is created by its separate steps.
+    if (!std::in_range<uint16_t>(size)) {
+        _push(RBP);
+        _mov(RBP, RSP);
+        _sub(RSP, size);
+        return;
+    }
+
     _text.emplace_back(Instruction(Instruction::Opcode::ENTER, { size, 0 }));
 }
 
