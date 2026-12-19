@@ -74,7 +74,7 @@ private:
 private:
     size_t _floating{ }, _integer{ };
     il::Function& _function;
-    Mapping _assigned{ };
+    Mapping _assigned;
 };
 
 /**
@@ -142,13 +142,13 @@ private:
     void _rewrite();
 
 private:
-    std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis{ };
-    il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis{ };
-    utils::InterferenceGraph<il::Variable> _graph{ };
-    std::vector<il::Variable> _stack{ };
-    std::set<il::Variable> _spilled{ };
+    std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis;
+    il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis;
+    utils::InterferenceGraph<il::Variable> _graph;
+    std::vector<il::Variable> _stack;
+    std::set<il::Variable> _spilled;
     il::Function& _function;
-    Mapping _assigned{ };
+    Mapping _assigned;
 };
 } // namespace arkoi::x86_64
 

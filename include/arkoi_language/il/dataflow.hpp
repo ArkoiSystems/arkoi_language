@@ -161,8 +161,8 @@ public:
     [[nodiscard]] auto& in(this auto& self) { return self._in; }
 
 private:
-    std::unordered_map<Key, State> _out{ };
-    std::unordered_map<Key, State> _in{ };
+    std::unordered_map<Key, State> _out;
+    std::unordered_map<Key, State> _in;
     std::shared_ptr<Pass> _pass;
 };
 

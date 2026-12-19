@@ -20,11 +20,11 @@ private:
     void _rename(BasicBlock* block, std::unordered_set<BasicBlock*>& visited);
 
 private:
-    std::unordered_map<BasicBlock*, std::vector<BasicBlock*>> _children{ };
-    std::unordered_map<std::string, std::stack<size_t>> _stacks{ };
-    std::unordered_map<std::string, size_t> _counters{ };
-    DominatorTree::Frontiers _frontiers{ };
-    std::set<std::string> _candidates{ };
+    std::unordered_map<BasicBlock*, std::vector<BasicBlock*>> _children;
+    std::unordered_map<std::string, std::stack<size_t>> _stacks;
+    std::unordered_map<std::string, size_t> _counters;
+    DominatorTree::Frontiers _frontiers;
+    std::set<std::string> _candidates;
     Function& _function;
 };
 

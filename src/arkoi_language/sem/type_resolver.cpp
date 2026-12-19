@@ -91,32 +91,6 @@ void TypeResolver::visit_numeric(ast::Immediate& node) {
     _current_type = type;
 }
 
-// void TypeResolver::visit_integer(ast::Immediate& node) {
-//     const auto& number_string = node.value().span().substr();
-//     const auto sign = !number_string.starts_with('-');
-
-//     Size size;
-//     if (number_string.front() == '\'' && number_string.back() == '\'') {
-//         size = Size::BYTE;
-//     } else if (sign) {
-//         size = std::stoll(number_string) > std::numeric_limits<int32_t>::max() ? Size::QWORD : Size::DWORD;
-//     } else {
-//         size = std::stoull(number_string) > std::numeric_limits<uint32_t>::max() ? Size::QWORD : Size::DWORD;
-//     }
-
-//     node.set_type(Integral(size, sign));
-//     _current_type = node.type();
-// }
-
-// void TypeResolver::visit_floating(ast::Immediate& node) {
-//     const auto& number_string = node.value().span().substr();
-
-//     const auto size = std::stold(number_string) > std::numeric_limits<float>::max() ? Size::QWORD : Size::DWORD;
-
-//     node.set_type(Floating(size));
-//     _current_type = node.type();
-// }
-
 void TypeResolver::visit_boolean(ast::Immediate& node) {
     node.set_type(BOOL_TYPE);
     _current_type = node.type();

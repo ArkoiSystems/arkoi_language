@@ -173,12 +173,12 @@ private:
     [[nodiscard]] Memory _make_memory(const sem::Type& type);
 
 private:
-    std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas{ };
-    std::optional<Memory> _return_temp{ };
+    std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas;
+    std::optional<Memory> _return_temp;
     size_t _temp_index{ }, _label_index{ };
     Function* _current_function{ };
     BasicBlock* _current_block{ };
-    std::optional<Operand> _current_operand{ };
+    std::optional<Operand> _current_operand;
     Module _module;
 };
 } // namespace arkoi::il

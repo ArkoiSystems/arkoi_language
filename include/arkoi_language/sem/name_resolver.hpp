@@ -162,7 +162,7 @@ private:
     [[nodiscard]] std::shared_ptr<Symbol> _check_existence(const front::Token& token);
 
 private:
-    std::stack<std::shared_ptr<SymbolTable>> _scopes{ };
+    std::stack<std::shared_ptr<SymbolTable>> _scopes;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 

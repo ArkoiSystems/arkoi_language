@@ -373,7 +373,7 @@ public:
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
-    std::optional<Token::Type> _previous_type{ };
+    std::optional<Token::Type> _previous_type;
     size_t _row{ }, _column{ }, _indentation{ };
     std::string _current_line;
 };

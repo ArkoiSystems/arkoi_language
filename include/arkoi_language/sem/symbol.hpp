@@ -63,7 +63,7 @@ public:
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
-    std::optional<Type> _type{ };
+    std::optional<Type> _type;
     front::Token _name;
 };
 
@@ -124,8 +124,8 @@ public:
     void set_return_type(Type type) { _return_type = std::move(type); }
 
 private:
-    std::vector<std::shared_ptr<Variable>> _parameters{ };
-    std::optional<Type> _return_type{ };
+    std::vector<std::shared_ptr<Variable>> _parameters;
+    std::optional<Type> _return_type;
     front::Token _name;
 };
 

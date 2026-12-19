@@ -25,7 +25,7 @@ public:
     [[nodiscard]] const std::vector<pretty_diagnostics::Report>& reports() const { return _reports; }
 
 private:
-    std::vector<pretty_diagnostics::Report> _reports{ };
+    std::vector<pretty_diagnostics::Report> _reports;
 };
 
 /**

@@ -52,7 +52,7 @@ public:
     [[nodiscard]] std::shared_ptr<Symbol> lookup(const front::Token& identifier);
 
 private:
-    std::unordered_map<std::string, std::shared_ptr<Symbol>> _symbols{ };
+    std::unordered_map<std::string, std::shared_ptr<Symbol>> _symbols;
     std::shared_ptr<SymbolTable> _parent;
 };
 

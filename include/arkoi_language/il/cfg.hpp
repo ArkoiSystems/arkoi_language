@@ -130,8 +130,8 @@ public:
     [[nodiscard]] auto end(this auto& self) { return self._instructions.end(); }
 
 private:
-    Instructions _instructions{ };
-    Predecessors _predecessors{ };
+    Instructions _instructions;
+    Predecessors _predecessors;
     BasicBlock* _branch{ nullptr };
     BasicBlock* _next{ nullptr };
     std::string _label;
@@ -165,10 +165,10 @@ public:
      */
     struct BlockOrder {
         using Indices = std::unordered_map<BasicBlock*, std::size_t>;
-        Indices indices{ };
+        Indices indices;
 
         using Blocks = std::vector<BasicBlock*>;
-        Blocks blocks{ };
+        Blocks blocks;
     };
 
 public:
@@ -505,7 +505,7 @@ public:
     [[nodiscard]] BlockIterator end() { return BlockIterator(nullptr); }
 
 private:
-    std::unordered_map<std::string, std::shared_ptr<BasicBlock>> _block_pool{ };
+    std::unordered_map<std::string, std::shared_ptr<BasicBlock>> _block_pool;
     std::vector<Variable> _parameters;
     BasicBlock* _entry;
     BasicBlock* _exit;
@@ -555,7 +555,7 @@ public:
     Functions::iterator end() { return _functions.end(); }
 
 private:
-    Functions _functions{ };
+    Functions _functions;
 };
 
 #include "../../../src/arkoi_language/il/cfg.tpp"

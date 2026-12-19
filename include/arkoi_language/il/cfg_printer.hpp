@@ -105,7 +105,7 @@ private:
     void visit(Assign& instruction) override { _printer.visit(instruction); }
 
 private:
-    DataflowAnalysis<BlockLivenessAnalysis> _liveness{ };
+    DataflowAnalysis<BlockLivenessAnalysis> _liveness;
     Function* _current_function;
     std::ostream& _output;
     ILPrinter _printer;

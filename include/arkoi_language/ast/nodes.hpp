@@ -249,7 +249,7 @@ public:
     }
 
 private:
-    std::optional<std::shared_ptr<sem::Symbol>> _symbol{ };
+    std::optional<std::shared_ptr<sem::Symbol>> _symbol;
     pretty_diagnostics::Span _span;
     front::Token _value;
     Kind _kind;
@@ -460,7 +460,7 @@ public:
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
 private:
-    std::optional<sem::Type> _type{ };
+    std::optional<sem::Type> _type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
 };
@@ -1077,7 +1077,7 @@ public:
 #undef X
 
 private:
-    std::optional<sem::Type> _result_type{ }, _op_type{ };
+    std::optional<sem::Type> _result_type, _op_type;
     std::unique_ptr<Node> _left, _right;
     pretty_diagnostics::Span _span;
     Operator _op;
@@ -1176,7 +1176,7 @@ public:
     }
 
 private:
-    std::optional<sem::Type> _result_type{ };
+    std::optional<sem::Type> _result_type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     Operator _op;
@@ -1261,7 +1261,7 @@ public:
     [[nodiscard]] auto& to(this auto& self) { return self._to; }
 
 private:
-    std::optional<sem::Type> _from{ };
+    std::optional<sem::Type> _from;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     sem::Type _to;

@@ -21,6 +21,9 @@
  * @see utils::Error
  */
 namespace arkoi::reports {
+// The optional fields need their { }, as GCC otherwise rejects a report that leaves them out
+// NOLINTBEGIN(readability-redundant-member-init)
+
 /**
  * @brief The compiler is working on something.
  *
@@ -273,6 +276,8 @@ struct [[
 
     size_t got;                                        ///< How many arguments were passed.
 };
+
+// NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 
 //==============================================================================

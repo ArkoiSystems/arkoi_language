@@ -15,9 +15,9 @@ namespace arkoi::x86_64 {
  * to the stack.
  */
 struct ClassifiedArguments {
-    std::vector<il::Operand> floating{ }; ///< Arguments passed in XMM registers.
-    std::vector<il::Operand> integer{ };  ///< Arguments passed in general-purpose registers.
-    std::vector<il::Operand> stack{ };    ///< Arguments passed on the stack.
+    std::vector<il::Operand> floating; ///< Arguments passed in XMM registers.
+    std::vector<il::Operand> integer;  ///< Arguments passed in general-purpose registers.
+    std::vector<il::Operand> stack;    ///< Arguments passed on the stack.
 };
 
 /**
@@ -922,11 +922,11 @@ private:
     [[nodiscard]] const Resolver& current_resolver() const;
 
 private:
-    std::optional<pretty_diagnostics::Span> _debug_span{ };
+    std::optional<pretty_diagnostics::Span> _debug_span;
     std::unordered_map<il::Function*, Resolver> _mappings;
     std::shared_ptr<pretty_diagnostics::Source> _source;
-    std::vector<AssemblyItem> _data{ };
-    std::vector<AssemblyItem> _text{ };
+    std::vector<AssemblyItem> _data;
+    std::vector<AssemblyItem> _text;
     il::Function* _function;
     size_t _constants{ };
     size_t _labels{ };
