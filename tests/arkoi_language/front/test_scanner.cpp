@@ -13,6 +13,12 @@ static std::vector<std::string> literal_errors(const std::string& literal) {
 
 static const std::vector<std::string> INVALID_CHAR_LITERAL{ "E1004" };
 
+TEST(Scanner, AcceptsSourcesWithoutStatements) {
+    for (const auto* source : { "", "\n", "    ", "# comment", "# comment\n" }) {
+        EXPECT_TRUE(error_codes(analyze(source)).empty()) << '"' << source << '"';
+    }
+}
+
 TEST(ScannerCharacters, AcceptsEscapeSequences) {
     for (const auto* literal : { "'\\n'", "'\\t'", "'\\r'", "'\\0'", "'\\\\'", "'\\''" }) {
         EXPECT_TRUE(literal_errors(literal).empty()) << literal;

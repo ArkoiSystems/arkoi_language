@@ -49,9 +49,6 @@ static std::optional<std::string> char_literal_error(const std::string_view cont
 
 std::vector<Token> Scanner::tokenize() {
     std::vector<Token> tokens;
-    if (_source->contents().empty()) {
-        return tokens;
-    }
 
     std::istringstream stream(_source->contents());
     while (std::getline(stream, _current_line)) {
