@@ -1,0 +1,80 @@
+fun main() @s32:
+    if with_parameter(1) != 55:
+        return 1
+    if with_call_results(1) != 45:
+        return 2
+    if across_calls(1, 2) != 43:
+        return 3
+    if in_loop(3) != 132:
+        return 4
+    if with_floats(1.0) != 55.0:
+        return 5
+    return 0
+
+# More variables are needed at once than there are registers, thus some of them are stored on the stack
+fun with_parameter(p @s32) @s32:
+    a @s32 = p + 1
+    b @s32 = p + 2
+    c @s32 = p + 3
+    d @s32 = p + 4
+    e @s32 = p + 5
+    f @s32 = p + 6
+    g @s32 = p + 7
+    h @s32 = p + 8
+    i @s32 = p + 9
+    return a + b + c + d + e + f + g + h + i + p
+
+# The results of the calls are still needed after the next ones, where only a few registers keep their value
+fun with_call_results(p @s32) @s32:
+    a @s32 = identity(p)
+    b @s32 = identity(p + 1)
+    c @s32 = identity(p + 2)
+    d @s32 = identity(p + 3)
+    e @s32 = identity(p + 4)
+    f @s32 = identity(p + 5)
+    g @s32 = identity(p + 6)
+    h @s32 = identity(p + 7)
+    i @s32 = identity(p + 8)
+    return a + b + c + d + e + f + g + h + i
+
+fun across_calls(p @s32, q @s32) @s32:
+    a @s32 = p + 1
+    b @s32 = p + 2
+    c @s32 = p + 3
+    d @s32 = p + 4
+    e @s32 = p + 5
+    f @s32 = p + 6
+    g @s32 = p + 7
+    result @s32 = identity(q) + identity(a)
+    return result + a + b + c + d + e + f + g + p + q + identity(q) - identity(p)
+
+fun in_loop(count @s32) @s32:
+    result @s32 = 0
+    index @s32 = 0
+    while index < count:
+        a @s32 = index + 1
+        b @s32 = index + 2
+        c @s32 = index + 3
+        d @s32 = index + 4
+        e @s32 = index + 5
+        f @s32 = index + 6
+        g @s32 = index + 7
+        h @s32 = index + 8
+        result = result + a + b + c + d + e + f + g + h - index + identity(index)
+        index = index + 1
+    return result
+
+fun with_floats(p @f64) @f64:
+    a @f64 = p + 1.0
+    b @f64 = p + 2.0
+    c @f64 = p + 3.0
+    d @f64 = p + 4.0
+    e @f64 = p + 5.0
+    f @f64 = p + 6.0
+    g @f64 = p + 7.0
+    h @f64 = p + 8.0
+    i @f64 = p + 9.0
+    return a + b + c + d + e + f + g + h + i + p
+
+fun identity(p @s32) @s32:
+    return p

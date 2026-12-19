@@ -1,7 +1,5 @@
 #pragma once
 
-#include <set>
-
 #include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/interference_graph.hpp"
@@ -99,8 +97,7 @@ private:
  * @brief Assigns a register to every variable of a function by coloring a graph.
  *
  * Two variables are connected in the graph if they are needed at the same time, so they must get different registers.
- * Variables that don't get a register have to be spilled to the stack, which isn't implemented for single variables
- * yet.
+ * Variables that don't get a register are stored on the stack by the `Resolver`.
  */
 class RegisterAllocator {
 public:
@@ -112,23 +109,13 @@ public:
     explicit RegisterAllocator(il::Function& function) :
         _function(function) { }
 
-    /**
-     * @brief Assigns the registers of the function.
-     *
-     * If a single variable has to be spilled, no variable keeps its register.
-     */
+    /** @brief Assigns the registers of the function. */
     void run();
 
-    /** @brief Returns the assigned registers. */
+    /** @brief Returns the assigned registers, which don't include the variables that didn't get one. */
     [[nodiscard]] auto& assigned(this auto& self) { return self._assigned; }
 
-    /** @brief Returns the variables that have to be spilled, which are always empty after `run()`. */
-    [[nodiscard]] auto& spilled(this auto& self) { return self._spilled; }
-
 private:
-    /** @brief Discards all results. */
-    void _cleanup();
-
     /** @brief Determines which variables are live at each instruction. */
     void _renumber();
 
@@ -140,11 +127,8 @@ private:
      */
     void _simplify();
 
-    /** @brief Assigns a free register to each variable, or marks it as spilled if there is none. */
+    /** @brief Assigns a free register to each variable, where the ones without one are skipped. */
     void _select();
-
-    /** @brief Does nothing yet, but has to move the spilled variables to the stack. */
-    void _rewrite();
 
 private:
     std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis;
@@ -153,7 +137,6 @@ private:
     il::Function& _function;
 
     std::vector<il::Variable> _stack;
-    std::set<il::Variable> _spilled;
     Mapping _assigned;
 };
 } // namespace arkoi::x86_64

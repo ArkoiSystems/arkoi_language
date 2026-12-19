@@ -139,6 +139,8 @@ void Resolver::visit(il::Call& instruction) {
     _call_frames[&instruction] = _current_call_frame;
     // Reset the current call frame to be empty.
     _current_call_frame = { };
+
+    _add_local(instruction.result());
 }
 
 void Resolver::visit(il::Alloca& instruction) {

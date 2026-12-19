@@ -100,7 +100,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 
 ## Phase 5: Registers and stack
 
-- [ ] **5.1 Spill single variables (tried)**
+- [x] **5.1 Spill single variables (tried)**
   - Problem: one spill clears all register assignments. A function with parameters then crashes the compiler.
   - Fix: keep the other assignments and give only the spilled variables a stack slot. The generator already reads operands from memory, so `_rewrite` and its loop can go.
   - Done when: a function with one parameter and 9 live variables passes.

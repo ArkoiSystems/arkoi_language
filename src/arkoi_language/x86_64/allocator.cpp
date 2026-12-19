@@ -87,24 +87,10 @@ void PreColorer::visit(il::Call&) {
 }
 
 void RegisterAllocator::run() {
-    do {
-        _renumber();
-        _build();
-        _simplify();
-        _select();
-
-        if (!_spilled.empty()) {
-            _rewrite();
-            _cleanup();
-        }
-    } while (!_spilled.empty());
-}
-
-void RegisterAllocator::_cleanup() {
-    _graph = utils::InterferenceGraph<il::Variable>();
-    _assigned.clear();
-    _spilled.clear();
-    _stack.clear();
+    _renumber();
+    _build();
+    _simplify();
+    _select();
 }
 
 void RegisterAllocator::_renumber() {
@@ -267,34 +253,21 @@ void RegisterAllocator::_select() {
             taken.insert(found->second);
         }
 
-        const auto try_assign = [&](const auto& regs) -> bool {
+        const auto try_assign = [&](const auto& regs) {
             const auto found = std::ranges::find_if(regs, [&](const auto base) { return !taken.contains(base); });
-            if (found == regs.end()) {
-                return false;
+            if (found != regs.end()) {
+                _assigned[node] = *found;
             }
-
-            _assigned[node] = *found;
-            return true;
         };
 
-        auto succeeded = false;
         if (std::holds_alternative<sem::Floating>(node.type())) {
-            succeeded = try_assign(FLOATING_REGISTERS);
+            try_assign(FLOATING_REGISTERS);
         } else if (_liveness_analysis->is_live_across_calls(node)) {
-            succeeded = try_assign(INTEGER_CALLEE_SAVED);
+            try_assign(INTEGER_CALLEE_SAVED);
         } else {
-            succeeded = try_assign(INTEGER_CALLER_SAVED);
-        }
-
-        if (!succeeded) {
-            _spilled.insert(node);
+            try_assign(INTEGER_CALLER_SAVED);
         }
     }
-}
-
-// ReSharper disable once CppMemberFunctionMayBeStatic
-void RegisterAllocator::_rewrite() {
-    // TODO: Add spilled variables to the IL.
 }
 
 //==============================================================================

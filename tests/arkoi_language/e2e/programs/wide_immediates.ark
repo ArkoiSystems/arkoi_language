@@ -5,7 +5,7 @@ fun main() @s32:
         return used_in_instructions()
     return 0
 
-# So many values are live at once that all variables are stored on the stack
+# So many values are live at once that some variables are stored on the stack
 fun stored_on_stack() @s32:
     a @s64 = 5_000_000_001
     b @s64 = 5_000_000_002

@@ -92,7 +92,7 @@ private:
     /** @brief Adds the argument to the current call, where it uses a register if there is one left. */
     void visit(il::Argument& argument) override;
 
-    /** @brief Completes the arguments of the call, so the next ones belong to another call. */
+    /** @brief Adds the result to the operands that need a place, and completes the arguments of the call. */
     void visit(il::Call& instruction) override;
 
     /** @brief Does nothing, as the instruction has no result. */
