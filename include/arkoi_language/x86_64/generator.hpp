@@ -7,13 +7,6 @@
 #include "arkoi_language/x86_64/resolver.hpp"
 
 namespace arkoi::x86_64 {
-/** @brief The arguments of a call, grouped by how the calling convention passes them. */
-struct ClassifiedArguments {
-    std::vector<il::Operand> floating;
-    std::vector<il::Operand> integer;
-    std::vector<il::Operand> stack;
-};
-
 /**
  * @brief Translates the intermediate language into x86-64 assembly for the GNU assembler.
  *

@@ -115,16 +115,20 @@ std::filesystem::path utils::generate_temp_path() {
 }
 
 std::shared_ptr<Source> utils::read_source(const std::filesystem::path& path, DiagnosticSink& diagnostics) {
-    if (!std::filesystem::is_directory(path) && std::ifstream(path).is_open()) {
+    // Without the error code, this would throw if the path can't be checked (e.g. if the name is too long).
+    std::error_code error;
+    const auto status = std::filesystem::status(path, error);
+
+    if (!std::filesystem::is_directory(status) && std::ifstream(path).is_open()) {
         return load_source(path);
     }
 
-    if (std::filesystem::exists(path)) {
-        diagnostics.report(reports::UnreadableFile{
+    if (status.type() == std::filesystem::file_type::not_found) {
+        diagnostics.report(reports::MissingFile{
             .path = path.string(),
         });
     } else {
-        diagnostics.report(reports::MissingFile{
+        diagnostics.report(reports::UnreadableFile{
             .path = path.string(),
         });
     }

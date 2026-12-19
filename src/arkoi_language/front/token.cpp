@@ -167,7 +167,7 @@ std::ostream& front::operator<<(std::ostream& os, const Token::Type& type) {
         case Token::Type::Asterisk: return os << "Asterisk";
         case Token::Type::GreaterThan: return os << "GreaterThan";
         case Token::Type::LessThan: return os << "LessThan";
-        case Token::Type::EqualSign: return os << "Equal";
+        case Token::Type::EqualSign: return os << "EqualSign";
         case Token::Type::GreaterEqual: return os << "GreaterEqual";
         case Token::Type::LessEqual: return os << "LessEqual";
         case Token::Type::Equal: return os << "Equal";

@@ -63,6 +63,11 @@ TEST_F(Driver, ReportsADirectoryAsSource) {
     EXPECT_THAT(codes(), ElementsAre("E0001"));
 }
 
+TEST_F(Driver, ReportsASourceWithATooLongName) {
+    EXPECT_EQ(utils::read_source(_directory / std::string(300, 'a'), _diagnostics), nullptr);
+    EXPECT_THAT(codes(), ElementsAre("E0001"));
+}
+
 TEST_F(Driver, ReportsAnUnwritableFile) {
     EXPECT_FALSE(utils::open_output(_directory / "missing" / "program.s", _diagnostics).is_open());
     EXPECT_THAT(codes(), ElementsAre("E0002"));
