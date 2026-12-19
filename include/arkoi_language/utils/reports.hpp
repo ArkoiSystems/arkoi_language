@@ -130,7 +130,7 @@ struct [[
  */
 struct [[
     =pretty_diagnostics::error("E1000", "The indentation is not a multiple of {step} spaces")
-]] InvalidIndentation {
+]] InvalidIndentation { // NOLINT(cppcoreguidelines-pro-type-member-init): GCC only reports a missing step without it
     size_t step;                                  ///< Number of spaces that the indentation must be a multiple of.
 
     [[=pretty_diagnostics::label("This line is indented by {got}")]]

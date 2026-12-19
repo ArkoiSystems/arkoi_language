@@ -184,6 +184,12 @@ uv venv && uv pip install -r requirements-dev.txt
 git config core.hooksPath .githooks
 ```
 
+It's also checked with clang-tidy, which needs a configured build directory:
+
+```bash
+scripts/lint.py
+```
+
 Please make sure to follow the [contribution guidelines](CODE_OF_CONDUCT.md).
 
 ---

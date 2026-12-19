@@ -64,6 +64,7 @@ jobs:
         run: |
           cmake -S . -B "${{ github.workspace }}/arkoi_language/build" \
             -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DBUILD_TESTING=${{env.BUILD_TESTING}} \
             -DBUILD_EXECUTABLE=${{env.BUILD_EXECUTABLE}} \
             -DMAKE_INSTALLABLE=${{env.MAKE_INSTALLABLE}} \
@@ -80,6 +81,12 @@ jobs:
       - name: Test
         working-directory: ${{ github.workspace }}/arkoi_language/build
         run: ctest -C ${{env.BUILD_TYPE}} --output-on-failure
+
+      - name: Lint
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+          scripts/lint.py --build arkoi_language/build
 
       - name: Test Install
         working-directory: ${{ github.workspace }}/arkoi_language/build

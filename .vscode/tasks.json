@@ -19,6 +19,19 @@
       "group": { "kind": "build", "isDefault": true }
     },
     {
+      "label": "lint",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/lint.py",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "lint-current-file",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/lint.py",
+      "args": ["${file}"],
+      "problemMatcher": "$gcc"
+    },
+    {
       "label": "check-ark-file",
       "type": "shell",
       "command": "if [ \"${fileExtname}\" != \".ark\" ]; then echo 'Not an .ark file'; exit 1; fi"
