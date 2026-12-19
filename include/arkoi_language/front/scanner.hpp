@@ -373,11 +373,12 @@ public:
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
+
     std::optional<Token::Type> _previous_type;
+    std::string _current_line;
+    size_t _indentation{ };
     size_t _row{ };
     size_t _column{ };
-    size_t _indentation{ };
-    std::string _current_line;
 };
 
 } // namespace arkoi::front

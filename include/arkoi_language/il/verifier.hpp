@@ -93,8 +93,8 @@ private:
 private:
     /// The existing blocks. Any other block may already be deleted, thus it must not be dereferenced.
     std::unordered_set<const BasicBlock*> _blocks;
-    Violations _violations;
     const Function& _function;
+    Violations _violations;
 };
 
 /**

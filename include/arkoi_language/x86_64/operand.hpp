@@ -133,10 +133,10 @@ public:
      * @param displacement The constant displacement.
      */
     Memory(const Size size, Register address, const int64_t index, const int64_t scale, const int64_t displacement) :
-        _index(index),
-        _scale(scale),
         _displacement(displacement),
         _address(address),
+        _index(index),
+        _scale(scale),
         _size(size) { }
 
     /**
@@ -147,10 +147,10 @@ public:
      * @param displacement The constant offset.
      */
     Memory(const Size size, Register address, const int64_t displacement) :
-        _index(1),
-        _scale(1),
         _displacement(displacement),
         _address(address),
+        _index(1),
+        _scale(1),
         _size(size) { }
 
     /**
@@ -160,10 +160,10 @@ public:
      * @param address The symbolic or fixed base address.
      */
     Memory(const Size size, Address address) :
-        _index(1),
-        _scale(1),
         _displacement(0),
         _address(std::move(address)),
+        _index(1),
+        _scale(1),
         _size(size) { }
 
     /**
@@ -225,10 +225,10 @@ public:
     [[nodiscard]] auto size(this auto& self) { return self._size; }
 
 private:
-    int64_t _index;
-    int64_t _scale;
     int64_t _displacement;
     Address _address;
+    int64_t _index;
+    int64_t _scale;
     Size _size;
 };
 

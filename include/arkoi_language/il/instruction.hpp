@@ -95,8 +95,8 @@ public:
      */
     If(Operand condition, std::string next, std::string branch, std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
-        _next(std::move(next)),
         _branch(std::move(branch)),
+        _next(std::move(next)),
         _condition(std::move(condition)) { }
 
     /**
@@ -162,8 +162,8 @@ public:
 
 private:
     std::optional<pretty_diagnostics::Span> _span;
-    std::string _next;
     std::string _branch;
+    std::string _next;
     Operand _condition;
 };
 
@@ -368,10 +368,10 @@ public:
            sem::Type op_type,
            std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
-        _left(std::move(left)),
-        _right(std::move(right)),
         _op_type(op_type),
         _result(std::move(result)),
+        _left(std::move(left)),
+        _right(std::move(right)),
         _op(op) { }
 
     /**
@@ -460,10 +460,10 @@ public:
 
 private:
     std::optional<pretty_diagnostics::Span> _span;
-    Operand _left;
-    Operand _right;
     sem::Type _op_type;
     Variable _result;
+    Operand _left;
+    Operand _right;
     Operator _op;
 };
 

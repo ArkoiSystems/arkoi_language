@@ -216,10 +216,11 @@ private:
     static bool _requires_type_hint(const ast::Node& node);
 
 private:
+    pretty_diagnostics::DiagnosticSink& _diagnostics;
+
     std::optional<Type> _current_type;
     std::optional<Type> _return_type;
     std::optional<Type> _hint_type;
-    pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 } // namespace arkoi::sem
 

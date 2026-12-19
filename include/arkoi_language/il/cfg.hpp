@@ -131,10 +131,11 @@ public:
 
 private:
     Instructions _instructions;
-    Predecessors _predecessors;
+    std::string _label;
+
     BasicBlock* _branch{ nullptr };
     BasicBlock* _next{ nullptr };
-    std::string _label;
+    Predecessors _predecessors;
 };
 
 /**
@@ -373,6 +374,7 @@ public:
 private:
     BlockTraversal::BlockOrder _order;
     Function* _function;
+
     pointer _current{ nullptr };
     size_t _index{ };
 };
@@ -505,12 +507,13 @@ public:
     [[nodiscard]] BlockIterator end() { return BlockIterator(nullptr); }
 
 private:
-    std::unordered_map<std::string, std::shared_ptr<BasicBlock>> _block_pool;
     std::vector<Variable> _parameters;
-    BasicBlock* _entry;
-    BasicBlock* _exit;
     std::string _name;
     sem::Type _type;
+
+    std::unordered_map<std::string, std::shared_ptr<BasicBlock>> _block_pool;
+    BasicBlock* _entry;
+    BasicBlock* _exit;
 };
 
 /**

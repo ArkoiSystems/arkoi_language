@@ -85,10 +85,11 @@ private:
     void visit([[maybe_unused]] il::Assign& instruction) override { }
 
 private:
-    size_t _floating{ };
-    size_t _integer{ };
     il::Function& _function;
     Mapping _assigned;
+
+    size_t _floating{ };
+    size_t _integer{ };
 };
 
 /**
@@ -159,9 +160,10 @@ private:
     std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis;
     il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis;
     utils::InterferenceGraph<il::Variable> _graph;
+    il::Function& _function;
+
     std::vector<il::Variable> _stack;
     std::set<il::Variable> _spilled;
-    il::Function& _function;
     Mapping _assigned;
 };
 } // namespace arkoi::x86_64

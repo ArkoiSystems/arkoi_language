@@ -354,9 +354,10 @@ private:
     [[nodiscard]] static bool _is_unary_operator(const Token& token);
 
 private:
-    std::stack<std::shared_ptr<sem::SymbolTable>> _scopes;
     std::shared_ptr<pretty_diagnostics::Source> _source;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
+
+    std::stack<std::shared_ptr<sem::SymbolTable>> _scopes;
     std::vector<Token> _tokens;
     size_t _position{ };
 };

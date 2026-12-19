@@ -921,15 +921,18 @@ private:
     [[nodiscard]] const Resolver& _current_resolver() const;
 
 private:
-    std::optional<pretty_diagnostics::Span> _debug_span;
     std::unordered_map<il::Function*, Resolver> _mappings;
     std::shared_ptr<pretty_diagnostics::Source> _source;
+    il::Module& _module;
+
+    std::optional<pretty_diagnostics::Span> _debug_span;
+    il::Function* _function{ nullptr };
+
     std::vector<AssemblyItem> _data;
     std::vector<AssemblyItem> _text;
-    il::Function* _function{ nullptr };
+
     size_t _constants{ };
     size_t _labels{ };
-    il::Module& _module;
 };
 } // namespace arkoi::x86_64
 

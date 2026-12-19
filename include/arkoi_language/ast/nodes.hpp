@@ -460,8 +460,8 @@ public:
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
 private:
-    std::optional<sem::Type> _type;
     std::unique_ptr<Node> _expression;
+    std::optional<sem::Type> _type;
     pretty_diagnostics::Span _span;
 };
 
@@ -485,10 +485,10 @@ public:
        std::unique_ptr<Node>&& branch,
        std::unique_ptr<Node>&& next,
        pretty_diagnostics::Span span) :
-        _next(std::move(next)),
-        _branch(std::move(branch)),
         _condition(std::move(condition)),
-        _span(std::move(span)) { }
+        _span(std::move(span)),
+        _branch(std::move(branch)),
+        _next(std::move(next)) { }
 
     /**
      * @brief Accepts a visitor to process this `If` node.
@@ -533,10 +533,10 @@ public:
     void set_condition(std::unique_ptr<Node>&& condition) { _condition = std::move(condition); }
 
 private:
-    std::unique_ptr<Node> _next;
-    std::unique_ptr<Node> _branch;
     std::unique_ptr<Node> _condition;
     pretty_diagnostics::Span _span;
+    std::unique_ptr<Node> _branch;
+    std::unique_ptr<Node> _next;
 };
 
 
@@ -942,9 +942,9 @@ public:
            const Operator op,
            std::unique_ptr<Node>&& right,
            pretty_diagnostics::Span span) :
+        _span(std::move(span)),
         _left(std::move(left)),
         _right(std::move(right)),
-        _span(std::move(span)),
         _op(op) { }
 
     /**
@@ -1081,9 +1081,9 @@ public:
 private:
     std::optional<sem::Type> _result_type;
     std::optional<sem::Type> _op_type;
+    pretty_diagnostics::Span _span;
     std::unique_ptr<Node> _left;
     std::unique_ptr<Node> _right;
-    pretty_diagnostics::Span _span;
     Operator _op;
 };
 
@@ -1202,8 +1202,8 @@ public:
      * @param span The source code span of the entire cast.
      */
     Cast(std::unique_ptr<Node>&& expression, sem::Type from, sem::Type to, pretty_diagnostics::Span span) :
-        _from(from),
         _expression(std::move(expression)),
+        _from(from),
         _span(std::move(span)),
         _to(to) { }
 
@@ -1265,8 +1265,8 @@ public:
     [[nodiscard]] auto& to(this auto& self) { return self._to; }
 
 private:
-    std::optional<sem::Type> _from;
     std::unique_ptr<Node> _expression;
+    std::optional<sem::Type> _from;
     pretty_diagnostics::Span _span;
     sem::Type _to;
 };

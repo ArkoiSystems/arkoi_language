@@ -228,9 +228,10 @@ private:
     void _add_memory(const il::Variable& variable, const Memory& memory);
 
 private:
-    std::unordered_map<il::Call*, CallFrame> _call_frames;
     std::unordered_map<il::Operand, Operand> _mappings;
     OrderedSet<il::Operand> _locals;
+
+    std::unordered_map<il::Call*, CallFrame> _call_frames;
     CallFrame _current_call_frame;
 };
 } // namespace arkoi::x86_64
