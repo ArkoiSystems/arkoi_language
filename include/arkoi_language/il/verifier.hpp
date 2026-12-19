@@ -11,29 +11,29 @@ namespace arkoi::il {
 /**
  * @brief Checks that the control flow graph of a function is consistent.
  *
- * The jumps, the edges between the blocks and the phi instructions describe the same control flow, thus every
+ * The jumps, the edges between the blocks and the `Phi` instructions describe the same control flow, thus every
  * modification has to update all of them. The `Verifier` finds the places where they contradict each other:
  * - Every block ends with a terminator, which is the only one of the block.
  * - The edges of a block lead to the targets of its terminator, and both ends of an edge know each other.
- * - Every phi has exactly one incoming value for each predecessor of its block.
+ * - Every `Phi` has exactly one value for each predecessor of its block.
  *
- * @see Function, BasicBlock, verify_module
+ * A block that isn't a part of the function may already be deleted, thus only its address is used.
  */
 class Verifier {
 public:
-    /// Descriptions of everything that is wrong with the function.
+    /** @brief The descriptions of everything that is wrong with the function. */
     using Violations = std::vector<std::string>;
 
 public:
     /**
-     * @brief Constructs a `Verifier` for the given function.
+     * @brief Constructs a `Verifier`.
      *
      * @param function The function to check, which must outlive the verifier.
      */
     explicit Verifier(const Function& function);
 
     /**
-     * @brief Checks every block of the function, including the unreachable ones.
+     * @brief Checks all blocks of the function, including the ones that can't be reached.
      *
      * @return The sorted violations, which are empty if the function is valid.
      */
@@ -41,7 +41,7 @@ public:
 
 private:
     /**
-     * @brief Checks that the only terminator of the block is its last instruction.
+     * @brief Checks that the last instruction of a block is its only terminator.
      *
      * @param block The block to check.
      * @return True if the block ends with a terminator.
@@ -49,19 +49,19 @@ private:
     bool _verify_terminator(const BasicBlock& block);
 
     /**
-     * @brief Checks that the outgoing edges match the terminator of the block.
+     * @brief Checks that the outgoing edges of a block match its terminator.
      *
      * @param block The block to check, which must end with a terminator.
      */
     void _verify_edges(const BasicBlock& block);
 
     /**
-     * @brief Checks a single outgoing edge of the block.
+     * @brief Checks a single outgoing edge of a block.
      *
      * @param block The block to check.
-     * @param name The name of the edge, which is used in the violations.
-     * @param target The block the edge leads to, or nullptr if there is none.
-     * @param label The label the terminator jumps to, or std::nullopt if it doesn't use this edge.
+     * @param name The name of the edge for the violations.
+     * @param target The block that the edge leads to, or nullptr if there is none.
+     * @param label The label that the terminator jumps to, or std::nullopt if it doesn't use this edge.
      */
     void _verify_edge(const BasicBlock& block,
                       const std::string& name,
@@ -69,14 +69,14 @@ private:
                       const std::optional<std::string>& label);
 
     /**
-     * @brief Checks that every predecessor still exists and leads to the block.
+     * @brief Checks that every predecessor of a block still exists and leads to it.
      *
      * @param block The block to check.
      */
     void _verify_predecessors(const BasicBlock& block);
 
     /**
-     * @brief Checks that the incoming labels of every phi match the predecessors of the block.
+     * @brief Checks that every `Phi` of a block has a value for each predecessor.
      *
      * @param block The block to check.
      */
@@ -91,20 +91,17 @@ private:
     void _report(const BasicBlock& block, const std::string& message);
 
 private:
-    /// The existing blocks. Any other block may already be deleted, thus it must not be dereferenced.
     std::unordered_set<const BasicBlock*> _blocks;
     const Function& _function;
     Violations _violations;
 };
 
 /**
- * @brief Verifies every function of the module, if the compiler was built with `ENABLE_IL_VERIFIER`.
- *
- * A violation is always a bug in the compiler and never one in the compiled program.
+ * @brief Verifies all functions of a module, or does nothing if the compiler was built without `ENABLE_IL_VERIFIER`.
  *
  * @param module The module to check.
- * @param stage What has been done last (e.g. the name of a pass), which is part of the error message.
- * @throws utils::InternalError If at least one function is invalid.
+ * @param stage What was done last for the error message (e.g. the name of a pass).
+ * @throws utils::InternalError If a function is invalid, as this is always a bug in the compiler.
  */
 void verify_module(Module& module, const std::string& stage);
 } // namespace arkoi::il

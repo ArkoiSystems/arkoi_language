@@ -9,9 +9,7 @@
 #include "arkoi_language/utils/reports.hpp"
 
 namespace arkoi::sem {
-/**
- * @brief The base in which a numeric literal is written, where the value is the base itself.
- */
+/** @brief The base that a numeric literal is written in, where the value is the base itself. */
 enum class NumericBase : uint8_t {
     Binary = 2,
     Octal = 8,
@@ -20,76 +18,69 @@ enum class NumericBase : uint8_t {
 };
 
 /**
- * @brief Represents the exact magnitude and sign of an integral literal.
+ * @brief The exact value of an integer literal.
  *
- * Storing the magnitude separately allows the full `u64` range and the
- * magnitude of `s64`'s minimum value to be represented without overflow.
+ * The magnitude and the sign are stored separately, so both the maximum of `u64` and the minimum of `s64` can be
+ * represented. A character literal (e.g. `'a'`) is an integer as well, which is marked by `character`.
  */
 struct ResolvedInteger {
-    uint64_t magnitude; ///< Absolute value of the literal.
-    NumericBase base;   ///< The base (dec, hex, oct, bin) of the literal.
-    bool negative;      ///< Whether the source literal has a negative sign.
-    bool character;     ///< Whether the literal was written as a character (e.g. `'a'`).
+    uint64_t magnitude;
+    NumericBase base;
+    bool negative;
+    bool character;
 };
 
-/**
- * @brief Represents a parsed floating-point literal.
- */
+/** @brief The value of a floating-point literal, which is more precise than any type of the language. */
 struct ResolvedFloating {
-    long double value; ///< Parsed value with sufficient precision for type checks.
+    long double value;
 };
 
-/**
- * @brief A parsed numeric literal independent of its final semantic type.
- */
+/** @brief The value of a numeric literal, which is independent of the type that it gets. */
 using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
 
 /**
- * @brief Parses a numeric immediate without assigning a semantic type.
+ * @brief Parses a numeric literal without choosing its type.
  *
- * Character literals (e.g. `'a'`) are parsed as integral literals.
- *
- * @param node The numeric immediate to parse.
- * @return The exact integral representation or parsed floating-point value.
- * @throws utils::Error<reports::NumericLiteralOutOfRange> If the literal exceeds the supported range.
+ * @param node The literal to parse.
+ * @return The value of the literal.
+ * @throws utils::Error<reports::NumericLiteralOutOfRange> If an integer doesn't fit into 64 bits, or if a
+ * floating-point value is too large or too small.
  */
 [[nodiscard]] ResolvedNumeric parse_numeric(const ast::Immediate& node);
 
 /**
- * @brief Infers the default semantic type for a parsed literal.
+ * @brief Chooses the type of a literal if nothing else determines it.
  *
- * Integral literals use the smallest signed type through `s64`. A positive
- * integral literal uses `u64` only when its value exceeds the `s64` range.
- * Character literals default to `u8` and floating-point literals to `f64`.
+ * An integer gets the smallest signed type that can represent it, and `u64` if it's too large for `s64`. A character
+ * gets `u8` and a floating-point literal `f64`.
  *
- * The returned type is not guaranteed to represent the literal (e.g. a
- * negative literal below the `s64` minimum), thus the result must still be
+ * An integer below the minimum of `s64` gets `s64` as well, although it doesn't fit. The result must therefore be
  * checked with `fits_numeric_type`.
  *
- * @param resolved The parsed numeric literal.
- * @return The semantic type selected by the default literal rules.
+ * @param resolved The value of the literal.
+ * @return The default type of the literal.
  */
 [[nodiscard]] Type infer_default_numeric_type(const ResolvedNumeric& resolved);
 
 /**
- * @brief Checks whether a parsed literal is representable by a target type.
+ * @brief Checks if a type can represent the value of a literal.
  *
- * The check uses the literal value rather than only its inferred fallback type,
- * allowing differently signed targets when the concrete value is in range.
+ * An integer also fits into a floating-point type, where it can lose precision. A floating-point literal never fits
+ * into an integer type, and nothing fits into a boolean.
  *
- * @param value The parsed numeric literal.
- * @param target The candidate semantic type.
- * @return True when the literal can be represented by target.
+ * @param value The value of the literal.
+ * @param target The type to check.
+ * @return True if the literal can have this type.
  */
 [[nodiscard]] bool fits_numeric_type(const ResolvedNumeric& value, const Type& target);
 
 /**
- * @brief Describes why a parsed literal isn't representable by a target type.
+ * @brief Describes why a type can't represent a literal, after `fits_numeric_type` has rejected it.
  *
- * @param literal The token of the numeric literal.
- * @param value The parsed value of the literal.
+ * @param literal The token of the literal.
+ * @param value The value of the literal.
  * @param target The type that can't represent the literal.
- * @return The struct that describes the report.
+ * @return The report for the literal.
  */
 [[nodiscard]] reports::NumericLiteralNotRepresentable
 describe_not_representable(const front::Token& literal, const ResolvedNumeric& value, const Type& target);

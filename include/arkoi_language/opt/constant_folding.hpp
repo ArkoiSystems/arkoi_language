@@ -4,69 +4,50 @@
 
 namespace arkoi::opt {
 /**
- * @brief Optimization pass that evaluates constant expressions at compile time.
+ * @brief Evaluates conversions of constants at compile time.
  *
- * `ConstantFolding` identifies instructions where all operands are constant
- * (immediates) and replaces the instruction with a single `il::Constant`
- * assignment. This is a local optimization performed within basic blocks.
- *
- * Example: `x = 1 + 2` becomes `x = 3`.
- *
- * @see Pass, ConstantPropagation
+ * For example, `$02.0 = cast @s32 5` becomes `$02.0 = 5`. Operations with two operands aren't evaluated yet.
  */
 class ConstantFolding final : public Pass {
 public:
-    /**
-     * @brief Returns the name of the pass.
-     */
+    /** @brief Returns the name of the pass. */
     [[nodiscard]] std::string name() const override { return "ConstantFolding"; }
 
-    /**
-     * @brief No-op for module entry.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for module exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for function entry.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
 
-    /**
-     * @brief No-op for function exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_function([[maybe_unused]] il::Function& function) override { return false; }
 
     /**
-     * @brief Performs constant folding on the instructions within a basic block.
+     * @brief Replaces every `il::Cast` of a constant with an `il::Assign` of the result.
      *
-     * Iterates through the block's instructions and evaluates `il::Binary` and
-     * `il::Cast` operations if their inputs are `il::Immediate` values.
-     *
-     * @param block The `il::BasicBlock` to optimize.
-     * @return True if any instructions were folded, false otherwise.
+     * @param block The block to optimize.
+     * @return True if the block was changed.
      */
     bool on_block(il::BasicBlock& block) override;
 
 private:
     /**
-     * @brief Evaluates an `il::Cast` instruction with a constant source.
+     * @brief Evaluates a conversion.
      *
-     * @param instruction The cast instruction to evaluate.
-     * @return The resulting `il::Immediate` value.
+     * @param instruction The conversion, whose source must be a constant.
+     * @return The converted constant.
      */
     [[nodiscard]] static il::Immediate _cast(il::Cast& instruction);
 
     /**
-     * @brief Helper to perform the actual type conversion for a constant value.
+     * @brief Converts a constant to another type.
      *
-     * @param to The target `sem::Type`.
-     * @param expression The constant value to convert.
-     * @return The casted `il::Immediate`.
+     * @param to The type to convert to.
+     * @param expression The constant as a C++ value.
+     * @return The converted constant.
      */
     [[nodiscard]] static il::Immediate _evaluate_cast(const sem::Type& to, auto expression);
 };

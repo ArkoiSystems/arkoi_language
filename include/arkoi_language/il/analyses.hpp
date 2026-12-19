@@ -4,16 +4,9 @@
 
 namespace arkoi::il {
 /**
- * @brief Dataflow analysis for computing liveness at the basic block level.
+ * @brief Determines which operands are live at the start and at the end of each block.
  *
- * This analysis determines which operands are 'live' at the entry and exit of each
- * basic block. An operand is live if its current value may be read in the future
- * before it is overwritten.
- *
- * Direction: Backward
- * Granularity: Block
- *
- * @see DataflowPass
+ * An operand is live if its current value can still be read later.
  */
 class BlockLivenessAnalysis final :
     public DataflowPass<Operand, DataflowDirection::Backward, DataflowGranularity::Block> {
@@ -21,48 +14,39 @@ public:
     BlockLivenessAnalysis() = default;
 
     /**
-     * @brief Merges liveness states from successor blocks.
+     * @brief Combines the live operands of all following blocks.
      *
-     * In a backward analysis, the merge operation typically performs a union
-     * of the live sets from all successors.
-     *
-     * @param predecessors The liveness sets from all predecessor basic blocks.
-     * @return The combined liveness state.
+     * @param predecessors The live operands at the start of each following block.
+     * @return All operands that are live in at least one of them.
      */
     [[nodiscard]] State merge(const std::vector<State>& predecessors) override;
 
     /**
-     * @brief Initializes the liveness state for a specific basic block.
+     * @brief Returns the state before the analysis starts, where nothing is live.
      *
-     * @param function The function containing the block.
-     * @param current The basic block to initialize.
-     * @return An empty or conservative initial liveness state.
+     * @param function The function that contains the block.
+     * @param current The block.
+     * @return An empty state.
      */
     [[nodiscard]] State initialize(Function& function, BasicBlock& current) override;
 
     /**
-     * @brief Applies the backward transfer function to a basic block.
+     * @brief Calculates the live operands at the start of a block.
      *
-     * The transfer function for liveness is: `In[B] = Use[B] U (Out[B] - Def[B])`.
+     * From the last to the first instruction, the written operands are removed and the read ones are added.
      *
-     * @param current The basic block being processed.
-     * @param state The liveness state at the exit of the block.
-     * @return The liveness state at the entry of the block.
+     * @param current The block.
+     * @param state The live operands at the end of the block.
+     * @return The live operands at the start of the block.
      */
     [[nodiscard]] State transfer(BasicBlock& current, const State& state) override;
 };
 
 /**
- * @brief Dataflow analysis for computing liveness at the individual instruction level.
+ * @brief Determines which operands are live in front of and behind each instruction.
  *
- * This provides finer granularity than `BlockLivenessAnalysis`, determining
- * liveness at every program point between instructions. This is crucial for
- * interference graph construction during register allocation.
- *
- * Direction: Backward
- * Granularity: Instruction
- *
- * @see DataflowPass, BlockLivenessAnalysis, x86_64::RegisterAllocator
+ * An operand is live if its current value can still be read later. The register allocator uses this to find the
+ * variables that can't share a register. The function must not contain a `Phi` anymore.
  */
 class InstructionLivenessAnalysis final :
     public DataflowPass<Operand, DataflowDirection::Backward, DataflowGranularity::Instruction> {
@@ -70,45 +54,40 @@ public:
     InstructionLivenessAnalysis() = default;
 
     /**
-     * @brief Merges liveness states from the succeeding program point.
+     * @brief Combines the live operands of all following instructions.
      *
-     * @param predecessors The liveness states from predecessor points.
-     * @return The merged liveness state.
+     * @param predecessors The live operands in front of each following instruction.
+     * @return All operands that are live in at least one of them.
      */
     [[nodiscard]] State merge(const std::vector<State>& predecessors) override;
 
     /**
-     * @brief Initializes the liveness state for an instruction point.
+     * @brief Returns the state before the analysis starts, where nothing is live.
      *
-     * @param function The function containing the instruction.
-     * @param instruction The instruction to initialize.
-     * @return The initial liveness state.
+     * @param function The function that contains the instruction.
+     * @param instruction The instruction.
+     * @return An empty state.
      */
     [[nodiscard]] State initialize(Function& function, Instruction& instruction) override;
 
     /**
-     * @brief Applies the backward transfer function to a single instruction.
+     * @brief Calculates the live operands in front of an instruction, and remembers the ones that are live across a
+     * `Call`.
      *
-     * `In[I] = Use[I] U (Out[I] - Def[I])`.
-     *
-     * @param current The instruction being processed.
-     * @param state The liveness state after the instruction.
-     * @return The liveness state before the instruction.
+     * @param current The instruction, which must not be a `Phi`.
+     * @param state The live operands behind the instruction.
+     * @return The live operands in front of the instruction.
      */
     [[nodiscard]] State transfer(Instruction& current, const State& state) override;
 
-    /**
-     * @brief Returns a `State` with all live across calls operands.
-     *
-     * @return A reference to the `State`s that are live across calls, const-qualified when this object is const.
-     */
+    /** @brief Returns the operands that are still needed after a call, so it must not overwrite them. */
     [[nodiscard]] auto& live_across_calls(this auto& self) { return self._live_across_calls; }
 
     /**
-     * @brief Checks and returns if the provided operand is live across call instructions.
+     * @brief Checks if an operand is still needed after a call.
      *
      * @param operand The operand to check.
-     * @return If the operand is live across calls.
+     * @return True if a call must not overwrite the operand.
      */
     [[nodiscard]] bool is_live_across_calls(const Operand& operand) const;
 

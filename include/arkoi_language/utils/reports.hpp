@@ -17,8 +17,6 @@
  * - `E3xxx`: Names and types, which are found by the semantic analysis
  *
  * A value that is shown at a place in the source is a `Spanned`. A `Span` is only used for a place without a value.
- *
- * @see utils::Error
  */
 namespace arkoi::reports {
 // The optional fields need their { }, as GCC otherwise rejects a report that leaves them out
@@ -33,13 +31,11 @@ struct [[
     =pretty_diagnostics::info("{stage}", "{details}"),
     =pretty_diagnostics::no_wrap()
 ]] Progress {
-    std::string_view stage;   ///< Name of the stage (e.g. "linking").
+    std::string_view stage;   ///< The name of the stage (e.g. "linking").
     std::string_view details; ///< What the stage is working on (e.g. a path or the executed command).
 };
 
-/**
- * @brief The compiler itself has a bug.
- */
+/** @brief The compiler itself has a bug. */
 struct [[
     =pretty_diagnostics::bug("{message}"),
     =pretty_diagnostics::note("{details}"),
@@ -49,9 +45,7 @@ struct [[
     std::optional<std::string> details{ }; ///< More about the bug (e.g. the output of the assembler).
 };
 
-/**
- * @brief The command line is wrong.
- */
+/** @brief The command line is wrong. */
 struct [[
     =pretty_diagnostics::error("E0000", "{reason}"),
     =pretty_diagnostics::help("Use --help to list all options")
@@ -59,46 +53,36 @@ struct [[
     std::string reason; ///< What is wrong with the arguments.
 };
 
-/**
- * @brief An input file doesn't exist.
- */
+/** @brief An input file doesn't exist. */
 struct [[
     =pretty_diagnostics::error("E0001", "The file '{path}' doesn't exist")
 ]] MissingFile {
-    std::string path; ///< Path of the missing file.
+    std::string path; ///< The path of the missing file.
 };
 
-/**
- * @brief An input file exists, but it can't be opened.
- */
+/** @brief An input file exists, but it can't be opened. */
 struct [[
     =pretty_diagnostics::error("E0001", "The file '{path}' can't be read")
 ]] UnreadableFile {
-    std::string path; ///< Path of the input file.
+    std::string path; ///< The path of the input file.
 };
 
-/**
- * @brief An output file can't be opened.
- */
+/** @brief An output file can't be opened. */
 struct [[
     =pretty_diagnostics::error("E0002", "The file '{path}' can't be written")
 ]] UnwritableFile {
-    std::string path; ///< Path of the output file.
+    std::string path; ///< The path of the output file.
 };
 
-/**
- * @brief The assembler or the linker isn't installed.
- */
+/** @brief The assembler or the linker isn't installed. */
 struct [[
     =pretty_diagnostics::error("E0003", "The program '{name}' was not found"),
     =pretty_diagnostics::help("It's part of the GNU binutils, which must be installed")
 ]] MissingTool {
-    std::string_view name; ///< Name of the program (e.g. "ld").
+    std::string_view name; ///< The name of the program (e.g. "ld").
 };
 
-/**
- * @brief The linker didn't accept the object files.
- */
+/** @brief The linker didn't accept the object files. */
 struct [[
     =pretty_diagnostics::error("E0004", "The linker failed"),
     =pretty_diagnostics::note("{output}")
@@ -106,42 +90,34 @@ struct [[
     std::string output; ///< Everything that was printed by the linker.
 };
 
-/**
- * @brief The compiled program can't be executed.
- */
+/** @brief The compiled program can't be executed. */
 struct [[
     =pretty_diagnostics::error("E0005", "The program '{path}' can't be started"),
     =pretty_diagnostics::note("{reason}")
 ]] StartFailed {
-    std::string path;   ///< Path of the compiled program.
+    std::string path;   ///< The path of the compiled program.
     std::string reason; ///< Why it can't be started (e.g. "Permission denied").
 };
 
-/**
- * @brief The compiled program crashed.
- */
+/** @brief The compiled program crashed. */
 struct [[
     =pretty_diagnostics::error("E0006", "The program was terminated by signal {signal} ({name})")
 ]] TerminatedBySignal {
-    int32_t signal;        ///< Number of the signal (e.g. 11).
-    std::string_view name; ///< Name of the signal (e.g. "Segmentation fault").
+    int32_t signal;        ///< The number of the signal (e.g. 11).
+    std::string_view name; ///< The name of the signal (e.g. "Segmentation fault").
 };
 
-/**
- * @brief A line doesn't start with a multiple of the required spaces.
- */
+/** @brief A line doesn't start with a multiple of the required spaces. */
 struct [[
     =pretty_diagnostics::error("E1000", "The indentation is not a multiple of {step} spaces")
 ]] InvalidIndentation { // NOLINT(cppcoreguidelines-pro-type-member-init): GCC only reports a missing step without it
-    size_t step;                                  ///< Number of spaces that the indentation must be a multiple of.
+    size_t step;                                  ///< The number of spaces that the indentation must be a multiple of.
 
     [[=pretty_diagnostics::label("This line is indented by {got}")]]
     pretty_diagnostics::Spanned<std::string> got; ///< The spaces that were found (e.g. "3 spaces").
 };
 
-/**
- * @brief A line ends in the middle of a token.
- */
+/** @brief A line ends in the middle of a token. */
 struct [[
     =pretty_diagnostics::error("E1001", "Unexpected end of the line")
 ]] UnexpectedEndOfLine {
@@ -149,9 +125,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string> expected; ///< What is missing at the end of the line (e.g. "a digit").
 };
 
-/**
- * @brief A token contains a character that doesn't belong there.
- */
+/** @brief A token contains a character that doesn't belong there. */
 struct [[
     =pretty_diagnostics::error("E1002", "Unexpected {got}")
 ]] UnexpectedChar {
@@ -161,9 +135,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string> expected; ///< What is allowed there instead (e.g. "a digit").
 };
 
-/**
- * @brief A character can't be the start of any token.
- */
+/** @brief A character can't be the start of any token. */
 struct [[
     =pretty_diagnostics::error("E1003", "Unknown {got}")
 ]] UnknownChar {
@@ -171,9 +143,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string> got; ///< The character that was found (e.g. "character '$'").
 };
 
-/**
- * @brief A character literal is malformed (e.g. `'ab'` or `'\q'`).
- */
+/** @brief A character literal is malformed (e.g. `'ab'` or `'\q'`). */
 struct [[
     =pretty_diagnostics::error("E1004", "Invalid character literal"),
     =pretty_diagnostics::note("A character literal contains a single ASCII character or one of the "
@@ -183,9 +153,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string> reason; ///< What is wrong, shown at the literal.
 };
 
-/**
- * @brief The file ends in the middle of something.
- */
+/** @brief The file ends in the middle of something. */
 struct [[
     =pretty_diagnostics::error("E2000", "Unexpected end of the file")
 ]] UnexpectedEndOfTokens {
@@ -193,9 +161,7 @@ struct [[
     pretty_diagnostics::Span last_token_span; ///< Where the last token of the file is.
 };
 
-/**
- * @brief A token doesn't match the grammar.
- */
+/** @brief A token doesn't match the grammar. */
 struct [[
     =pretty_diagnostics::error("E2001", "Unexpected {got}"),
     =pretty_diagnostics::note("{explanation}")
@@ -208,9 +174,7 @@ struct [[
     std::optional<std::string> explanation{ };         ///< More about what is allowed (e.g. the names of all types).
 };
 
-/**
- * @brief A name is defined twice in the same scope.
- */
+/** @brief A name is defined twice in the same scope. */
 struct [[
     =pretty_diagnostics::error("E3001", "The identifier '{name}' is already taken")
 ]] IdentifierAlreadyTaken {
@@ -223,9 +187,7 @@ struct [[
     pretty_diagnostics::Span second_span; ///< Where the name is defined again.
 };
 
-/**
- * @brief A name isn't defined in any visible scope.
- */
+/** @brief A name isn't defined in any visible scope. */
 struct [[
     =pretty_diagnostics::error("E3002", "The {kind} '{name}' was not found")
 ]] IdentifierNotFound {
@@ -235,9 +197,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string> name; ///< The name that was not found.
 };
 
-/**
- * @brief A numeric literal exceeds the range that is supported by the compiler.
- */
+/** @brief A numeric literal exceeds the range that is supported by the compiler. */
 struct [[
     =pretty_diagnostics::error("E3003", "The numeric literal '{literal}' is out of range")
 ]] NumericLiteralOutOfRange {
@@ -247,9 +207,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string_view> reason; ///< Which limit is exceeded, shown at the literal.
 };
 
-/**
- * @brief The type of a numeric literal can't represent its value.
- */
+/** @brief The type of a numeric literal can't represent its value. */
 struct [[
     =pretty_diagnostics::error("E3004", "The numeric literal '{literal}' can't be represented as {type}"),
     =pretty_diagnostics::note("{type} ranges from {range}")
@@ -263,9 +221,7 @@ struct [[
     pretty_diagnostics::Spanned<std::string> reason; ///< Why the type can't represent it, shown at the literal.
 };
 
-/**
- * @brief A function is called with too many or too few arguments.
- */
+/** @brief A function is called with too many or too few arguments. */
 struct [[
     =pretty_diagnostics::error("E3005", "Wrong number of arguments for the function '{name}'")
 ]] WrongArgumentCount {

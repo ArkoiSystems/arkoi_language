@@ -8,9 +8,7 @@
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
-/**
- * @brief Mapping from virtual IL variables to physical register bases.
- */
+/** @brief The register of each variable, independent of the size that is accessed. */
 using Mapping = std::unordered_map<il::Variable, Register::Base>;
 
 /**
@@ -18,8 +16,6 @@ using Mapping = std::unordered_map<il::Variable, Register::Base>;
  *
  * These are the registers of the function's parameters and of the arguments for every call. Values that don't fit into
  * the argument registers are skipped, as they are passed on the stack.
- *
- * @see RegisterAllocator
  */
 class PreColorer final : il::Visitor {
 public:
@@ -31,57 +27,64 @@ public:
     explicit PreColorer(il::Function& function) :
         _function(function) { }
 
-    /**
-     * @brief Runs the precoloring pass on all instructions of the function.
-     */
+    /** @brief Assigns the registers of the function. */
     void run();
 
-    /**
-     * @brief Returns the all the variables to their assigned register bases.
-     *
-     * @return A `Mapping` of all variables, const-qualified when this object is const..
-     */
+    /** @brief Returns a copy of the assigned registers. */
     [[nodiscard]] auto assigned(this auto& self) { return self._assigned; }
 
     /**
-     * @brief Determines the physical register used for returning a specific type.
+     * @brief Returns the register that contains the result of a function.
      *
-     * For example, integers are typically returned in `RAX`.
-     *
-     * @param target The semantic type being returned.
-     * @return The corresponding `Register`.
+     * @param target The return type of the function.
+     * @return `XMM0` for a floating-point type and `RAX` for all others, with the size of the type.
      */
     [[nodiscard]] static Register return_register(const sem::Type& target);
 
 private:
+    /** @brief Does nothing, as only a single function is processed. */
     void visit([[maybe_unused]] il::Module& module) override { }
 
+    /** @brief Assigns the registers of the parameters, then visits all blocks that can be reached. */
     void visit(il::Function& function) override;
 
+    /** @brief Visits all instructions of the block. */
     void visit([[maybe_unused]] il::BasicBlock& block) override;
 
+    /** @brief Does nothing, as the generator moves the value to the required register. */
     void visit([[maybe_unused]] il::Return& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Binary& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Cast& instruction) override { }
 
+    /** @brief Assigns the next free argument register, or none if the argument is passed on the stack. */
     void visit(il::Argument& argument) override;
 
+    /** @brief Frees the argument registers for the next call. */
     void visit(il::Call& instruction) override;
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::If& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Goto& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Alloca& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Store& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Load& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Phi& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Assign& instruction) override { }
 
 private:
@@ -93,67 +96,54 @@ private:
 };
 
 /**
- * @brief Performs register allocation for an x86-64 function using graph coloring.
+ * @brief Assigns a register to every variable of a function by coloring a graph.
  *
- * `RegisterAllocator` maps virtual IL variables to physical machine registers.
- * It uses an `InterferenceGraph` built from liveness analysis to determine
- * which variables can share registers. If the graph cannot be colored with the
- * available registers, some variables are marked as "spilled" to memory.
- *
- * @see InterferenceGraph, il::InstructionLivenessAnalysis, Register
+ * Two variables are connected in the graph if they are needed at the same time, so they must get different registers.
+ * Variables that don't get a register have to be spilled to the stack, which isn't implemented for single variables
+ * yet.
  */
 class RegisterAllocator {
 public:
     /**
      * @brief Constructs a `RegisterAllocator`.
      *
-     * @param function The `il::Function` whose variables need allocation.
+     * @param function The function whose variables get a register.
      */
     explicit RegisterAllocator(il::Function& function) :
         _function(function) { }
 
     /**
-     * @brief Executing the entire register allocation.
+     * @brief Assigns the registers of the function.
+     *
+     * If a single variable has to be spilled, no variable keeps its register.
      */
     void run();
 
-    /**
-     * @brief Returns the successful virtual-to-physical register assignments.
-     *
-     * @return A reference to the `Mapping`, const-qualified when this object is const.
-     */
+    /** @brief Returns the assigned registers. */
     [[nodiscard]] auto& assigned(this auto& self) { return self._assigned; }
 
-    /**
-     * @brief Returns the variables that could not be assigned a register.
-     *
-     * Spilled variables must be handled by the code generator by using
-     * stack slots instead of registers.
-     *
-     * @return A reference to the vector of spilled `il::Variable` objects, const-qualified when this object is const.
-     */
+    /** @brief Returns the variables that have to be spilled, which are always empty after `run()`. */
     [[nodiscard]] auto& spilled(this auto& self) { return self._spilled; }
 
 private:
+    /** @brief Discards all results. */
     void _cleanup();
 
-    /**
-     * @brief Re-indexes variables to ensure unique identification during allocation.
-     */
+    /** @brief Determines which variables are live at each instruction. */
     void _renumber();
 
-    /**
-     * @brief Constructs the interference graph using liveness analysis results.
-     */
+    /** @brief Connects all variables that are live at the same time, and assigns the registers of the `PreColorer`. */
     void _build();
 
     /**
-     * @brief Attempts to color the interference graph using available registers.
+     * @brief Determines the order in which the variables get their registers, where the most difficult ones come first.
      */
     void _simplify();
 
+    /** @brief Assigns a free register to each variable, or marks it as spilled if there is none. */
     void _select();
 
+    /** @brief Does nothing yet, but has to move the spilled variables to the stack. */
     void _rewrite();
 
 private:

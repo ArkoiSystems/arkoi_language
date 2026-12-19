@@ -8,45 +8,35 @@
 #include "arkoi_language/sem/symbol.hpp"
 
 namespace arkoi::sem {
-/**
- * @brief Manages symbols within a specific lexical scope.
- *
- * `SymbolTable` implements a hierarchical symbol mapping. It stores symbols
- * defined in the current scope and maintains a pointer to a parent scope
- * to allow for name resolution in outer scopes (lexical nesting).
- *
- * @see Symbol, Function, Variable
- */
+/** @brief The symbols of a single scope, which also knows the scope around it. */
 class SymbolTable {
 public:
     /**
-     * @brief Constructs a `SymbolTable` with an optional parent table.
+     * @brief Constructs an empty `SymbolTable`.
      *
-     * @param parent A shared pointer to the enclosing scope's symbol table.
+     * @param parent The scope around this one, or nullptr for the root scope.
      */
     explicit SymbolTable(std::shared_ptr<SymbolTable> parent = nullptr) :
         _parent(std::move(parent)) { }
 
     /**
-     * @brief Creates and inserts a new symbol into the current scope, unless the name is already taken.
+     * @brief Creates a symbol in this scope, unless its name is already taken there.
      *
-     * @tparam Type The concrete symbol type (e.g., `Variable`, `Function`).
-     * @tparam Args Argument types for the symbol's constructor.
-     * @param identifier The identifier token for the symbol.
-     * @param args Arguments to pass to the symbol constructor.
-     * @return The symbol with this name and whether it was inserted, where false means that it already existed.
+     * @tparam Type The kind of the symbol.
+     * @tparam Args The types of the additional arguments.
+     * @param identifier The name of the symbol.
+     * @param args The additional arguments for the constructor of the symbol.
+     * @return The symbol with this name, and whether it was created by this call.
      */
     template <typename Type, typename... Args>
     [[nodiscard]] std::pair<std::shared_ptr<Symbol>, bool> insert(const front::Token& identifier, Args&&... args);
 
     /**
-     * @brief Resolves a symbol by name, searching current and parent scopes.
+     * @brief Searches a symbol in this scope, and then in the ones around it.
      *
-     * This method implements lexical scoping rules.
-     *
-     * @tparam Type The type of the symbol, where others with the same name are skipped.
-     * @param identifier The identifier token to search for.
-     * @return The found `Symbol`, or nullptr if there is none in any accessible scope.
+     * @tparam Type The kind of the symbol, where other kinds with the same name are skipped.
+     * @param identifier The name of the symbol.
+     * @return The innermost symbol, or nullptr if there is none.
      */
     template <typename Type>
     [[nodiscard]] std::shared_ptr<Symbol> lookup(const front::Token& identifier);

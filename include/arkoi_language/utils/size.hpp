@@ -2,46 +2,36 @@
 
 #include <iostream>
 
-/**
- * @brief Enumeration of standard memory and operand sizes in bytes.
- *
- * This enum is used throughout the compiler to represent the size of
- * variables, types, and machine instructions.
- */
+/** @brief The size of a type or a register, where the value is the number of bytes. */
 enum class Size : size_t {
-    BYTE = 1,  ///< 1 byte (8 bits)
-    WORD = 2,  ///< 2 bytes (16 bits)
-    DWORD = 4, ///< 4 bytes (32 bits)
-    QWORD = 8, ///< 8 bytes (64 bits)
+    BYTE = 1,  ///< 1 byte or 8 bits.
+    WORD = 2,  ///< 2 bytes or 16 bits.
+    DWORD = 4, ///< 4 bytes or 32 bits.
+    QWORD = 8, ///< 8 bytes or 64 bits.
 };
 
 /**
- * @brief Converts a `Size` enumeration value to its equivalent in bytes.
+ * @brief Converts a size to its number of bytes.
  *
- * @param size The size enumeration to convert.
- * @return The size in bytes as a `size_t`.
- * @see size_to_bits
+ * @param size The size to convert.
+ * @return The number of bytes.
  */
 size_t size_to_bytes(const Size& size);
 
 /**
- * @brief Converts a `Size` enumeration value to its equivalent in bits.
+ * @brief Converts a size to its number of bits.
  *
- * Useful for calculating bit-offsets or for type systems that define
- * precision in bits.
- *
- * @param size The size enumeration to convert.
- * @return The size in bits as a `size_t`.
- * @see size_to_bytes
+ * @param size The size to convert.
+ * @return The number of bits.
  */
 size_t size_to_bits(const Size& size);
 
 /**
- * @brief Streams a human-readable string representation of a `Size`.
+ * @brief Prints the name of a size (e.g. `DWORD`).
  *
- * @param os The output stream to write to.
- * @param size The size to represent as a string.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param size The size to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Size& size);
 

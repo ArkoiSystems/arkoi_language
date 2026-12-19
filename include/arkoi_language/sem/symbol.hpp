@@ -9,31 +9,24 @@
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::sem {
-/**
- * @brief Represents a variable declaration in the semantic model.
- *
- * A `Variable` symbol stores the variable's name and its resolved semantic type.
- */
+/** @brief The symbol of a variable or a parameter. */
 class Variable {
 public:
-    /// How a symbol of this type is called in messages.
     static constexpr auto KIND = "variable";
 
 public:
     /**
-     * @brief Constructs a `Variable` symbol with an explicit name and type.
+     * @brief Constructs a `Variable` whose type is already known.
      *
-     * @param name The name token of the variable.
-     * @param type The semantic type of the variable.
+     * @param name The name of the variable.
+     * @param type The type of the variable.
      */
     Variable(front::Token name, Type type) :
         _type(type),
         _name(std::move(name)) { }
 
     /**
-     * @brief Constructs a `Variable` symbol with only a name.
-     *
-     * The type is expected to be assigned later during analysis.
+     * @brief Constructs a `Variable` whose type is set later by the `TypeResolver`.
      *
      * @param name The name of the variable.
      */
@@ -41,25 +34,16 @@ public:
         _name(std::move(name)) { }
 
     /**
-     * @brief Returns the semantic type of the variable.
+     * @brief Returns the type of the variable.
      *
-     * @return A reference to the `Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
-    /**
-     * @brief Sets the semantic type of the variable.
-     *
-     * @param type The `Type` to associate with this variable.
-     */
+    /** @brief Sets the type of the variable. */
     void set_type(Type type) { _type = type; }
 
-    /**
-     * @brief Returns the name of the variable.
-     *
-     * @return A reference to the name token, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -67,60 +51,37 @@ private:
     front::Token _name;
 };
 
-/**
- * @brief Represents a function definition in the semantic model.
- *
- * A `Function` symbol stores the function's name, its list of parameter
- * symbols, and its return type.
- */
+/** @brief The symbol of a function. */
 class Function {
 public:
-    /// How a symbol of this type is called in messages.
     static constexpr auto KIND = "function";
 
 public:
     /**
-     * @brief Constructs a `Function` symbol.
+     * @brief Constructs a `Function` whose parameters and return type are set later.
      *
-     * @param name The name token of the function.
+     * @param name The name of the function.
      */
     explicit Function(front::Token name) :
         _name(std::move(name)) { }
 
-    /**
-     * @brief Returns the symbols representing the function's parameters.
-     *
-     * @return A reference to the vector of parameter-shared pointers, const-qualified when this object is const.
-     */
+    /** @brief Returns the symbols of the parameters. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
-    /**
-     * @brief Sets the parameter symbols for this function.
-     *
-     * @param symbols A vector of shared pointers to `Variable` symbols.
-     */
+    /** @brief Sets the symbols of the parameters. */
     void set_parameters(std::vector<std::shared_ptr<Variable>>&& symbols) { _parameters = std::move(symbols); }
 
-    /**
-     * @brief Returns the name of the function.
-     *
-     * @return A reference to the name token, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
     /**
-     * @brief Returns the semantic return type of the function.
+     * @brief Returns the return type of the function.
      *
-     * @return A reference to the `Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the return type has not been set.
+     * @throws std::bad_optional_access If the return type isn't set yet.
      */
     [[nodiscard]] auto& return_type(this auto& self) { return self._return_type.value(); }
 
-    /**
-     * @brief Sets the semantic return type of the function.
-     *
-     * @param type The `Type` to set as the return type.
-     */
+    /** @brief Sets the return type of the function. */
     void set_return_type(Type type) { _return_type = type; }
 
 private:
@@ -129,29 +90,20 @@ private:
     front::Token _name;
 };
 
-/**
- * @brief A type-safe container for any symbol (Function or Variable).
- *
- * `Symbol` is a `std::variant` that allows uniform handling of different
- * symbol kinds while maintaining type safety.
- */
+/** @brief Something that a name can refer to, which is either a function or a variable. */
 struct Symbol : std::variant<Function, Variable> {
     using variant::variant;
 
-    /**
-     * @brief Returns the name of the symbol.
-     *
-     * @return A constant reference to the name token.
-     */
+    /** @brief Returns the name of the symbol. */
     [[nodiscard]] const front::Token& name() const;
 };
 
 /**
- * @brief Streams a detailed description of a `Symbol`.
+ * @brief Prints the token with the name of a symbol.
  *
- * @param os The output stream.
- * @param symbol The symbol to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param symbol The symbol to print, which must not be nullptr.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const std::shared_ptr<Symbol>& symbol);
 } // namespace arkoi::sem

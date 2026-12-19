@@ -6,63 +6,47 @@
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::il {
-/**
- * @brief Represents a memory location on the stack.
- *
- * `Memory` operands are used by `Alloca`, `Load`, and `Store` instructions.
- * They are identified by an index/version.
- */
+/** @brief A place on the stack, which is created by an `Alloca`. */
 class Memory final {
 public:
     /**
-     * @brief Constructs a `Memory` operand.
+     * @brief Constructs a `Memory`.
      *
-     * @param name The unique name of the memory slot.
-     * @param type The type of data stored at this memory location.
+     * @param name The name, which is unique in the function.
+     * @param type The type of the stored value.
      */
     Memory(std::string name, sem::Type type) :
         _name(std::move(name)),
         _type(type) { }
 
     /**
-     * @brief Compares two memory locations for ordering.
+     * @brief Compares the names of two places, so they can be sorted.
      *
-     * @param rhs Right-hand memory location.
-     *
-     * @return True if this memory location starts before @p rhs.
+     * @param rhs The place to compare with.
+     * @return True if the name of this place comes first.
      */
     bool operator<(const Memory& rhs) const;
 
     /**
-     * @brief Checks if two memory operands refer to the same location.
+     * @brief Checks if two places have the same name.
      *
-     * @param rhs Right-hand memory location.
-     *
-     * @return True if both memory locations have the same indices.
+     * @param rhs The place to compare with.
+     * @return True if the places are the same.
      */
     bool operator==(const Memory& rhs) const;
 
     /**
-     * @brief Checks if two memory operands refer to different locations.
+     * @brief Checks if two places have different names.
      *
-     * @param rhs Right-hand memory location
-     *
-     * @return True if the memory locations differ.
+     * @param rhs The place to compare with.
+     * @return True if the places differ.
      */
     bool operator!=(const Memory& rhs) const;
 
-    /**
-     * @brief Returns the semantic type of the stored data.
-     *
-     * @return The `sem::Type` of this memory operand, const-qualified when this object is const..
-     */
+    /** @brief Returns the type of the stored value. */
     [[nodiscard]] sem::Type type(this auto& self) { return self._type; }
 
-    /**
-     * @brief Returns the unique name of this memory location.
-     *
-     * @return A reference to the `std::string` name, const-qualified when this object is const.
-     */
+    /** @brief Returns the name, which is unique in the function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -71,20 +55,18 @@ private:
 };
 
 /**
- * @brief Represents a symbolic variable in the IL.
+ * @brief A value with a name, which is kept in a register if possible.
  *
- * Variables in Arkoi IL follow Static Single Assignment (SSA) form principles,
- * though the `version` field explicitly tracks different assignments to the
- * same original source-level variable.
+ * In the static single assignment form, every assignment creates a new version of the variable.
  */
 class Variable final {
 public:
     /**
-     * @brief Constructs a `Variable` operand.
+     * @brief Constructs a `Variable`.
      *
-     * @param name The original source-level name of the variable.
-     * @param type The semantic type of the variable.
-     * @param version The SSA version of the variable (defaults to 0).
+     * @param name The name of the variable.
+     * @param type The type of the value.
+     * @param version The version of the variable.
      */
     Variable(std::string name, sem::Type type, const size_t version = 0) :
         _name(std::move(name)),
@@ -92,58 +74,39 @@ public:
         _type(type) { }
 
     /**
-     * @brief Compares two variables for ordering (name then version).
+     * @brief Compares the names and then the versions of two variables, so they can be sorted.
      *
-     * @param rhs Right-hand variable.
-     *
-     * @return True if this variable starts before @p rhs.
+     * @param rhs The variable to compare with.
+     * @return True if this variable comes first.
      */
     bool operator<(const Variable& rhs) const;
 
     /**
-     * @brief Checks if two variables are identical (same name and version).
+     * @brief Checks if two variables have the same name and version.
      *
-     * @param rhs Right-hand variable.
-     *
-     * @return True if both variables refer to the same name and version.
+     * @param rhs The variable to compare with.
+     * @return True if the variables are the same.
      */
     bool operator==(const Variable& rhs) const;
 
     /**
-     * @brief Checks if two variables are different.
+     * @brief Checks if two variables differ in their name or version.
      *
-     * @param rhs Right-hand variable.
-     *
+     * @param rhs The variable to compare with.
      * @return True if the variables differ.
      */
     bool operator!=(const Variable& rhs) const;
 
-    /**
-     * @brief Returns the semantic type of the variable.
-     *
-     * @return The `sem::Type` of this variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the type of the value. */
     [[nodiscard]] sem::Type type(this auto& self) { return self._type; }
 
-    /**
-     * @brief Sets the SSA version of the variable.
-     *
-     * @param version The version to set.
-     */
+    /** @brief Sets the version of the variable. */
     void set_version(const size_t version) { _version = version; }
 
-    /**
-     * @brief Returns the SSA version of the variable.
-     *
-     * @return The `size_t` version, const-qualified when this object is const.
-     */
+    /** @brief Returns the version of the variable. */
     [[nodiscard]] auto version(this auto& self) { return self._version; }
 
-    /**
-     * @brief Returns the source-level name of the variable.
-     *
-     * @return A reference to the name string, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -153,72 +116,58 @@ private:
 };
 
 /**
- * @brief Represents a literal constant (immediate) value.
+ * @brief A constant value.
  *
- * `Immediate` is a variant that can hold various primitive C++ types
- * that map to Arkoi source types.
+ * There is nothing smaller than 32 bits except for `bool`, thus a constant of a smaller type is stored with 32 bits.
  */
 struct Immediate final : std::variant<uint64_t, int64_t, uint32_t, int32_t, double, float, bool> {
     using variant::variant;
 
-    /**
-     * @brief Maps the active variant type to a `sem::Type`.
-     *
-     * @return The corresponding `sem::Type`.
-     */
+    /** @brief Returns the type of the stored value, which is at least 32 bits wide except for `bool`. */
     [[nodiscard]] sem::Type type() const;
 };
 
-/**
- * @brief A generic container for any IL operand.
- *
- * `Operand` is a `std::variant` of `Immediate`, `Variable`, and `Memory`.
- * This type is used by `InstructionBase` to represent inputs and outputs.
- */
+/** @brief Anything that an instruction can read or write. */
 struct Operand final : std::variant<Immediate, Variable, Memory> {
     using variant::variant;
 
-    /**
-     * @brief Returns the semantic type of the underlying operand.
-     *
-     * @return The `sem::Type` of the active operand kind.
-     */
+    /** @brief Returns the type of the value. */
     [[nodiscard]] sem::Type type() const;
 };
 
 /**
- * @brief Streams a detailed description of a `Immediate`.
+ * @brief Prints a constant, where a `bool` is printed as 0 or 1.
  *
- * @param os The output stream.
- * @param operand The immediate to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param operand The constant to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Immediate& operand);
 
 /**
- * @brief Streams a detailed description of a `Variable`.
+ * @brief Prints the name and the version of a variable (e.g. `$01.2`).
  *
- * @param os The output stream.
- * @param operand The variable to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param operand The variable to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Variable& operand);
 
 /**
- * @brief Streams a detailed description of a `Memory`.
+ * @brief Prints the name of a place on the stack (e.g. `%01`).
  *
- * @param os The output stream.
- * @param operand The memory to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param operand The place to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Memory& operand);
 
 /**
- * @brief Streams a detailed description of a `Operand`.
+ * @brief Prints an operand.
  *
- * @param os The output stream.
- * @param operand The operand to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param operand The operand to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Operand& operand);
 } // namespace arkoi::il
@@ -226,21 +175,45 @@ std::ostream& operator<<(std::ostream& os, const Operand& operand);
 namespace std {
 template <>
 struct hash<arkoi::il::Variable> {
+    /**
+     * @brief Hashes the name and the version of a variable.
+     *
+     * @param variable The variable to hash.
+     * @return The hash.
+     */
     size_t operator()(const arkoi::il::Variable& variable) const noexcept;
 };
 
 template <>
 struct hash<arkoi::il::Memory> {
+    /**
+     * @brief Hashes the name of a place on the stack.
+     *
+     * @param memory The place to hash.
+     * @return The hash.
+     */
     size_t operator()(const arkoi::il::Memory& memory) const noexcept;
 };
 
 template <>
 struct hash<arkoi::il::Immediate> {
+    /**
+     * @brief Hashes the value of a constant, but not its type.
+     *
+     * @param immediate The constant to hash.
+     * @return The hash.
+     */
     size_t operator()(const arkoi::il::Immediate& immediate) const noexcept;
 };
 
 template <>
 struct hash<arkoi::il::Operand> {
+    /**
+     * @brief Hashes an operand.
+     *
+     * @param operand The operand to hash.
+     * @return The hash.
+     */
     size_t operator()(const arkoi::il::Operand& operand) const noexcept;
 };
 } // namespace std

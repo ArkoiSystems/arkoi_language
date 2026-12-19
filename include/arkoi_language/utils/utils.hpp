@@ -3,21 +3,18 @@
 #include <sstream>
 
 /**
- * @brief Helper struct for the visitor pattern using `std::variant`.
+ * @brief Combines several lambdas into one, where the type of the argument decides which of them is called.
  *
- * This utility allows for a concise syntax when visiting a `std::variant`
- * by providing multiple lambda expressions.
- *
- * Example usage:
+ * It's used to visit a `std::variant`:
  * @code
- * std::variant<int, float> v = 10;
- * v.visit(match{
- *     [](int i) { std::cout << "int: " << i << "\n"; },
- *     [](float f) { std::cout << "float: " << f << "\n"; },
+ * std::variant<int, float> value = 10;
+ * value.visit(match{
+ *     [](int number) { std::cout << "int: " << number; },
+ *     [](float number) { std::cout << "float: " << number; },
  * });
  * @endcode
  *
- * @tparam Ts The types (usually lambdas) to be overloaded.
+ * @tparam Ts The types of the lambdas.
  */
 template <class... Ts>
 struct match : Ts... {
@@ -25,14 +22,9 @@ struct match : Ts... {
 };
 
 /**
- * @brief Temporarily replaces a value and restores it when leaving scope.
+ * @brief Replaces a value temporarily and restores the old one at the end of the scope.
  *
- * The original value of `target` is retained for the lifetime of the
- * `ScopedValue`. The replacement can be changed with `set()`, and the original
- * value is restored when the guard is destroyed.
- *
- * @tparam T The guarded value type. It must be nothrow move-constructible and
- * nothrow swappable.
+ * @tparam T The type of the value, which must be movable and swappable without throwing.
  */
 template <typename T>
 class [[nodiscard]] ScopedValue final {
@@ -41,10 +33,10 @@ class [[nodiscard]] ScopedValue final {
 
 public:
     /**
-     * @brief Replaces `target` with `init` for the lifetime of this guard.
+     * @brief Replaces a value until this object is destroyed.
      *
-     * @param target The value to replace temporarily.
-     * @param init The temporary value assigned to `target`.
+     * @param target The value to replace.
+     * @param init The temporary value.
      */
     explicit ScopedValue(T& target, T init) noexcept :
         _target(target),
@@ -53,19 +45,14 @@ public:
     }
 
     /**
-     * @brief Replaces `target` with `std::nullopt` for this guard's lifetime.
+     * @brief Clears an optional until this object is destroyed.
      *
-     * This overload is available when `T` can be constructed from
-     * `std::nullopt`.
-     *
-     * @param target The value to clear temporarily.
+     * @param target The optional to clear.
      */
     explicit ScopedValue(T& target) noexcept :
         ScopedValue(target, std::nullopt) { }
 
-    /**
-     * @brief Restores the value held by `target` before construction.
-     */
+    /** @brief Restores the old value. */
     ~ScopedValue() { std::swap(_target, _saved); }
 
     ScopedValue(const ScopedValue&) = delete;
@@ -75,10 +62,10 @@ public:
     ScopedValue& operator=(ScopedValue&&) = delete;
 
     /**
-     * @brief Assigns a new temporary value to the guarded target.
+     * @brief Changes the temporary value.
      *
-     * @tparam U The assigned value type.
-     * @param value The value to forward to the target's assignment operator.
+     * @tparam U The type of the new value.
+     * @param value The new value.
      */
     template <typename U>
         requires std::assignable_from<T&, U&&>
@@ -86,24 +73,16 @@ public:
         _target = std::forward<U>(value);
     }
 
-    /**
-     * @brief Returns a constant reference to the current target value.
-     */
+    /** @brief Returns the temporary value. */
     [[nodiscard]] const T& target() const noexcept { return _target; }
 
-    /**
-     * @brief Returns a mutable reference to the current target value.
-     */
+    /** @brief Returns the temporary value. */
     [[nodiscard]] T& target() noexcept { return _target; }
 
-    /**
-     * @brief Returns a constant reference to the value restored on destruction.
-     */
+    /** @brief Returns the old value, which gets restored. */
     [[nodiscard]] const T& saved() const noexcept { return _saved; }
 
-    /**
-     * @brief Returns a mutable reference to the value restored on destruction.
-     */
+    /** @brief Returns the old value, which gets restored. */
     [[nodiscard]] T& saved() noexcept { return _saved; }
 
 private:
@@ -112,23 +91,20 @@ private:
 };
 
 /**
- * @brief Deduces the guarded type from the target argument.
+ * @brief Takes the type from the value that gets replaced, not from the temporary one.
  *
- * @tparam T The target's value type.
- * @tparam U The initial temporary value type.
+ * @tparam T The type of the value that gets replaced.
+ * @tparam U The type of the temporary value.
  */
 template <typename T, typename U>
 ScopedValue(T&, U&&) -> ScopedValue<T>;
 
 /**
- * @brief Converts a value to its string representation using `operator<<`.
+ * @brief Converts a value to a string by printing it.
  *
- * This is a generic helper that works for any type that has an overloaded
- * `std::ostream& operator<<(std::ostream&, const T&)`.
- *
- * @tparam T The type of the value to convert.
- * @param value The value to convert to a string.
- * @return The string representation of the value.
+ * @tparam T The type of the value, which must have an `operator<<`.
+ * @param value The value to convert.
+ * @return The printed value.
  */
 template <typename T>
 std::string to_string(const T& value) {
@@ -138,24 +114,19 @@ std::string to_string(const T& value) {
 }
 
 /**
- * @brief Returns the base path of a given file path.
+ * @brief Removes the extension of a source file (e.g. "/home/test.ark" becomes "/home/test").
  *
- * For example, if the input is "/home/arkoi/test.ark", the output would be "/home/arkoi/test".
- *
- * @param path The file path to extract the directory from.
- * @return The base directory path.
+ * @param path The path of the file.
+ * @return The path without the extension.
+ * @throws std::invalid_argument If the path doesn't end with ".ark".
  */
 std::string get_base_path(const std::string& path);
 
 /**
- * @brief Reads the entire content of a file into a single string.
+ * @brief Reads a whole file.
  *
- * This function handles opening the file, reading all bytes until EOF,
- * and closing the file.
- *
- * @param path The filesystem path to the file to be read.
- * @return A string containing the full content of the file.
- * @throws std::runtime_error if the file cannot be opened.
+ * @param path The path of the file.
+ * @return The contents, which are empty if the file can't be read.
  */
 std::string read_file(const std::string& path);
 

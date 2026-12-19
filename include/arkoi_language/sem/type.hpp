@@ -6,56 +6,42 @@
 #include "arkoi_language/utils/size.hpp"
 
 namespace arkoi::sem {
-/**
- * @brief Represents an integral semantic type.
- */
+/** @brief The type of signed and unsigned integers. */
 class Integral final {
 public:
     /**
-     * @brief Constructs an `Integral` type.
+     * @brief Constructs an `Integral`.
      *
-     * @param size The size of the integer (e.g., QWORD for 64-bit).
-     * @param sign True if the integer is signed, false if unsigned.
+     * @param size The size of the integer.
+     * @param sign True if the integer is signed.
      */
     constexpr Integral(const Size size, const bool sign) :
         _size(size),
         _sign(sign) { }
 
-    /**
-     * @brief Returns the storage size of the integer.
-     *
-     * @return The `Size` enumeration value.
-     */
+    /** @brief Returns the size of the integer. */
     [[nodiscard]] Size size() const { return _size; }
 
     /**
-     * @brief Checks if two integral types have the same size and signess.
+     * @brief Checks if two integer types have the same size and signedness.
      *
-     * @param other Right-hand integral type.
-     * @return True if both types have the same size and signess.
+     * @param other The type to compare with.
+     * @return True if the types are equal.
      */
     bool operator==(const Integral& other) const;
 
     /**
-     * @brief Inequality based on `==`.
+     * @brief Checks if two integer types differ in their size or signedness.
      *
-     * @param other Right-hand integral type.
+     * @param other The type to compare with.
      * @return True if the types differ.
      */
     bool operator!=(const Integral& other) const;
 
-    /**
-     * @brief Returns the maximum representable value for this integral type.
-     *
-     * @return The maximum value as a `uint64_t`.
-     */
+    /** @brief Returns the largest value that the type can represent. */
     [[nodiscard]] uint64_t max() const;
 
-    /**
-     * @brief Returns whether the type is signed.
-     *
-     * @return True if signed, false otherwise, const-qualified when this object is const.
-     */
+    /** @brief Returns whether the integer is signed. */
     [[nodiscard]] auto sign(this auto& self) { return self._sign; }
 
 private:
@@ -63,38 +49,32 @@ private:
     bool _sign;
 };
 
-/**
- * @brief Represents a floating-point semantic type.
- */
+/** @brief The type of floating-point numbers. */
 class Floating final {
 public:
     /**
-     * @brief Constructs a `Floating` type.
+     * @brief Constructs a `Floating`.
      *
-     * @param size The size of the float (e.g., DWORD for f32, QWORD for f64).
+     * @param size The size of the number, which is `DWORD` for `f32` and `QWORD` for `f64`.
      */
     constexpr explicit Floating(const Size size) :
         _size(size) { }
 
-    /**
-     * @brief Returns the storage size of the floating-point value.
-     *
-     * @return The `Size` enumeration value.
-     */
+    /** @brief Returns the size of the number. */
     [[nodiscard]] Size size() const { return _size; }
 
     /**
-     * @brief Equality compares only the size.
+     * @brief Checks if two floating-point types have the same size.
      *
-     * @param other Right-hand floating type.
-     * @return True if both types have the same size.
+     * @param other The type to compare with.
+     * @return True if the types are equal.
      */
     bool operator==(const Floating& other) const;
 
     /**
-     * @brief Inequality based on `==`.
+     * @brief Checks if two floating-point types differ in their size.
      *
-     * @param other Right-hand floating type.
+     * @param other The type to compare with.
      * @return True if the types differ.
      */
     bool operator!=(const Floating& other) const;
@@ -103,60 +83,38 @@ private:
     Size _size;
 };
 
-/**
- * @brief Represents the boolean semantic type.
- *
- * Booleans are always represented as a single byte in memory.
- */
+/** @brief The type of boolean values. */
 class Boolean final {
 public:
-    /**
-     * @brief Returns the storage size of a boolean.
-     *
-     * @return Always returns `Size::BYTE`.
-     */
+    /** @brief Returns the size of a boolean, which is always a single byte. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] Size size() const { return Size::BYTE; }
 
     /**
-     * @brief Equality will always be true.
+     * @brief Compares two boolean types, which are always equal.
      *
-     * @param other Right-hand boolean type.
-     * @return Always true as boolean types can't differ.
+     * @param other The type to compare with.
+     * @return Always true.
      */
     bool operator==(const Boolean& other) const;
 
     /**
-     * @brief Inequality based on `==`.
+     * @brief Compares two boolean types, which never differ.
      *
-     * @param other Right-hand boolean type.
-     * @return True if the types differ.
+     * @param other The type to compare with.
+     * @return Always false.
      */
     bool operator!=(const Boolean& other) const;
 };
 
-/**
- * @brief A type-safe container for any semantic type.
- *
- * `Type` is a `std::variant` of `Integral`, `Floating`, and `Boolean`.
- * It provides a uniform interface for type operations while preserving
- * concrete type information.
- */
+/** @brief Any type of the language. */
 struct Type final : std::variant<Integral, Floating, Boolean> {
     using variant::variant;
 
-    /**
-     * @brief Returns the size of the underlying type.
-     *
-     * @return The `Size` of the active type variant.
-     */
+    /** @brief Returns the size of the type. */
     [[nodiscard]] Size size() const;
 
-    /**
-     * @brief Returns whether the underlying type is arithmetic (Integral, Floating) or not.
-     *
-     * @return Whether the underlying type is arithmetic.
-     */
+    /** @brief Returns whether the type is an integer or a floating-point number. */
     [[nodiscard]] bool is_arithmetic() const;
 };
 
@@ -175,38 +133,38 @@ static constexpr Floating F64_TYPE(Size::QWORD);
 static constexpr Boolean BOOL_TYPE{ };
 
 /**
- * @brief Streams a detailed description of an `Integral`.
+ * @brief Prints the name of an integer type (e.g. `u32`).
  *
- * @param os The output stream.
- * @param type The integral type to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param type The type to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Integral& type);
 
 /**
- * @brief Streams a detailed description of a `Floating`.
+ * @brief Prints the name of a floating-point type (e.g. `f64`).
  *
- * @param os The output stream.
- * @param type The floating type to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param type The type to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Floating& type);
 
 /**
- * @brief Streams a detailed description of a `Boolean`.
+ * @brief Prints the name of the boolean type, which is `bool`.
  *
- * @param os The output stream.
- * @param type The boolean type to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param type The type to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Boolean& type);
 
 /**
- * @brief Streams a detailed description of a `sem::Type`.
+ * @brief Prints the name of a type.
  *
- * @param os The output stream.
- * @param type The type to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param type The type to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Type& type);
 } // namespace arkoi::sem

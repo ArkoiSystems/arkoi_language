@@ -18,121 +18,58 @@ class Phi;
 class If;
 
 /**
- * @brief Base class for the Intermediate Language (IL) visitors.
+ * @brief The base class of everything that processes the intermediate language.
  *
- * This class implements the Visitor pattern for the IL representation,
- * including structural elements like `Module`, `Function`, and `BasicBlock`,
- * as well as all individual TAC instructions.
- *
- * @see InstructionBase, BasicBlock, Function, Module
+ * A module, function, block or instruction calls the `visit()` of its own type from its `accept()`. The visitor decides
+ * whether it visits the functions, blocks and instructions inside.
  */
 class Visitor {
 public:
     virtual ~Visitor() = default;
 
-    /**
-     * @brief Visits a compilation `Module`.
-     *
-     * @param module The `Module` to visit.
-     */
+    /** @brief Visits a module. */
     virtual void visit(Module& module) = 0;
 
-    /**
-     * @brief Visits a `Function` definition.
-     *
-     * @param function The `Function` to visit.
-     */
+    /** @brief Visits a function. */
     virtual void visit(Function& function) = 0;
 
-    /**
-     * @brief Visits a `BasicBlock` in the CFG.
-     *
-     * @param block The `BasicBlock` to visit.
-     */
+    /** @brief Visits a block. */
     virtual void visit(BasicBlock& block) = 0;
 
-    /**
-     * @brief Visits a `Return` instruction.
-     *
-     * @param instruction The `Return` instruction to visit.
-     */
+    /** @brief Visits a return from the function. */
     virtual void visit(Return& instruction) = 0;
 
-    /**
-     * @brief Visits a `Binary` operation instruction.
-     *
-     * @param instruction The `Binary` instruction to visit.
-     */
+    /** @brief Visits an operation with two operands. */
     virtual void visit(Binary& instruction) = 0;
 
-    /**
-     * @brief Visits a `Cast` instruction.
-     *
-     * @param instruction The `Cast` instruction to visit.
-     */
+    /** @brief Visits a conversion to another type. */
     virtual void visit(Cast& instruction) = 0;
 
-    /**
-     * @brief Visits a `Argument` definition.
-     *
-     * @param argument The `Argument` to visit.
-     */
+    /** @brief Visits the argument of a call. */
     virtual void visit(Argument& argument) = 0;
 
-    /**
-     * @brief Visits a `Call` instruction.
-     *
-     * @param instruction The `Call` instruction to visit.
-     */
+    /** @brief Visits a function call. */
     virtual void visit(Call& instruction) = 0;
 
-    /**
-     * @brief Visits an `If` conditional jump instruction.
-     *
-     * @param instruction The `If` instruction to visit.
-     */
+    /** @brief Visits a conditional jump. */
     virtual void visit(If& instruction) = 0;
 
-    /**
-     * @brief Visits a `Goto` unconditional jump instruction.
-     *
-     * @param instruction The `Goto` instruction to visit.
-     */
+    /** @brief Visits an unconditional jump. */
     virtual void visit(Goto& instruction) = 0;
 
-    /**
-     * @brief Visits an `Alloca` stack allocation instruction.
-     *
-     * @param instruction The `Alloca` instruction to visit.
-     */
+    /** @brief Visits a reservation of memory on the stack. */
     virtual void visit(Alloca& instruction) = 0;
 
-    /**
-     * @brief Visits a `Store` memory write instruction.
-     *
-     * @param instruction The `Store` instruction to visit.
-     */
+    /** @brief Visits a write to the memory. */
     virtual void visit(Store& instruction) = 0;
 
-    /**
-     * @brief Visits a `Load` memory read instruction.
-     *
-     * @param instruction The `Load` instruction to visit.
-     */
+    /** @brief Visits a read from the memory. */
     virtual void visit(Load& instruction) = 0;
 
-    /**
-     * @brief Visits a `Phi` instruction.
-     *
-     * @param instruction The `Phi` instruction to visit.
-     */
+    /** @brief Visits a selection between the values of several predecessors. */
     virtual void visit(Phi& instruction) = 0;
 
-    /**
-     * @brief Visits a `Assign` instruction.
-     *
-     * @param instruction The `Assign` instruction to visit.
-     */
+    /** @brief Visits an assignment to a variable. */
     virtual void visit(Assign& instruction) = 0;
 };
 } // namespace arkoi::il

@@ -7,17 +7,10 @@
 #include "arkoi_language/utils/size.hpp"
 
 namespace arkoi::x86_64 {
-/**
- * @brief Represents a physical x86-64 machine register.
- *
- * A `Register` is defined by its base architectural identifier (e.g., RAX, RDI)
- * and its current access size (BYTE, WORD, DWORD, or QWORD).
- */
+/** @brief A register of the processor, or the lower part of it. */
 class Register {
 public:
-    /**
-     * @brief Architectural register bases for x86-64.
-     */
+    /** @brief The registers without their size (e.g. `A` for `AL`, `AX`, `EAX` and `RAX`). */
     enum class Base {
         A,
         C,
@@ -57,48 +50,36 @@ public:
     /**
      * @brief Constructs a `Register`.
      *
-     * @param base The architectural base identifier.
-     * @param size The bit-width to use for access.
+     * @param base The register.
+     * @param size The size of the part that is used.
      */
     constexpr Register(const Base base, const Size size) :
         _size(size),
         _base(base) { }
 
     /**
-     * @brief Equality compares the size and base.
+     * @brief Checks if two registers have the same base and size.
      *
-     * @param other Right-hand register.
-     * @return True if both registers refer to the same size and base.
+     * @param other The register to compare with.
+     * @return True if the registers are equal.
      */
     bool operator==(const Register& other) const;
 
     /**
-     * @brief Inequality based on `==`.
+     * @brief Checks if two registers differ in their base or size.
      *
-     * @param other Right-hand register.
+     * @param other The register to compare with.
      * @return True if the registers differ.
      */
     bool operator!=(const Register& other) const;
 
-    /**
-     * @brief Sets the access size of the register.
-     *
-     * @param size The new `Size`.
-     */
+    /** @brief Sets the size of the part that is used. */
     void set_size(const Size size) { _size = size; }
 
-    /**
-     * @brief Returns the access size of the register.
-     *
-     * @return The `Size` enumeration value, const-qualified when this object is const.
-     */
+    /** @brief Returns the size of the part that is used. */
     [[nodiscard]] auto size(this auto& self) { return self._size; }
 
-    /**
-     * @brief Returns the architectural base identifier.
-     *
-     * @return The `Base` enumeration value, const-qualified when this object is const.
-     */
+    /** @brief Returns the register without its size. */
     [[nodiscard]] auto base(this auto& self) { return self._base; }
 
 private:
@@ -106,31 +87,23 @@ private:
     Base _base;
 };
 
-/**
- * @brief Represents a memory operand in x86-64 assembly (e.g., `[rbp - 8]`).
- *
- * Supports complex addressing modes including base, index, scale, and displacement.
- */
+/** @brief A place in the memory (e.g. `[rbp - 8]`). */
 class Memory {
 public:
-    /**
-     * @brief Represents the base address of the memory access.
-     *
-     * Can be a symbolic label (string), a fixed offset (int64), or a register.
-     */
+    /** @brief The start of the address, which is a label, a fixed number or the value of a register. */
     struct Address : std::variant<std::string, int64_t, Register> {
         using variant::variant;
     };
 
 public:
     /**
-     * @brief Full constructor for complex addressing modes.
+     * @brief Constructs a `Memory` with all parts of the address.
      *
-     * @param size The size of the memory access (e.g., QWORD).
-     * @param address The base address component.
-     * @param index The index component.
-     * @param scale The scale factor for the index.
-     * @param displacement The constant displacement.
+     * @param size The size of the value.
+     * @param address The register that contains the start of the address.
+     * @param index The index, which is left out if it's 1.
+     * @param scale The factor of the index, which is left out if it's 1.
+     * @param displacement The offset in bytes, which can be negative.
      */
     Memory(const Size size, Register address, const int64_t index, const int64_t scale, const int64_t displacement) :
         _displacement(displacement),
@@ -140,11 +113,11 @@ public:
         _size(size) { }
 
     /**
-     * @brief Short constructor for common base+displacement addressing.
+     * @brief Constructs a `Memory` with an offset to a register.
      *
-     * @param size The size of the memory access.
-     * @param address The base register.
-     * @param displacement The constant offset.
+     * @param size The size of the value.
+     * @param address The register that contains the start of the address.
+     * @param displacement The offset in bytes, which can be negative.
      */
     Memory(const Size size, Register address, const int64_t displacement) :
         _displacement(displacement),
@@ -154,10 +127,10 @@ public:
         _size(size) { }
 
     /**
-     * @brief Minimal constructor for simple symbolic or fixed addresses.
+     * @brief Constructs a `Memory` without an offset.
      *
-     * @param size The size of the memory access.
-     * @param address The symbolic or fixed base address.
+     * @param size The size of the value.
+     * @param address The address of the value.
      */
     Memory(const Size size, Address address) :
         _displacement(0),
@@ -167,61 +140,37 @@ public:
         _size(size) { }
 
     /**
-     * @brief Equality compares index, scale, displacement, address, and size.
+     * @brief Checks if two places have the same address and size.
      *
-     * @param other Right-hand memory location.
-     * @return True if both memory locations are the same.
+     * @param other The place to compare with.
+     * @return True if the places are equal.
      */
     bool operator==(const Memory& other) const;
 
     /**
-     * @brief Inequality based on `==`.
+     * @brief Checks if two places differ in their address or size.
      *
-     * @param other Right-hand memory location.
-     * @return True if the memory locations differ.
+     * @param other The place to compare with.
+     * @return True if the places differ.
      */
     bool operator!=(const Memory& other) const;
 
-    /**
-     * @brief Returns the displacement value.
-     *
-     * @return The displacement of the address, const-qualified when this object is const.
-     */
+    /** @brief Returns the offset in bytes. */
     [[nodiscard]] auto displacement(this auto& self) { return self._displacement; }
 
-    /**
-     * @brief Sets the base address to the given one.
-     *
-     * @param address The given address.
-     */
+    /** @brief Sets the start of the address. */
     void set_address(const Address& address) { _address = address; }
 
-    /**
-     * @brief Returns the base address component.
-     *
-     * @return A reference to the address, const-qualified when this object is const.
-     */
+    /** @brief Returns the start of the address. */
     [[nodiscard]] auto& address(this auto& self) { return self._address; }
 
-    /**
-     * @brief Returns the scale factor.
-     *
-     * @return The scale of the address, const-qualified when this object is const.
-     */
+    /** @brief Returns the factor of the index. */
     [[nodiscard]] auto scale(this auto& self) { return self._scale; }
 
-    /**
-     * @brief Returns the index component.
-     *
-     * @return The index of the address, const-qualified when this object is const.
-     */
+    /** @brief Returns the index. */
     [[nodiscard]] auto index(this auto& self) { return self._index; }
 
-    /**
-     * @brief Returns the size of the memory access.
-     *
-     * @return The size of the address, const-qualified when this object is const.
-     */
+    /** @brief Returns the size of the value. */
     [[nodiscard]] auto size(this auto& self) { return self._size; }
 
 private:
@@ -232,75 +181,67 @@ private:
     Size _size;
 };
 
-/**
- * @brief Represents an immediate (literal) value in machine code.
- *
- * Immediates can be labels, integral values, or floating-point values.
- */
+/** @brief A constant value or the name of a label. */
 struct Immediate : std::variant<std::string, uint64_t, int64_t, uint32_t, int32_t, double, float, bool> {
     using variant::variant;
 };
 
-/**
- * @brief A generic container for any x86-64 machine operand.
- *
- * `Operand` is a `std::variant` of `Memory`, `Register`, and `Immediate`.
- */
+/** @brief Anything that an instruction can read or write. */
 struct Operand : std::variant<Memory, Register, Immediate> {
     using variant::variant;
 };
 
 /**
- * @brief Streams a detailed description of a `Register`.
+ * @brief Prints the name of a register for its size (e.g. `eax`).
  *
- * @param os The output stream.
- * @param reg The register to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param reg The register to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Register& reg);
 
 /**
- * @brief Streams a detailed description of a `Register::Base`.
+ * @brief Prints the part of a register's name that is independent of its size (e.g. `a` for `eax`).
  *
- * @param os The output stream.
- * @param base The register base to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param base The register to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Register::Base& base);
 
 /**
- * @brief Streams a detailed description of a `Memory`.
+ * @brief Prints a place in the memory with its size (e.g. `DWORD PTR [rbp - 4]`).
  *
- * @param os The output stream.
- * @param memory The memory to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param memory The place to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Memory& memory);
 
 /**
- * @brief Streams a detailed description of a `Memory::Address`.
+ * @brief Prints the start of an address.
  *
- * @param os The output stream.
- * @param address The memory address to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param address The address to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Memory::Address& address);
 
 /**
- * @brief Streams a detailed description of a `Immediate`.
+ * @brief Prints a constant or the name of a label.
  *
- * @param os The output stream.
- * @param immediate The immediate to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param immediate The value to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Immediate& immediate);
 
 /**
- * @brief Streams a detailed description of a `Operand`.
+ * @brief Prints an operand.
  *
- * @param os The output stream.
- * @param operand The operand to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param operand The operand to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Operand& operand);
 

@@ -37,7 +37,7 @@ static void simplify(il::Function& function) {
     }
 }
 
-/**
+/*
  * The exit block selects the result of both sides, where the right side consists of two blocks:
  *
  *            [   entry   ]

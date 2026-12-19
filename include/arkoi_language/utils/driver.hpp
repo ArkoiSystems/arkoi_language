@@ -15,16 +15,14 @@
 
 namespace arkoi::utils {
 
-/**
- * @brief The optimizations that are performed when compiling a source.
- */
+/** @brief The optimizations that are performed when compiling a source. */
 enum class OptimizationLevel {
     None,
     Common,
 };
 
 /**
- * @brief Generates a unique path in the temporary directory of the system.
+ * @brief Generates a random path in the temporary directory of the system.
  *
  * @return The path, where nothing is created yet.
  */
@@ -51,10 +49,13 @@ std::filesystem::path generate_temp_path();
                                         pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
- * @brief Runs the stages up to the type resolver, where the first one that reports an error is the last one to run.
+ * @brief Runs the stages from the scanner up to the type resolver.
+ *
+ * The parser also runs if the scanner has reported an error. After that, the first stage that reports one is the last
+ * to run.
  *
  * @param source The source to analyze.
- * @param diagnostics Receives everything that is wrong with the source.
+ * @param diagnostics Receives the progress and everything that is wrong with the source.
  * @return The program with all names and types resolved, or std::nullopt if an error was reported.
  */
 [[nodiscard]] std::optional<ast::Program> analyze(const std::shared_ptr<pretty_diagnostics::Source>& source,
@@ -68,7 +69,7 @@ std::filesystem::path generate_temp_path();
  * @param cfg_ostream The stream for the control flow graph, or nullptr if it isn't needed.
  * @param asm_ostream The stream for the assembly, or nullptr if it isn't needed.
  * @param opt_level The optimizations to perform.
- * @param diagnostics Receives everything that is wrong with the source.
+ * @param diagnostics Receives the progress and everything that is wrong with the source.
  * @return True if the source was compiled without errors.
  */
 [[nodiscard]] bool compile(const std::shared_ptr<pretty_diagnostics::Source>& source,
@@ -103,11 +104,15 @@ assemble(const std::string& input_file, std::ofstream& output, pretty_diagnostic
                         pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
- * @brief Runs an executable and waits until it has exited.
+ * @brief Runs a program and waits until it has exited.
  *
- * @param path The path of the executable.
+ * Like in a shell, the result is 127 if the program can't be started, and 128 plus the signal if it was terminated by
+ * one.
+ *
+ * @param path The path of the program, which is made executable.
  * @param diagnostics Receives an error if the program can't be started or is terminated by a signal.
- * @return The exit code of the program. Like in a shell, it's 128 plus the signal if it was terminated by one.
+ * @return The exit code of the program.
+ * @throws InternalError If the program can't be waited for.
  */
 [[nodiscard]] int32_t run_binary(const std::string& path, pretty_diagnostics::DiagnosticSink& diagnostics);
 } // namespace arkoi::utils

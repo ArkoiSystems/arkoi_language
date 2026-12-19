@@ -7,158 +7,80 @@
 #include "arkoi_language/ast/visitor.hpp"
 
 namespace arkoi::ast {
-/**
- * @brief Visitor for printing the Abstract Syntax Tree (AST) in a human-readable tree format.
- *
- * This class implements the `Visitor` interface to traverse the AST and generate
- * a visual representation. It uses indentation and box-drawing characters to
- * show the hierarchical structure of the nodes.
- *
- * @see Visitor, Node
- */
+/** @brief Prints the AST as a tree, where lines connect the nodes with their children. */
 class ASTPrinter final : public Visitor {
 public:
     /**
-     * @brief Constructs an `ASTPrinter` that writes to the provided output stream.
+     * @brief Constructs an `ASTPrinter`.
      *
-     * @param output The string stream where the tree representation will be accumulated.
+     * @param output The stream to print to.
      */
     explicit ASTPrinter(std::stringstream& output) :
         _output(output) { }
 
 public:
     /**
-     * @brief Entry point for printing the entire AST of a program.
+     * @brief Prints a whole program.
      *
-     * This is a static helper method that creates an `ASTPrinter` and starts the
-     * visitation process from the root `Program` node.
-     *
-     * @param program The root `Program` node to be printed.
-     * @return A `std::stringstream` containing the full tree representation.
+     * @param program The program to print.
+     * @return The stream with the printed tree.
      */
     [[nodiscard]] static std::stringstream print(Program& program);
 
     /**
-     * @brief Helper function to print a child node with appropriate tree indentation.
+     * @brief Prints a child one level deeper than the current node.
      *
-     * This method manages the `_indentation` state to ensure that child nodes
-     * are visually connected to their parent.
-     *
-     * @param callback A function (usually a lambda) that calls `accept` on the child node.
-     * @param is_last Boolean flag indicating if this is the last child in its parent's list.
+     * @param callback Prints the child, usually by calling its `accept()`.
+     * @param is_last True if no other child of the same parent follows, so the line to the next one is left out.
      */
     void print_child(const std::function<void()>& callback, bool is_last);
 
-    /**
-     * @brief Prints a representation of the `Program` node.
-     *
-     * @param node The `Program` node to visit.
-     */
+    /** @brief Prints all functions of the program. */
     void visit(Program& node) override;
 
-    /**
-     * @brief Prints a representation of the `Function` node.
-     *
-     * @param node The `Function` node to visit.
-     */
+    /** @brief Prints the name, the parameters and the block, but not the return type. */
     void visit(Function& node) override;
 
-    /**
-     * @brief Prints a representation of the `Block` node.
-     *
-     * @param node The `Block` node to visit.
-     */
+    /** @brief Prints all statements of the block. */
     void visit(Block& node) override;
 
-    /**
-     * @brief Prints a representation of the `Parameter` node.
-     *
-     * @param node The `Parameter` node to visit.
-     */
+    /** @brief Prints the name, but not the type. */
     void visit(Parameter& node) override;
 
-    /**
-     * @brief Prints a representation of the `Immediate` node.
-     *
-     * @param node The `Immediate` node to visit.
-     */
+    /** @brief Prints the text and the kind of the literal. */
     void visit(Immediate& node) override;
 
-    /**
-     * @brief Prints a representation of the `Variable` node.
-     *
-     * @param node The `Variable` node to visit.
-     */
+    /** @brief Prints the name and the initial value, but not the type. */
     void visit(Variable& node) override;
 
-    /**
-     * @brief Prints a representation of the `Return` node.
-     *
-     * @param node The `Return` node to visit.
-     */
+    /** @brief Prints the returned value. */
     void visit(Return& node) override;
 
-    /**
-     * @brief Prints a representation of the `Identifier` node.
-     *
-     * @param node The `Identifier` node to visit.
-     */
+    /** @brief Prints the name and what it belongs to. */
     void visit(Identifier& node) override;
 
-    /**
-     * @brief Prints a representation of the `Binary` node.
-     *
-     * @param node The `Binary` node to visit.
-     */
+    /** @brief Prints the operator and both operands. */
     void visit(Binary& node) override;
 
-    /**
-     * @brief Prints a representation of the `Unary` node.
-     *
-     * @param node The `Unary` node to visit.
-     */
+    /** @brief Prints the operator and the operand. */
     void visit(Unary& node) override;
 
-    /**
-     * @brief Prints a representation of the `Cast` node.
-     *
-     * @param node The `Cast` node to visit.
-     */
+    /** @brief Prints the value that is converted, but not the types. */
     void visit(Cast& node) override;
 
-    /**
-     * @brief Prints a representation of the `Assign` node.
-     *
-     * @param node The `Assign` node to visit.
-     */
+    /** @brief Prints the name of the variable and its new value. */
     void visit(Assign& node) override;
 
-    /**
-     * @brief Prints a representation of the `Call` node.
-     *
-     * @param node The `Call` node to visit.
-     */
+    /** @brief Prints the arguments, but not the name of the function. */
     void visit(Call& node) override;
 
-    /**
-     * @brief Prints a representation of the `If` node.
-     *
-     * @param node The `If` node to visit.
-     */
+    /** @brief Prints the condition and the branches. */
     void visit(If& node) override;
 
-    /**
-     * @brief Prints a representation of the `While` node.
-     *
-     * @param node The `While` node to visit.
-     */
+    /** @brief Prints the condition and the body. */
     void visit(While& node) override;
 
-    /**
-     * @brief Returns the output stream containing the formatted tree.
-     *
-     * @return A reference to the internal `std::stringstream`, const-qualified when this object is const.
-     */
+    /** @brief Returns the stream that is printed to. */
     [[nodiscard]] auto& output(this auto& self) { return self._output; }
 
 private:

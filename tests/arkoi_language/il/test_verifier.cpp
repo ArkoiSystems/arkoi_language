@@ -17,7 +17,8 @@ static const il::Variable LEFT_VALUE("result", sem::S32_TYPE, 1);
 static const il::Variable RIGHT_VALUE("result", sem::S32_TYPE, 2);
 
 /**
- * Every test breaks this valid function in a different way, where the exit block selects the result of both sides:
+ * @brief Every test breaks this valid function in a different way, where the exit block selects the result of both
+ * sides:
  *
  *        [ main_entry ]
  *         /          \

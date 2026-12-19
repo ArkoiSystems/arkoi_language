@@ -7,13 +7,11 @@
 
 namespace arkoi::il {
 /**
- * @brief Promotes the stack-allocated variables of a function to the static single assignment form.
+ * @brief Replaces the memory of variables with the static single assignment form.
  *
  * Every `Store` becomes an `Assign` to a new version of the variable and every `Load` reads the version that is valid
  * at this place. Where several versions meet, a `Phi` selects the one of the executed predecessor. The `Alloca`
  * instructions aren't needed anymore and get removed.
- *
- * @see PhiLowerer, DominatorTree, Phi
  */
 class SSAPromoter {
 public:
@@ -24,16 +22,32 @@ public:
      */
     explicit SSAPromoter(Function& function);
 
-    /**
-     * @brief Places the `Phi` instructions and renames all usages of the variables to their versions.
-     */
+    /** @brief Places the `Phi` instructions and replaces all usages of the variables with their versions. */
     void promote();
 
 private:
+    /**
+     * @brief Collects the variables that are reserved by an `Alloca`.
+     *
+     * @return The names of the variables.
+     * @throws utils::InternalError If a variable is reserved more than once.
+     */
     [[nodiscard]] std::set<std::string> _collect_candidates() const;
 
+    /**
+     * @brief Places an empty `Phi` for a variable wherever several of its versions can meet.
+     *
+     * @param candidate The name of the variable.
+     */
     void _place_phi_nodes(const std::string& candidate) const;
 
+    /**
+     * @brief Replaces the memory accesses of a block with versions of the variables, then continues with the blocks it
+     * dominates.
+     *
+     * @param block The block to rename.
+     * @param visited The blocks that are already renamed.
+     */
     void _rename(BasicBlock* block, std::unordered_set<BasicBlock*>& visited);
 
 private:
@@ -50,8 +64,6 @@ private:
  * @brief Replaces the `Phi` instructions of a function, as they don't exist on real hardware.
  *
  * Every predecessor assigns its own value to the result of the `Phi` before it jumps to the block.
- *
- * @see SSAPromoter, Phi
  */
 class PhiLowerer {
 public:
@@ -62,9 +74,7 @@ public:
      */
     explicit PhiLowerer(Function& function);
 
-    /**
-     * @brief Inserts the assignments into the predecessors and removes all `Phi` instructions.
-     */
+    /** @brief Inserts the assignments into the predecessors and removes all `Phi` instructions. */
     void lower() const;
 
 private:

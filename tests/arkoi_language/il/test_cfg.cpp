@@ -7,7 +7,8 @@ using testing::ElementsAre;
 using namespace arkoi;
 
 /**
- * main() @bool:
+ * @brief Creates a function without instructions whose blocks are connected like this:
+ *
  *                  [   entry   ]
  *                 /            \
  *          [next_1]             [branch_1]
@@ -16,6 +17,8 @@ using namespace arkoi;
  *        \               |      /--/
  *         \-------\      |     /
  *                  [   exit   ]
+ *
+ * @return The created function.
  */
 il::Function create_example_cfg() {
     il::Function function("main", std::vector<il::Variable>(), sem::BOOL_TYPE);

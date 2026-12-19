@@ -8,18 +8,17 @@
 
 namespace arkoi::utils {
 /**
- * @brief Filter for a `pretty_diagnostics::DiagnosticSink` that ignores the progress of the compiler.
+ * @brief Filters the progress of the compiler out of a `pretty_diagnostics::DiagnosticSink`.
  *
  * @param report The report to check.
- *
  * @return The severity of the report, or std::nullopt to ignore it.
  */
 [[nodiscard]] std::optional<pretty_diagnostics::Severity> hide_progress(const pretty_diagnostics::Report& report);
 
 /**
- * @brief Base class of all errors that are thrown by the compiler.
+ * @brief The base class of all errors that are thrown by the compiler.
  *
- * Stores the report that describes the error, so it can be passed to the `DiagnosticSink` wherever it's caught.
+ * It stores the report that describes the error, so it can be passed to the `DiagnosticSink` wherever it's caught.
  */
 class ReportError : public std::exception {
 public:
@@ -30,18 +29,10 @@ public:
      */
     explicit ReportError(pretty_diagnostics::Report report);
 
-    /**
-     * @brief Returns the report that describes the error.
-     *
-     * @return A reference to the report, const-qualified when this object is const.
-     */
+    /** @brief Returns the report that describes the error. */
     [[nodiscard]] auto& report(this auto& self) { return self._report; }
 
-    /**
-     * @brief Returns the message and the notes of the report.
-     *
-     * @return The text, which is valid as long as this object exists.
-     */
+    /** @brief Returns the message and the notes of the report, which are valid as long as the error exists. */
     [[nodiscard]] const char* what() const noexcept override { return _what.c_str(); }
 
 private:
@@ -50,9 +41,9 @@ private:
 };
 
 /**
- * @brief Base class of all mistakes in the compiled program.
+ * @brief The base class of all mistakes in the compiled program.
  *
- * Thrown to unwind a stage, which catches it to continue at the next place that makes sense.
+ * It's thrown to leave a stage, which catches it to continue at the next place that makes sense.
  */
 class SourceError : public ReportError {
 public:
@@ -70,7 +61,7 @@ public:
     /**
      * @brief Constructs an `Error`.
      *
-     * Not explicit, so a function that returns an `Error` can return the struct itself.
+     * It isn't explicit, so a function that returns an `Error` can return the struct itself.
      *
      * @param values The struct with the values of the report.
      */
@@ -89,7 +80,7 @@ public:
      * @brief Constructs an `InternalError`.
      *
      * @param message What went wrong.
-     * @param note Optional details.
+     * @param note More about the bug, or std::nullopt if there is nothing to add.
      */
     explicit InternalError(const std::string& message, const std::optional<std::string>& note = std::nullopt);
 };

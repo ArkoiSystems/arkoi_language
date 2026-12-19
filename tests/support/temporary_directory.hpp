@@ -6,9 +6,7 @@
 
 #include "arkoi_language/utils/driver.hpp"
 
-/**
- * @brief Gives every test its own directory, so they can run in parallel and never write to the source tree.
- */
+/** @brief Gives every test its own directory, so they can run in parallel and never write to the source tree. */
 class TemporaryDirectoryTest : public testing::Test {
 protected:
     void SetUp() override {

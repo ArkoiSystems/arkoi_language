@@ -11,51 +11,29 @@
 
 namespace arkoi::ast {
 /**
- * @brief Abstract base class for all nodes in the Abstract Syntax Tree (AST).
- *
- * Each node in the AST represents a construct in the source code (e.g., a statement,
- * an expression, a function definition). All nodes must implement the `accept`
- * method for the visitor pattern and provide their source code `span`.
- *
- * @see Visitor
+ * @brief The base class of everything that the Abstract Syntax Tree (AST) consists of, like functions, statements and
+ * expressions.
  */
 class Node {
 public:
     virtual ~Node() = default;
 
-    /**
-     * @brief Dispatches the visitor to the concrete node implementation.
-     *
-     * This is the entry point for the Visitor pattern.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to the actual type of this node. */
     virtual void accept(Visitor& visitor) = 0;
 
-    /**
-     * @brief Returns the source code span associated with this node.
-     *
-     * The span includes the starting and ending positions in the source file.
-     *
-     * @return The `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the span of the node in the source. */
     [[nodiscard]] virtual pretty_diagnostics::Span span() const = 0;
 };
 
-/**
- * @brief Represents the top-level unit of a source file.
- *
- * A `Program` consists of a sequence of global statements (e.g., function definitions)
- * and holds the root symbol table for the entire compilation unit.
- */
+/** @brief The root of the AST, which contains all functions of a source. */
 class Program final : public Node {
 public:
     /**
-     * @brief Constructs a `Program` node.
+     * @brief Constructs a `Program`.
      *
-     * @param statements The top-level statements defined in the program.
-     * @param span The source code span covering the entire program.
-     * @param table The global symbol table for this program.
+     * @param statements The functions of the program.
+     * @param span The span from the first to the last function.
+     * @param table The symbols of the root scope.
      */
     Program(std::vector<std::unique_ptr<Node>>&& statements,
             pretty_diagnostics::Span span,
@@ -64,32 +42,16 @@ public:
         _table(std::move(table)),
         _span(std::move(span)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Program` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the program.
-     *
-     * @return The `pretty_diagnostics::Span` of the program.
-     */
+    /** @brief Returns the span of the program in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the statements contained within the program.
-     *
-     * @return A reference to the vector of statement nodes, const-qualified when this object is const.
-     */
+    /** @brief Returns the functions of the program. */
     [[nodiscard]] auto& statements(this auto& self) { return self._statements; }
 
-    /**
-     * @brief Returns the global symbol table associated with the program.
-     *
-     * @return A reference to the `sem::SymbolTable`, const-qualified when this object is const.
-     */
+    /** @brief Returns the symbols of the root scope. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
 
 private:
@@ -98,19 +60,15 @@ private:
     pretty_diagnostics::Span _span;
 };
 
-/**
- * @brief Represents a block of statements enclosed in braces.
- *
- * Blocks introduce a new lexical scope and contain their own symbol table.
- */
+/** @brief A list of statements with the same indentation, which has its own scope. */
 class Block final : public Node {
 public:
     /**
-     * @brief Constructs a `Block` node.
+     * @brief Constructs a `Block`.
      *
-     * @param statements The sequence of statements within the block.
-     * @param span The source code span from the opening brace to the closing brace.
-     * @param table The symbol table for the scope introduced by this block.
+     * @param statements The statements of the block.
+     * @param span The span from the first to the last statement.
+     * @param table The symbols of the scope.
      */
     Block(std::vector<std::unique_ptr<Node>>&& statements,
           pretty_diagnostics::Span span,
@@ -119,32 +77,16 @@ public:
         _table(std::move(table)),
         _span(std::move(span)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Block` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the block.
-     *
-     * @return The `pretty_diagnostics::Span` of the block.
-     */
+    /** @brief Returns the span of the block in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the statements contained within the block.
-     *
-     * @return A reference to the vector of statement nodes, const-qualified when this object is const.
-     */
+    /** @brief Returns the statements of the block. */
     [[nodiscard]] auto& statements(this auto& self) { return self._statements; }
 
-    /**
-     * @brief Returns the symbol table associated with this block's scope.
-     *
-     * @return A reference to the `sem::SymbolTable`, const-qualified when this object is const.
-     */
+    /** @brief Returns the symbols of the scope. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
 
 private:
@@ -153,21 +95,14 @@ private:
     pretty_diagnostics::Span _span;
 };
 
-/**
- * @brief Represents an identifier (e.g., variable or function name).
- *
- * An `Identifier` node captures the name of a symbol and, after semantic analysis,
- * holds a reference to the resolved `Symbol`.
- */
+/** @brief The name of a function or a variable, both where it's defined and where it's used. */
 class Identifier final : public Node {
 public:
 #define IDENTIFIER_KIND_TYPES \
     X(Function)               \
     X(Variable)
 
-    /**
-     * @brief Specifies the kind of entity the identifier refers to.
-     */
+    /** @brief What the name belongs to. */
     enum class Kind {
 #define X(element) element,
         IDENTIFIER_KIND_TYPES
@@ -176,67 +111,44 @@ public:
 
 public:
     /**
-     * @brief Constructs an `Identifier` node.
+     * @brief Constructs an `Identifier`, whose symbol is set later by the `sem::NameResolver`.
      *
-     * @param value The token containing the identifier's name.
-     * @param kind The kind of identifier (variable or function).
-     * @param span The source code span of the identifier.
+     * @param value The token of the name.
+     * @param kind What the name belongs to.
+     * @param span The span of the name in the source.
      */
     Identifier(front::Token value, const Kind kind, pretty_diagnostics::Span span) :
         _span(std::move(span)),
         _value(std::move(value)),
         _kind(kind) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Identifier` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the identifier.
-     *
-     * @return The `pretty_diagnostics::Span` of the identifier.
-     */
+    /** @brief Returns the span of the name in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
     /**
-     * @brief Returns the resolved symbol for this identifier.
+     * @brief Returns the symbol that the name refers to.
      *
-     * This is populated during the semantic analysis phase.
-     *
-     * @return A reference to the shared pointer to the `Symbol`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the symbol has not been resolved.
+     * @throws std::bad_optional_access If the symbol isn't set yet.
      */
     [[nodiscard]] auto& symbol(this auto& self) { return self._symbol.value(); }
 
-    /**
-     * @brief Sets the resolved symbol for this identifier.
-     *
-     * @param symbol The `Symbol` to associate with this identifier.
-     */
+    /** @brief Sets the symbol that the name refers to. */
     void set_symbol(std::shared_ptr<sem::Symbol> symbol) { _symbol = std::move(symbol); }
 
-    /**
-     * @brief Returns the token representing the identifier's name.
-     *
-     * @return A reference to the `front::Token`, const-qualified when this object is const.
-     */
+    /** @brief Returns the token of the name. */
     [[nodiscard]] auto& value(this auto& self) { return self._value; }
 
-    /**
-     * @brief Returns the kind of the identifier.
-     *
-     * @return A reference to the `Kind`, const-qualified when this object is const.
-     */
+    /** @brief Returns what the name belongs to. */
     [[nodiscard]] auto& kind(this auto& self) { return self._kind; }
 
     /**
-     * @brief Converts an identifier kind to its string representation.
+     * @brief Returns the name of a kind.
      *
-     * @param kind The kind to convert.
-     * @return A string literal representing the kind.
+     * @param kind The kind of an identifier.
+     * @return The name (e.g. "Function").
      */
     static const char* to_string(const Kind kind) {
         switch (kind) {
@@ -255,51 +167,31 @@ private:
     Kind _kind;
 };
 
-/**
- * @brief Represents a parameter in a function definition.
- *
- * A `Parameter` consists of an identifier (the parameter name) and a type.
- */
+/** @brief A parameter in the definition of a function. */
 class Parameter final : public Node {
 public:
     /**
-     * @brief Constructs a `Parameter` node.
+     * @brief Constructs a `Parameter`.
      *
-     * @param name The identifier of the parameter.
-     * @param type The semantic type of the parameter.
-     * @param span The source code span of the parameter declaration.
+     * @param name The name of the parameter.
+     * @param type The type of the parameter.
+     * @param span The span of the name and the type.
      */
     Parameter(Identifier name, sem::Type type, pretty_diagnostics::Span span) :
         _span(std::move(span)),
         _name(std::move(name)),
         _type(type) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Parameter` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the parameter.
-     *
-     * @return The `pretty_diagnostics::Span` of the parameter.
-     */
+    /** @brief Returns the span of the parameter in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the semantic type of the parameter.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     */
+    /** @brief Returns the type of the parameter. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
-    /**
-     * @brief Returns the identifier of the parameter.
-     *
-     * @return A reference to the `Identifier`, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the parameter. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -308,23 +200,18 @@ private:
     sem::Type _type;
 };
 
-/**
- * @brief Represents a function definition in the AST.
- *
- * A `Function` node includes its name, parameters, return type, and the body `Block`.
- * It also holds the symbol table for the function's scope.
- */
+/** @brief The definition of a function. */
 class Function final : public Node {
 public:
     /**
-     * @brief Constructs a `Function` node.
+     * @brief Constructs a `Function`.
      *
-     * @param name The identifier of the function.
-     * @param parameters The list of parameters for the function.
+     * @param name The name of the function.
+     * @param parameters The parameters of the function.
      * @param type The return type of the function.
-     * @param block The body block containing the function's statements.
-     * @param span The source code span of the entire function definition.
-     * @param table The symbol table for the function's scope.
+     * @param block The block that is executed by a call.
+     * @param span The span from the `fun` to the end of the block.
+     * @param table The symbols of the scope that contains the parameters, which is around the one of the block.
      */
     Function(Identifier name,
              std::vector<Parameter>&& parameters,
@@ -339,53 +226,25 @@ public:
         _name(std::move(name)),
         _type(type) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Function` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the function.
-     *
-     * @return The `pretty_diagnostics::Span` of the function.
-     */
+    /** @brief Returns the span of the function in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the parameters of the function.
-     *
-     * @return A reference to the vector of `Parameter` nodes, const-qualified when this object is const.
-     */
+    /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
-    /**
-     * @brief Returns the symbol table associated with the function's scope.
-     *
-     * @return A reference to the `sem::SymbolTable`, const-qualified when this object is const.
-     */
+    /** @brief Returns the symbols of the scope that contains the parameters. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
 
-    /**
-     * @brief Returns the return type of the function.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     */
+    /** @brief Returns the return type of the function. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
-    /**
-     * @brief Returns the body block of the function.
-     *
-     * @return A reference to the unique pointer of the `Block`, const-qualified when this object is const.
-     */
+    /** @brief Returns the block that is executed by a call. */
     [[nodiscard]] auto& block(this auto& self) { return self._block; }
 
-    /**
-     * @brief Returns the name identifier of the function.
-     *
-     * @return A reference to the `Identifier`, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -397,66 +256,39 @@ private:
     sem::Type _type;
 };
 
-/**
- * @brief Represents a return statement.
- *
- * A `Return` node contains an optional expression to be returned from a function.
- */
+/** @brief A return statement, which always has a value. */
 class Return final : public Node {
 public:
     /**
-     * @brief Constructs a `Return` node.
+     * @brief Constructs a `Return`, whose type is set later by the `sem::TypeResolver`.
      *
-     * @param expression The expression to return.
-     * @param span The source code span of the return statement.
+     * @param expression The value to return.
+     * @param span The span of the statement in the source.
      */
     Return(std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
         _span(std::move(span)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Return` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the return statement.
-     *
-     * @return The `pretty_diagnostics::Span` of the return statement.
-     */
+    /** @brief Returns the span of the statement in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
     /**
-     * @brief Returns the type of the expression being returned.
+     * @brief Returns the return type of the function around the statement.
      *
-     * This is populated during semantic analysis.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
-    /**
-     * @brief Sets the type of the expression being returned.
-     *
-     * @param type The semantic type to set.
-     */
+    /** @brief Sets the return type of the function around the statement. */
     void set_type(sem::Type type) { _type = type; }
 
-    /**
-     * @brief Returns the expression being returned.
-     *
-     * @return A reference to the unique pointer of the expression `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the value to return. */
     [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
 
-    /**
-     * @brief Sets the expression to be returned.
-     *
-     * @param node The expression `Node` to set.
-     */
+    /** @brief Sets the value to return. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
 private:
@@ -465,21 +297,16 @@ private:
     pretty_diagnostics::Span _span;
 };
 
-/**
- * @brief Represents an if-else conditional statement.
- *
- * An `If` node contains a condition, a mandatory `then` branch, and an optional
- * `else` branch (represented by `next`).
- */
+/** @brief An if statement with an optional `else` branch. */
 class If final : public Node {
 public:
     /**
-     * @brief Constructs an `If` node.
+     * @brief Constructs an `If`.
      *
-     * @param condition The condition expression.
-     * @param branch The statement or block to execute if the condition is true.
-     * @param next The optional statement or block to execute if the condition is false.
-     * @param span The source code span of the entire if-else statement.
+     * @param condition Decides which branch is executed.
+     * @param branch The statement or block that is executed if the condition is true.
+     * @param next The statement or block that is executed if the condition is false, or nullptr if there is no `else`.
+     * @param span The span of the statement in the source.
      */
     If(std::unique_ptr<Node>&& condition,
        std::unique_ptr<Node>&& branch,
@@ -490,46 +317,22 @@ public:
         _branch(std::move(branch)),
         _next(std::move(next)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `If` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the if-else statement.
-     *
-     * @return The `pretty_diagnostics::Span` of the if-else statement.
-     */
+    /** @brief Returns the span of the statement in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the `then` branch of the if statement.
-     *
-     * @return A reference to the unique pointer of the branch `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the statement or block that is executed if the condition is true. */
     [[nodiscard]] auto& branch(this auto& self) { return self._branch; }
 
-    /**
-     * @brief Returns the `else` branch of the if statement.
-     *
-     * @return A reference to the unique pointer of the next `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the statement or block of the `else` branch, or nullptr if there is none. */
     [[nodiscard]] auto& next(this auto& self) { return self._next; }
 
-    /**
-     * @brief Returns the condition expression.
-     *
-     * @return A reference to the unique pointer of the condition `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the condition. */
     [[nodiscard]] auto& condition(this auto& self) { return self._condition; }
 
-    /**
-     * @brief Sets the condition expression.
-     *
-     * @param condition The condition `Node` to set.
-     */
+    /** @brief Sets the condition. */
     void set_condition(std::unique_ptr<Node>&& condition) { _condition = std::move(condition); }
 
 private:
@@ -540,56 +343,34 @@ private:
 };
 
 
-/**
- * @brief Represents a while statement.
- */
+/** @brief A while statement. */
 class While final : public Node {
 public:
     /**
-     * @brief Constructs an `While` node.
+     * @brief Constructs a `While`.
      *
-     * @param condition The condition expression.
-     * @param then The node that gets executed if the condition is true.
-     * @param span The source code span of the entire while statement.
+     * @param condition Decides before each iteration whether the loop continues.
+     * @param then The statement or block that is repeated.
+     * @param span The span of the statement in the source.
      */
     While(std::unique_ptr<Node>&& condition, std::unique_ptr<Node>&& then, pretty_diagnostics::Span span) :
         _condition(std::move(condition)),
         _span(std::move(span)),
         _then(std::move(then)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `If` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the while statement.
-     *
-     * @return The `pretty_diagnostics::Span` of the while statement.
-     */
+    /** @brief Returns the span of the statement in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the node that is getting executed if the condition is true.
-     *
-     * @return A reference to the unique pointer of the `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the statement or block that is repeated. */
     [[nodiscard]] auto& then(this auto& self) { return self._then; }
 
-    /**
-     * @brief Returns the condition expression.
-     *
-     * @return A reference to the unique pointer of the condition `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the condition. */
     [[nodiscard]] auto& condition(this auto& self) { return self._condition; }
 
-    /**
-     * @brief Sets the condition expression.
-     *
-     * @param condition The condition `Node` to set.
-     */
+    /** @brief Sets the condition. */
     void set_condition(std::unique_ptr<Node>&& condition) { _condition = std::move(condition); }
 
 private:
@@ -598,58 +379,34 @@ private:
     std::unique_ptr<Node> _then;
 };
 
-/**
- * @brief Represents an assignment statement.
- *
- * An `Assign` node represents the assignment of an expression to a variable identified by name.
- */
+/** @brief A statement that assigns a new value to an existing variable. */
 class Assign final : public Node {
 public:
     /**
-     * @brief Constructs an `Assign` node.
+     * @brief Constructs an `Assign`.
      *
-     * @param name The identifier of the target variable.
-     * @param expression The expression whose value is being assigned.
-     * @param span The source code span of the assignment statement.
+     * @param name The name of the variable.
+     * @param expression The new value.
+     * @param span The span of the statement in the source.
      */
     Assign(Identifier name, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
         _span(std::move(span)),
         _name(std::move(name)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Assign` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the assignment.
-     *
-     * @return The `pretty_diagnostics::Span` of the assignment.
-     */
+    /** @brief Returns the span of the statement in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the expression being assigned.
-     *
-     * @return A reference to the unique pointer of the expression `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the new value. */
     [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
 
-    /**
-     * @brief Sets the expression being assigned.
-     *
-     * @param node The expression `Node` to set.
-     */
+    /** @brief Sets the new value. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
-    /**
-     * @brief Returns the identifier of the target variable.
-     *
-     * @return A reference to the target `Identifier`, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -658,20 +415,16 @@ private:
     Identifier _name;
 };
 
-/**
- * @brief Represents a variable declaration statement.
- *
- * A `Variable` node includes its name, explicit type, and an optional initial expression.
- */
+/** @brief The declaration of a variable, which always has a type and an initial value. */
 class Variable final : public Node {
 public:
     /**
-     * @brief Constructs a `Variable` declaration node.
+     * @brief Constructs a `Variable`.
      *
-     * @param name The identifier of the declared variable.
-     * @param type The declared semantic type.
-     * @param expression The optional initial value expression.
-     * @param span The source code span of the variable declaration.
+     * @param name The name of the variable.
+     * @param type The type of the variable.
+     * @param expression The initial value.
+     * @param span The span of the declaration in the source.
      */
     Variable(Identifier name, sem::Type type, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
@@ -679,46 +432,22 @@ public:
         _name(std::move(name)),
         _type(type) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Variable` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the variable declaration.
-     *
-     * @return The `pretty_diagnostics::Span` of the variable declaration.
-     */
+    /** @brief Returns the span of the declaration in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the initial value expression.
-     *
-     * @return A reference to the unique pointer of the expression `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the initial value. */
     [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
 
-    /**
-     * @brief Sets the initial value expression.
-     *
-     * @param node The expression `Node` to set.
-     */
+    /** @brief Sets the initial value. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
-    /**
-     * @brief Returns the declared semantic type of the variable.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     */
+    /** @brief Returns the type of the variable. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
-    /**
-     * @brief Returns the identifier of the declared variable.
-     *
-     * @return A reference to the `Identifier`, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -728,51 +457,31 @@ private:
     sem::Type _type;
 };
 
-/**
- * @brief Represents a function call expression.
- *
- * A `Call` node consists of the function's name and a list of argument expressions.
- */
+/** @brief A function call, which can be a statement or a part of an expression. */
 class Call final : public Node {
 public:
     /**
-     * @brief Constructs a `Call` node.
+     * @brief Constructs a `Call`.
      *
-     * @param name The identifier of the function being called.
-     * @param arguments The list of expressions passed as arguments.
-     * @param span The source code span of the function call.
+     * @param name The name of the called function.
+     * @param arguments The arguments in the order of the parameters.
+     * @param span The span of the call in the source.
      */
     Call(Identifier name, std::vector<std::unique_ptr<Node>>&& arguments, pretty_diagnostics::Span span) :
         _arguments(std::move(arguments)),
         _span(std::move(span)),
         _name(std::move(name)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Call` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the call.
-     *
-     * @return The `pretty_diagnostics::Span` of the call.
-     */
+    /** @brief Returns the span of the call in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the arguments passed to the function.
-     *
-     * @return A reference to the vector of argument `Node` pointers, const-qualified when this object is const.
-     */
+    /** @brief Returns the arguments in the order of the parameters. */
     [[nodiscard]] auto& arguments(this auto& self) { return self._arguments; }
 
-    /**
-     * @brief Returns the name of the function being called.
-     *
-     * @return A reference to the function `Identifier`, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the called function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -781,20 +490,14 @@ private:
     Identifier _name;
 };
 
-/**
- * @brief Represents a literal (immediate) value in the source code.
- *
- * Immediates can either be of type numeric or boolean.
- */
+/** @brief A literal, which is a number, a character, `true` or `false`. */
 class Immediate final : public Node {
 public:
 #define IMMEDIATE_KIND_TYPES \
     X(Numeric)               \
     X(Boolean)
 
-    /**
-     * @brief Specifies the kind of literal value.
-     */
+    /** @brief The kinds of literals, where a character is numeric. */
     enum class Kind {
 #define X(element) element,
         IMMEDIATE_KIND_TYPES
@@ -803,67 +506,44 @@ public:
 
 public:
     /**
-     * @brief Constructs an `Immediate` node.
+     * @brief Constructs an `Immediate`, whose type is set later by the `sem::TypeResolver`.
      *
-     * @param value The token containing the literal value.
-     * @param kind The kind of the literal value.
-     * @param span The source code span of the literal.
+     * @param value The token of the literal.
+     * @param kind The kind of the literal.
+     * @param span The span of the literal in the source.
      */
     Immediate(front::Token value, const Kind kind, pretty_diagnostics::Span span) :
         _span(std::move(span)),
         _value(std::move(value)),
         _kind(kind) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Immediate` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the literal.
-     *
-     * @return The `pretty_diagnostics::Span` of the literal.
-     */
+    /** @brief Returns the span of the literal in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the token representing the literal value.
-     *
-     * @return A reference to the `front::Token`, const-qualified when this object is const.
-     */
+    /** @brief Returns the token of the literal. */
     [[nodiscard]] auto& value(this auto& self) { return self._value; }
 
-    /**
-     * @brief Returns the kind of the literal value.
-     *
-     * @return A reference to the `Kind`, const-qualified when this object is const.
-     */
+    /** @brief Returns the kind of the literal. */
     [[nodiscard]] auto& kind(this auto& self) { return self._kind; }
 
     /**
-     * @brief Returns the semantic type of the literal value.
+     * @brief Returns the type of the literal.
      *
-     * This is populated during semantic analysis.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
-    /**
-     * @brief Sets the semantic type of the literal value.
-     *
-     * @param type The semantic type to set.
-     */
+    /** @brief Sets the type of the literal. */
     void set_type(sem::Type type) { _type = type; }
 
     /**
-     * @brief Converts an immediate kind to its string representation.
+     * @brief Returns the name of a kind.
      *
-     * @param kind The kind to convert.
-     * @return A string literal representing the kind.
+     * @param kind The kind of a literal.
+     * @return The name (e.g. "Numeric").
      */
     static const char* to_string(const Kind kind) {
         switch (kind) {
@@ -882,11 +562,7 @@ private:
     Kind _kind;
 };
 
-/**
- * @brief Represents a binary operation expression.
- *
- * A `Binary` node consists of a left operand, an operator, and a right operand.
- */
+/** @brief An operation with two operands (e.g. `x + y`). */
 class Binary final : public Node {
 public:
     // clang-format off
@@ -910,18 +586,14 @@ public:
     X(Logical,    logical)
     // clang-format on
 
-    /**
-     * @brief Specifies the binary operator.
-     */
+    /** @brief The operators that have two operands. */
     enum class Operator {
 #define X(element, category) element,
         BINARY_OPERATOR_TYPES(X)
 #undef X // NOLINT(readability-trailing-comma)
     };
 
-    /**
-     * @brief Specifies the binary operator category
-     */
+    /** @brief The kinds of operators, which determine the types of the operands and the result. */
     enum class OperatorCategory {
 #define X(category, function_name) category,
         BINARY_OPERATOR_CATEGORIES(X)
@@ -931,12 +603,12 @@ public:
 
 public:
     /**
-     * @brief Constructs a `Binary` operation node.
+     * @brief Constructs a `Binary`, whose types are set later by the `sem::TypeResolver`.
      *
-     * @param left The left operand expression.
-     * @param op The binary operator to apply.
-     * @param right The right operand expression.
-     * @param span The source code span of the entire binary expression.
+     * @param left The left operand.
+     * @param op The operator.
+     * @param right The right operand.
+     * @param span The span from the left to the right operand.
      */
     Binary(std::unique_ptr<Node>&& left,
            const Operator op,
@@ -947,94 +619,53 @@ public:
         _right(std::move(right)),
         _op(op) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Binary` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the binary expression.
-     *
-     * @return The `pretty_diagnostics::Span` of the binary expression.
-     */
+    /** @brief Returns the span of the operation in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the binary operator.
-     *
-     * @return A reference to the `Operator`, const-qualified when this object is const.
-     */
+    /** @brief Returns the operator. */
     [[nodiscard]] auto& op(this auto& self) { return self._op; }
 
     /**
-     * @brief Returns the type expected for the operands.
+     * @brief Returns the type that both operands have.
      *
-     * This is populated during semantic analysis.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& op_type(this auto& self) { return self._op_type.value(); }
 
-    /**
-     * @brief Sets the expected type for the operands.
-     *
-     * @param type The semantic type to set.
-     */
+    /** @brief Sets the type that both operands have. */
     void set_op_type(sem::Type type) { _op_type = type; }
 
-    /**
-     * @brief Returns the right operand.
-     *
-     * @return A reference to the unique pointer of the right `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the right operand. */
     [[nodiscard]] auto& right(this auto& self) { return self._right; }
 
-    /**
-     * @brief Sets the right operand.
-     *
-     * @param node The `Node` to set as the right operand.
-     */
+    /** @brief Sets the right operand. */
     void set_right(std::unique_ptr<Node>&& node) { _right = std::move(node); }
 
-    /**
-     * @brief Returns the left operand.
-     *
-     * @return A reference to the unique pointer of the left `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the left operand. */
     [[nodiscard]] auto& left(this auto& self) { return self._left; }
 
-    /**
-     * @brief Sets the left operand.
-     *
-     * @param node The `Node` to set as the left operand.
-     */
+    /** @brief Sets the left operand. */
     void set_left(std::unique_ptr<Node>&& node) { _left = std::move(node); }
 
     /**
-     * @brief Returns the result type of the binary operation.
+     * @brief Returns the type of the result, which differs from the one of the operands if the operator is a
+     * comparison.
      *
-     * This is populated during semantic analysis.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& result_type(this auto& self) { return self._result_type.value(); }
 
-    /**
-     * @brief Sets the result type of the binary operation.
-     *
-     * @param type The semantic type to set.
-     */
+    /** @brief Sets the type of the result. */
     void set_result_type(sem::Type type) { _result_type = type; }
 
     /**
-     * @brief Converts a binary operator to its string representation.
+     * @brief Returns the name of an operator.
      *
-     * @param op The operator to convert.
-     * @return A string literal representing the operator.
+     * @param op The operator.
+     * @return The name (e.g. "Add").
      */
     [[nodiscard]] static const char* to_string(const Operator op) {
         switch (op) {
@@ -1047,7 +678,10 @@ public:
     }
 
     /**
-     * Returns the category associated with an operator.
+     * @brief Returns the category of an operator.
+     *
+     * @param op The operator.
+     * @return The category.
      */
     [[nodiscard]] static constexpr OperatorCategory category(const Operator op) {
         switch (op) {
@@ -1059,14 +693,8 @@ public:
         return OperatorCategory::Unknown;
     }
 
-    /*
-     * Used to generate functions to check whether a binary node is
-     * a arithmetic, logical or comparison operation.
-     *
-     * This will generate a global function and local method e.g.:
-     * static bool is_arithmetic(Operator);
-     * bool is_arithmetic() const;
-     */
+    // Generates two checks for each category, one for any operator and one for the operator of this node
+    // (e.g. `is_arithmetic(op)` and `is_arithmetic()`).
 #define X(category_name, function_name)                                         \
     [[nodiscard]] static constexpr bool is_##function_name(const Operator op) { \
         return category(op) == OperatorCategory::category_name;                 \
@@ -1087,89 +715,58 @@ private:
     Operator _op;
 };
 
-/**
- * @brief Represents a unary operation (e.g. `-x` or `+x`).
- */
+/** @brief An operation with a single operand (e.g. `-x`). */
 class Unary final : public Node {
 public:
-    /**
-     * @brief Specifies the unary operator.
-     */
+    /** @brief The operators that have a single operand. */
     enum class Operator {
-        Negate, ///< '-'
-        Plus,   ///< '+'
+        Negate, ///< `-`
+        Plus,   ///< `+`
     };
 
 public:
     /**
-     * @brief Constructs a `Unary` operation node.
+     * @brief Constructs a `Unary`, whose type is set later by the `sem::TypeResolver`.
      *
-     * @param op The unary operator to apply.
-     * @param expression The operand expression.
-     * @param span The source code span of the entire unary expression.
+     * @param op The operator.
+     * @param expression The operand.
+     * @param span The span from the operator to the operand.
      */
     Unary(const Operator op, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
         _span(std::move(span)),
         _op(op) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Unary` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the unary expression.
-     *
-     * @return The `pretty_diagnostics::Span` of the unary expression.
-     */
+    /** @brief Returns the span of the operation in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the unary operator.
-     *
-     * @return A reference to the `Operator`, const-qualified when this object is const.
-     */
+    /** @brief Returns the operator. */
     [[nodiscard]] auto& op(this auto& self) { return self._op; }
 
-    /**
-     * @brief Returns the operand.
-     *
-     * @return A reference to the unique pointer of the operand `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the operand. */
     [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
 
-    /**
-     * @brief Sets the operand.
-     *
-     * @param node The `Node` to set as the operand.
-     */
+    /** @brief Sets the operand. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
     /**
-     * @brief Returns the result type of the unary operation.
+     * @brief Returns the type of the result, which is also the one of the operand.
      *
-     * This is populated during semantic analysis.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& result_type(this auto& self) { return self._result_type.value(); }
 
-    /**
-     * @brief Sets the result type of the unary operation.
-     *
-     * @param type The semantic type to set.
-     */
+    /** @brief Sets the type of the result. */
     void set_result_type(sem::Type type) { _result_type = type; }
 
     /**
-     * @brief Converts a unary operator to its string representation.
+     * @brief Returns the name of an operator.
      *
-     * @param op The operator to convert.
-     * @return A string literal representing the operator.
+     * @param op The operator.
+     * @return The name (e.g. "Negate").
      */
     [[nodiscard]] static const char* to_string(const Operator op) {
         switch (op) {
@@ -1187,19 +784,19 @@ private:
 };
 
 /**
- * @brief Represents an explicit or implicit type cast.
+ * @brief The conversion of a value to another type.
  *
- * A `Cast` node converts an expression from one semantic type to another.
+ * It's either written in the source (e.g. `5@u8`) or inserted by the `sem::TypeResolver`.
  */
 class Cast final : public Node {
 public:
     /**
-     * @brief Constructs a `Cast` node with both source and target types.
+     * @brief Constructs a `Cast`.
      *
-     * @param expression The expression being cast.
-     * @param from The source semantic type.
-     * @param to The target semantic type.
-     * @param span The source code span of the entire cast.
+     * @param expression The value to convert.
+     * @param from The type of the value.
+     * @param to The type to convert to.
+     * @param span The span of the cast in the source.
      */
     Cast(std::unique_ptr<Node>&& expression, sem::Type from, sem::Type to, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
@@ -1208,60 +805,37 @@ public:
         _to(to) { }
 
     /**
-     * @brief Constructs a `Cast` node with only the target type.
+     * @brief Constructs a `Cast`, where the type of the value is set later by the `sem::TypeResolver`.
      *
-     * The source type is expected to be populated later during analysis.
-     *
-     * @param expression The expression being cast.
-     * @param to The target semantic type.
-     * @param span The source code span of the entire cast.
+     * @param expression The value to convert.
+     * @param to The type to convert to.
+     * @param span The span of the cast in the source.
      */
     Cast(std::unique_ptr<Node>&& expression, sem::Type to, pretty_diagnostics::Span span) :
         _expression(std::move(expression)),
         _span(std::move(span)),
         _to(to) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Cast` node.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the source code span of the cast.
-     *
-     * @return The `pretty_diagnostics::Span` of the cast.
-     */
+    /** @brief Returns the span of the cast in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /**
-     * @brief Returns the expression being cast.
-     *
-     * @return A reference to the unique pointer of the expression `Node`, const-qualified when this object is const.
-     */
+    /** @brief Returns the value to convert. */
     [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
 
     /**
-     * @brief Returns the source type of the cast.
+     * @brief Returns the type of the value.
      *
-     * @return A reference to the source `sem::Type`, const-qualified when this object is const.
-     * @throws std::bad_optional_access if the source type has not been set.
+     * @throws std::bad_optional_access If the type isn't set yet.
      */
     [[nodiscard]] auto& from(this auto& self) { return self._from.value(); }
 
-    /**
-     * @brief Sets the source type of the cast.
-     *
-     * @param type The source semantic type to set.
-     */
+    /** @brief Sets the type of the value. */
     void set_from(sem::Type type) { _from = type; }
 
-    /**
-     * @brief Returns the target type of the cast.
-     *
-     * @return A reference to the target `sem::Type`, const-qualified when this object is const.
-     */
+    /** @brief Returns the type to convert to. */
     [[nodiscard]] auto& to(this auto& self) { return self._to; }
 
 private:

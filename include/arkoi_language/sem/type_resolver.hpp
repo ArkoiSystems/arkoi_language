@@ -6,212 +6,165 @@
 
 namespace arkoi::sem {
 /**
- * @brief Visitor that performs type resolution and inference on the AST.
+ * @brief Determines the type of every expression in the AST.
  *
- * `TypeResolver` traverses the AST to determine the semantic type of every
- * expression and statement. It handles implicit type conversions, validates
- * operand types for operators, and ensures that function return values match
- * their declarations.
+ * Where a type differs from the one that is needed, the expression is wrapped in an `ast::Cast`. Numeric literals take
+ * the type of their context, which is passed down as a hint (e.g. the type of the variable that they are assigned to).
  *
- * @see ast::Visitor, Type, NameResolver
+ * The names must already be resolved by the `NameResolver`.
  */
 class TypeResolver final : ast::Visitor {
 public:
     /**
      * @brief Constructs a `TypeResolver`.
+     *
+     * @param diagnostics The sink that receives all errors.
      */
     explicit TypeResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
         _diagnostics(diagnostics) { }
 
     /**
-     * @brief Resolves types in the global program scope.
-     *
-     * @param node The `Program` node to visit.
+     * @brief Resolves the signatures of all functions before their blocks, as they can be called before their
+     * definition.
      */
     void visit(ast::Program& node) override;
 
 private:
     /**
-     * @brief First-pass visitor for function prototypes.
+     * @brief Sets the types of the parameters and the return type in the symbols of a function.
      *
-     * @param node The `Function` node to visit.
+     * @param node The function to resolve.
      */
     void _visit_as_prototype(ast::Function& node);
 
-    /**
-     * @brief Resolves types within a function body.
-     *
-     * @param node The `Function` node to visit.
-     */
+    /** @brief Resolves the block of the function, where the signature is already resolved. */
     void visit(ast::Function& node) override;
 
-    /**
-     * @brief Resolves types within a nested block.
-     *
-     * @param node The `Block` node to visit.
-     */
+    /** @brief Resolves all statements. */
     void visit(ast::Block& node) override;
 
-    /**
-     * @brief Resolves types for function parameters.
-     *
-     * @param node The `Parameter` node to visit.
-     */
+    /** @brief Sets the type in the symbol of the parameter. */
     void visit(ast::Parameter& node) override;
 
-    /**
-     * @brief Resolves the type of literal expression.
-     *
-     * @param node The `Immediate` node to visit.
-     */
+    /** @brief Resolves a numeric or a boolean literal. */
     void visit(ast::Immediate& node) override;
 
     /**
-     * @brief Resolves types for numeric literals.
+     * @brief Chooses the type of a numeric literal, which is the hint if it's an arithmetic type and the default type
+     * otherwise.
      *
-     * @param node The `Immediate` node to visit.
+     * An error is reported if the type can't represent the literal.
+     *
+     * @param node The literal to resolve.
      */
     void _visit_numeric(ast::Immediate& node);
 
     /**
-     * @brief Resolves types for boolean literals.
+     * @brief Sets the type of a boolean literal, which is always `bool`.
      *
-     * @param node The `Immediate` node to visit.
+     * @param node The literal to resolve.
      */
     void _visit_boolean(ast::Immediate& node);
 
-    /**
-     * @brief Resolves types within a variable declaration.
-     *
-     * @param node The `Variable` node to visit.
-     */
+    /** @brief Sets the type in the symbol of the variable and casts the initial value to it. */
     void visit(ast::Variable& node) override;
 
-    /**
-     * @brief Resolves types within a return statement.
-     *
-     * @param node The `Return` node to visit.
-     */
+    /** @brief Casts the returned expression to the return type of the function. */
     void visit(ast::Return& node) override;
 
-    /**
-     * @brief Resolves the type of identifier reference.
-     *
-     * @param node The `Identifier` node to visit.
-     */
+    /** @brief Takes the type of the variable, or the return type of the function. */
     void visit(ast::Identifier& node) override;
 
     /**
-     * @brief Resolves types for a binary operation, including promotion.
+     * @brief Casts both operands to their common type, or to `bool` if the operator is logical.
      *
-     * @param node The `Binary` node to visit.
+     * A literal takes the type of the other operand. The result of a comparison or a logical operator is a `bool`.
      */
     void visit(ast::Binary& node) override;
 
     /**
-     * @brief Resolves types for a unary operation, including promotion.
-     *
-     * @param node The `Unary` node to visit.
+     * @brief Promotes the operand like the ones of a binary operation (e.g. `u8` to `s32`), which is also the type of
+     * the result.
      */
     void visit(ast::Unary& node) override;
 
-    /**
-     * @brief Resolves types for an explicit type cast.
-     *
-     * @param node The `Cast` node to visit.
-     */
+    /** @brief Resolves the expression and takes the type that it's converted to. */
     void visit(ast::Cast& node) override;
 
-    /**
-     * @brief Resolves types for an assignment statement.
-     *
-     * @param node The `Assign` node to visit.
-     */
+    /** @brief Casts the new value to the type of the variable. */
     void visit(ast::Assign& node) override;
 
-    /**
-     * @brief Resolves types for a function call, checking arguments.
-     *
-     * @param node The `Call` node to visit.
-     */
+    /** @brief Casts the arguments to the types of the parameters, or reports an error if their count is wrong. */
     void visit(ast::Call& node) override;
 
-    /**
-     * @brief Resolves types within an if-else statement.
-     *
-     * @param node The `If` node to visit.
-     */
+    /** @brief Casts the condition to `bool` and resolves all branches. */
     void visit(ast::If& node) override;
 
-    /**
-     * @brief Resolves types within a while statement.
-     *
-     * @param node The `While` node to visit.
-     */
+    /** @brief Casts the condition to `bool` and resolves the body. */
     void visit(ast::While& node) override;
 
     /**
-     * @brief Resolves a type of a given node with an optional target hint type
+     * @brief Resolves an expression and returns its type.
      *
-     * @param operand The node to resolve the type for
-     * @param hint An optional target type hint for internal type resolution
-     * @return The resolved `Type` for the given node
-     * @throws
+     * @param operand The expression to resolve.
+     * @param hint The type that the context expects, or std::nullopt if there is none. The result can still be another
+     * type.
+     * @return The type of the expression.
+     * @throws utils::InternalError If the node has no type.
      */
     Type _resolve_type(ast::Node& operand, const std::optional<Type>& hint);
 
     /**
-     * @brief Determines the common result type for an operation between two types.
+     * @brief Determines the common type of two operands, following the usual arithmetic conversions of C++.
+     *
+     * Booleans and integers below 32 bits are promoted to `s32`, also if both operands have the same type.
      *
      * @param left_type The type of the left operand.
      * @param right_type The type of the right operand.
-     * @return The promoted resulting `Type`.
+     * @return The type that both operands have to be converted to.
      */
     static Type _arithmetic_conversion(const Type& left_type, const Type& right_type);
 
     /**
-     * @brief Checks if a source type can be implicitly converted to a target type.
+     * @brief Checks if a type can be converted to another one without an explicit cast.
      *
-     * @param from The source `Type`.
-     * @param destination The target `Type`.
-     * @return True if implicit conversion is legal.
+     * @param from The type to convert.
+     * @param destination The type to convert to.
+     * @return True if there is a conversion.
      */
     static bool _can_implicit_convert(const Type& from, const Type& destination);
 
     /**
-     * @brief Ensures that a source type can be converted to a target type.
+     * @brief Ensures that a type can be converted to another one.
      *
      * Every type can be converted to every other one at the moment, so no program can cause the error. A new type that
      * can't be converted must be reported as a mistake in the program instead.
      *
-     * @param from The source `Type`.
-     * @param to The target `Type`.
-     * @throws utils::InternalError if there is no conversion.
+     * @param from The type to convert.
+     * @param to The type to convert to.
+     * @throws utils::InternalError If there is no conversion.
      */
     static void _require_conversion(const Type& from, const Type& to);
 
     /**
-     * @brief Wraps an AST node in an explicit `ast::Cast` node.
+     * @brief Wraps an expression in an `ast::Cast`.
      *
-     * @param node The expression `Node` to wrap.
-     * @param from The current type of the node.
-     * @param to The target type of the cast.
-     * @return A unique pointer to the new `ast::Cast` node.
-     * @throws utils::InternalError if there is no conversion.
+     * @param node The expression to wrap, which is moved into the cast.
+     * @param from The type of the expression.
+     * @param to The type to convert to.
+     * @return The cast.
+     * @throws utils::InternalError If there is no conversion.
      */
     static std::unique_ptr<ast::Node> _cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to);
 
     /**
-     * @brief Determines whether an expression needs an external type hint to
-     * resolve its numeric literals.
+     * @brief Checks if the type of an expression depends on its context.
      *
-     * Numeric immediates require a hint because they do not establish a type by
-     * themselves. An arithmetic binary expression requires a hint only when
-     * both operands also require one. Comparisons, logical expressions, and
-     * expressions with an inherent result type can resolve without a hint.
+     * This applies to numeric literals, and to arithmetic operations that only consist of them. Everything else
+     * determines its own type.
      *
-     * @param node The expression to inspect.
-     * @return Returns if the expression cannot establish a type without a hint.
+     * @param node The expression to check.
+     * @return True if the expression needs a hint.
      */
     static bool _requires_type_hint(const ast::Node& node);
 
