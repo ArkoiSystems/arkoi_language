@@ -76,7 +76,10 @@ static std::optional<ToolResult> run_tool(const std::string_view name,
         return std::nullopt;
     }
 
-    return ToolResult{ output, exit_code };
+    return ToolResult{
+        .output = output,
+        .exit_code = exit_code,
+    };
 }
 
 static void move_contents(const std::string& from_path, std::ofstream& to) {
@@ -378,10 +381,10 @@ int32_t utils::run_binary(const std::string& path, DiagnosticSink& diagnostics) 
     });
 
     auto program_name = path;
-    char* const arguments[] = { program_name.data(), nullptr };
+    const std::array<char*, 2> arguments{ program_name.data(), nullptr };
 
-    pid_t pid;
-    if (const auto spawn_error = posix_spawn(&pid, path.c_str(), nullptr, nullptr, arguments, environ)) {
+    pid_t pid = 0;
+    if (const auto spawn_error = posix_spawn(&pid, path.c_str(), nullptr, nullptr, arguments.data(), environ)) {
         diagnostics.report(reports::StartFailed{
             .path = path,
             .reason = std::strerror(spawn_error),
@@ -389,7 +392,7 @@ int32_t utils::run_binary(const std::string& path, DiagnosticSink& diagnostics) 
         return EXIT_COMMAND_NOT_FOUND;
     }
 
-    int status;
+    int status = 0;
     if (waitpid(pid, &status, 0) == -1) {
         throw InternalError("The program can't be waited for", std::strerror(errno));
     }

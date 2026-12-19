@@ -1006,7 +1006,7 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
     const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
     _directive(std::format("\t{}: {}\t{}", name, directive, to_string(immediate)), _data);
 
-    return Memory(size, name);
+    return { size, name };
 }
 
 std::string Generator::_local_label() {

@@ -127,7 +127,7 @@ public:
         MOVSD,
         MOVSS,
         PUSH,
-        POP
+        POP,
     };
 
 public:

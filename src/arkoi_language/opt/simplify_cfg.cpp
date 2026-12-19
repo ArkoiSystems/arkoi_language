@@ -136,11 +136,7 @@ bool SimplifyCFG::_is_simple_block(const il::BasicBlock& block) {
     assert(!predecessor->instructions().empty());
 
     const auto& instruction = predecessor->instructions().back();
-    if (!std::holds_alternative<il::Goto>(instruction)) {
-        return false;
-    }
-
-    return true;
+    return std::holds_alternative<il::Goto>(instruction);
 }
 
 //==============================================================================

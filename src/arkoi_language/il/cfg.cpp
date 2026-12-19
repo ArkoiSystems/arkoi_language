@@ -180,9 +180,7 @@ BasicBlock* DominatorTree::_intersect(BasicBlock* u,
 }
 
 BlockIterator::BlockIterator(Function* function) :
-    _function(function),
-    _current(nullptr),
-    _index(0) {
+    _function(function) {
     if (!_function || !_function->entry()) {
         return;
     }

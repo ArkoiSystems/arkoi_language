@@ -40,7 +40,7 @@ enum class PipelineMode {
     AssembleOnly,
     LinkOnly,
     Run,
-    Full
+    Full,
 };
 
 // Exit codes of the compiler itself. If the compiled program is executed, its own exit code is returned instead.
@@ -111,6 +111,7 @@ static int link_stage(const PipelineContext& context, pretty_diagnostics::Diagno
     }
 
     std::vector<std::string> obj_paths;
+    obj_paths.reserve(context.file_units.size());
     for (const auto& file_unit : context.file_units) {
         obj_paths.push_back(file_unit.obj_path);
     }
@@ -243,13 +244,9 @@ int main(const int argc, const char* argv[]) {
         });
     }
 
-    utils::OptimizationLevel opt_level;
-    if (argument_parser.get<bool>("-O0")) {
-        opt_level = utils::OptimizationLevel::None;
-    } else if (argument_parser.get<bool>("-O1")) {
+    auto opt_level = utils::OptimizationLevel::None;
+    if (argument_parser.get<bool>("-O1") && !argument_parser.get<bool>("-O0")) {
         opt_level = utils::OptimizationLevel::Common;
-    } else {
-        opt_level = utils::OptimizationLevel::None;
     }
 
     PipelineContext context{
@@ -261,7 +258,7 @@ int main(const int argc, const char* argv[]) {
         .emit_il = argument_parser.get<bool>("--emit-il"),
     };
 
-    PipelineMode mode;
+    auto mode = PipelineMode::Full;
     if (argument_parser.get<bool>("--compile-only")) {
         mode = PipelineMode::CompileOnly;
     } else if (argument_parser.get<bool>("--assemble-only")) {
@@ -270,8 +267,6 @@ int main(const int argc, const char* argv[]) {
         mode = PipelineMode::LinkOnly;
     } else if (argument_parser.get<bool>("--run")) {
         mode = PipelineMode::Run;
-    } else {
-        mode = PipelineMode::Full;
     }
 
     std::vector<Stage> pipeline;

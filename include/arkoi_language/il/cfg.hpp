@@ -373,8 +373,8 @@ public:
 private:
     BlockTraversal::BlockOrder _order;
     Function* _function;
-    pointer _current;
-    size_t _index;
+    pointer _current{ nullptr };
+    size_t _index{ };
 };
 
 /**

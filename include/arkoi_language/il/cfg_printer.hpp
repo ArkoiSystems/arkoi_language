@@ -24,7 +24,6 @@ public:
      * @param output The string stream where the DOT representation will be accumulated.
      */
     explicit CFGPrinter(std::ostream& output) :
-        _current_function(nullptr),
         _output(output),
         _printer(output) { }
 
@@ -106,7 +105,7 @@ private:
 
 private:
     DataflowAnalysis<BlockLivenessAnalysis> _liveness;
-    Function* _current_function;
+    Function* _current_function{ nullptr };
     std::ostream& _output;
     ILPrinter _printer;
 };

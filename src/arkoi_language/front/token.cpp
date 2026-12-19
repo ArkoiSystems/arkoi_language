@@ -115,7 +115,7 @@ std::optional<Token::Type> Token::lookup_special(const std::string_view& value) 
         { "(", Type::LParent },  { ")", Type::RParent },       { "@", Type::At },
         { ",", Type::Comma },    { "+", Type::Plus },          { "-", Type::Minus },
         { "/", Type::Slash },    { "*", Type::Asterisk },      { ">", Type::GreaterThan },
-        { "<", Type::LessThan }, { "=", Type::EqualSign },     { ":", Type::Colon }
+        { "<", Type::LessThan }, { "=", Type::EqualSign },     { ":", Type::Colon },
     };
 
     const auto special = SPECIAL.find(value);

@@ -20,7 +20,7 @@ namespace arkoi::utils {
  */
 enum class OptimizationLevel {
     None,
-    Common
+    Common,
 };
 
 /**

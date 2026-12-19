@@ -43,7 +43,6 @@ public:
               const std::unordered_map<il::Function*, Resolver>& resolvers) :
         _mappings(resolvers),
         _source(source),
-        _function(nullptr),
         _module(module) { }
 
     void run();
@@ -927,7 +926,7 @@ private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
     std::vector<AssemblyItem> _data;
     std::vector<AssemblyItem> _text;
-    il::Function* _function;
+    il::Function* _function{ nullptr };
     size_t _constants{ };
     size_t _labels{ };
     il::Module& _module;

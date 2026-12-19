@@ -171,7 +171,7 @@ public:
     enum class Kind {
 #define X(element) element,
         IDENTIFIER_KIND_TYPES
-#undef X
+#undef X // NOLINT(readability-trailing-comma)
     };
 
 public:
@@ -798,7 +798,7 @@ public:
     enum class Kind {
 #define X(element) element,
         IMMEDIATE_KIND_TYPES
-#undef X
+#undef X // NOLINT(readability-trailing-comma)
     };
 
 public:
@@ -848,8 +848,9 @@ public:
      * This is populated during semantic analysis.
      *
      * @return A reference to the `sem::Type`, const-qualified when this object is const.
+     * @throws std::bad_optional_access if the type has not been set.
      */
-    [[nodiscard]] auto& type(this auto& self) { return *self._type; }
+    [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
     /**
      * @brief Sets the semantic type of the literal value.
@@ -915,7 +916,7 @@ public:
     enum class Operator {
 #define X(element, category) element,
         BINARY_OPERATOR_TYPES(X)
-#undef X
+#undef X // NOLINT(readability-trailing-comma)
     };
 
     /**
@@ -925,7 +926,7 @@ public:
 #define X(category, function_name) category,
         BINARY_OPERATOR_CATEGORIES(X)
 #undef X
-        Unknown
+        Unknown,
     };
 
 public:
