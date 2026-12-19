@@ -11,20 +11,17 @@
 
 namespace arkoi::front {
 /**
- * @brief The scanner (lexer) for the Arkoi language.
+ * @brief Splits the source code into tokens.
  *
- * The `Scanner` class is responsible for converting the raw source code string
- * into a stream of `Token` objects. It handles indentation-based scoping by
- * generating `Indentation` and `Dedentation` tokens.
- *
- * @see Token, Parser
+ * Blocks are recognized by their indentation, which becomes an `Indentation` token at the start of a block and a
+ * `Dedentation` token at its end.
  */
 class Scanner {
 public:
     /**
-     * @brief Constructs a `Scanner` for the given source input.
+     * @brief Constructs a `Scanner`.
      *
-     * @param source A shared pointer to the `pretty_diagnostics::Source` containing the code.
+     * @param source The source to scan.
      * @param diagnostics The sink that receives all errors.
      */
     Scanner(const std::shared_ptr<pretty_diagnostics::Source>& source,
@@ -33,340 +30,324 @@ public:
         _diagnostics(diagnostics) { }
 
     /**
-     * @brief Performs lexical analysis and returns the full list of tokens.
+     * @brief Scans the whole source.
      *
-     * This method traverses the entire source input, identifying keywords,
-     * identifiers, literals, and operators. It also tracks indentation levels.
+     * After an invalid character, the scanner continues with the next one, so all errors of the source are reported at
+     * once. Lines that only consist of whitespace don't create any tokens.
      *
-     * @return A `std::vector` of `Token` objects.
+     * @return The tokens, which always end with an `EndOfFile`.
      */
     [[nodiscard]] std::vector<Token> tokenize();
 
 private:
     /**
-     * @brief Lexes the next individual token from the current position.
+     * @brief Scans the next token of the current line.
      *
-     * The caller has to skip any whitespace before the token.
+     * The caller has to skip the whitespace before the token.
      *
-     * @return The next parsed `Token`.
+     * @return The scanned token.
      */
     [[nodiscard]] Token _next_token();
 
     /**
-     * @brief Lexes a source code comment (starting with '#').
+     * @brief Scans a comment, which starts with `#` and reaches until the end of the line.
      *
-     * @return A `Token` of type `Comment`.
+     * @return A `Comment` token.
      */
     [[nodiscard]] Token _lex_comment();
 
     /**
-     * @brief Lexes an identifier or a reserved keyword.
+     * @brief Scans an identifier or a keyword.
      *
-     * @return A `Token` representing either an identifier or a keyword.
+     * @return An `Identifier` token, or the token of the keyword.
      */
     [[nodiscard]] Token _lex_identifier();
 
     /**
-     * @brief Lexes a numeric literal, supporting both integer and floating point.
+     * @brief Scans an integer or a floating point literal.
      *
-     * A leading sign is part of the literal. If the sign isn't followed by a
-     * digit, it is returned as a standalone `Plus` or `Minus` token instead.
+     * Integers can be decimal, hexadecimal (`0x`), octal (`0o`) or binary (`0b`), and floating point literals decimal
+     * or hexadecimal. The digits can be separated by single underscores (e.g. `1_000`).
      *
-     * @return A `Token` of type `Numeric`, `Plus` or `Minus`.
+     * A leading sign is part of the literal. Without a digit directly behind it, the sign is a token of its own.
+     *
+     * @return A `Numeric`, `Plus` or `Minus` token.
+     * @throws utils::Error<reports::UnexpectedChar> If there is another character where a digit is required.
+     * @throws utils::Error<reports::UnexpectedEndOfLine> If the line ends where a digit is required.
      */
     [[nodiscard]] Token _lex_numeric();
 
     /**
-     * @brief Lexes a character literal (e.g. `'a'` or `'\n'`).
+     * @brief Scans a character literal (e.g. `'a'` or `'\n'`).
      *
-     * A malformed literal is reported as a whole, but still returned as a
-     * token, so the parser doesn't report any follow-up errors.
+     * An invalid literal is reported as a whole and still returned as a token, so the parser doesn't report any
+     * follow-up errors.
      *
-     * @return A `Token` of type `Numeric`.
+     * @return A `Numeric` token, as a character is a number.
      */
     [[nodiscard]] Token _lex_char();
 
     /**
-     * @brief Lexes special characters and potential multi-character operators.
+     * @brief Scans an operator or another special character, where the longest match wins (e.g. `<=` over `<`).
      *
-     * @return The recognized operator or symbol `Token`.
+     * @return The token of the special character.
+     * @throws utils::Error<reports::UnknownChar> If no token starts with the current character.
      */
     [[nodiscard]] Token _lex_special();
 
     /**
-     * @brief Returns the character at the current scanning position without advancing.
+     * @brief Returns the current character without consuming it.
      *
      * @return The current character.
+     * @throws utils::InternalError If the end of the line is reached.
      */
     [[nodiscard]] char _current_char() const;
 
     /**
-     * @brief Checks if the scanner has reached the end of the current source line.
+     * @brief Checks if the end of the current line is reached.
      *
-     * @return True if at end-of-line, false otherwise.
+     * @return True if there are no characters left in the line.
      */
     [[nodiscard]] bool _is_eol() const;
 
     /**
-     * @brief Retrieves the current source location (row and column).
+     * @brief Returns the location of the current character in the source.
      *
-     * @return The current `pretty_diagnostics::Location`.
+     * @return The current location.
      */
     [[nodiscard]] pretty_diagnostics::Location _current_location() const;
 
     /**
      * @brief Returns the span of the current character, or of the position behind the line at its end.
      *
-     * @return A `pretty_diagnostics::Span` that is one column wide.
+     * @return The span, which is one column wide.
      */
     [[nodiscard]] pretty_diagnostics::Span _current_span() const;
 
     /**
-     * @brief Returns a view of the next characters from the current column.
+     * @brief Returns the next characters of the current line without consuming them.
      *
-     * Returns up to `count` characters from the current position in the current line
-     * without advancing the scanner. The view will not go past the end of the line.
-     *
-     * @param count Number of characters to peek.
-     * @return std::string_view of the next characters, or std::nullopt if at the line end.
+     * @param count The number of characters.
+     * @return Exactly `count` characters, or std::nullopt if the line has fewer left.
      */
     [[nodiscard]] std::optional<std::string_view> _peek(size_t count) const;
 
     /**
-     * @brief Advances the internal pointer to the next character in the source.
+     * @brief Skips characters of the current line, without checking where the line ends.
      *
-     * @param count Number of characters to skip.
+     * @param count The number of characters to skip.
      */
     void _next(size_t count);
 
     /**
-     * @brief Consumes a character if it matches the @p expected character.
+     * @brief Consumes the current character, which must be the expected one.
      *
-     * @param expected The character that is required at the current position.
-     * @throws utils::Error<reports::UnexpectedChar> if the current character does not match.
+     * @param expected The required character.
+     * @throws utils::Error<reports::UnexpectedChar> If there is another character.
+     * @throws utils::Error<reports::UnexpectedEndOfLine> If the end of the line is reached.
      */
     void _consume(char expected);
 
     /**
-     * @brief Consumes a character if it satisfies the @p predicate.
+     * @brief Consumes the current character, which must fulfill a predicate.
      *
-     * @param predicate A function determining if the character is valid.
-     * @param expected A description of what was expected (used for error reporting).
-     * @return The character that was consumed.
-     * @throws utils::Error<reports::UnexpectedChar> if the predicate is not met.
+     * @param predicate Decides whether the character is valid.
+     * @param expected The description of the valid characters for the error message.
+     * @return The consumed character.
+     * @throws utils::Error<reports::UnexpectedChar> If the predicate rejects the character.
+     * @throws utils::Error<reports::UnexpectedEndOfLine> If the end of the line is reached.
      */
     char _consume(const std::function<bool(char)>& predicate, std::string_view expected);
 
     /**
      * @brief Throws the error for the current position, where something else was expected.
      *
-     * @param expected A description of what was expected.
-     * @throws utils::Error<reports::UnexpectedEndOfLine> if there are no characters left in the line.
-     * @throws utils::Error<reports::UnexpectedChar> if there is another character.
+     * @param expected The description of what was expected.
+     * @throws utils::Error<reports::UnexpectedChar> If there is another character.
+     * @throws utils::Error<reports::UnexpectedEndOfLine> If the end of the line is reached.
      */
     [[noreturn]] void _throw_unexpected(const std::string& expected) const;
 
     /**
-     * @brief Attempts to consume @p expected, returning true on success.
+     * @brief Consumes the current character if it's the expected one.
      *
-     * If the current character matches @p expected, it is consumed and the
-     * scanner advances. Otherwise, the scanner remains in the same position.
-     *
-     * @param expected The character to try and consume.
-     * @return True if consumed, false otherwise.
+     * @param expected The character to look for.
+     * @return True if the character was consumed.
      */
     [[nodiscard]] bool _try_consume(char expected);
 
     /**
-     * @brief Attempts to consume a character matching the @p predicate.
+     * @brief Consumes the current character if it fulfills a predicate.
      *
-     * @param predicate A function determining if the character is valid.
-     * @return The consumed character if it matched, or `std::nullopt` otherwise.
+     * @param predicate Decides whether the character gets consumed.
+     * @return The consumed character, or std::nullopt if the predicate rejects it or the end of the line is reached.
      */
     [[nodiscard]] std::optional<char> _try_consume(const std::function<bool(char)>& predicate);
 
     /**
-     * @brief Calculates the number of leading spaces to determine indentation depth.
+     * @brief Counts the spaces at the start of a line, where tabs don't count.
      *
-     * @param line The source line to analyze.
-     * @return The number of leading whitespace characters.
+     * @param line The line to check.
+     * @return The number of leading spaces.
      */
     [[nodiscard]] static size_t _leading_spaces(const std::string& line);
 
     /**
-     * @brief Checks if a token of the given type can end an operand.
+     * @brief Checks if a token can be the end of an operand.
      *
-     * A `+` or `-` directly after such a token is a binary operator, otherwise
-     * it is the sign of a numeric literal (e.g. `x-1` vs. `x = -1`).
+     * A `+` or `-` behind such a token is a binary operator, otherwise it's the sign of a literal (e.g. `x-1` and `x =
+     * -1`).
      *
-     * @param type The type of the previous token, if there is any.
-     * @return True if the token can end an operand, false otherwise.
+     * @param type The type of the previous token, or std::nullopt if there is none.
+     * @return True if an operand can end with this token.
      */
     [[nodiscard]] static bool _ends_operand(const std::optional<Token::Type>& type);
 
 public:
     /**
-     * @brief Checks if a character is a decimal digit (0-9).
+     * @brief Checks if a character is a decimal digit.
      *
      * @param input The character to check.
-     *
-     * @return True if a digit, false otherwise.
+     * @return True if it's a decimal digit.
      */
     [[nodiscard]] static bool is_dec(char input);
 
     /**
-     * @brief Checks if a character can start a valid identifier.
+     * @brief Checks if an identifier can start with a character, which is a letter or an underscore.
      *
      * @param input The character to check.
-     *
-     * @return True if a valid starting character, false otherwise.
+     * @return True if an identifier can start with it.
      */
     [[nodiscard]] static bool is_ident_start(char input);
 
     /**
-     * @brief Checks if a character can be part of an identifier body.
+     * @brief Checks if a character can follow the first one of an identifier, which is a letter, a digit or an
+     * underscore.
      *
      * @param input The character to check.
-     *
-     * @return True if a valid inner character, false otherwise.
+     * @return True if it can be part of an identifier.
      */
     [[nodiscard]] static bool is_ident_inner(char input);
 
     /**
-     * @brief Checks if a character is in the standard ASCII range.
+     * @brief Checks if a character belongs to ASCII.
      *
      * @param input The character to check.
-     *
-     * @return True if ASCII, false otherwise.
+     * @return True if it's an ASCII character.
      */
     [[nodiscard]] static bool is_ascii(char input);
 
     /**
-     * @brief Checks if a character is a space or tab.
+     * @brief Checks if a character is whitespace, which includes tabs and carriage returns.
      *
      * @param input The character to check.
-     *
-     * @return True if space, false otherwise.
+     * @return True if it's whitespace.
      */
     [[nodiscard]] static bool is_space(char input);
 
     /**
-     * @brief Checks if a character is a valid hexadecimal digit.
+     * @brief Checks if a character is a hexadecimal digit in lower or upper case.
      *
      * @param input The character to check.
-     *
-     * @return True if a hex digit, false otherwise.
+     * @return True if it's a hexadecimal digit.
      */
     [[nodiscard]] static bool is_hex(char input);
 
     /**
-     * @brief Checks if a character is a valid hexadecimal marker.
+     * @brief Checks if a character marks a hexadecimal literal, which is the `x` or `X` in `0x1F`.
      *
      * @param input The character to check.
-     *
-     * @return True if a hex marker, false otherwise.
+     * @return True if it's a hexadecimal marker.
      */
     [[nodiscard]] static bool is_hex_marker(char input);
 
     /**
-     * @brief Checks if a character is a hexadecimal exponent marker ('p' or 'P').
+     * @brief Checks if a character starts the exponent of a hexadecimal literal, which is the `p` or `P` in `0x1p4`.
      *
      * @param input The character to check.
-     *
-     * @return True if a hex exponent marker, false otherwise.
+     * @return True if it starts a hexadecimal exponent.
      */
     [[nodiscard]] static bool is_hex_expo_marker(char input);
 
     /**
-     * @brief Checks if a character is a valid binary digit.
+     * @brief Checks if a character is a binary digit.
      *
      * @param input The character to check.
-     *
-     * @return True if a binary digit, false otherwise.
+     * @return True if it's a binary digit.
      */
     [[nodiscard]] static bool is_bin(char input);
 
     /**
-     * @brief Checks if a character is a valid binary marker.
+     * @brief Checks if a character marks a binary literal, which is the `b` or `B` in `0b101`.
      *
      * @param input The character to check.
-     *
-     * @return True if a binary marker, false otherwise.
+     * @return True if it's a binary marker.
      */
     [[nodiscard]] static bool is_bin_marker(char input);
 
     /**
-     * @brief Checks if a character is a valid octal digit.
+     * @brief Checks if a character is an octal digit.
      *
      * @param input The character to check.
-     *
-     * @return True if a octal digit, false otherwise.
+     * @return True if it's an octal digit.
      */
     [[nodiscard]] static bool is_oct(char input);
 
     /**
-     * @brief Checks if a character is a valid octal marker.
+     * @brief Checks if a character marks an octal literal, which is the `o` or `O` in `0o17`.
      *
      * @param input The character to check.
-     *
-     * @return True if a octal marker, false otherwise.
+     * @return True if it's an octal marker.
      */
     [[nodiscard]] static bool is_oct_marker(char input);
 
     /**
-     * @brief Checks if a character is a decimal exponent marker ('e' or 'E').
+     * @brief Checks if a character starts the exponent of a decimal literal, which is the `e` or `E` in `1e9`.
      *
      * @param input The character to check.
-     *
-     * @return True if an exponent marker, false otherwise.
+     * @return True if it starts a decimal exponent.
      */
     [[nodiscard]] static bool is_expo_marker(char input);
 
     /**
-     * @brief Checks if a character is a sign ('+' or '-').
+     * @brief Checks if a character is a `+` or `-`.
      *
      * @param input The character to check.
-     *
-     * @return True if a sign character, false otherwise.
+     * @return True if it's a sign.
      */
     [[nodiscard]] static bool is_sign(char input);
 
     /**
-     * @brief Checks if a character starts an escape sequence ('\\').
+     * @brief Checks if a character starts an escape sequence, which is the backslash.
      *
      * @param input The character to check.
-     *
-     * @return True if an escape marker, false otherwise.
+     * @return True if it starts an escape sequence.
      */
     [[nodiscard]] static bool is_escape_marker(char input);
 
     /**
-     * @brief Checks if a character may follow the escape marker (e.g. 'n' in `\n`).
+     * @brief Checks if a character completes an escape sequence (e.g. the `n` in `\n`).
      *
-     * @param input The character to check.
-     *
-     * @return True if a valid escape sequence, false otherwise.
+     * @param input The character behind the backslash.
+     * @return True if the escape sequence exists.
      */
     [[nodiscard]] static bool is_escape(char input);
 
     /**
-     * @brief Checks if a character may appear unescaped inside a character literal.
+     * @brief Checks if a character can be used in a character literal without being escaped.
      *
-     * Every ASCII character is allowed except the quote and the escape marker,
-     * as those must be escaped (`\'` and `\\`).
+     * This applies to all ASCII characters except the quote and the backslash.
      *
      * @param input The character to check.
-     *
-     * @return True if allowed unescaped, false otherwise.
+     * @return True if it doesn't have to be escaped.
      */
     [[nodiscard]] static bool is_char_content(char input);
 
     /**
-     * @brief Resolves the character an escape sequence stands for.
+     * @brief Returns the character that an escape sequence stands for.
      *
-     * @param input The character following the escape marker (e.g. 'n' in `\n`).
-     *
-     * @return The escaped character, or `std::nullopt` if it is no valid escape sequence.
+     * @param input The character behind the backslash (e.g. the `n` in `\n`).
+     * @return The character, or std::nullopt if the escape sequence doesn't exist.
      */
     [[nodiscard]] static std::optional<char> unescape(char input);
 

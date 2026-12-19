@@ -8,105 +8,92 @@
 
 namespace arkoi::front {
 /**
- * @brief Represents a single lexical unit (token) in the source code.
- *
- * A `Token` stores its type (e.g., an identifier, a keyword, or an operator)
- * and its location in the source code using a `pretty_diagnostics::Span`.
+ * @brief The smallest unit of the source code that has a meaning (e.g. an identifier, a keyword or an operator).
  */
 class Token {
 public:
-    /**
-     * @brief Enumeration of all possible token types in the Arkoi language.
-     */
+    /** @brief The kinds of tokens. */
     enum class Type {
-        Indentation, ///< Increase in indentation level
-        Dedentation, ///< Decrease in indentation level
-        Newline,     ///< End of line
+        Indentation, ///< The start of an indented block.
+        Dedentation, ///< The end of an indented block.
+        Newline,     ///< The end of a line.
 
-        Numeric,    ///< Numeric literal
-        Identifier, ///< User-defined name
-        Comment,    ///< Source code comment
+        Numeric,    ///< A number or a character literal.
+        Identifier, ///< The name of a variable or function.
+        Comment,    ///< A comment, which the parser ignores.
 
         // Keywords
-        If,     ///< 'if'
-        Else,   ///< 'else'
-        Fun,    ///< 'fun'
-        Return, ///< 'return'
-        U8,     ///< 'u8'
-        S8,     ///< 's8'
-        U16,    ///< 'u16'
-        S16,    ///< 's16'
-        U32,    ///< 'u32'
-        S32,    ///< 's32'
-        U64,    ///< 'u64'
-        S64,    ///< 's64'
-        USize,  ///< 'usize'
-        SSize,  ///< 'ssize'
-        F32,    ///< 'f32'
-        F64,    ///< 'f64'
-        Bool,   ///< 'bool'
-        True,   ///< 'true'
-        False,  ///< 'false'
-        While,  ///< 'while'
+        If,     ///< `if`
+        Else,   ///< `else`
+        Fun,    ///< `fun`
+        Return, ///< `return`
+        U8,     ///< `u8`
+        S8,     ///< `s8`
+        U16,    ///< `u16`
+        S16,    ///< `s16`
+        U32,    ///< `u32`
+        S32,    ///< `s32`
+        U64,    ///< `u64`
+        S64,    ///< `s64`
+        USize,  ///< `usize`
+        SSize,  ///< `ssize`
+        F32,    ///< `f32`
+        F64,    ///< `f64`
+        Bool,   ///< `bool`
+        True,   ///< `true`
+        False,  ///< `false`
+        While,  ///< `while`
 
         // Special characters and operators
-        LParent,      ///< '('
-        RParent,      ///< ')'
-        At,           ///< '@'
-        Comma,        ///< ','
-        Plus,         ///< '+'
-        Minus,        ///< '-'
-        Slash,        ///< '/'
-        Asterisk,     ///< '*'
-        GreaterThan,  ///< '>'
-        LessThan,     ///< '<'
-        EqualSign,    ///< '='
-        GreaterEqual, ///< '>='
-        LessEqual,    ///< '<='
-        Equal,        ///< '=='
-        NotEqual,     ///< '!='
-        And,          ///< '&&'
-        Or,           ///< '||'
-        Colon,        ///< ':'
+        LParent,      ///< `(`
+        RParent,      ///< `)`
+        At,           ///< `@`
+        Comma,        ///< `,`
+        Plus,         ///< `+`
+        Minus,        ///< `-`
+        Slash,        ///< `/`
+        Asterisk,     ///< `*`
+        GreaterThan,  ///< `>`
+        LessThan,     ///< `<`
+        EqualSign,    ///< `=`
+        GreaterEqual, ///< `>=`
+        LessEqual,    ///< `<=`
+        Equal,        ///< `==`
+        NotEqual,     ///< `!=`
+        And,          ///< `&&`
+        Or,           ///< `||`
+        Colon,        ///< `:`
 
-        EndOfFile, ///< End of source input
-        Unknown,   ///< Unrecognized token
+        EndOfFile, ///< The end of the source.
+        Unknown,   ///< Not used, as the scanner reports unknown characters.
     };
 
 public:
     /**
      * @brief Constructs a `Token`.
      *
-     * @param type The category of the token.
-     * @param span The precise location of the token in the source.
+     * @param type The type of the token.
+     * @param span The span of the token in the source.
      */
     Token(const Type type, pretty_diagnostics::Span span) :
         _span(std::move(span)),
         _type(type) { }
 
-    /**
-     * @brief Returns the source code span of the token.
-     *
-     * @return A reference to the `pretty_diagnostics::Span`, const-qualified when this object is const.
-     */
+    /** @brief Returns the span of the token in the source. */
     [[nodiscard]] auto& span(this auto& self) { return self._span; }
 
-    /**
-     * @brief Returns the type of the token.
-     *
-     * @return A reference to the `Type`, const-qualified when this object is const.
-     */
+    /** @brief Returns the type of the token. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /**
-     * @brief Describes the token in a message, where it was found in the source.
+     * @brief Describes the token for an error message, where it was found in the source.
      *
      * @return The description (e.g. "identifier 'foo'").
      */
     [[nodiscard]] std::string describe() const;
 
     /**
-     * @brief Describes a type in a message, where it is required by the grammar.
+     * @brief Describes a type for an error message, where it was expected in the source.
      *
      * @param type The type to describe.
      * @return The description (e.g. "an identifier").
@@ -114,18 +101,18 @@ public:
     [[nodiscard]] static std::string describe_expected(Type type);
 
     /**
-     * @brief Determines if a given string is a reserved keyword.
+     * @brief Searches the keyword with the given text, which includes the names of the types.
      *
-     * @param value The string to check.
-     * @return The corresponding `Type` if it's a keyword, or `std::nullopt` otherwise.
+     * @param value The text to look for.
+     * @return The type of the keyword, or std::nullopt if it isn't one.
      */
     [[nodiscard]] static std::optional<Type> lookup_keyword(const std::string_view& value);
 
     /**
-     * @brief Determines if a given string is a special character sequence.
+     * @brief Searches the operator or special character with the given text.
      *
-     * @param value The string to check.
-     * @return The corresponding `Type` if recognized, or `std::nullopt` otherwise.
+     * @param value The text to look for.
+     * @return The type of the special character, or std::nullopt if it isn't one.
      */
     [[nodiscard]] static std::optional<Type> lookup_special(const std::string_view& value);
 
@@ -135,20 +122,20 @@ private:
 };
 
 /**
- * @brief Streams a human-readable name for a `Token::Type`.
+ * @brief Prints the name of a token type.
  *
- * @param os The output stream.
- * @param type The token type to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param type The type to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Token::Type& type);
 
 /**
- * @brief Streams a detailed description of a `Token` (type and span).
+ * @brief Prints the type and the span of a token.
  *
- * @param os The output stream.
- * @param token The token to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param token The token to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Token& token);
 } // namespace arkoi::front
