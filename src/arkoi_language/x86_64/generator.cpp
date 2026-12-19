@@ -1071,7 +1071,7 @@ Register Generator::_store_temp_1(const Operand& source, const sem::Type& type) 
 }
 
 Register Generator::_temp_1_register(const sem::Type& type) {
-    auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM10 : Register::Base::R10);
+    const auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM10 : Register::Base::R10);
     return { reg_base, type.size() };
 }
 
@@ -1082,7 +1082,7 @@ Register Generator::_store_temp_2(const Operand& source, const sem::Type& type) 
 }
 
 Register Generator::_temp_2_register(const sem::Type& type) {
-    auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM11 : Register::Base::R11);
+    const auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM11 : Register::Base::R11);
     return { reg_base, type.size() };
 }
 

@@ -117,13 +117,17 @@ public:
 
     /**
      * @brief Returns an iterator to the first instruction.
+     *
+     * @return An iterator of the instructions, which are const-qualified when this object is const.
      */
-    Instructions::iterator begin() { return _instructions.begin(); }
+    [[nodiscard]] auto begin(this auto& self) { return self._instructions.begin(); }
 
     /**
      * @brief Returns an iterator to the end of the instructions.
+     *
+     * @return An iterator of the instructions, which are const-qualified when this object is const.
      */
-    Instructions::iterator end() { return _instructions.end(); }
+    [[nodiscard]] auto end(this auto& self) { return self._instructions.end(); }
 
 private:
     Instructions _instructions{ };

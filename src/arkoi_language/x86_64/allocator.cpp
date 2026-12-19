@@ -113,8 +113,8 @@ void RegisterAllocator::_renumber() {
 }
 
 void RegisterAllocator::_build() {
-    for (auto& block : _function) {
-        for (auto& instruction : block) {
+    for (const auto& block : _function) {
+        for (const auto& instruction : block) {
             for (const auto& def : instruction.defs()) {
                 auto* def_variable = std::get_if<il::Variable>(&def);
                 if (!def_variable) {
@@ -133,7 +133,7 @@ void RegisterAllocator::_build() {
         }
     }
 
-    auto add_clique = [&](auto const& operands) {
+    const auto add_clique = [&](auto const& operands) {
         for (size_t i = 0; i < operands.size(); ++i) {
             auto* i_op = std::get_if<il::Variable>(&operands[i]);
             if (!i_op) {
@@ -211,7 +211,7 @@ void RegisterAllocator::_simplify() {
     };
 
     // For now this spill cost is only calculated on its degree.
-    auto spill_cost = [&](const il::Variable& first, const il::Variable& second) {
+    const auto spill_cost = [&](const il::Variable& first, const il::Variable& second) {
         const auto first_size = current_degree[first];
         const auto first_k = compute_k(first);
 
@@ -221,7 +221,7 @@ void RegisterAllocator::_simplify() {
         return (first_size * first_k) < (second_size * second_k);
     };
 
-    auto remove_node = [&](const il::Variable& node) {
+    const auto remove_node = [&](const il::Variable& node) {
         for (const auto& neighbor : _graph.interferences(node)) {
             if (!current_degree.contains(neighbor)) {
                 continue;
@@ -232,7 +232,7 @@ void RegisterAllocator::_simplify() {
     };
 
     while (!work_list.empty()) {
-        auto result =
+        const auto result =
             std::ranges::find_if(work_list, [&](const auto& node) { return current_degree[node] < compute_k(node); });
 
         if (result != work_list.end()) {
@@ -266,7 +266,7 @@ void RegisterAllocator::_select() {
             taken.insert(found->second);
         }
 
-        auto try_assign = [&](const auto& regs) -> bool {
+        const auto try_assign = [&](const auto& regs) -> bool {
             for (const auto base : regs) {
                 if (taken.contains(base)) {
                     continue;

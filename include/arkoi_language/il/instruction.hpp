@@ -911,7 +911,7 @@ public:
      * @return A vector containing all operands from the `_incoming` map.
      */
     [[nodiscard]] std::vector<Operand> uses() const {
-        auto values = _incoming | std::views::values;
+        const auto values = _incoming | std::views::values;
         return { values.begin(), values.end() };
     }
 

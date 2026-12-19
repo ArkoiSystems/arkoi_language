@@ -168,7 +168,7 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
         }
     }
 
-    auto handle_successor = [&](BasicBlock* successor) {
+    const auto handle_successor = [&](BasicBlock* successor) {
         if (!successor) {
             return;
         }
@@ -228,7 +228,7 @@ void PhiLowerer::lower() const {
             for (const auto& phi : phis) {
                 const auto& result = phi->result();
 
-                auto source_result = phi->incoming().find(predecessor->label());
+                const auto source_result = phi->incoming().find(predecessor->label());
                 if (source_result == phi->incoming().end()) {
                     continue;
                 }

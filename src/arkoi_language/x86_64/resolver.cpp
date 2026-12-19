@@ -75,7 +75,7 @@ void Resolver::visit(il::Function& function) {
                 continue;
             }
 
-            auto* reg = std::get_if<Register>(&memory->address());
+            const auto* reg = std::get_if<Register>(&memory->address());
             if (!reg || *reg != RBP) {
                 continue;
             }
@@ -87,8 +87,8 @@ void Resolver::visit(il::Function& function) {
     // --- Phase 4: Transform the remaining locals to be stored on the stack ---
 
     int64_t local_offset = 0;
-    for (auto& local : _locals) {
-        auto size = local.type().size();
+    for (const auto& local : _locals) {
+        const auto size = local.type().size();
         local_offset -= static_cast<int64_t>(size_to_bytes(size));
 
         _mappings.insert_or_assign(local, Memory(size, stack_reg, local_offset));

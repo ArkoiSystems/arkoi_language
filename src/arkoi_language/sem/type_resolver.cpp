@@ -338,8 +338,8 @@ void TypeResolver::visit(ast::While& node) {
 }
 
 Type TypeResolver::_resolve_type(ast::Node& operand, const std::optional<Type>& hint) {
-    ScopedValue type_restore(_current_type, std::nullopt);
-    ScopedValue hint_restore(_hint_type, hint);
+    const ScopedValue type_restore(_current_type, std::nullopt);
+    const ScopedValue hint_restore(_hint_type, hint);
 
     operand.accept(*this);
 

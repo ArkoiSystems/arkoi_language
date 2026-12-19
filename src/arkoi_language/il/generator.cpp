@@ -77,12 +77,12 @@ void Generator::visit(ast::Function& node) {
     auto& function_symbol = std::get<sem::Function>(*node.name().symbol());
 
     std::vector<Variable> parameters;
-    for (auto& parameter : function_symbol.parameters()) {
+    for (const auto& parameter : function_symbol.parameters()) {
         parameters.emplace_back(parameter->name().span().substr(), parameter->type());
     }
 
-    auto entry_label = _make_label_symbol();
-    auto exit_label = _make_label_symbol();
+    const auto entry_label = _make_label_symbol();
+    const auto exit_label = _make_label_symbol();
 
     auto& function = _module.emplace_back(function_symbol.name().span().substr(),
                                           parameters,
@@ -93,7 +93,7 @@ void Generator::visit(ast::Function& node) {
 
     _current_block = function.entry();
 
-    auto return_temp = _make_memory(node.type());
+    const auto return_temp = _make_memory(node.type());
     _current_block->emplace_back<Alloca>(return_temp, std::nullopt);
     _return_temp = return_temp;
 
@@ -104,7 +104,7 @@ void Generator::visit(ast::Function& node) {
     }
 
     for (auto& parameter : node.parameters()) {
-        auto destination = _allocas.at(parameter.name().symbol());
+        const auto destination = _allocas.at(parameter.name().symbol());
         auto source = Variable(parameter.name().value().span().substr(), parameter.type());
         _current_block->emplace_back<Store>(destination, source, std::nullopt);
     }
@@ -206,7 +206,7 @@ void Generator::visit(ast::Identifier& node) {
     //             For now only parameter variables exist.
     const auto& variable = std::get<sem::Variable>(*node.symbol());
 
-    auto alloca_temp = _allocas.at(node.symbol());
+    const auto alloca_temp = _allocas.at(node.symbol());
 
     auto temp = _make_temporary(variable.type());
     _current_block->emplace_back<Load>(temp, alloca_temp, node.span());
@@ -225,7 +225,7 @@ void Generator::visit(ast::Binary& node) {
     const auto left = _generate_operand(*node.left());
     const auto right = _generate_operand(*node.right());
 
-    auto type = Binary::node_to_instruction(node.op());
+    const auto type = Binary::node_to_instruction(node.op());
 
     auto temp = _make_temporary(node.result_type());
     _current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span());
@@ -235,13 +235,13 @@ void Generator::visit(ast::Binary& node) {
 void Generator::visit_and(ast::Binary& node) {
     auto result = _make_memory(sem::BOOL_TYPE);
 
-    auto true_label = _make_label_symbol();
+    const auto true_label = _make_label_symbol();
     auto* true_block = _current_function->emplace_back(true_label);
 
-    auto right_label = _make_label_symbol();
+    const auto right_label = _make_label_symbol();
     auto* right_block = _current_function->emplace_back(right_label);
 
-    auto merge_label = _make_label_symbol();
+    const auto merge_label = _make_label_symbol();
     auto* merge_block = _current_function->emplace_back(merge_label);
 
     { // Current entry block
@@ -283,13 +283,13 @@ void Generator::visit_and(ast::Binary& node) {
 void Generator::visit_or(ast::Binary& node) {
     auto result = _make_memory(sem::BOOL_TYPE);
 
-    auto true_label = _make_label_symbol();
+    const auto true_label = _make_label_symbol();
     auto* true_block = _current_function->emplace_back(true_label);
 
-    auto right_label = _make_label_symbol();
+    const auto right_label = _make_label_symbol();
     auto* right_block = _current_function->emplace_back(right_label);
 
-    auto merge_label = _make_label_symbol();
+    const auto merge_label = _make_label_symbol();
     auto* merge_block = _current_function->emplace_back(merge_label);
 
     { // Current entry block
@@ -363,7 +363,7 @@ void Generator::visit(ast::Cast& node) {
 void Generator::visit(ast::Assign& node) {
     const auto expression = _generate_operand(*node.expression());
 
-    auto temp = _allocas.at(node.name().symbol());
+    const auto temp = _allocas.at(node.name().symbol());
     _current_block->emplace_back<Store>(temp, expression, node.span());
 }
 
@@ -392,13 +392,13 @@ void Generator::visit(ast::Call& node) {
 }
 
 void Generator::visit(ast::If& node) {
-    auto branch_label = _make_label_symbol();
+    const auto branch_label = _make_label_symbol();
     auto* branch_block = _current_function->emplace_back(branch_label);
 
-    auto next_label = _make_label_symbol();
+    const auto next_label = _make_label_symbol();
     auto* next_block = _current_function->emplace_back(next_label);
 
-    auto after_label = _make_label_symbol();
+    const auto after_label = _make_label_symbol();
     auto* after_block = _current_function->emplace_back(after_label);
 
     { // Entrance block
@@ -440,13 +440,13 @@ void Generator::visit(ast::If& node) {
 }
 
 void Generator::visit(ast::While& node) {
-    auto condition_label = _make_label_symbol();
+    const auto condition_label = _make_label_symbol();
     auto* condition_block = _current_function->emplace_back(condition_label);
 
-    auto loop_label = _make_label_symbol();
+    const auto loop_label = _make_label_symbol();
     auto* loop_block = _current_function->emplace_back(loop_label);
 
-    auto after_label = _make_label_symbol();
+    const auto after_label = _make_label_symbol();
     auto* after_block = _current_function->emplace_back(after_label);
 
     { // Entrance block
@@ -488,7 +488,7 @@ void Generator::_connect(BasicBlock* target, const std::optional<pretty_diagnost
 }
 
 Operand Generator::_generate_operand(ast::Node& node) {
-    ScopedValue operand_restore(_current_operand, std::nullopt);
+    const ScopedValue operand_restore(_current_operand, std::nullopt);
 
     node.accept(*this);
 

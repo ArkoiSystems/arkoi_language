@@ -258,7 +258,7 @@ BasicBlock* Function::emplace_back(const std::string& label) {
 }
 
 bool Function::is_leaf() {
-    for (auto& block : *this) {
+    for (const auto& block : *this) {
         for (const auto& instruction : block) {
             if (std::holds_alternative<Call>(instruction)) {
                 return false;

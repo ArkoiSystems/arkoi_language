@@ -34,7 +34,7 @@ void InterferenceGraph<Node>::add_edge(const Node& first, const Node& second) {
 
 template <typename Node>
 bool InterferenceGraph<Node>::is_interfering(const Node& first, const Node& second) const {
-    auto found = _adjacent.find(first);
+    const auto found = _adjacent.find(first);
     if (found == _adjacent.end()) {
         return false;
     }
@@ -43,7 +43,7 @@ bool InterferenceGraph<Node>::is_interfering(const Node& first, const Node& seco
 
 template <typename Node>
 std::unordered_set<Node> InterferenceGraph<Node>::interferences(const Node& node) const {
-    auto found = _adjacent.find(node);
+    const auto found = _adjacent.find(node);
     if (found == _adjacent.end()) {
         return { };
     }

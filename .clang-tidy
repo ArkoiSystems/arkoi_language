@@ -32,7 +32,6 @@ Checks:
   - '-bugprone-signed-bitwise'
   - '-bugprone-unchecked-optional-access'
   - '-cppcoreguidelines-init-variables'
-  - '-misc-const-correctness'
   - '-modernize-avoid-c-arrays'
   - '-modernize-return-braced-init-list'
   - '-modernize-use-default-member-init'

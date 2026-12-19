@@ -32,7 +32,7 @@ Parser::Parser(const std::shared_ptr<Source>& source, std::vector<Token>&& token
 
 ast::Program Parser::parse_program() {
     std::vector<std::unique_ptr<ast::Node>> statements;
-    auto own_scope = _enter_scope();
+    const auto own_scope = _enter_scope();
 
     while (true) {
         const auto& current = _current();
@@ -94,10 +94,10 @@ void Parser::_recover_program() {
 }
 
 std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
-    auto own_scope = _enter_scope();
+    const auto own_scope = _enter_scope();
 
     const auto& name = _consume(Token::Type::Identifier);
-    auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
+    const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
 
     auto parameters = _parse_parameters();
 
@@ -171,11 +171,11 @@ void Parser::_recover_parameters() {
 
 ast::Parameter Parser::_parse_parameter() {
     const auto& name = _consume(Token::Type::Identifier);
-    auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
+    const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
     auto [type, type_span] = _parse_type();
 
-    auto span = name.span().join(type_span);
+    const auto span = name.span().join(type_span);
 
     return { identifier, type, span };
 }
@@ -216,7 +216,7 @@ std::pair<sem::Type, Span> Parser::_parse_type() {
 std::unique_ptr<ast::Block> Parser::_parse_block() {
     std::vector<std::unique_ptr<ast::Node>> statements;
 
-    auto own_scope = _enter_scope();
+    const auto own_scope = _enter_scope();
     _consume(Token::Type::Indentation);
 
     while (true) {
@@ -359,13 +359,13 @@ std::unique_ptr<ast::While> Parser::_parse_while(const Token& keyword) {
         then = _parse_block_statement();
     }
 
-    auto span = keyword.span().join(then->span());
+    const auto span = keyword.span().join(then->span());
 
     return std::make_unique<ast::While>(std::move(expression), std::move(then), span);
 }
 
 std::unique_ptr<ast::Assign> Parser::_parse_assign(const Token& name) {
-    auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
+    const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
     _consume(Token::Type::EqualSign);
 
@@ -377,7 +377,7 @@ std::unique_ptr<ast::Assign> Parser::_parse_assign(const Token& name) {
 }
 
 std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& name) {
-    auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
+    const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
     auto [type, type_span] = _parse_type();
 
@@ -391,7 +391,7 @@ std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& name) {
 }
 
 std::unique_ptr<ast::Call> Parser::_parse_call(const Token& name) {
-    auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
+    const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
 
     _consume(Token::Type::LParent);
 
@@ -428,7 +428,7 @@ std::unique_ptr<ast::Node> Parser::_parse_expression() {
 std::unique_ptr<ast::Node> Parser::_parse_logical_or() {
     auto expression = _parse_logical_and();
 
-    while (auto op = _try_consume(Token::Type::Or)) {
+    while (const auto op = _try_consume(Token::Type::Or)) {
         auto rhs = _parse_logical_and();
 
         const auto span = expression->span().join(rhs->span());
@@ -443,7 +443,7 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_or() {
 std::unique_ptr<ast::Node> Parser::_parse_logical_and() {
     auto expression = _parse_equality();
 
-    while (auto op = _try_consume(Token::Type::And)) {
+    while (const auto op = _try_consume(Token::Type::And)) {
         auto rhs = _parse_equality();
 
         const auto span = expression->span().join(rhs->span());
@@ -459,7 +459,7 @@ std::unique_ptr<ast::Node> Parser::_parse_equality() {
     auto expression = _parse_relation();
 
     while (auto op = _try_consume(_is_equality_operator)) {
-        auto type = _to_binary_operator(op.value());
+        const auto type = _to_binary_operator(op.value());
 
         auto rhs = _parse_relation();
 
@@ -475,7 +475,7 @@ std::unique_ptr<ast::Node> Parser::_parse_relation() {
     auto expression = _parse_term();
 
     while (auto op = _try_consume(_is_relational_operator)) {
-        auto type = _to_binary_operator(op.value());
+        const auto type = _to_binary_operator(op.value());
 
         auto rhs = _parse_term();
 
@@ -491,7 +491,7 @@ std::unique_ptr<ast::Node> Parser::_parse_term() {
     auto expression = _parse_factor();
 
     while (auto op = _try_consume(_is_term_operator)) {
-        auto type = _to_binary_operator(op.value());
+        const auto type = _to_binary_operator(op.value());
 
         auto rhs = _parse_factor();
 
@@ -507,7 +507,7 @@ std::unique_ptr<ast::Node> Parser::_parse_factor() {
     auto expression = _parse_unary();
 
     while (auto op = _try_consume(_is_factor_operator)) {
-        auto type = _to_binary_operator(op.value());
+        const auto type = _to_binary_operator(op.value());
 
         auto rhs = _parse_unary();
 

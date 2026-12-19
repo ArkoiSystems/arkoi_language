@@ -108,7 +108,7 @@ TEST(DominatorTree, ImmediateDominators) {
 
     const auto immediates = il::DominatorTree::compute_immediates(function);
 
-    auto get_immediate = [&](const std::string& label) -> const std::string& {
+    const auto get_immediate = [&](const std::string& label) -> const std::string& {
         const auto target = function.block_pool()[label];
         return immediates.at(target.get())->label();
     };
@@ -125,7 +125,7 @@ TEST(DominatorTree, FrontierDominators) {
 
     const auto frontiers = il::DominatorTree::compute_frontiers(function);
 
-    auto get_frontier = [&](const std::string& label) -> std::vector<std::string> {
+    const auto get_frontier = [&](const std::string& label) -> std::vector<std::string> {
         const auto target = function.block_pool()[label];
         const auto result = frontiers.at(target.get());
         std::vector<std::string> labels;

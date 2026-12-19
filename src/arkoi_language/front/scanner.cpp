@@ -98,7 +98,7 @@ std::vector<Token> Scanner::tokenize() {
             try {
                 _previous_type = tokens.empty() ? std::nullopt : std::optional(tokens.back().type());
 
-                auto token = _next_token();
+                const auto token = _next_token();
                 tokens.push_back(token);
             } catch (const utils::Error<reports::UnexpectedEndOfLine>& error) {
                 _diagnostics.report(error.report());
@@ -202,7 +202,7 @@ Token Scanner::_lex_numeric() {
         }
     };
 
-    auto consume_digits = [&](const std::function<bool(char)>& predicate, const std::string_view expected) {
+    const auto consume_digits = [&](const std::function<bool(char)>& predicate, const std::string_view expected) {
         _consume(predicate, expected);
         consume_digit_tail(predicate, expected);
     };

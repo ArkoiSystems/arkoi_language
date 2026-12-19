@@ -14,12 +14,12 @@ bool OrderedSet<T>::insert(const T& value) {
 
 template <typename T>
 bool OrderedSet<T>::erase(const T& value) {
-    auto it = _indices.find(value);
+    const auto it = _indices.find(value);
     if (it == _indices.end()) {
         return false;
     }
 
-    size_t index = it->second;
+    const size_t index = it->second;
 
     // Swap with the last element to avoid shifting all elements
     if (index != _vector.size() - 1) {

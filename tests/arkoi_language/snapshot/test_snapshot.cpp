@@ -66,7 +66,7 @@ TEST(Snapshot, Parser) {
 
         EXPECT_FALSE(diagnostics.has_errors());
 
-        auto ast_printer = arkoi::ast::ASTPrinter::print(program);
+        const auto ast_printer = arkoi::ast::ASTPrinter::print(program);
 
         const auto snapshot_path = entry.path().parent_path() / (file_name + ".snapshot");
         EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), ast_printer.str());

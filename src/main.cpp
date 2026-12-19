@@ -49,7 +49,7 @@ static constexpr int EXIT_INTERNAL_ERROR = 2;
 
 using Stage = std::function<int(PipelineContext&, pretty_diagnostics::DiagnosticSink&)>;
 
-static int compile_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
+static int compile_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
         const auto source = utils::read_source(file_unit.input_path, diagnostics);
         if (!source) {
@@ -85,7 +85,7 @@ static int compile_stage(PipelineContext& context, pretty_diagnostics::Diagnosti
     return EXIT_SUCCESS;
 }
 
-static int assemble_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
+static int assemble_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
         auto obj_ostream = utils::open_output(file_unit.obj_path, diagnostics);
         if (!obj_ostream.is_open()) {
@@ -100,7 +100,7 @@ static int assemble_stage(PipelineContext& context, pretty_diagnostics::Diagnost
     return EXIT_SUCCESS;
 }
 
-static int link_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
+static int link_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     auto output_ostream = utils::open_output(context.output_path, diagnostics);
     if (!output_ostream.is_open()) {
         return EXIT_REPORTED_ERROR;
@@ -114,7 +114,7 @@ static int link_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSi
     return utils::link(obj_paths, output_ostream, diagnostics) ? EXIT_SUCCESS : EXIT_REPORTED_ERROR;
 }
 
-static int run_stage(PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
+static int run_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     const auto result = utils::run_binary(context.output_path, diagnostics);
     std::filesystem::remove(context.output_path);
     return result;

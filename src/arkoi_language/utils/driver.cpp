@@ -266,7 +266,7 @@ bool utils::compile(const std::shared_ptr<Source>& source,
     });
 
     for (auto& function : module) {
-        auto phi_lowerer = il::PhiLowerer(function);
+        const auto phi_lowerer = il::PhiLowerer(function);
         phi_lowerer.lower();
     }
 

@@ -22,7 +22,7 @@ State BlockLivenessAnalysis::initialize(Function&, BasicBlock&) {
 State BlockLivenessAnalysis::transfer(BasicBlock& current, const State& state) {
     State in = state;
 
-    for (auto& instruction : std::ranges::reverse_view(current.instructions())) {
+    for (const auto& instruction : std::ranges::reverse_view(current.instructions())) {
         for (const auto& definition : instruction.defs()) {
             if (std::holds_alternative<Immediate>(definition)) {
                 continue;
@@ -59,7 +59,7 @@ State InstructionLivenessAnalysis::transfer(Instruction& current, const State& s
     if (std::holds_alternative<Call>(current)) {
         State in = state;
 
-        for (auto& definition : current.defs()) {
+        for (const auto& definition : current.defs()) {
             in.erase(definition);
         }
 
