@@ -219,18 +219,14 @@ void RegisterAllocator::_simplify() {
     };
 
     while (!work_list.empty()) {
-        const auto result =
+        auto candidate =
             std::ranges::find_if(work_list, [&](const auto& node) { return current_degree[node] < compute_k(node); });
-
-        if (result != work_list.end()) {
-            _stack.push_back(*result);
-            remove_node(*result);
-            continue;
+        if (candidate == work_list.end()) {
+            candidate = std::ranges::max_element(work_list, spill_cost);
         }
 
-        const auto& candidate = *std::ranges::max_element(work_list, spill_cost);
-        _stack.push_back(candidate);
-        remove_node(candidate);
+        _stack.push_back(*candidate);
+        remove_node(*candidate);
     }
 }
 

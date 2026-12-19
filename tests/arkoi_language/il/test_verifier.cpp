@@ -132,9 +132,8 @@ TEST_F(Verifier, RejectsAPhiWithAMissingValue) {
 }
 
 TEST_F(Verifier, RejectsAPhiWithAnOutdatedLabel) {
-    auto entry = exit_incoming().extract(_left->label());
-    entry.key() = "removed";
-    exit_incoming().insert(std::move(entry));
+    exit_incoming().erase(_left->label());
+    exit_incoming().emplace("removed", LEFT_VALUE);
 
     EXPECT_THAT(
         verify(),
