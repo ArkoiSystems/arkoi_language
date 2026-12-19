@@ -36,8 +36,8 @@ void NameResolver::visit(ast::Function& node) {
     for (auto& parameter : node.parameters()) {
         parameter.accept(*this);
 
-        const auto symbol = std::reinterpret_pointer_cast<Variable>(parameter.name().symbol());
-        parameters.push_back(symbol);
+        const auto& symbol = parameter.name().symbol();
+        parameters.emplace_back(symbol, &std::get<Variable>(*symbol));
     }
 
     auto& function = std::get<Function>(*node.name().symbol());
