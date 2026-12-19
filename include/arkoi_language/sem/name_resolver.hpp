@@ -40,7 +40,7 @@ private:
 
      * @param node The `ast::Function` node to register.
      */
-    void visit_as_prototype(ast::Function& node);
+    void _visit_as_prototype(ast::Function& node);
 
     /**
      * @brief Resolves names within a function definition.

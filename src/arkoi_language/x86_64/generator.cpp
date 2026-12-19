@@ -95,12 +95,12 @@ void Generator::visit(il::BasicBlock& block) {
     if (_function->entry() == &block) {
         // If we are in a leaf function and the stack size in less or equal to 128 bytes (redzone), we can skip the
         // enter instruction.
-        const auto stack_size = current_resolver().stack_size();
+        const auto stack_size = _current_resolver().stack_size();
         if (!_function->is_leaf() || stack_size > 128) {
             _enter(stack_size);
         }
 
-        const auto& mappings = current_resolver().mappings();
+        const auto& mappings = _current_resolver().mappings();
         std::set<Register::Base> saved_registers;
 
         for (const auto& operand : mappings | std::views::values) {
@@ -148,7 +148,7 @@ void Generator::visit(il::BasicBlock& block) {
     }
 
     if (_function->exit() == &block) {
-        const auto& mappings = current_resolver().mappings();
+        const auto& mappings = _current_resolver().mappings();
         std::set<Register::Base> saved_registers;
 
         for (const auto& operand : mappings | std::views::values) {
@@ -172,7 +172,7 @@ void Generator::visit(il::BasicBlock& block) {
 
         // If the function is not a leaf or the stack size exceeds 128 bytes, we need to restore the stack using the
         // leave instruction.
-        const auto stack_size = current_resolver().stack_size();
+        const auto stack_size = _current_resolver().stack_size();
         if (!_function->is_leaf() || stack_size > 128) {
             _leave();
         }
@@ -916,7 +916,7 @@ void Generator::_bool_to_int(const Operand& result, Operand source, const sem::B
 }
 
 void Generator::visit(il::Call& instruction) {
-    auto& [integer, floating, stack, stack_size] = current_resolver().call_frames().at(&instruction);
+    auto& [integer, floating, stack, stack_size] = _current_resolver().call_frames().at(&instruction);
 
     const auto result = _load(instruction.result());
     const auto type = instruction.result().type();
@@ -1032,8 +1032,8 @@ Operand Generator::_load(const il::Operand& operand) {
 
             return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
         },
-        [&](const il::Memory& memory) -> Operand { return current_resolver()[memory]; },
-        [&](const il::Variable& variable) -> Operand { return current_resolver()[variable]; },
+        [&](const il::Memory& memory) -> Operand { return _current_resolver()[memory]; },
+        [&](const il::Variable& variable) -> Operand { return _current_resolver()[variable]; },
     });
 }
 
@@ -1353,7 +1353,7 @@ void Generator::_newline(std::vector<AssemblyItem>& output) {
     _directive("", output);
 }
 
-const Resolver& Generator::current_resolver() const {
+const Resolver& Generator::_current_resolver() const {
     return _mappings.at(_function);
 }
 

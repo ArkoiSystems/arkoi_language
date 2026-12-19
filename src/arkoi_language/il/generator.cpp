@@ -133,12 +133,12 @@ void Generator::visit(ast::Block& node) {
 
 void Generator::visit(ast::Immediate& node) {
     switch (node.kind()) {
-        case ast::Immediate::Kind::Numeric: return visit_numeric(node);
-        case ast::Immediate::Kind::Boolean: return visit_boolean(node);
+        case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
+        case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
     }
 }
 
-void Generator::visit_numeric(const ast::Immediate& node) {
+void Generator::_visit_numeric(const ast::Immediate& node) {
     const auto parsed = sem::parse_numeric(node);
     const auto immediate = parsed.visit(match{
         [&](const sem::ResolvedInteger& value) -> Immediate {
@@ -169,7 +169,7 @@ void Generator::visit_numeric(const ast::Immediate& node) {
     _current_operand = temp;
 }
 
-void Generator::visit_boolean(const ast::Immediate& node) {
+void Generator::_visit_boolean(const ast::Immediate& node) {
     auto temp = _make_temporary(node.type());
     auto immediate = (node.value().type() == front::Token::Type::True);
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
@@ -214,11 +214,11 @@ void Generator::visit(ast::Identifier& node) {
 
 void Generator::visit(ast::Binary& node) {
     if (node.op() == ast::Binary::Operator::And) {
-        return visit_and(node);
+        return _visit_and(node);
     }
 
     if (node.op() == ast::Binary::Operator::Or) {
-        return visit_or(node);
+        return _visit_or(node);
     }
 
     const auto left = _generate_operand(*node.left());
@@ -231,7 +231,7 @@ void Generator::visit(ast::Binary& node) {
     _current_operand = temp;
 }
 
-void Generator::visit_and(ast::Binary& node) {
+void Generator::_visit_and(ast::Binary& node) {
     auto result = _make_memory(sem::BOOL_TYPE);
 
     const auto true_label = _make_label_symbol();
@@ -279,7 +279,7 @@ void Generator::visit_and(ast::Binary& node) {
     }
 }
 
-void Generator::visit_or(ast::Binary& node) {
+void Generator::_visit_or(ast::Binary& node) {
     auto result = _make_memory(sem::BOOL_TYPE);
 
     const auto true_label = _make_label_symbol();

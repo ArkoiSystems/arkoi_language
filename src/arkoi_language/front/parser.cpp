@@ -335,16 +335,16 @@ std::unique_ptr<ast::If> Parser::_parse_if(const Token& keyword) {
 
     _consume(Token::Type::Colon);
 
-    std::unique_ptr<ast::Node> _next;
+    std::unique_ptr<ast::Node> next;
     if (_try_consume(Token::Type::Newline)) {
-        _next = _parse_block();
+        next = _parse_block();
     } else {
-        _next = _parse_block_statement();
+        next = _parse_block_statement();
     }
 
-    span = keyword.span().join(_next->span());
+    span = keyword.span().join(next->span());
 
-    return std::make_unique<ast::If>(std::move(expression), std::move(branch), std::move(_next), span);
+    return std::make_unique<ast::If>(std::move(expression), std::move(branch), std::move(next), span);
 }
 
 std::unique_ptr<ast::While> Parser::_parse_while(const Token& keyword) {

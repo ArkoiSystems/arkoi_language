@@ -52,12 +52,12 @@ private:
     /**
      * @brief Specialized handler for numeric literals.
      */
-    void visit_numeric(const ast::Immediate& node);
+    void _visit_numeric(const ast::Immediate& node);
 
     /**
      * @brief Specialized handler for boolean literals.
      */
-    void visit_boolean(const ast::Immediate& node);
+    void _visit_boolean(const ast::Immediate& node);
 
     /**
      * @brief Processes a variable declaration, emitting `Alloca` if needed.
@@ -87,12 +87,12 @@ private:
     /**
      * @brief Processes a logical and, emitting control flow instructions.
      */
-    void visit_and(ast::Binary& node);
+    void _visit_and(ast::Binary& node);
 
     /**
      * @brief Processes a logical or, emitting short-circuiting instructions.
      */
-    void visit_or(ast::Binary& node);
+    void _visit_or(ast::Binary& node);
 
     /**
      * @brief Processes a type cast, emitting an `il::Cast` instruction.

@@ -19,7 +19,7 @@ void TypeResolver::visit(ast::Program& node) {
     for (const auto& statement : node.statements()) {
         auto* function = dynamic_cast<ast::Function*>(statement.get());
         if (function) {
-            visit_as_prototype(*function);
+            _visit_as_prototype(*function);
         }
     }
 
@@ -28,7 +28,7 @@ void TypeResolver::visit(ast::Program& node) {
     }
 }
 
-void TypeResolver::visit_as_prototype(ast::Function& node) {
+void TypeResolver::_visit_as_prototype(ast::Function& node) {
     for (auto& parameter : node.parameters()) {
         parameter.accept(*this);
     }
@@ -57,12 +57,12 @@ void TypeResolver::visit(ast::Parameter& node) {
 
 void TypeResolver::visit(ast::Immediate& node) {
     switch (node.kind()) {
-        case ast::Immediate::Kind::Numeric: return visit_numeric(node);
-        case ast::Immediate::Kind::Boolean: return visit_boolean(node);
+        case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
+        case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
     }
 }
 
-void TypeResolver::visit_numeric(ast::Immediate& node) {
+void TypeResolver::_visit_numeric(ast::Immediate& node) {
     // We can only use type hints that are arithmetic (int, floats, etc.) thus we
     // disregard non-arithmetic type hints
     std::optional<Type> hint;
@@ -91,7 +91,7 @@ void TypeResolver::visit_numeric(ast::Immediate& node) {
     _current_type = type;
 }
 
-void TypeResolver::visit_boolean(ast::Immediate& node) {
+void TypeResolver::_visit_boolean(ast::Immediate& node) {
     node.set_type(BOOL_TYPE);
     _current_type = node.type();
 }
@@ -399,21 +399,21 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
 
     // 3. Otherwise, one mid between T1 and T2 is a signed integer mid S, the other type is an unsigned integer op U.
     //    Apply the following rules:
-    const auto& _signed = t1.sign() ? t1 : t2;
-    const auto& _unsigned = !t1.sign() ? t1 : t2;
+    const auto& signed_type = t1.sign() ? t1 : t2;
+    const auto& unsigned_type = !t1.sign() ? t1 : t2;
 
     // 3.1. If the integer conversion rank of U is greater than or equal to the integer conversion rank of S, C is U.
-    if (_unsigned.size() >= _signed.size()) {
-        return _unsigned;
+    if (unsigned_type.size() >= signed_type.size()) {
+        return unsigned_type;
     }
 
     // 3.2. Otherwise, if S can represent all the values of U, C is S.
-    if (_signed.max() >= _unsigned.max()) {
-        return _signed;
+    if (signed_type.max() >= unsigned_type.max()) {
+        return signed_type;
     }
 
     // 3.3. Otherwise, C is the unsigned integer op corresponding to S.
-    return Integral(_signed.size(), false);
+    return Integral(signed_type.size(), false);
 }
 
 // https://en.cppreference.com/w/cpp/language/implicit_conversion

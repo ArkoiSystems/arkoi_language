@@ -89,22 +89,22 @@ public:
     /**
      * @brief Returns a constant reference to the current target value.
      */
-    [[nodiscard]] const T& getTarget() const noexcept { return _target; }
+    [[nodiscard]] const T& target() const noexcept { return _target; }
 
     /**
      * @brief Returns a mutable reference to the current target value.
      */
-    [[nodiscard]] T& getTarget() noexcept { return _target; }
+    [[nodiscard]] T& target() noexcept { return _target; }
 
     /**
      * @brief Returns a constant reference to the value restored on destruction.
      */
-    [[nodiscard]] const T& getSaved() const noexcept { return _saved; }
+    [[nodiscard]] const T& saved() const noexcept { return _saved; }
 
     /**
      * @brief Returns a mutable reference to the value restored on destruction.
      */
-    [[nodiscard]] T& getSaved() noexcept { return _saved; }
+    [[nodiscard]] T& saved() noexcept { return _saved; }
 
 private:
     T& _target;

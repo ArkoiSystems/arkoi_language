@@ -10,15 +10,15 @@ void DataflowAnalysis<Pass>::run(Function& function) {
     std::stack<BasicBlock*> worklist;
 
     for (auto& block : function) {
-        if constexpr (Pass::Granularity == DataflowGranularity::Block) {
-            if constexpr (Pass::Direction == DataflowDirection::Forward) {
+        if constexpr (Pass::GRANULARITY == DataflowGranularity::Block) {
+            if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                 _out[&block] = _pass->initialize(function, block);
             } else {
                 _in[&block] = _pass->initialize(function, block);
             }
         } else {
             for (auto& instruction : block) {
-                if constexpr (Pass::Direction == DataflowDirection::Forward) {
+                if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                     _out[&instruction] = _pass->initialize(function, instruction);
                 } else {
                     _in[&instruction] = _pass->initialize(function, instruction);
@@ -36,11 +36,11 @@ void DataflowAnalysis<Pass>::run(Function& function) {
         // A requirement for every basic block.
         assert(!block->instructions().empty());
 
-        if constexpr (Pass::Granularity == DataflowGranularity::Block) {
+        if constexpr (Pass::GRANULARITY == DataflowGranularity::Block) {
             auto& old_out = _out[block];
             auto& old_in = _in[block];
 
-            if constexpr (Pass::Direction == DataflowDirection::Forward) {
+            if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                 std::vector<State> states;
                 for (auto* predecessor : block->predecessors()) {
                     states.push_back(_out[predecessor]);
@@ -84,7 +84,7 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                 }
             }
         } else {
-            if constexpr (Pass::Direction == DataflowDirection::Forward) {
+            if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                 std::vector<State> states;
                 for (auto* predecessor : block->predecessors()) {
                     if (predecessor->instructions().empty()) {

@@ -919,7 +919,7 @@ private:
      *
      * @return Returns the current resolver.
      */
-    [[nodiscard]] const Resolver& current_resolver() const;
+    [[nodiscard]] const Resolver& _current_resolver() const;
 
 private:
     std::optional<pretty_diagnostics::Span> _debug_span;

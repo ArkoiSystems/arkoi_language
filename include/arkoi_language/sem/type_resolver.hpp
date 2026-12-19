@@ -36,7 +36,7 @@ private:
      *
      * @param node The `Function` node to visit.
      */
-    void visit_as_prototype(ast::Function& node);
+    void _visit_as_prototype(ast::Function& node);
 
     /**
      * @brief Resolves types within a function body.
@@ -71,14 +71,14 @@ private:
      *
      * @param node The `Immediate` node to visit.
      */
-    void visit_numeric(ast::Immediate& node);
+    void _visit_numeric(ast::Immediate& node);
 
     /**
      * @brief Resolves types for boolean literals.
      *
      * @param node The `Immediate` node to visit.
      */
-    void visit_boolean(ast::Immediate& node);
+    void _visit_boolean(ast::Immediate& node);
 
     /**
      * @brief Resolves types within a variable declaration.

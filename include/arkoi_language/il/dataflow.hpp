@@ -51,8 +51,8 @@ public:
      */
     using State = std::unordered_set<Result>;
 
-    static constexpr auto Granularity = GranularityType;
-    static constexpr auto Direction = DirectionType;
+    static constexpr auto GRANULARITY = GranularityType;
+    static constexpr auto DIRECTION = DirectionType;
 
 public:
     virtual ~DataflowPass() = default;
@@ -90,9 +90,9 @@ public:
 template <typename T>
 concept DataflowPassConcept = requires {
     typename T::Result;
-    { T::Direction } -> std::convertible_to<DataflowDirection>;
-    { T::Granularity } -> std::convertible_to<DataflowGranularity>;
-} && std::is_base_of_v<DataflowPass<typename T::Result, T::Direction, T::Granularity>, T>;
+    { T::DIRECTION } -> std::convertible_to<DataflowDirection>;
+    { T::GRANULARITY } -> std::convertible_to<DataflowGranularity>;
+} && std::is_base_of_v<DataflowPass<typename T::Result, T::DIRECTION, T::GRANULARITY>, T>;
 
 /**
  * @brief The execution engine for dataflow analysis.
@@ -109,7 +109,7 @@ public:
     /**
      * @brief The key used to look up states (pointer to `BasicBlock` or `Instruction`).
      */
-    using Key = std::conditional_t<Pass::Granularity == DataflowGranularity::Block, BasicBlock*, Instruction*>;
+    using Key = std::conditional_t<Pass::GRANULARITY == DataflowGranularity::Block, BasicBlock*, Instruction*>;
     using State = std::unordered_set<typename Pass::Result>;
 
 public:

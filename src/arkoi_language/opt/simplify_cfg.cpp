@@ -92,7 +92,7 @@ bool SimplifyCFG::_is_proxy_block(il::BasicBlock& block) {
 }
 
 bool SimplifyCFG::_merge_block(il::Function& function, il::BasicBlock& block) {
-    if (!is_simple_block(block)) {
+    if (!_is_simple_block(block)) {
         return false;
     }
 
@@ -124,7 +124,7 @@ bool SimplifyCFG::_merge_block(il::Function& function, il::BasicBlock& block) {
     return true;
 }
 
-bool SimplifyCFG::is_simple_block(const il::BasicBlock& block) {
+bool SimplifyCFG::_is_simple_block(const il::BasicBlock& block) {
     if (block.branch()) {
         return false;
     }

@@ -83,7 +83,7 @@ private:
      * @param block The block to check.
      * @return True if the block is mergeable.
      */
-    [[nodiscard]] static bool is_simple_block(const il::BasicBlock& block);
+    [[nodiscard]] static bool _is_simple_block(const il::BasicBlock& block);
 };
 } // namespace arkoi::opt
 

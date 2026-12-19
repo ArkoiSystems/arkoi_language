@@ -12,7 +12,7 @@ void NameResolver::visit(ast::Program& node) {
     for (const auto& item : node.statements()) {
         auto* function = dynamic_cast<ast::Function*>(item.get());
         if (function) {
-            visit_as_prototype(*function);
+            _visit_as_prototype(*function);
         }
     }
 
@@ -23,7 +23,7 @@ void NameResolver::visit(ast::Program& node) {
     _scopes.pop();
 }
 
-void NameResolver::visit_as_prototype(ast::Function& node) {
+void NameResolver::_visit_as_prototype(ast::Function& node) {
     // Always check nonexistence beforehand
     _check_non_existence<Function>(node.name().value());
     node.name().accept(*this);
