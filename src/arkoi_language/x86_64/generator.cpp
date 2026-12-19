@@ -16,6 +16,8 @@ static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
 
+static constexpr int32_t SYSCALL_EXIT = 60;
+
 // 2^63 is the first value that doesn't fit into a signed 64-bit integer anymore.
 static constexpr il::Immediate S64_LIMIT_F64(0x1p63);
 static constexpr il::Immediate S64_LIMIT_F32(0x1p63f);
@@ -63,7 +65,7 @@ void Generator::visit(il::Module& module) {
     _label("_start");
     _call("main");
     _mov(RDI, RAX);
-    _mov(RAX, 60);
+    _mov(RAX, SYSCALL_EXIT);
     _syscall();
     _newline(_text);
 
@@ -93,10 +95,9 @@ void Generator::visit(il::BasicBlock& block) {
     _debug_span = { };
 
     if (_function->entry() == &block) {
-        // If we are in a leaf function and the stack size in less or equal to 128 bytes (redzone), we can skip the
-        // enter instruction.
+        // If we are in a leaf function and the stack fits into the redzone, we can skip the enter instruction.
         const auto stack_size = _current_resolver().stack_size();
-        if (!_function->is_leaf() || stack_size > 128) {
+        if (!_function->is_leaf() || stack_size > Resolver::REDZONE_SIZE) {
             _enter(stack_size);
         }
 
@@ -170,10 +171,10 @@ void Generator::visit(il::BasicBlock& block) {
             _pop(Register(base, Size::QWORD));
         }
 
-        // If the function is not a leaf or the stack size exceeds 128 bytes, we need to restore the stack using the
-        // leave instruction.
+        // If the function is not a leaf or the stack doesn't fit into the redzone, we need to restore the stack using
+        // the leave instruction.
         const auto stack_size = _current_resolver().stack_size();
-        if (!_function->is_leaf() || stack_size > 128) {
+        if (!_function->is_leaf() || stack_size > Resolver::REDZONE_SIZE) {
             _leave();
         }
 

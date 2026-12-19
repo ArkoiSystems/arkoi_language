@@ -8,6 +8,8 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
+static constexpr size_t STACK_SLOT_SIZE = 8;
+
 void Resolver::run(il::Function& function, const Mapping& mapping) {
     for (const auto& [variable, reg_base] : mapping) {
         auto reg = Register(reg_base, variable.type().size());
@@ -58,7 +60,7 @@ void Resolver::visit(il::Function& function) {
 
     // --- Phase 2: Use the redzone for the remaining memory operands if applicable ---
 
-    const auto use_redzone = function.is_leaf() && this->stack_size() <= 128;
+    const auto use_redzone = function.is_leaf() && this->stack_size() <= REDZONE_SIZE;
     const auto stack_reg = use_redzone ? RSP : RBP;
 
     if (use_redzone) {
@@ -129,7 +131,7 @@ void Resolver::visit(il::Argument& argument) {
 
     _add_memory(result, Memory(type.size(), RSP));
     stack.push_back(&argument);
-    stack_size += 8;
+    stack_size += STACK_SLOT_SIZE;
 }
 
 void Resolver::visit(il::Call& instruction) {

@@ -38,7 +38,6 @@ Checks:
   - '-bugprone-exception-escape'
   - '-bugprone-invalid-enum-default-initialization'
   - '-bugprone-unchecked-optional-access'
-  - '-readability-magic-numbers'
 
 WarningsAsErrors: '*'
 # The tests of other projects and their headers aren't checked

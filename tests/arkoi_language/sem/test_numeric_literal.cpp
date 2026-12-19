@@ -76,8 +76,19 @@ TEST(NumericLiteral, InfersDefaultTypes) {
     EXPECT_EQ(sem::infer_default_numeric_type(parse("127")), sem::Type(sem::S8_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(sem::S8_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("128")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-129")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("32767")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-32768")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("32768")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-32769")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483647")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483648")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483648")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483649")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775807")), sem::Type(sem::S64_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775808")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775809")), sem::Type(sem::S64_TYPE));
 
     // Character literals default to u8, even though s8 could represent every ASCII character
     EXPECT_EQ(sem::infer_default_numeric_type(parse("'a'")), sem::Type(sem::U8_TYPE));

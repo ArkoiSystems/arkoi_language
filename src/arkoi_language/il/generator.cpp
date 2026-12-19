@@ -26,7 +26,7 @@ static int64_t signed_value(const sem::ResolvedInteger& value) {
         return static_cast<int64_t>(value.magnitude);
     }
 
-    if (value.magnitude == (uint64_t{ 1 } << 63)) {
+    if (value.magnitude == sem::S64_TYPE.max() + 1) {
         return std::numeric_limits<int64_t>::min();
     }
 

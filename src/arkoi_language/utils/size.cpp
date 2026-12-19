@@ -2,12 +2,14 @@
 
 #include <utility>
 
+static constexpr size_t BITS_PER_BYTE = 8;
+
 size_t size_to_bytes(const Size& size) {
     return std::to_underlying(size);
 }
 
 size_t size_to_bits(const Size& size) {
-    return 8 * size_to_bytes(size);
+    return BITS_PER_BYTE * size_to_bytes(size);
 }
 
 std::ostream& operator<<(std::ostream& os, const Size& size) {

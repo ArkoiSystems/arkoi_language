@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <format>
-#include <limits>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -84,7 +83,7 @@ static bool fits_integral(const ResolvedInteger& value, const Integral& target) 
         return false;
     }
 
-    // Signed ranges for e.g. u8 go from -128 to 127 (thus max + 1)
+    // Signed ranges for e.g. s8 go from -128 to 127 (thus max + 1)
     return value.magnitude <= (target.max() + 1);
 }
 
@@ -252,40 +251,14 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
 }
 
 static Integral smallest_integer_type(const ResolvedInteger& literal) {
-    if (literal.negative) {
-        if (literal.magnitude <= (uint64_t{ 1 } << 7)) {
-            return S8_TYPE;
+    for (const auto& type : { S8_TYPE, S16_TYPE, S32_TYPE, S64_TYPE }) {
+        if (fits_integral(literal, type)) {
+            return type;
         }
-
-        if (literal.magnitude <= (uint64_t{ 1 } << 15)) {
-            return S16_TYPE;
-        }
-
-        if (literal.magnitude <= (uint64_t{ 1 } << 31)) {
-            return S32_TYPE;
-        }
-
-        // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
-        return S64_TYPE;
     }
 
-    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int8_t>::max())) {
-        return S8_TYPE;
-    }
-
-    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int16_t>::max())) {
-        return S16_TYPE;
-    }
-
-    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int32_t>::max())) {
-        return S32_TYPE;
-    }
-
-    if (literal.magnitude <= static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
-        return S64_TYPE;
-    }
-
-    return U64_TYPE;
+    // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
+    return literal.negative ? S64_TYPE : U64_TYPE;
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {

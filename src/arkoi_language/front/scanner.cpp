@@ -15,6 +15,8 @@ using namespace arkoi;
 
 static constexpr size_t SPACE_INDENTATION = 4;
 
+static constexpr unsigned char LAST_ASCII_CHARACTER = 127;
+
 static std::string describe_char(const char input) {
     return Scanner::is_ascii(input) ? std::format("character '{}'", input) : "non-ASCII character";
 }
@@ -455,7 +457,7 @@ bool Scanner::is_ident_inner(const char input) {
 }
 
 bool Scanner::is_ascii(const char input) {
-    return static_cast<unsigned char>(input) <= 127;
+    return static_cast<unsigned char>(input) <= LAST_ASCII_CHARACTER;
 }
 
 bool Scanner::is_space(const char input) {

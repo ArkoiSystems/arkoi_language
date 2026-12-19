@@ -61,6 +61,10 @@ struct CallFrame {
  */
 class Resolver final : il::Visitor {
 public:
+    /// How many bytes below the stack pointer a leaf function can use without reserving them.
+    static constexpr size_t REDZONE_SIZE = 128;
+
+public:
     void run(il::Function& function, const Mapping& mapping);
 
     /**
