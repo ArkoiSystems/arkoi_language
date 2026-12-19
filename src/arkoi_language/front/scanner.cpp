@@ -53,7 +53,18 @@ std::vector<Token> Scanner::tokenize() {
     std::istringstream stream(_source->contents());
     while (std::getline(stream, _current_line)) {
         // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
-        if (std::ranges::all_of(_current_line, is_space)) {
+        const auto content = std::ranges::find_if_not(_current_line, is_space);
+        if (content == _current_line.end()) {
+            _row++;
+            continue;
+        }
+
+        // The same applies to lines that only consist of a comment
+        if (*content == '#') {
+            _column = _current_line.find('#');
+            tokens.push_back(_lex_comment());
+
+            _column = _indentation;
             _row++;
             continue;
         }

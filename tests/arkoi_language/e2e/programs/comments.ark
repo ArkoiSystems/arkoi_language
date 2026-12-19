@@ -1,0 +1,30 @@
+# A comment in front of the program
+# and another one directly behind it
+fun main() @s32: # behind a function
+    # in front of the first statement
+    result @s32 = 0 # behind a variable
+    if add(1, 2) != 3: # behind an if
+        result = 1 # behind an assignment
+    else if add(2, 2) != 4: # behind an else if
+# between a condition and its block
+        result = 2
+    # between a block and its else
+    else: # behind an else
+        result = result # behind the last statement of a block
+
+    # between two statements
+# not indented
+            # more indented than the code
+  # not a multiple of 4 spaces
+    while result > 0: # behind a while
+        return result # behind a return
+    print_nothing() #without a space
+    return 0 ## with two signs
+
+# between two functions
+fun add(left @s32, right @s32) @s32: #
+    return left + right
+    # behind the last statement
+
+fun print_nothing() @s32:
+    return 0 # at the end of the file

@@ -33,7 +33,8 @@ public:
      * @brief Scans the whole source.
      *
      * After an invalid character, the scanner continues with the next one, so all errors of the source are reported at
-     * once. Lines that only consist of whitespace don't create any tokens.
+     * once. Lines that only consist of whitespace don't create any tokens, and a comment on its own line only creates a
+     * `Comment`, independent of its indentation.
      *
      * @return The tokens, which always end with an `EndOfFile`.
      */

@@ -10,24 +10,11 @@ using namespace pretty_diagnostics;
 using namespace arkoi::front;
 using namespace arkoi;
 
-
 Parser::Parser(const std::shared_ptr<Source>& source, std::vector<Token>&& tokens, DiagnosticSink& diagnostics) :
     _source(source),
     _diagnostics(diagnostics),
     _tokens(std::move(tokens)) {
-    for (auto it = _tokens.begin(); it != _tokens.end();) {
-        if (it->type() == Token::Type::Comment) {
-            it = _tokens.erase(it);
-
-            if (it == _tokens.end() || it->type() != Token::Type::Newline) {
-                continue;
-            }
-
-            it = _tokens.erase(it);
-        } else {
-            ++it;
-        }
-    }
+    std::erase_if(_tokens, [](const auto& token) { return token.type() == Token::Type::Comment; });
 }
 
 ast::Program Parser::parse_program() {
