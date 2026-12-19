@@ -189,7 +189,7 @@ void Generator::visit(ast::Return& node) {
     const auto expression = _generate_operand(*node.expression());
 
     // Populate the current basic block with instructions
-    _current_block->emplace_back<Store>(*_return_temp, expression, node.span());
+    _current_block->emplace_back<Store>(_return_temp.value(), expression, node.span());
 
     // Connect the current basic block with the function end basic block
     _connect(_current_function->exit(), node.span());

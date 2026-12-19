@@ -1053,7 +1053,7 @@ public:
         switch (op) {
 #define X(name, category) \
     case Operator::name: return OperatorCategory::category;
-            BINARY_OPERATOR_TYPES(X)
+            BINARY_OPERATOR_TYPES(X) // NOLINT(bugprone-branch-clone)
 #undef X
         }
         return OperatorCategory::Unknown;

@@ -20,8 +20,10 @@ Checks:
   # Not wanted
   - '-bugprone-command-processor'
   - '-bugprone-easily-swappable-parameters'
+  - '-bugprone-exception-escape'
   - '-bugprone-signed-bitwise'
   - '-bugprone-throwing-static-initialization'
+  - '-bugprone-unchecked-optional-access'
   - '-modernize-use-trailing-return-type'
   - '-performance-enum-size'
   - '-readability-avoid-return-with-void-value'
@@ -32,12 +34,6 @@ Checks:
   - '-readability-named-parameter'
   - '-readability-redundant-access-specifiers'
   - '-readability-uppercase-literal-suffix'
-
-  # Not enabled yet, as the code still has findings
-  - '-bugprone-branch-clone'
-  - '-bugprone-exception-escape'
-  - '-bugprone-invalid-enum-default-initialization'
-  - '-bugprone-unchecked-optional-access'
 
 WarningsAsErrors: '*'
 # The tests of other projects and their headers aren't checked

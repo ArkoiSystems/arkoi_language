@@ -100,7 +100,7 @@ public:
     bool operator!=(const Floating& other) const;
 
 private:
-    Size _size{ };
+    Size _size;
 };
 
 /**

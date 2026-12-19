@@ -86,7 +86,7 @@ void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
         }
     }
 
-    const Variable variable{ candidate, *type };
+    const Variable variable{ candidate, type.value() };
 
     std::deque worklist(definition_blocks.begin(), definition_blocks.end());
     std::unordered_set<BasicBlock*> inserted_blocks{ };
