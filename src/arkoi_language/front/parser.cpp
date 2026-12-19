@@ -2,16 +2,19 @@
 
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/reports.hpp"
 #include "arkoi_language/utils/utils.hpp"
-
-#include "pretty_diagnostics/report.hpp"
 
 using namespace pretty_diagnostics;
 using namespace arkoi::front;
 using namespace arkoi;
 
-Parser::Parser(const std::shared_ptr<Source>& source, std::vector<Token>&& tokens, utils::Diagnostics& diagnostics) :
-    _source(source), _diagnostics(diagnostics), _tokens(std::move(tokens)) {
+
+Parser::Parser(const std::shared_ptr<Source>& source, std::vector<Token>&& tokens, DiagnosticSink& diagnostics) :
+    _source(source),
+    _diagnostics(diagnostics),
+    _tokens(std::move(tokens)) {
     for (auto it = _tokens.begin(); it != _tokens.end();) {
         if (it->type() == Token::Type::Comment) {
             it = _tokens.erase(it);
@@ -44,10 +47,10 @@ ast::Program Parser::parse_program() {
 
         try {
             statements.push_back(_parse_program_statement());
-        } catch (const UnexpectedEndOfTokens&) {
+        } catch (const utils::Error<reports::UnexpectedEndOfTokens>&) {
             break;
-        } catch (const ParserError& error) {
-            _diagnostics.add(error.report());
+        } catch (const utils::SourceError& error) {
+            _diagnostics.report(error.report());
             _recover_program();
         }
     }
@@ -70,7 +73,13 @@ std::unique_ptr<ast::Node> Parser::_parse_program_statement() {
         return _parse_function(current);
     }
 
-    throw UnexpectedToken("fun", to_string(current.type()), current.span());
+    throw utils::Error(reports::UnexpectedToken{
+        .got = current.describe(),
+        .expected = {
+            .value = Token::describe_expected(Token::Type::Fun),
+            .span = current.span(),
+        },
+    });
 }
 
 void Parser::_recover_program() {
@@ -104,14 +113,12 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
 
     const auto span = keyword.span().join(block->span());
 
-    return std::make_unique<ast::Function>(
-        identifier,
-        std::move(parameters),
-        return_type,
-        std::move(block),
-        span,
-        own_scope
-    );
+    return std::make_unique<ast::Function>(identifier,
+                                           std::move(parameters),
+                                           return_type,
+                                           std::move(block),
+                                           span,
+                                           own_scope);
 }
 
 std::vector<ast::Parameter> Parser::_parse_parameters() {
@@ -122,7 +129,9 @@ std::vector<ast::Parameter> Parser::_parse_parameters() {
     while (true) {
         const auto& current = _current();
         if (current.type() == Token::Type::EndOfFile) {
-            throw UnexpectedEndOfTokens(_tokens.back().span());
+            throw utils::Error(reports::UnexpectedEndOfTokens{
+                .last_token_span = _tokens.back().span(),
+            });
         }
         if (current.type() == Token::Type::RParent) {
             break;
@@ -134,11 +143,11 @@ std::vector<ast::Parameter> Parser::_parse_parameters() {
 
         try {
             parameters.push_back(_parse_parameter());
-        } catch (const UnexpectedEndOfTokens&) {
+        } catch (const utils::Error<reports::UnexpectedEndOfTokens>&) {
             // Propagate this error and don't try to recover here.
             throw;
-        } catch (const ParserError& error) {
-            _diagnostics.add(error.report());
+        } catch (const utils::SourceError& error) {
+            _diagnostics.report(error.report());
             _recover_parameters();
         }
     }
@@ -192,7 +201,15 @@ std::pair<sem::Type, Span> Parser::_parse_type() {
         case Token::Type::F32: return { sem::F32_TYPE, span };
         case Token::Type::F64: return { sem::F64_TYPE, span };
         case Token::Type::Bool: return { sem::BOOL_TYPE, span };
-        default: throw UnexpectedToken("u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool", to_string(token.type()), token.span());
+        default:
+            throw utils::Error(reports::UnexpectedToken{
+            .got = token.describe(),
+            .expected = {
+                .value = "the name of a type",
+                .span = token.span(),
+            },
+            .explanation = "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64 and bool",
+        });
     }
 }
 
@@ -205,7 +222,9 @@ std::unique_ptr<ast::Block> Parser::_parse_block() {
     while (true) {
         const auto& current = _current();
         if (current.type() == Token::Type::EndOfFile) {
-            throw UnexpectedEndOfTokens(_tokens.back().span());
+            throw utils::Error(reports::UnexpectedEndOfTokens{
+                .last_token_span = _tokens.back().span(),
+            });
         }
         if (current.type() == Token::Type::Dedentation) {
             break;
@@ -213,11 +232,11 @@ std::unique_ptr<ast::Block> Parser::_parse_block() {
 
         try {
             statements.push_back(_parse_block_statement());
-        } catch (const UnexpectedEndOfTokens&) {
+        } catch (const utils::Error<reports::UnexpectedEndOfTokens>&) {
             // Propagate this error and don't try to recover here.
             throw;
-        } catch (const ParserError& error) {
-            _diagnostics.add(error.report());
+        } catch (const utils::SourceError& error) {
+            _diagnostics.report(error.report());
             _recover_block();
         }
     }
@@ -259,7 +278,14 @@ std::unique_ptr<ast::Node> Parser::_parse_block_statement() {
         result = _parse_while(consumed);
         // Don't need to consume a newline, as the then node already parsed it
     } else {
-        throw UnexpectedToken("return, if, while, assign or call", to_string(consumed.type()), consumed.span());
+        throw utils::Error(reports::UnexpectedToken{
+            .got = consumed.describe(),
+            .expected = {
+                .value = "a statement",
+                .span = consumed.span(),
+            },
+            .explanation = "A statement is a return, if, while, variable, assignment or call",
+        });
     }
 
     return result;
@@ -373,7 +399,9 @@ std::unique_ptr<ast::Call> Parser::_parse_call(const Token& name) {
     while (true) {
         const auto& current = _current();
         if (current.type() == Token::Type::EndOfFile) {
-            throw UnexpectedEndOfTokens(_tokens.back().span());
+            throw utils::Error(reports::UnexpectedEndOfTokens{
+                .last_token_span = _tokens.back().span(),
+            });
         }
         if (current.type() == Token::Type::RParent) {
             break;
@@ -405,7 +433,8 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_or() {
 
         const auto span = expression->span().join(rhs->span());
 
-        expression = std::make_unique<ast::Binary>(std::move(expression), ast::Binary::Operator::Or, std::move(rhs), span);
+        expression =
+            std::make_unique<ast::Binary>(std::move(expression), ast::Binary::Operator::Or, std::move(rhs), span);
     }
 
     return expression;
@@ -419,7 +448,8 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_and() {
 
         const auto span = expression->span().join(rhs->span());
 
-        expression = std::make_unique<ast::Binary>(std::move(expression), ast::Binary::Operator::And, std::move(rhs), span);
+        expression =
+            std::make_unique<ast::Binary>(std::move(expression), ast::Binary::Operator::And, std::move(rhs), span);
     }
 
     return expression;
@@ -491,7 +521,9 @@ std::unique_ptr<ast::Node> Parser::_parse_factor() {
 
 std::unique_ptr<ast::Node> Parser::_parse_unary() {
     const auto op = _try_consume(_is_unary_operator);
-    if (!op) return _parse_primary();
+    if (!op) {
+        return _parse_primary();
+    }
 
     const auto type = _to_unary_operator(op.value());
 
@@ -506,7 +538,9 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
     const auto& consumed = _consume_any();
     if (consumed.type() == Token::Type::Numeric) {
         auto node = std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Numeric, consumed.span());
-        if (_current().type() != Token::Type::At) return node;
+        if (_current().type() != Token::Type::At) {
+            return node;
+        }
 
         const auto [type, type_span] = _parse_type();
 
@@ -516,7 +550,9 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
     }
 
     if (consumed.type() == Token::Type::Identifier) {
-        if (_current().type() == Token::Type::LParent) return _parse_call(consumed);
+        if (_current().type() == Token::Type::LParent) {
+            return _parse_call(consumed);
+        }
 
         return std::make_unique<ast::Identifier>(consumed, ast::Identifier::Kind::Variable, consumed.span());
     }
@@ -531,7 +567,13 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
         return expression;
     }
 
-    throw UnexpectedToken("numeric, identifier, function call, grouping, true or false", to_string(consumed.type()), consumed.span());
+    throw utils::Error(reports::UnexpectedToken{
+        .got = consumed.describe(),
+        .expected = {
+            .value = "an expression",
+            .span = consumed.span(),
+        },
+    });
 }
 
 std::shared_ptr<sem::SymbolTable> Parser::_current_scope() {
@@ -548,7 +590,7 @@ std::shared_ptr<sem::SymbolTable> Parser::_enter_scope() {
 
 void Parser::_exit_scope() {
     if (_scopes.empty()) {
-        throw std::logic_error("Cannot exit root scope");
+        throw utils::InternalError("The root scope can't be exited");
     }
 
     _scopes.pop();
@@ -556,7 +598,9 @@ void Parser::_exit_scope() {
 
 const Token& Parser::_current() {
     if (_position >= _tokens.size()) {
-        throw UnexpectedEndOfTokens(_tokens.back().span());
+        throw utils::Error(reports::UnexpectedEndOfTokens{
+            .last_token_span = _tokens.back().span(),
+        });
     }
 
     return _tokens[_position];
@@ -564,7 +608,9 @@ const Token& Parser::_current() {
 
 void Parser::_next() {
     if (_position >= _tokens.size()) {
-        throw UnexpectedEndOfTokens(_tokens.back().span());
+        throw utils::Error(reports::UnexpectedEndOfTokens{
+            .last_token_span = _tokens.back().span(),
+        });
     }
 
     _position++;
@@ -581,7 +627,13 @@ const Token& Parser::_consume(const Token::Type type) {
     _next();
 
     if (current.type() != type) {
-        throw UnexpectedToken(to_string(type), to_string(current.type()), current.span());
+        throw utils::Error(reports::UnexpectedToken{
+            .got = current.describe(),
+            .expected = {
+                .value = Token::describe_expected(type),
+                .span = current.span(),
+            },
+        });
     }
 
     return current;
@@ -590,7 +642,9 @@ const Token& Parser::_consume(const Token::Type type) {
 std::optional<Token> Parser::_try_consume(const std::function<bool(const Token&)>& predicate) {
     const auto& current = _current();
 
-    if (!predicate(current)) return std::nullopt;
+    if (!predicate(current)) {
+        return std::nullopt;
+    }
 
     _next();
 
@@ -600,7 +654,9 @@ std::optional<Token> Parser::_try_consume(const std::function<bool(const Token&)
 std::optional<Token> Parser::_try_consume(const Token::Type type) {
     const auto& current = _current();
 
-    if (current.type() != type) return std::nullopt;
+    if (current.type() != type) {
+        return std::nullopt;
+    }
 
     _next();
 
@@ -640,8 +696,8 @@ bool Parser::_is_equality_operator(const Token& token) {
 }
 
 bool Parser::_is_relational_operator(const Token& token) {
-    return token.type() == Token::Type::GreaterThan || token.type() == Token::Type::LessThan
-           || token.type() == Token::Type::LessEqual || token.type() == Token::Type::GreaterEqual;
+    return token.type() == Token::Type::GreaterThan || token.type() == Token::Type::LessThan ||
+        token.type() == Token::Type::LessEqual || token.type() == Token::Type::GreaterEqual;
 }
 
 bool Parser::_is_term_operator(const Token& token) {
@@ -651,26 +707,6 @@ bool Parser::_is_term_operator(const Token& token) {
 bool Parser::_is_unary_operator(const Token& token) {
     return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
 }
-
-UnexpectedEndOfTokens::UnexpectedEndOfTokens(const Span& span) :
-    ParserError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Unexpected end of tokens")
-       .code("E2000")
-       .label("Reached end of file unexpectedly", span)
-       .build()
-    ) { }
-
-UnexpectedToken::UnexpectedToken(const std::string& expected, const std::string& got, const Span& span) :
-    ParserError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Unexpected token reached")
-       .code("E2001")
-       .label("Expected " + expected + " but got " + got, span)
-       .build()
-    ) { }
 
 //==============================================================================
 // BSD 3-Clause License

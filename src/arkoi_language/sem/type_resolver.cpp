@@ -1,10 +1,12 @@
 #include "arkoi_language/sem/type_resolver.hpp"
 
+#include <format>
 #include <optional>
-#include <stdexcept>
 #include <utility>
 
 #include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/reports.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 
@@ -16,7 +18,9 @@ static constexpr Integral BOOL_PROMOTED_INT_TYPE = S32_TYPE;
 void TypeResolver::visit(ast::Program& node) {
     for (const auto& statement : node.statements()) {
         auto* function = dynamic_cast<ast::Function*>(statement.get());
-        if (function) visit_as_prototype(*function);
+        if (function) {
+            visit_as_prototype(*function);
+        }
     }
 
     for (const auto& statement : node.statements()) {
@@ -66,26 +70,25 @@ void TypeResolver::visit_numeric(ast::Immediate& node) {
         hint = _hint_type;
     }
 
+    // Only a placeholder that is kept after an error, so the rest of the program is still checked
+    auto type = hint.value_or(S32_TYPE);
     try {
         const auto parsed = parse_numeric(node);
 
         // The default type is the fallback whenever there is no usable type hint
-        const auto type = hint.value_or(infer_default_numeric_type(parsed));
+        const auto resolved = hint.value_or(infer_default_numeric_type(parsed));
 
-        // Report whenever the parsed literal doesn't fit in the resolved type
-        if (!fits_numeric_type(parsed, type)) {
-            throw NumericLiteralNotRepresentable(node.value(), parsed, type);
+        if (fits_numeric_type(parsed, resolved)) {
+            type = resolved;
+        } else {
+            _diagnostics.report(describe_not_representable(node.value(), parsed, resolved));
         }
-
-        node.set_type(type);
-    } catch (const SemanticError& error) {
-        _diagnostics.add(error.report());
-
-        // Continue with a placeholder type, so the rest of the program is still checked
-        node.set_type(hint.value_or(S32_TYPE));
+    } catch (const utils::SourceError& error) {
+        _diagnostics.report(error.report());
     }
 
-    _current_type = node.type();
+    node.set_type(type);
+    _current_type = type;
 }
 
 // void TypeResolver::visit_integer(ast::Immediate& node) {
@@ -131,10 +134,6 @@ void TypeResolver::visit(ast::Variable& node) {
         return;
     }
 
-    if (!_can_implicit_convert(expr_type, var_type)) {
-        throw std::runtime_error("Variable has a wrong type.");
-    }
-
     auto casted_expression = _cast(node.expression(), expr_type, var_type);
     node.set_expression(std::move(casted_expression));
 }
@@ -146,10 +145,6 @@ void TypeResolver::visit(ast::Return& node) {
     const auto expr_type = _resolve_type(*node.expression(), ret_type);
     if (expr_type == ret_type) {
         return;
-    }
-
-    if (!_can_implicit_convert(expr_type, ret_type)) {
-        throw std::runtime_error("Return statement has a wrong return op.");
     }
 
     auto casted_expression = _cast(node.expression(), expr_type, ret_type);
@@ -164,7 +159,7 @@ void TypeResolver::visit(ast::Identifier& node) {
         const auto& variable = std::get<Variable>(*node.symbol());
         _current_type = variable.type();
     } else {
-        throw std::runtime_error("This kind of identifier is not yet implemented.");
+        throw utils::InternalError("This kind of identifier is not yet implemented");
     }
 }
 
@@ -259,11 +254,9 @@ void TypeResolver::visit(ast::Cast& node) {
     const auto expr_type = _resolve_type(*node.expression(), to_type);
     node.set_from(expr_type);
 
-    _current_type = to_type;
+    _require_conversion(expr_type, to_type);
 
-    if (!_can_implicit_convert(expr_type, to_type)) {
-        throw std::runtime_error("This cast is not valid.");
-    }
+    _current_type = to_type;
 }
 
 void TypeResolver::visit(ast::Assign& node) {
@@ -274,10 +267,6 @@ void TypeResolver::visit(ast::Assign& node) {
         return;
     }
 
-    if (!_can_implicit_convert(expr_type, assignee_type)) {
-        throw std::runtime_error("Assign source has a wrong type.");
-    }
-
     auto casted_expression = _cast(node.expression(), expr_type, assignee_type);
     node.set_expression(std::move(casted_expression));
 }
@@ -286,12 +275,22 @@ void TypeResolver::visit(ast::Call& node) {
     const auto return_type = _resolve_type(node.name(), std::nullopt);
 
     const auto& function = std::get<Function>(*node.name().symbol());
-    if(function.return_type() != return_type) {
-        throw std::runtime_error("The resolved function type doesn't match the declared function type.");
-    }
+    const auto expected_count = function.parameters().size();
+    const auto count = node.arguments().size();
 
-    if (function.parameters().size() != node.arguments().size()) {
-        throw std::runtime_error("The argument count doesn't equal to the parameters count.");
+    if (expected_count != count) {
+        _diagnostics.report(reports::WrongArgumentCount{
+            .name = node.name().value().span().substr(),
+            .expected = {
+                .value = std::format("{} argument{}", expected_count, expected_count == 1 ? "" : "s"),
+                .span = node.span(),
+            },
+            .got = count,
+        });
+
+        // The type of the call is known anyway, so the rest of the program is still checked
+        _current_type = return_type;
+        return;
     }
 
     for (size_t index = 0; index < node.arguments().size(); index++) {
@@ -302,10 +301,6 @@ void TypeResolver::visit(ast::Call& node) {
 
         if (arg_type == param_type) {
             continue;
-        }
-
-        if (!_can_implicit_convert(arg_type, param_type)) {
-            throw std::runtime_error("The arguments type doesn't match the parameters one.");
         }
 
         // Replace the argument with its implicit conversion.
@@ -319,10 +314,6 @@ void TypeResolver::visit(ast::Call& node) {
 void TypeResolver::visit(ast::If& node) {
     const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
 
-    if (!_can_implicit_convert(cond_type, BOOL_TYPE)) {
-        throw std::runtime_error("If statement has a wrong condition type.");
-    }
-
     if (!std::holds_alternative<Boolean>(cond_type)) {
         auto casted_condition = _cast(node.condition(), cond_type, BOOL_TYPE);
         node.set_condition(std::move(casted_condition));
@@ -330,15 +321,13 @@ void TypeResolver::visit(ast::If& node) {
 
     node.branch()->accept(*this);
 
-    if (node.next()) node.next()->accept(*this);
+    if (node.next()) {
+        node.next()->accept(*this);
+    }
 }
 
 void TypeResolver::visit(ast::While& node) {
     const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
-
-    if (!_can_implicit_convert(cond_type, BOOL_TYPE)) {
-        throw std::runtime_error("While statement has a wrong condition type.");
-    }
 
     if (!std::holds_alternative<Boolean>(cond_type)) {
         auto casted_condition = _cast(node.condition(), cond_type, BOOL_TYPE);
@@ -355,7 +344,7 @@ Type TypeResolver::_resolve_type(ast::Node& operand, const std::optional<Type>& 
     operand.accept(*this);
 
     if (!_current_type.has_value()) {
-        throw std::runtime_error("Couldn't resolve the type for this node.");
+        throw utils::InternalError("Couldn't resolve the type of an expression");
     }
 
     return _current_type.value();
@@ -369,52 +358,68 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
     // Stage 4: If either operand is of a floating-point type, the following rules are applied:
     if (floating_left || floating_right) {
         // If both operands have the same type, no further conversion will be performed.
-        if (left_type == right_type) return left_type;
+        if (left_type == right_type) {
+            return left_type;
+        }
 
         // Otherwise, if one of the operands is of a non-floating-point type, that operand is converted to the mid of
         // the other operand.
-        if (floating_left && !floating_right) return left_type;
-        if (floating_right && !floating_left) return right_type;
+        if (floating_left && !floating_right) {
+            return left_type;
+        }
+        if (floating_right && !floating_left) {
+            return right_type;
+        }
 
         // Otherwise, if the floating-point conversion ranks of the types of the operands are ordered but(since C++23)
         // not equal, then the operand of the mid with the lesser floating-point conversion rank is converted to the
         // mid of the other operand.
-        if (floating_left->size() > floating_right->size()) return left_type;
-        if (floating_right->size() > floating_left->size()) return right_type;
+        if (floating_left->size() > floating_right->size()) {
+            return left_type;
+        }
+        if (floating_right->size() > floating_left->size()) {
+            return right_type;
+        }
     }
 
     // Stage 5: Both operands are converted to a common op C.
-    auto t1 = std::visit(
-        match{
-            [](const Integral& type) -> Integral { return type; },
-            [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type."); }
+    auto t1 = left_type.visit(match{
+        [](const Integral& type) -> Integral { return type; },
+        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
+        [](const Floating&) -> Integral {
+            throw utils::InternalError("A floating-point type can't be promoted to an integer");
         },
-        left_type
-    );
-    auto t2 = std::visit(
-        match{
-            [](const Integral& type) -> Integral { return type; },
-            [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-            [](const auto&) -> Integral { throw std::runtime_error("The left type must be of integral type."); }
+    });
+    auto t2 = right_type.visit(match{
+        [](const Integral& type) -> Integral { return type; },
+        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
+        [](const Floating&) -> Integral {
+            throw utils::InternalError("A floating-point type can't be promoted to an integer");
         },
-        right_type
-    );
+    });
 
     // Given the types T1 and T2 as the promoted op (under the rules of integral promotions) of the operands, the
     // following rules are applied to determine C:
     // s32 can represent every Arkoi integer type narrower than 32 bits, so
     // both signed and unsigned narrow integers promote to s32.
-    if (t1.size() < Size::DWORD) t1 = S32_TYPE;
-    if (t2.size() < Size::DWORD) t2 = S32_TYPE;
+    if (t1.size() < Size::DWORD) {
+        t1 = S32_TYPE;
+    }
+    if (t2.size() < Size::DWORD) {
+        t2 = S32_TYPE;
+    }
 
     // 1. If T1 and T2 are the same type, C is that op.
-    if (t1 == t2) return t1;
+    if (t1 == t2) {
+        return t1;
+    }
 
     // 2. If T1 and T2 are both signed integer types or both unsigned integer types, C is the op of greater integer
     //    conversion rank.
     if (t1.sign() == t2.sign()) {
-        if (t2.size() > t1.size()) return t2;
+        if (t2.size() > t1.size()) {
+            return t2;
+        }
         return t1;
     }
 
@@ -424,10 +429,14 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
     const auto& _unsigned = !t1.sign() ? t1 : t2;
 
     // 3.1. If the integer conversion rank of U is greater than or equal to the integer conversion rank of S, C is U.
-    if (_unsigned.size() >= _signed.size()) return _unsigned;
+    if (_unsigned.size() >= _signed.size()) {
+        return _unsigned;
+    }
 
     // 3.2. Otherwise, if S can represent all the values of U, C is S.
-    if (_signed.max() >= _unsigned.max()) return _signed;
+    if (_signed.max() >= _unsigned.max()) {
+        return _signed;
+    }
 
     // 3.3. Otherwise, C is the unsigned integer op corresponding to S.
     return Integral(_signed.size(), false);
@@ -443,10 +452,11 @@ bool TypeResolver::_can_implicit_convert(const Type& from, const Type& destinati
             // A prvalue of integral, floating-point, unscoped enumeration, pointer, and pointer-to-member types can be
             // converted to a prvalue of mid bool.
             [](const Integral&, const Boolean&) { return true; },
-            // A prvalue of an integer or unscoped enumeration mid can be converted to a prvalue of any floating-point mid.
-            // The result is exact if possible.
+            // A prvalue of an integer or unscoped enumeration mid can be converted to a prvalue of any
+            // floating-point mid. The result is exact if possible.
             [](const Integral&, const Floating&) { return true; },
-            // A prvalue of a floating-point mid can be converted to a prvalue of any other floating-point mid. (until C++23)
+            // A prvalue of a floating-point mid can be converted to a prvalue of any other floating-point mid.
+            // (until C++23)
             [](const Floating&, const Floating&) { return true; },
             // A prvalue of floating-point mid can be converted to a prvalue of any integer mid. The fractional part is
             // truncated, that is, the fractional part is discarded.
@@ -454,20 +464,30 @@ bool TypeResolver::_can_implicit_convert(const Type& from, const Type& destinati
             // A prvalue of integral, floating-point, unscoped enumeration, pointer, and pointer-to-member types can be
             // converted to a prvalue of mid bool.
             [](const Floating&, const Boolean&) { return true; },
-            // If the source mid is bool, the value false is converted to zero, and the value true is converted to the value
-            // one of the destination mid. (Note that if the destination mid is int, this is an integer promotion, not an
-            // integer conversion.)
+            // If the source mid is bool, the value false is converted to zero, and the value true is converted to the
+            // value one of the destination mid. (Note that if the destination mid is int, this is an integer
+            // promotion, not an integer conversion.)
             [](const Boolean&, const Integral&) { return true; },
             // If the source mid is bool, the value false is converted to zero, and the value true is converted to one.
             [](const Boolean&, const Floating&) { return true; },
             [&](const auto&, const auto&) { return from == destination; },
         },
         from,
-        destination
-    );
+        destination);
+}
+
+void TypeResolver::_require_conversion(const Type& from, const Type& to) {
+    if (_can_implicit_convert(from, to)) {
+        return;
+    }
+
+    throw utils::InternalError("A type can't be converted",
+                               std::format("From @{} to @{}", to_string(from), to_string(to)));
 }
 
 std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to) {
+    _require_conversion(from, to);
+
     const auto span = node->span();
     return std::make_unique<ast::Cast>(std::move(node), from, to, span);
 }

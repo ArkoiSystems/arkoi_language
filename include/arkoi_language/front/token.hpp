@@ -1,8 +1,9 @@
 #pragma once
 
-#include "pretty_diagnostics/span.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 #include <optional>
+#include <string>
 #include <utility>
 
 namespace arkoi::front {
@@ -80,7 +81,8 @@ public:
      * @param span The precise location of the token in the source.
      */
     Token(const Type type, pretty_diagnostics::Span span) :
-        _span(std::move(span)), _type(type) { }
+        _span(std::move(span)),
+        _type(type) { }
 
     /**
      * @brief Returns the source code span of the token.
@@ -95,6 +97,21 @@ public:
      * @return A reference to the `Type`, const-qualified when this object is const.
      */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
+
+    /**
+     * @brief Describes the token in a message, where it was found in the source.
+     *
+     * @return The description (e.g. "identifier 'foo'").
+     */
+    [[nodiscard]] std::string describe() const;
+
+    /**
+     * @brief Describes a type in a message, where it is required by the grammar.
+     *
+     * @param type The type to describe.
+     * @return The description (e.g. "an identifier").
+     */
+    [[nodiscard]] static std::string describe_expected(Type type);
 
     /**
      * @brief Determines if a given string is a reserved keyword.

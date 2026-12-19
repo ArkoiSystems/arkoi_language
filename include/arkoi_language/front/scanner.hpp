@@ -1,7 +1,9 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "arkoi_language/front/token.hpp"
@@ -23,10 +25,12 @@ public:
      * @brief Constructs a `Scanner` for the given source input.
      *
      * @param source A shared pointer to the `pretty_diagnostics::Source` containing the code.
-     * @param diagnostics The diagnostic handler for reporting errors.
+     * @param diagnostics The sink that receives all errors.
      */
-    Scanner(const std::shared_ptr<pretty_diagnostics::Source>& source, utils::Diagnostics& diagnostics) :
-        _source(source), _diagnostics(diagnostics) { }
+    Scanner(const std::shared_ptr<pretty_diagnostics::Source>& source,
+            pretty_diagnostics::DiagnosticSink& diagnostics) :
+        _source(source),
+        _diagnostics(diagnostics) { }
 
     /**
      * @brief Performs lexical analysis and returns the full list of tokens.
@@ -111,6 +115,13 @@ private:
     [[nodiscard]] pretty_diagnostics::Location _current_location() const;
 
     /**
+     * @brief Returns the span of the current character, or of the position behind the line at its end.
+     *
+     * @return A `pretty_diagnostics::Span` that is one column wide.
+     */
+    [[nodiscard]] pretty_diagnostics::Span _current_span() const;
+
+    /**
      * @brief Returns a view of the next characters from the current column.
      *
      * Returns up to `count` characters from the current position in the current line
@@ -132,7 +143,7 @@ private:
      * @brief Consumes a character if it matches the @p expected character.
      *
      * @param expected The character that is required at the current position.
-     * @throws UnexpectedChar if the current character does not match.
+     * @throws utils::Error<reports::UnexpectedChar> if the current character does not match.
      */
     void _consume(char expected);
 
@@ -142,9 +153,18 @@ private:
      * @param predicate A function determining if the character is valid.
      * @param expected A description of what was expected (used for error reporting).
      * @return The character that was consumed.
-     * @throws UnexpectedChar if the predicate is not met.
+     * @throws utils::Error<reports::UnexpectedChar> if the predicate is not met.
      */
-    char _consume(const std::function<bool(char)>& predicate, const std::string& expected);
+    char _consume(const std::function<bool(char)>& predicate, std::string_view expected);
+
+    /**
+     * @brief Throws the error for the current position, where something else was expected.
+     *
+     * @param expected A description of what was expected.
+     * @throws utils::Error<reports::UnexpectedEndOfLine> if there are no characters left in the line.
+     * @throws utils::Error<reports::UnexpectedChar> if there is another character.
+     */
+    [[noreturn]] void _throw_unexpected(const std::string& expected) const;
 
     /**
      * @brief Attempts to consume @p expected, returning true on success.
@@ -352,112 +372,10 @@ public:
 
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
+    pretty_diagnostics::DiagnosticSink& _diagnostics;
     std::optional<Token::Type> _previous_type{ };
     size_t _row{ }, _column{ }, _indentation{ };
-    utils::Diagnostics& _diagnostics;
     std::string _current_line;
-};
-
-/**
- * @brief Base class for all recoverable scanner (lexical) errors.
- *
- * Stores a diagnostic report describing the lexical error.
- * Thrown to unwind scanning and handled at synchronization points.
- */
-class ScannerError : public std::exception {
-public:
-    /**
-     * @brief Constructs a `ScannerError` error.
-     *
-     * @param report Diagnostic report describing the error.
-     */
-    explicit ScannerError(pretty_diagnostics::Report report)
-        : _report(std::move(report)) { }
-
-    /**
-     * @brief Get the diagnostic report associated with this error.
-     *
-     * @return A reference to the stored diagnostic report, const-qualified when this object is const.
-     */
-    [[nodiscard]] auto& report(this auto& self) { return self._report; }
-
-private:
-    pretty_diagnostics::Report _report;
-};
-
-/**
- * @brief Scanner error indicating invalid indentation spacing.
- *
- * Thrown when the number of leading spaces in a line does not
- * conform to the expected multiple of `SPACE_INDENTATION`.
- */
-class InvalidSpacingFormat final : public ScannerError {
-public:
-    /**
-     * @brief Constructs an `InvalidSpacingFormat` error.
-     *
-     * @param span Source span of the line with incorrect spacing.
-     */
-    explicit InvalidSpacingFormat(const pretty_diagnostics::Span& span);
-};
-
-/**
- * @brief Scanner error indicating an unexpected end of line.
- *
- * Typically fatal in certain lexical contexts.
- */
-class UnexpectedEndOfLine final : public ScannerError {
-public:
-    /**
-     * @brief Constructs an `UnexpectedEndOfLine` error.
-     *
-     * @param span Source span where the end of line occurred unexpectedly.
-     */
-    explicit UnexpectedEndOfLine(const pretty_diagnostics::Span& span);
-};
-
-/**
- * @brief Scanner error indicating an unexpected character.
- *
- * Thrown when a character does not match the expected pattern.
- */
-class UnexpectedChar final : public ScannerError {
-public:
-    /**
-     * @brief Constructs an `UnexpectedChar` error.
-     *
-     * @param expected Description of what was expected.
-     * @param span Source span of the unexpected character.
-     */
-    UnexpectedChar(const std::string& expected, const pretty_diagnostics::Span& span);
-};
-
-/**
- * @brief Scanner error indicating an unrecognized character.
- */
-class UnknownChar final : public ScannerError {
-public:
-    /**
-     * @brief Constructs an `UnknownChar` error.
-     *
-     * @param got The unrecognized character.
-     * @param span Source span where the character occurred.
-     */
-    UnknownChar(char got, const pretty_diagnostics::Span& span);
-};
-
-/**
- * @brief Scanner error indicating a malformed character literal (e.g. `'ab'` or `'\q'`).
- */
-class InvalidCharLiteral final : public ScannerError {
-public:
-    /**
-     * @brief Constructs an `InvalidCharLiteral` error.
-     *
-     * @param reason Description of what is wrong with the literal.
-     * @param span Source span of the whole literal.
-     */
-    InvalidCharLiteral(const std::string& reason, const pretty_diagnostics::Span& span);
 };
 
 } // namespace arkoi::front

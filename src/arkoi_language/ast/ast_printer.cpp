@@ -44,8 +44,7 @@ void ASTPrinter::visit(Program& node) {
                 print_child([&] { statement->accept(*this); }, is_last);
             }
         },
-        true
-    );
+        true);
 }
 
 void ASTPrinter::visit(Function& node) {
@@ -64,8 +63,7 @@ void ASTPrinter::visit(Function& node) {
                 print_child([&] { parameter.accept(*this); }, is_last);
             }
         },
-        false
-    );
+        false);
 
     print_child([&] { node.block()->accept(*this); }, true);
 }
@@ -84,8 +82,7 @@ void ASTPrinter::visit(Block& node) {
                 print_child([&] { statement->accept(*this); }, is_last);
             }
         },
-        true
-    );
+        true);
 }
 
 void ASTPrinter::visit(Parameter& node) {
@@ -95,7 +92,8 @@ void ASTPrinter::visit(Parameter& node) {
 }
 
 void ASTPrinter::visit(Immediate& node) {
-    _output << "Immediate[value=" << node.value().span().substr() << ", kind=" << Immediate::to_string(node.kind()) << "]" << std::endl;
+    _output << "Immediate[value=" << node.value().span().substr() << ", kind=" << Immediate::to_string(node.kind())
+            << "]" << std::endl;
 }
 
 void ASTPrinter::visit(Variable& node) {
@@ -112,7 +110,8 @@ void ASTPrinter::visit(Return& node) {
 }
 
 void ASTPrinter::visit(Identifier& node) {
-    _output << "Identifier[value=" << node.value().span().substr() << ", kind=" << Identifier::to_string(node.kind()) << "]" << std::endl;
+    _output << "Identifier[value=" << node.value().span().substr() << ", kind=" << Identifier::to_string(node.kind())
+            << "]" << std::endl;
 }
 
 void ASTPrinter::visit(Binary& node) {
@@ -155,8 +154,7 @@ void ASTPrinter::visit(Call& node) {
                 print_child([&] { argument->accept(*this); }, is_last);
             }
         },
-        true
-    );
+        true);
 }
 
 void ASTPrinter::visit(If& node) {
@@ -165,7 +163,9 @@ void ASTPrinter::visit(If& node) {
     print_child([&] { node.condition()->accept(*this); }, false);
     print_child([&] { node.branch()->accept(*this); }, node.next() == nullptr);
 
-    if (!node.next()) return;
+    if (!node.next()) {
+        return;
+    }
 
     print_child([&] { node.next()->accept(*this); }, node.next() != nullptr);
 }

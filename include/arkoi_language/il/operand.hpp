@@ -21,7 +21,8 @@ public:
      * @param type The type of data stored at this memory location.
      */
     Memory(std::string name, sem::Type type) :
-        _name(std::move(name)), _type(std::move(type)) { }
+        _name(std::move(name)),
+        _type(std::move(type)) { }
 
     /**
      * @brief Compares two memory locations for ordering.
@@ -86,7 +87,9 @@ public:
      * @param version The SSA version of the variable (defaults to 0).
      */
     Variable(std::string name, sem::Type type, const size_t version = 0) :
-        _name(std::move(name)), _version(version), _type(std::move(type)) { }
+        _name(std::move(name)),
+        _version(version),
+        _type(std::move(type)) { }
 
     /**
      * @brief Compares two variables for ordering (name then version).

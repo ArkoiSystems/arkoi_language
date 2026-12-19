@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/interference_graph.hpp"
@@ -45,7 +47,7 @@ private:
 
     void visit([[maybe_unused]] il::BasicBlock& block) override;
 
-    void visit(il::Return& instruction) override;
+    void visit([[maybe_unused]] il::Return& instruction) override { }
 
     void visit([[maybe_unused]] il::Binary& instruction) override { }
 

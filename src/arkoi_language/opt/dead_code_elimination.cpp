@@ -12,44 +12,27 @@ bool DeadCodeElimination::enter_function(il::Function& function) {
 
     for (auto& block : function) {
         for (auto& instr : block) {
-            std::visit(
-                match{
-                    [&](il::Cast& instruction) {
-                        _used.insert(instruction.source());
-                    },
-                    [&](il::Return& instruction) {
-                        _used.insert(instruction.value());
-                    },
-                    [&](il::If& instruction) {
-                        _used.insert(instruction.condition());
-                    },
-                    [&](il::Store& instruction) {
-                        _used.insert(instruction.source());
-                    },
-                    [&](const il::Load& instruction) {
-                        _used.insert(instruction.source());
-                    },
-                    [&](il::Binary& instruction) {
-                        _used.insert(instruction.left());
-                        _used.insert(instruction.right());
-                    },
-                    [&](il::Argument& instruction) {
-                        _used.insert(instruction.source());
-                    },
-                    [&](il::Phi& instruction) {
-                        for (auto& operand : instruction.incoming() | std::views::values) {
-                            _used.insert(operand);
-                        }
-                    },
-                    [&](il::Assign& instruction) {
-                        _used.insert(instruction.value());
-                    },
-                    [&](il::Call&) { },
-                    [&](il::Alloca&) { },
-                    [&](il::Goto&) { },
+            instr.visit(match{
+                [&](il::Cast& instruction) { _used.insert(instruction.source()); },
+                [&](il::Return& instruction) { _used.insert(instruction.value()); },
+                [&](il::If& instruction) { _used.insert(instruction.condition()); },
+                [&](il::Store& instruction) { _used.insert(instruction.source()); },
+                [&](const il::Load& instruction) { _used.insert(instruction.source()); },
+                [&](il::Binary& instruction) {
+                    _used.insert(instruction.left());
+                    _used.insert(instruction.right());
                 },
-                instr
-            );
+                [&](il::Argument& instruction) { _used.insert(instruction.source()); },
+                [&](il::Phi& instruction) {
+                    for (auto& operand : instruction.incoming() | std::views::values) {
+                        _used.insert(operand);
+                    }
+                },
+                [&](il::Assign& instruction) { _used.insert(instruction.value()); },
+                [&](il::Call&) { },
+                [&](il::Alloca&) { },
+                [&](il::Goto&) { },
+            });
         }
     }
 
@@ -57,40 +40,22 @@ bool DeadCodeElimination::enter_function(il::Function& function) {
 }
 
 bool DeadCodeElimination::on_block(il::BasicBlock& block) {
-    return std::erase_if(
-        block.instructions(),
-        [&](auto& instr) {
-            return std::visit(
-                match{
-                    [&](const il::Binary& instruction) {
-                        return !_used.contains(instruction.result());
-                    },
-                    [&](const il::Load& instruction) {
-                        return !_used.contains(instruction.result());
-                    },
-                    [&](const il::Cast& instruction) {
-                        return !_used.contains(instruction.result());
-                    },
-                    [&](const il::Assign& instruction) {
-                        return !_used.contains(instruction.result());
-                    },
-                    [&](const il::Alloca& instruction) {
-                        return !_used.contains(instruction.result());
-                    },
-                    [&](const il::Store& instruction) {
-                        return !_used.contains(instruction.result());
-                    },
-                    [&](il::Argument&) { return false; },
-                    [&](il::Return&) { return false; },
-                    [&](il::Goto&) { return false; },
-                    [&](il::Call&) { return false; },
-                    [&](il::Phi&) { return false; },
-                    [&](il::If&) { return false; },
-                },
-                instr
-            );
-        }
-    );
+    return std::erase_if(block.instructions(), [&](auto& instr) {
+        return instr.visit(match{
+            [&](const il::Binary& instruction) { return !_used.contains(instruction.result()); },
+            [&](const il::Load& instruction) { return !_used.contains(instruction.result()); },
+            [&](const il::Cast& instruction) { return !_used.contains(instruction.result()); },
+            [&](const il::Assign& instruction) { return !_used.contains(instruction.result()); },
+            [&](const il::Alloca& instruction) { return !_used.contains(instruction.result()); },
+            [&](const il::Store& instruction) { return !_used.contains(instruction.result()); },
+            [&](il::Argument&) { return false; },
+            [&](il::Return&) { return false; },
+            [&](il::Goto&) { return false; },
+            [&](il::Call&) { return false; },
+            [&](il::Phi&) { return false; },
+            [&](il::If&) { return false; },
+        });
+    });
 }
 
 //==============================================================================

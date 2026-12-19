@@ -53,9 +53,9 @@ To build and run the Arkoi compiler, follow the steps below:
 
 ### Prerequisites
 
-- A C++23 compatible compiler (e.g., GCC, Clang, or MSVC).
+- GCC 16 or newer, as C++26 with reflection is used.
 - CMake 3.29.6 or higher.
-- A supported build system (e.g., make, Ninja).
+- Ninja, which the CMake presets use.
 
 ### Steps
 
@@ -64,9 +64,9 @@ To build and run the Arkoi compiler, follow the steps below:
    git clone https://github.com/Excse/arkoi_language.git
    cd arkoi_language
    ```
-2. Create a build directory and run CMake:
+2. Configure the project, which creates the `build` directory:
    ```bash
-   cmake -S . -B build
+   cmake --preset debug
    ```
 3. Build the project:
 
@@ -175,6 +175,20 @@ We welcome contributions to improve the Arkoi Language project! Here’s how you
 1. Clone the repository and create a new branch for your feature or bugfix.
 2. Write clear and concise commit messages explaining your changes.
 3. Submit a pull request to the `main` branch.
+
+The C++ code is formatted with clang-format, and unformatted code is rejected. Install the pinned version with
+[uv](https://docs.astral.sh/uv/) and enable the hook, which checks the staged files before every commit:
+
+```bash
+uv venv && uv pip install -r requirements-dev.txt
+git config core.hooksPath .githooks
+```
+
+It's also checked with clang-tidy, which needs a configured build directory:
+
+```bash
+scripts/lint.py
+```
 
 Please make sure to follow the [contribution guidelines](CODE_OF_CONDUCT.md).
 

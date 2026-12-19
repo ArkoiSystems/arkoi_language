@@ -11,10 +11,10 @@
  * Example usage:
  * @code
  * std::variant<int, float> v = 10;
- * std::visit(match {
+ * v.visit(match{
  *     [](int i) { std::cout << "int: " << i << "\n"; },
- *     [](float f) { std::cout << "float: " << f << "\n"; }
- * }, v);
+ *     [](float f) { std::cout << "float: " << f << "\n"; },
+ * });
  * @endcode
  *
  * @tparam Ts The types (usually lambdas) to be overloaded.
@@ -23,12 +23,6 @@ template <class... Ts>
 struct match : Ts... {
     using Ts::operator()...;
 };
-
-/**
- * @brief Deduction guide for the `match` helper.
- */
-template <class... Ts>
-match(Ts...) -> match<Ts...>;
 
 /**
  * @brief Temporarily replaces a value and restores it when leaving scope.
@@ -40,7 +34,7 @@ match(Ts...) -> match<Ts...>;
  * @tparam T The guarded value type. It must be nothrow move-constructible and
  * nothrow swappable.
  */
-template<typename T>
+template <typename T>
 class [[nodiscard]] ScopedValue final {
     static_assert(std::is_nothrow_move_constructible_v<T>, "ScopedValue requires noexcept move construction");
     static_assert(std::is_nothrow_swappable_v<T>, "ScopedValue requires noexcept swap");
@@ -52,8 +46,9 @@ public:
      * @param target The value to replace temporarily.
      * @param init The temporary value assigned to `target`.
      */
-    explicit ScopedValue(T& target, T init) noexcept 
-        :  _target(target), _saved(std::move(init)) { 
+    explicit ScopedValue(T& target, T init) noexcept :
+        _target(target),
+        _saved(std::move(init)) {
         std::swap(_target, _saved);
     }
 
@@ -65,15 +60,13 @@ public:
      *
      * @param target The value to clear temporarily.
      */
-    explicit ScopedValue(T& target) noexcept 
-        : ScopedValue(target, std::nullopt) {}
+    explicit ScopedValue(T& target) noexcept :
+        ScopedValue(target, std::nullopt) { }
 
     /**
      * @brief Restores the value held by `target` before construction.
      */
-    ~ScopedValue() {
-         std::swap(_target, _saved);
-    }
+    ~ScopedValue() { std::swap(_target, _saved); }
 
     ScopedValue(const ScopedValue&) = delete;
     ScopedValue& operator=(const ScopedValue&) = delete;
@@ -87,7 +80,8 @@ public:
      * @tparam U The assigned value type.
      * @param value The value to forward to the target's assignment operator.
      */
-    template <typename U> requires std::assignable_from<T&, U&&>
+    template <typename U>
+        requires std::assignable_from<T&, U&&>
     void set(U&& value) noexcept(std::is_nothrow_assignable_v<T&, U&&>) {
         _target = std::forward<U>(value);
     }

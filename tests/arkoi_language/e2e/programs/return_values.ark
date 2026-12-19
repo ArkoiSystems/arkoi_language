@@ -1,0 +1,75 @@
+fun main() @s32:
+    if constants() != 0:
+        return constants()
+    if parameters() != 0:
+        return parameters()
+    if live_across_calls() != 0:
+        return live_across_calls()
+    return 0
+
+# A returned constant must be moved into the return register
+fun constants() @s32:
+    if seven() != 7:
+        return 1
+    if negative() != -7:
+        return 2
+    if wide() != -5_000_000_000:
+        return 3
+    if half() != 0.5:
+        return 4
+    if single_half() != 0.5:
+        return 5
+    if yes() == false:
+        return 6
+    return 0
+
+# A returned parameter must be moved from its argument register into the return register
+fun parameters() @s32:
+    if first(42, 7) != 42:
+        return 7
+    if second(7, 42) != 42:
+        return 8
+    if second_float(7.5, 42.5) != 42.5:
+        return 9
+    return 0
+
+# The return register is overwritten by every call, so a value that is returned later can't be kept in it
+fun live_across_calls() @s32:
+    if returned_after_call(41) != 42:
+        return 10
+    return 0
+
+fun seven() @s32:
+    return 7
+
+fun negative() @s32:
+    return -7
+
+fun wide() @s64:
+    return -5_000_000_000
+
+fun half() @f64:
+    return 0.5
+
+fun single_half() @f32:
+    return 0.5
+
+fun yes() @bool:
+    return true
+
+fun first(a @s32, b @s32) @s32:
+    return a
+
+fun second(a @s32, b @s32) @s32:
+    return b
+
+fun second_float(a @f64, b @f64) @f64:
+    return b
+
+fun increment(a @s32) @s32:
+    return a + 1
+
+fun returned_after_call(a @s32) @s32:
+    result @s32 = increment(a)
+    increment(100)
+    return result

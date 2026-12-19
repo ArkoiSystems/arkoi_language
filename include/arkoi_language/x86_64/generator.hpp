@@ -38,11 +38,13 @@ public:
      * @param module The `il::Module` to be translated.
      * @param resolvers The function resolvers for IL operands.
      */
-    Generator(
-        const std::shared_ptr<pretty_diagnostics::Source>& source, il::Module& module,
-        const std::unordered_map<il::Function*, Resolver>& resolvers
-    ) :
-        _mappings(std::move(resolvers)), _source(source), _function(nullptr), _module(module) { }
+    Generator(const std::shared_ptr<pretty_diagnostics::Source>& source,
+              il::Module& module,
+              const std::unordered_map<il::Function*, Resolver>& resolvers) :
+        _mappings(std::move(resolvers)),
+        _source(source),
+        _function(nullptr),
+        _module(module) { }
 
     void run();
 
@@ -76,14 +78,16 @@ private:
     void visit(il::BasicBlock& block) override;
 
     /**
-     * @brief Returns are handled by the epilogue logic in `visit(il::Function)`.
+     * @brief Moves the returned value into the return register.
+     *
+     * The epilogue itself is generated at the end of the exit block, see `visit(il::BasicBlock)`.
      *
      * @param instruction The `il::Return` node to visit.
      */
-    void visit([[maybe_unused]] il::Return& instruction) override { }
+    void visit(il::Return& instruction) override;
 
     /**
-    * @brief Translates an IL binary operation into machine code.
+     * @brief Translates an IL binary operation into machine code.
      *
      * @param instruction The `il::Binary` node to visit.
      */
@@ -227,7 +231,8 @@ private:
      * @param from The from-type that should be changed @p to.
      * @param to The target to-type of the cast.
      */
-    void _float_to_int(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Integral& to);
+    void
+    _float_to_int(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Integral& to);
 
     /**
      * @brief Converts a floating-point value to an unsigned 64-bit integer (truncation).
@@ -248,7 +253,8 @@ private:
      * @param from The from-type that should be changed @p to.
      * @param to The target to-type of the cast.
      */
-    void _float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Boolean& to);
+    void
+    _float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Boolean& to);
 
     /**
      * @brief Converts an integer to a floating-point value.
@@ -433,7 +439,7 @@ private:
     [[nodiscard]] Register _store_temp_2(const Operand& source, const sem::Type& type);
 
     /**
-    * @brief Returns the secondary scratch register base for a given type.
+     * @brief Returns the secondary scratch register base for a given type.
      *
      * @param type The type of register that should be returned.
      * @return The second temporary register of the type asked for.
@@ -878,11 +884,13 @@ private:
     void _setp(const Operand& destination);
 
     /**
-     * @brief Emplace an ENTER instruction (create stack frame).
+     * @brief Creates a stack frame.
      *
-     * @param size The size of the stack frame.
+     * Uses the ENTER instruction, or PUSH, MOV and SUB if the size doesn't fit into its 16 bits.
+     *
+     * @param size The size of the stack frame in bytes.
      */
-    void _enter(uint16_t size);
+    void _enter(size_t size);
 
     /**
      * @brief Emplace a SYSCALL instruction.

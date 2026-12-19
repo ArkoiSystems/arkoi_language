@@ -24,7 +24,9 @@ public:
      * @param output The string stream where the DOT representation will be accumulated.
      */
     explicit CFGPrinter(std::ostream& output) :
-        _current_function(nullptr), _output(output), _printer(output) { }
+        _current_function(nullptr),
+        _output(output),
+        _printer(output) { }
 
     /**
      * @brief Starts the DOT graph and visits all functions.

@@ -1,32 +1,25 @@
 #pragma once
 
 template <typename Type, typename... Args>
-std::shared_ptr<Symbol>& SymbolTable::insert(const front::Token& identifier, Args&&... args) {
-    const auto name = identifier.span().substr();
-
-    const auto found = _symbols.find(name);
-    if (found != _symbols.end()) {
-        throw IdentifierAlreadyTaken(found->second->name(), identifier);
+std::pair<std::shared_ptr<Symbol>, bool> SymbolTable::insert(const front::Token& identifier, Args&&... args) {
+    const auto [entry, is_inserted] = _symbols.try_emplace(identifier.span().substr());
+    if (is_inserted) {
+        entry->second = std::make_shared<Symbol>(Type(identifier, std::forward<Args>(args)...));
     }
 
-    auto symbol = std::make_shared<Symbol>(Type(identifier, std::forward<Args>(args)...));
-    auto result = _symbols.emplace(name, symbol);
-
-    return result.first->second;
+    return { entry->second, is_inserted };
 }
 
-template <typename... Types>
-[[nodiscard]] std::shared_ptr<Symbol>& SymbolTable::lookup(const front::Token& identifier) {
+template <typename Type>
+std::shared_ptr<Symbol> SymbolTable::lookup(const front::Token& identifier) {
     const auto name = identifier.span().substr();
 
     const auto found = _symbols.find(name);
-    if (found != _symbols.end() && (std::holds_alternative<Types>(*found->second) || ...)) {
+    if (found != _symbols.end() && std::holds_alternative<Type>(*found->second)) {
         return found->second;
     }
 
-    if (_parent == nullptr) throw IdentifierNotFound(identifier);
-
-    return _parent->lookup<Types...>(identifier);
+    return _parent ? _parent->lookup<Type>(identifier) : nullptr;
 }
 
 //==============================================================================

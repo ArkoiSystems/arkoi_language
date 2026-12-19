@@ -1,0 +1,52 @@
+fun main() @s32:
+    if factorial_recursive(5) != 120:
+        return 1
+    if factorial_while(5) != 120:
+        return 2
+    if fibonacci(10) != 55:
+        return 3
+    if classify(1) != 10:
+        return 4
+    if classify(2) != 20:
+        return 5
+    if classify(3) != 30:
+        return 6
+    if sum_of_even(10) != 30:
+        return 7
+    return 0
+
+fun factorial_recursive(n @s32) @s32:
+    if n <= 1:
+        return 1
+    return n * factorial_recursive(n - 1)
+
+fun factorial_while(n @s32) @s32:
+    result @s32 = 1
+    while n > 1:
+        result = result * n
+        n = n - 1
+    return result
+
+fun fibonacci(n @s32) @s32:
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+# Every branch returns its own value
+fun classify(n @s32) @s32:
+    if n == 1:
+        return 10
+    else if n == 2:
+        return 20
+    else:
+        return 30
+
+# The branch inside of the loop only changes the variable in some iterations
+fun sum_of_even(limit @s32) @s32:
+    sum @s32 = 0
+    i @s32 = 0
+    while i <= limit:
+        if i - i / 2 * 2 == 0:
+            sum = sum + i
+        i = i + 1
+    return sum

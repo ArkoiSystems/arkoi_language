@@ -1,5 +1,8 @@
 #pragma once
 
+#include <unordered_map>
+#include <unordered_set>
+
 #include "arkoi_language/opt/pass.hpp"
 
 namespace arkoi::opt {
@@ -16,10 +19,18 @@ namespace arkoi::opt {
  * becomes:
  * `$18.0 = $03.1`
  *
+ * Copies of parameters are kept, as a parameter is bound to its argument register, which is overwritten
+ * by the next call.
+ *
  * @see Pass, DeadCodeElimination
  */
 class CopyPropagation final : public Pass {
 public:
+    /**
+     * @brief Returns the name of the pass.
+     */
+    [[nodiscard]] std::string name() const override { return "CopyPropagation"; }
+
     /**
      * @brief No-op for module entry.
      */
@@ -31,9 +42,12 @@ public:
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
     /**
-     * @brief No-op for function entry.
+     * @brief Collects the parameters of the function, as their copies must be kept.
+     *
+     * @param function The `il::Function` being optimized.
+     * @return False (this step only gathers information).
      */
-    bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
+    bool enter_function(il::Function& function) override;
 
     /**
      * @brief No-op for function exit.
@@ -77,6 +91,7 @@ private:
 
 private:
     std::unordered_map<il::Variable, il::Variable> _copy_map;
+    std::unordered_set<il::Variable> _parameters;
 };
 } // namespace arkoi::opt
 

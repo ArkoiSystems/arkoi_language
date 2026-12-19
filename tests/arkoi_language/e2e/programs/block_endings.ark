@@ -1,0 +1,75 @@
+fun main() @s32:
+    if return_in_loop(5) != 5:
+        return 1
+    if return_in_loop(20) != 99:
+        return 2
+    if return_after_loop_body(5) != 6:
+        return 3
+    if loop_in_branches(0) != 10:
+        return 4
+    if loop_in_branches(1) != 20:
+        return 5
+    if loop_in_branches(2) != 2:
+        return 6
+    if branch_ends_loop(10) != 5:
+        return 7
+    if nested_loops(4) != 12:
+        return 8
+    if unreachable_code(1) != 10:
+        return 9
+    if unreachable_code(2) != 20:
+        return 10
+    return 0
+
+# The return already ends the body of the loop, so it must not jump back to the condition as well
+fun return_in_loop(n @s32) @s32:
+    while n < 10:
+        return n
+    return 99
+
+fun return_after_loop_body(n @s32) @s32:
+    while n < 10:
+        n = n + 1
+        return n
+    return 99
+
+# The branches end with a loop, so nothing follows it inside of them
+fun loop_in_branches(n @s32) @s32:
+    i @s32 = n
+    if n == 0:
+        while i < 10:
+            i = i + 1
+    else if n == 1:
+        while i < 20:
+            i = i + 1
+    return i
+
+# The loop ends with a branch, so nothing follows it inside of the loop
+fun branch_ends_loop(limit @s32) @s32:
+    count @s32 = 0
+    i @s32 = 0
+    while i < limit:
+        i = i + 1
+        if i / 2 * 2 == i:
+            count = count + 1
+    return count
+
+fun nested_loops(n @s32) @s32:
+    count @s32 = 0
+    i @s32 = 0
+    while i < n:
+        i = i + 1
+        j @s32 = 0
+        while j < 3:
+            j = j + 1
+            count = count + 1
+    return count
+
+# Both branches return, so the code after them is never reached
+fun unreachable_code(n @s32) @s32:
+    if n == 1:
+        return 10
+    else:
+        return 20
+    n = 30
+    return n

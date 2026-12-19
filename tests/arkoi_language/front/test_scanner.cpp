@@ -1,31 +1,13 @@
-#include <memory>
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "gtest/gtest.h"
 
-#include "arkoi_language/front/parser.hpp"
-#include "arkoi_language/front/scanner.hpp"
+#include "../../support/analyze.hpp"
 
-using namespace arkoi;
-
-// Scans and parses the literal, so follow-up errors of the parser are included as well
+// Analyzes the literal, so follow-up errors of the parser are included as well
 static std::vector<std::string> literal_errors(const std::string& literal) {
-    const auto code = "fun main() @s32:\n    return " + literal + "\n";
-    const auto source = std::make_shared<pretty_diagnostics::StringSource>(code);
-
-    auto diagnostics = utils::Diagnostics();
-    auto scanner = front::Scanner(source, diagnostics);
-    auto parser = front::Parser(source, scanner.tokenize(), diagnostics);
-    std::ignore = parser.parse_program();
-
-    std::vector<std::string> codes;
-    for (const auto& report : diagnostics.reports()) {
-        codes.push_back(report.code().value_or("<none>"));
-    }
-
-    return codes;
+    return error_codes(analyze("fun main() @s32:\n    return " + literal + "\n"));
 }
 
 static const std::vector<std::string> INVALID_CHAR_LITERAL{ "E1004" };

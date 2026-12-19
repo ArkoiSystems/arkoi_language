@@ -16,6 +16,11 @@ namespace arkoi::opt {
 class SimplifyCFG final : public Pass {
 public:
     /**
+     * @brief Returns the name of the pass.
+     */
+    [[nodiscard]] std::string name() const override { return "SimplifyCFG"; }
+
+    /**
      * @brief No-op for module entry.
      */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
@@ -36,7 +41,7 @@ public:
      * @param function The `il::Function` being optimized.
      * @return True if the function structure was modified.
      */
-    bool exit_function([[maybe_unused]] il::Function& function)  override;
+    bool exit_function([[maybe_unused]] il::Function& function) override;
 
     /**
      * @brief No-op for basic blocks.

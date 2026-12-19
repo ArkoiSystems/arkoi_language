@@ -5,6 +5,7 @@
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::il;
@@ -17,7 +18,6 @@ static constexpr sem::ResolvedInteger INTEGER_ZERO{
     .character = false,
 };
 
-// Subtracting from -0.0 negates every float, as 0.0 - 0.0 would result in 0.0 instead of -0.0.
 static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
 
 namespace {
@@ -58,7 +58,7 @@ Immediate make_floating_immediate(const long double value, const sem::Floating& 
     switch (type.size()) {
         case Size::DWORD: return static_cast<float>(value);
         case Size::QWORD: return static_cast<double>(value);
-        default: throw std::logic_error("Invalid floating-point literal type.");
+        default: throw utils::InternalError("Invalid floating-point literal type");
     }
 }
 } // namespace
@@ -84,13 +84,11 @@ void Generator::visit(ast::Function& node) {
     auto entry_label = _make_label_symbol();
     auto exit_label = _make_label_symbol();
 
-    auto& function = _module.emplace_back(
-        function_symbol.name().span().substr(),
-        parameters,
-        function_symbol.return_type(),
-        entry_label,
-        exit_label
-    );
+    auto& function = _module.emplace_back(function_symbol.name().span().substr(),
+                                          parameters,
+                                          function_symbol.return_type(),
+                                          entry_label,
+                                          exit_label);
     _current_function = &function;
 
     _current_block = function.entry();
@@ -114,7 +112,7 @@ void Generator::visit(ast::Function& node) {
     node.block()->accept(*this);
 
     // Connect the last current block of this function with the end basic block
-    _current_block->set_next(_current_function->exit());
+    _connect(_current_function->exit());
 
     _current_block = _current_function->exit();
 
@@ -127,14 +125,11 @@ void Generator::visit(ast::Block& node) {
     for (const auto& statement : node.statements()) {
         statement->accept(*this);
 
-        // Stop generating instructions for the block after a return statement.
-        const auto* _return = dynamic_cast<ast::Return*>(statement.get());
-        if (_return) break;
+        // The remaining statements can't be reached once the block has ended (e.g. after a return statement).
+        if (_is_terminated()) {
+            break;
+        }
     }
-
-    // There should never be blocks that can be empty at any time. This would break dataflow analysis and other stuff.
-    // Thus, the generator enforces this requirement.
-    assert(!_current_block->instructions().empty());
 }
 
 void Generator::visit(ast::Immediate& node) {
@@ -146,43 +141,29 @@ void Generator::visit(ast::Immediate& node) {
 
 void Generator::visit_numeric(const ast::Immediate& node) {
     const auto parsed = sem::parse_numeric(node);
-    const auto immediate = std::visit(
-        match{
-            [&](const sem::ResolvedInteger& value) -> Immediate {
-                return std::visit(
-                    match{
-                        [&](const sem::Integral& type) {
-                            return make_integral_immediate(value, type);
-                        },
-                        [&](const sem::Floating& type) {
-                            const auto converted = value.negative
-                                ? -static_cast<long double>(value.magnitude)
-                                : static_cast<long double>(value.magnitude);
-                            return make_floating_immediate(converted, type);
-                        },
-                        [](const sem::Boolean&) -> Immediate {
-                            throw std::logic_error("Numeric literal resolved to a boolean type.");
-                        },
-                    },
-                    node.type()
-                );
-            },
-            [&](const sem::ResolvedFloating& value) -> Immediate {
-                return std::visit(
-                    match{
-                        [&](const sem::Floating& type) {
-                            return make_floating_immediate(value.value, type);
-                        },
-                        [](const auto&) -> Immediate {
-                            throw std::logic_error("Floating-point literal resolved to a non-floating type.");
-                        },
-                    },
-                    node.type()
-                );
-            },
+    const auto immediate = parsed.visit(match{
+        [&](const sem::ResolvedInteger& value) -> Immediate {
+            return node.type().visit(match{
+                [&](const sem::Integral& type) { return make_integral_immediate(value, type); },
+                [&](const sem::Floating& type) {
+                    const auto converted = value.negative ? -static_cast<long double>(value.magnitude)
+                                                          : static_cast<long double>(value.magnitude);
+                    return make_floating_immediate(converted, type);
+                },
+                [](const sem::Boolean&) -> Immediate {
+                    throw utils::InternalError("Numeric literal resolved to a boolean type");
+                },
+            });
         },
-        parsed
-    );
+        [&](const sem::ResolvedFloating& value) -> Immediate {
+            return node.type().visit(match{
+                [&](const sem::Floating& type) { return make_floating_immediate(value.value, type); },
+                [](const auto&) -> Immediate {
+                    throw utils::InternalError("Floating-point literal resolved to a non-floating type");
+                },
+            });
+        },
+    });
 
     auto temp = _make_temporary(node.type());
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
@@ -210,15 +191,14 @@ void Generator::visit(ast::Return& node) {
 
     // Populate the current basic block with instructions
     _current_block->emplace_back<Store>(*_return_temp, expression, node.span());
-    _current_block->emplace_back<Goto>(_current_function->exit()->label(), node.span());
 
     // Connect the current basic block with the function end basic block
-    _current_block->set_next(_current_function->exit());
+    _connect(_current_function->exit(), node.span());
 }
 
 void Generator::visit(ast::Identifier& node) {
     if (node.kind() != ast::Identifier::Kind::Variable) {
-        throw std::runtime_error("This kind of identifier is not yet implemented.");
+        throw utils::InternalError("This kind of identifier is not yet implemented");
     }
 
     // TODO(timo): In the future there will be local/global and parameter variables,
@@ -227,7 +207,7 @@ void Generator::visit(ast::Identifier& node) {
     const auto& variable = std::get<sem::Variable>(*node.symbol());
 
     auto alloca_temp = _allocas.at(node.symbol());
-    
+
     auto temp = _make_temporary(variable.type());
     _current_block->emplace_back<Load>(temp, alloca_temp, node.span());
     _current_operand = temp;
@@ -288,8 +268,7 @@ void Generator::visit_and(ast::Binary& node) {
     { // This block will set the result to true.
         _current_block = true_block;
         _current_block->emplace_back<Store>(result, true, node.span());
-        _current_block->emplace_back<Goto>(merge_label, node.span());
-        _current_block->set_next(merge_block);
+        _connect(merge_block, node.span());
     }
 
     { // Block where the control flow merges
@@ -337,8 +316,7 @@ void Generator::visit_or(ast::Binary& node) {
     { // This block will set the result to true.
         _current_block = true_block;
         _current_block->emplace_back<Store>(result, true, node.span());
-        _current_block->emplace_back<Goto>(merge_label, node.span());
-        _current_block->set_next(merge_block);
+        _connect(merge_block, node.span());
     }
 
     { // Block where the control flow merges
@@ -361,20 +339,13 @@ void Generator::visit(ast::Unary& node) {
     }
 
     // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
-    const auto zero = std::visit(
-        match{
-            [](const sem::Integral& integral) -> Immediate {
-                return make_integral_immediate(INTEGER_ZERO, integral);
-            },
-            [](const sem::Floating& floating) -> Immediate {
-                return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
-            },
-            [](const sem::Boolean&) -> Immediate {
-                throw std::logic_error("Negation resolved to a boolean type.");
-            },
+    const auto zero = type.visit(match{
+        [](const sem::Integral& integral) -> Immediate { return make_integral_immediate(INTEGER_ZERO, integral); },
+        [](const sem::Floating& floating) -> Immediate {
+            return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
         },
-        type
-    );
+        [](const sem::Boolean&) -> Immediate { throw utils::InternalError("Negation resolved to a boolean type"); },
+    });
 
     auto temp = _make_temporary(type);
     _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
@@ -399,15 +370,19 @@ void Generator::visit(ast::Assign& node) {
 void Generator::visit(ast::Call& node) {
     const auto& function = std::get<sem::Function>(*node.name().symbol());
 
-    std::vector<Operand> arguments;
-    for (size_t index = 0; index < node.arguments().size(); index++) {
-        const auto& parameter = function.parameters()[index];
-        const auto& argument = node.arguments()[index];
+    std::vector<Operand> expressions, arguments;
+    expressions.reserve(node.arguments().size());
+    arguments.reserve(node.arguments().size());
 
-        const auto expression = _generate_operand(*argument);
+    for (const auto& argument : node.arguments()) {
+        expressions.push_back(_generate_operand(*argument));
+    }
+
+    for (size_t index = 0; index < expressions.size(); index++) {
+        const auto& parameter = function.parameters()[index];
 
         auto temp = _make_temporary(parameter->type());
-        _current_block->emplace_back<Argument>(temp, expression, node.span());
+        _current_block->emplace_back<Argument>(temp, expressions[index], node.span());
         arguments.emplace_back(temp);
     }
 
@@ -435,43 +410,33 @@ void Generator::visit(ast::If& node) {
         _current_block->set_branch(branch_block);
     }
 
-    bool branch_already_connected = false;
     { // Branch block
         _current_block = branch_block;
 
         node.branch()->accept(*this);
 
-        if (!_current_block->instructions().empty()) {
-            const auto& last_instruction = _current_block->instructions().back();
-            if (std::holds_alternative<Goto>(last_instruction)) branch_already_connected = true;
-        }
-
-        if (!branch_already_connected) {
-            _current_block->emplace_back<Goto>(after_label, std::nullopt);
-            _current_block->set_next(after_block);
-        }
+        _connect(after_block);
     }
 
-    bool next_already_connected = false;
     { // Next block
         _current_block = next_block;
 
-        if (node.next()) node.next()->accept(*this);
-
-        if (!_current_block->instructions().empty()) {
-            const auto& last_instruction = _current_block->instructions().back();
-            if (std::holds_alternative<Goto>(last_instruction)) next_already_connected = true;
+        if (node.next()) {
+            node.next()->accept(*this);
         }
 
-        if (!next_already_connected) {
-            _current_block->emplace_back<Goto>(after_label, std::nullopt);
-            _current_block->set_next(after_block);
-        }
+        _connect(after_block);
     }
 
-    if (!next_already_connected || !branch_already_connected) { // After block
-        _current_block = after_block;
+    // If both sides have already ended (e.g. with a return), the after block is never reached and thus removed. The
+    // current block then stays terminated, so that no further statements are generated.
+    if (after_block->predecessors().empty()) {
+        [[maybe_unused]] const auto removed = _current_function->remove(after_block);
+        assert(removed);
+        return;
     }
+
+    _current_block = after_block;
 }
 
 void Generator::visit(ast::While& node) {
@@ -485,7 +450,8 @@ void Generator::visit(ast::While& node) {
     auto* after_block = _current_function->emplace_back(after_label);
 
     { // Entrance block
-        _current_block->set_next(condition_block);
+        _connect(condition_block);
+
         _current_block = condition_block;
 
         const auto condition = _generate_operand(*node.condition());
@@ -501,11 +467,24 @@ void Generator::visit(ast::While& node) {
 
         node.then()->accept(*this);
 
-        _current_block->emplace_back<Goto>(condition_label, std::nullopt);
-        _current_block->set_next(condition_block);
+        _connect(condition_block);
     }
 
     _current_block = after_block;
+}
+
+bool Generator::_is_terminated() const {
+    const auto& instructions = _current_block->instructions();
+    return !instructions.empty() && std::holds_alternative<Goto>(instructions.back());
+}
+
+void Generator::_connect(BasicBlock* target, const std::optional<pretty_diagnostics::Span>& span) {
+    if (_is_terminated()) {
+        return;
+    }
+
+    _current_block->emplace_back<Goto>(target->label(), span);
+    _current_block->set_next(target);
 }
 
 Operand Generator::_generate_operand(ast::Node& node) {
@@ -514,7 +493,7 @@ Operand Generator::_generate_operand(ast::Node& node) {
     node.accept(*this);
 
     if (!_current_operand.has_value()) {
-        throw std::logic_error("Expression visitor did not produce an operand.");
+        throw utils::InternalError("Expression visitor did not produce an operand");
     }
 
     return _current_operand.value();

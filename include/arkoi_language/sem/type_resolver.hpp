@@ -20,7 +20,7 @@ public:
     /**
      * @brief Constructs a `TypeResolver`.
      */
-    explicit TypeResolver(utils::Diagnostics& diagnostics) :
+    explicit TypeResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
         _diagnostics(diagnostics) { }
 
     /**
@@ -152,10 +152,10 @@ private:
 
     /**
      * @brief Resolves a type of a given node with an optional target hint type
-     * 
+     *
      * @param operand The node to resolve the type for
      * @param target An optional target type hint for internal type resolution
-     * @return The resolved `Type` for the given node 
+     * @return The resolved `Type` for the given node
      * @throws
      */
     Type _resolve_type(ast::Node& operand, const std::optional<Type>& target);
@@ -179,12 +179,25 @@ private:
     static bool _can_implicit_convert(const Type& from, const Type& destination);
 
     /**
+     * @brief Ensures that a source type can be converted to a target type.
+     *
+     * Every type can be converted to every other one at the moment, so no program can cause the error. A new type that
+     * can't be converted must be reported as a mistake in the program instead.
+     *
+     * @param from The source `Type`.
+     * @param to The target `Type`.
+     * @throws utils::InternalError if there is no conversion.
+     */
+    static void _require_conversion(const Type& from, const Type& to);
+
+    /**
      * @brief Wraps an AST node in an explicit `ast::Cast` node.
      *
      * @param node The expression `Node` to wrap.
      * @param from The current type of the node.
      * @param to The target type of the cast.
      * @return A unique pointer to the new `ast::Cast` node.
+     * @throws utils::InternalError if there is no conversion.
      */
     static std::unique_ptr<ast::Node> _cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to);
 
@@ -204,7 +217,7 @@ private:
 
 private:
     std::optional<Type> _current_type{ }, _return_type{ }, _hint_type{ };
-    utils::Diagnostics& _diagnostics;
+    pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 } // namespace arkoi::sem
 

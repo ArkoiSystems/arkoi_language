@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "arkoi_language/il/cfg.hpp"
@@ -18,6 +19,13 @@ namespace arkoi::opt {
 class Pass {
 public:
     virtual ~Pass() = default;
+
+    /**
+     * @brief Returns the name of the pass, which is used in error messages.
+     *
+     * @return The name of the pass.
+     */
+    [[nodiscard]] virtual std::string name() const = 0;
 
     /**
      * @brief Hook called when starting the traversal of a module.

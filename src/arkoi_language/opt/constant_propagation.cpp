@@ -30,48 +30,37 @@ bool ConstantPropagation::on_block(il::BasicBlock& block) {
 bool ConstantPropagation::_propagate(il::Instruction& target) {
     auto propagated = false;
 
-    std::visit(
-        match{
-            [&](il::Binary& instruction) {
-                propagated |= _propagate(instruction.left());
-                propagated |= _propagate(instruction.right());
-            },
-            [&](il::Return& instruction) {
-                propagated |= _propagate(instruction.value());
-            },
-            [&](il::Cast& instruction) {
-                propagated |= _propagate(instruction.source());
-            },
-            [&](il::If& instruction) {
-                propagated |= _propagate(instruction.condition());
-            },
-            [&](il::Store& instruction) {
-                propagated |= _propagate(instruction.source());
-            },
-            [&](il::Argument& instruction) {
-                propagated |= _propagate(instruction.source());
-            },
-            [&](il::Assign& instruction) {
-                propagated |= _propagate(instruction.value());
-            },
-            [&](il::Call&) { },
-            [&](il::Alloca&) { },
-            [&](il::Load&) { },
-            [&](il::Goto&) { },
-            [&](il::Phi&) { },
+    target.visit(match{
+        [&](il::Binary& instruction) {
+            propagated |= _propagate(instruction.left());
+            propagated |= _propagate(instruction.right());
         },
-        target
-    );
+        [&](il::Return& instruction) { propagated |= _propagate(instruction.value()); },
+        [&](il::Cast& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::If& instruction) { propagated |= _propagate(instruction.condition()); },
+        [&](il::Store& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::Argument& instruction) { propagated |= _propagate(instruction.source()); },
+        [&](il::Assign& instruction) { propagated |= _propagate(instruction.value()); },
+        [&](il::Call&) { },
+        [&](il::Alloca&) { },
+        [&](il::Load&) { },
+        [&](il::Goto&) { },
+        [&](il::Phi&) { },
+    });
 
     return propagated;
 }
 
 bool ConstantPropagation::_propagate(il::Operand& operand) {
     const auto* variable = std::get_if<il::Variable>(&operand);
-    if (variable == nullptr) return false;
+    if (variable == nullptr) {
+        return false;
+    }
 
     const auto result = _constants.find(*variable);
-    if (result == _constants.end()) return false;
+    if (result == _constants.end()) {
+        return false;
+    }
 
     operand = result->second;
     return true;

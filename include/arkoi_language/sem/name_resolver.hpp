@@ -6,6 +6,7 @@
 #include "arkoi_language/front/token.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/reports.hpp"
 
 namespace arkoi::sem {
 /**
@@ -23,11 +24,11 @@ public:
     /**
      * @brief Constructs a `NameResolver`.
      */
-    explicit NameResolver(utils::Diagnostics& diagnostics) :
+    explicit NameResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
         _diagnostics(diagnostics) { }
 
     /**
-    * @brief Resolves names in the global program scope.
+     * @brief Resolves names in the global program scope.
      *
      * @param node The `ast::Program` node to visit.
      */
@@ -140,30 +141,29 @@ private:
     void visit(ast::While& node) override;
 
     /**
-     * @brief Validates that a name is NOT yet defined in the current scope.
+     * @brief Creates a symbol and reports an error if its name is already defined in the current scope.
      *
      * @tparam Type The symbol kind to create.
      * @tparam Args Argument types for the symbol constructor.
      * @param token The identifier token.
      * @param args Arguments for the symbol.
-     * @return The created `Symbol` shared pointer, or nullptr on failure.
      */
     template <typename Type, typename... Args>
-    [[nodiscard]] std::shared_ptr<Symbol> _check_non_existence(const front::Token& token, Args&&... args);
+    void _check_non_existence(const front::Token& token, Args&&... args);
 
     /**
-     * @brief Validates that a name IS defined in an accessible scope.
+     * @brief Searches a symbol and reports an error if its name isn't defined in an accessible scope.
      *
-     * @tparam Types Allowed symbol kinds.
+     * @tparam Type The type of the symbol.
      * @param token The identifier token.
      * @return The found `Symbol` shared pointer, or nullptr on failure.
      */
-    template <typename... Types>
+    template <typename Type>
     [[nodiscard]] std::shared_ptr<Symbol> _check_existence(const front::Token& token);
 
 private:
     std::stack<std::shared_ptr<SymbolTable>> _scopes{ };
-    utils::Diagnostics& _diagnostics;
+    pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 
 #include "../../../src/arkoi_language/sem/name_resolver.tpp"

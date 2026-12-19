@@ -1,0 +1,307 @@
+#pragma once
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
+/**
+ * @brief Every message of the compiler, where the annotations contain the texts and the members their values.
+ *
+ * The first digit of an error code tells where the mistake is:
+ * - `E0xxx`: The command line, files or other programs
+ * - `E1xxx`: Characters, which are found by the scanner
+ * - `E2xxx`: Syntax, which is found by the parser
+ * - `E3xxx`: Names and types, which are found by the semantic analysis
+ *
+ * A value that is shown at a place in the source is a `Spanned`. A `Span` is only used for a place without a value.
+ *
+ * @see utils::Error
+ */
+namespace arkoi::reports {
+/**
+ * @brief The compiler is working on something.
+ *
+ * Never wrapped, as the details can contain a command, which can only be copied if it stays on its line.
+ */
+struct [[
+    =pretty_diagnostics::info("{stage}", "{details}"),
+    =pretty_diagnostics::no_wrap()
+]] Progress {
+    std::string_view stage;   ///< Name of the stage (e.g. "linking").
+    std::string_view details; ///< What the stage is working on (e.g. a path or the executed command).
+};
+
+/**
+ * @brief The compiler itself has a bug.
+ */
+struct [[
+    =pretty_diagnostics::bug("{message}"),
+    =pretty_diagnostics::note("{details}"),
+    =pretty_diagnostics::help("This is a bug in the compiler, not in your program")
+]] CompilerBug {
+    std::string message;                   ///< What went wrong.
+    std::optional<std::string> details{ }; ///< More about the bug (e.g. the output of the assembler).
+};
+
+/**
+ * @brief The command line is wrong.
+ */
+struct [[
+    =pretty_diagnostics::error("E0000", "{reason}"),
+    =pretty_diagnostics::help("Use --help to list all options")
+]] InvalidArguments {
+    std::string reason; ///< What is wrong with the arguments.
+};
+
+/**
+ * @brief An input file doesn't exist.
+ */
+struct [[
+    =pretty_diagnostics::error("E0001", "The file '{path}' doesn't exist")
+]] MissingFile {
+    std::string path; ///< Path of the missing file.
+};
+
+/**
+ * @brief An input file exists, but it can't be opened.
+ */
+struct [[
+    =pretty_diagnostics::error("E0001", "The file '{path}' can't be read")
+]] UnreadableFile {
+    std::string path; ///< Path of the input file.
+};
+
+/**
+ * @brief An output file can't be opened.
+ */
+struct [[
+    =pretty_diagnostics::error("E0002", "The file '{path}' can't be written")
+]] UnwritableFile {
+    std::string path; ///< Path of the output file.
+};
+
+/**
+ * @brief The assembler or the linker isn't installed.
+ */
+struct [[
+    =pretty_diagnostics::error("E0003", "The program '{name}' was not found"),
+    =pretty_diagnostics::help("It's part of the GNU binutils, which must be installed")
+]] MissingTool {
+    std::string_view name; ///< Name of the program (e.g. "ld").
+};
+
+/**
+ * @brief The linker didn't accept the object files.
+ */
+struct [[
+    =pretty_diagnostics::error("E0004", "The linker failed"),
+    =pretty_diagnostics::note("{output}")
+]] LinkerFailed {
+    std::string output; ///< Everything that was printed by the linker.
+};
+
+/**
+ * @brief The compiled program can't be executed.
+ */
+struct [[
+    =pretty_diagnostics::error("E0005", "The program '{path}' can't be started"),
+    =pretty_diagnostics::note("{reason}")
+]] StartFailed {
+    std::string path;   ///< Path of the compiled program.
+    std::string reason; ///< Why it can't be started (e.g. "Permission denied").
+};
+
+/**
+ * @brief The compiled program crashed.
+ */
+struct [[
+    =pretty_diagnostics::error("E0006", "The program was terminated by signal {signal} ({name})")
+]] TerminatedBySignal {
+    int32_t signal;        ///< Number of the signal (e.g. 11).
+    std::string_view name; ///< Name of the signal (e.g. "Segmentation fault").
+};
+
+/**
+ * @brief A line doesn't start with a multiple of the required spaces.
+ */
+struct [[
+    =pretty_diagnostics::error("E1000", "The indentation is not a multiple of {step} spaces")
+]] InvalidIndentation { // NOLINT(cppcoreguidelines-pro-type-member-init): GCC only reports a missing step without it
+    size_t step;                                  ///< Number of spaces that the indentation must be a multiple of.
+
+    [[=pretty_diagnostics::label("This line is indented by {got}")]]
+    pretty_diagnostics::Spanned<std::string> got; ///< The spaces that were found (e.g. "3 spaces").
+};
+
+/**
+ * @brief A line ends in the middle of a token.
+ */
+struct [[
+    =pretty_diagnostics::error("E1001", "Unexpected end of the line")
+]] UnexpectedEndOfLine {
+    [[=pretty_diagnostics::label("Expected {expected}")]]
+    pretty_diagnostics::Spanned<std::string> expected; ///< What is missing at the end of the line (e.g. "a digit").
+};
+
+/**
+ * @brief A token contains a character that doesn't belong there.
+ */
+struct [[
+    =pretty_diagnostics::error("E1002", "Unexpected {got}")
+]] UnexpectedChar {
+    std::string got;                                   ///< The character that was found (e.g. "character '2'").
+
+    [[=pretty_diagnostics::label("Expected {expected}")]]
+    pretty_diagnostics::Spanned<std::string> expected; ///< What is allowed there instead (e.g. "a digit").
+};
+
+/**
+ * @brief A character can't be the start of any token.
+ */
+struct [[
+    =pretty_diagnostics::error("E1003", "Unknown {got}")
+]] UnknownChar {
+    [[=pretty_diagnostics::label("This character can't be used here")]]
+    pretty_diagnostics::Spanned<std::string> got; ///< The character that was found (e.g. "character '$'").
+};
+
+/**
+ * @brief A character literal is malformed (e.g. `'ab'` or `'\q'`).
+ */
+struct [[
+    =pretty_diagnostics::error("E1004", "Invalid character literal"),
+    =pretty_diagnostics::note("A character literal contains a single ASCII character or one of the "
+                             "escape sequences \\n, \\t, \\r, \\0, \\\\, \\'")
+]] InvalidCharLiteral {
+    [[=pretty_diagnostics::label("{reason}")]]
+    pretty_diagnostics::Spanned<std::string> reason; ///< What is wrong, shown at the literal.
+};
+
+/**
+ * @brief The file ends in the middle of something.
+ */
+struct [[
+    =pretty_diagnostics::error("E2000", "Unexpected end of the file")
+]] UnexpectedEndOfTokens {
+    [[=pretty_diagnostics::label("Something is missing after this")]]
+    pretty_diagnostics::Span last_token_span; ///< Where the last token of the file is.
+};
+
+/**
+ * @brief A token doesn't match the grammar.
+ */
+struct [[
+    =pretty_diagnostics::error("E2001", "Unexpected {got}"),
+    =pretty_diagnostics::note("{explanation}")
+]] UnexpectedToken {
+    std::string got;                                   ///< The token that was found (e.g. "identifier 'foo'").
+
+    [[=pretty_diagnostics::label("Expected {expected}")]]
+    pretty_diagnostics::Spanned<std::string> expected; ///< What is allowed there instead (e.g. "an expression").
+
+    std::optional<std::string> explanation{ };         ///< More about what is allowed (e.g. the names of all types).
+};
+
+/**
+ * @brief A name is defined twice in the same scope.
+ */
+struct [[
+    =pretty_diagnostics::error("E3001", "The identifier '{name}' is already taken")
+]] IdentifierAlreadyTaken {
+    std::string name;                     ///< The name that is defined twice.
+
+    [[=pretty_diagnostics::label("This is the first definition")]]
+    pretty_diagnostics::Span first_span;  ///< Where the name is defined first.
+
+    [[=pretty_diagnostics::label("This is the second definition")]]
+    pretty_diagnostics::Span second_span; ///< Where the name is defined again.
+};
+
+/**
+ * @brief A name isn't defined in any visible scope.
+ */
+struct [[
+    =pretty_diagnostics::error("E3002", "The {kind} '{name}' was not found")
+]] IdentifierNotFound {
+    std::string_view kind;                         ///< What the name should have been (e.g. "variable").
+
+    [[=pretty_diagnostics::label("No {kind} with this name is visible here")]]
+    pretty_diagnostics::Spanned<std::string> name; ///< The name that was not found.
+};
+
+/**
+ * @brief A numeric literal exceeds the range that is supported by the compiler.
+ */
+struct [[
+    =pretty_diagnostics::error("E3003", "The numeric literal '{literal}' is out of range")
+]] NumericLiteralOutOfRange {
+    std::string literal;                                  ///< The literal as it is written in the source.
+
+    [[=pretty_diagnostics::label("{reason}")]]
+    pretty_diagnostics::Spanned<std::string_view> reason; ///< Which limit is exceeded, shown at the literal.
+};
+
+/**
+ * @brief The type of a numeric literal can't represent its value.
+ */
+struct [[
+    =pretty_diagnostics::error("E3004", "The numeric literal '{literal}' can't be represented as {type}"),
+    =pretty_diagnostics::note("{type} ranges from {range}")
+]] NumericLiteralNotRepresentable {
+    std::string literal;                             ///< The literal as it is written in the source.
+
+    std::string type;                                ///< The type that can't represent the literal (e.g. "@u8").
+    std::optional<std::string> range{ };             ///< The values that the type allows (e.g. "0 to 255").
+
+    [[=pretty_diagnostics::label("{reason}")]]
+    pretty_diagnostics::Spanned<std::string> reason; ///< Why the type can't represent it, shown at the literal.
+};
+
+/**
+ * @brief A function is called with too many or too few arguments.
+ */
+struct [[
+    =pretty_diagnostics::error("E3005", "Wrong number of arguments for the function '{name}'")
+]] WrongArgumentCount {
+    std::string name;                                  ///< The name of the called function.
+
+    [[=pretty_diagnostics::label("Expected {expected}, but got {got}")]]
+    pretty_diagnostics::Spanned<std::string> expected; ///< How many arguments are needed (e.g. "2 arguments").
+
+    size_t got;                                        ///< How many arguments were passed.
+};
+} // namespace arkoi::reports
+
+//==============================================================================
+// BSD 3-Clause License
+//
+// Copyright (c) 2025, Timo Behrend
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//
+// 1. Redistributions of source code must retain the above copyright notice, this
+//    list of conditions and the following disclaimer.
+//
+// 2. Redistributions in binary form must reproduce the above copyright notice,
+//    this list of conditions and the following disclaimer in the documentation
+//    and/or other materials provided with the distribution.
+//
+// 3. Neither the name of the copyright holder nor the names of its
+//    contributors may be used to endorse or promote products derived from
+//    this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+// DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+// SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+// CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+// OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

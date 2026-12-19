@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <stack>
 
 #include "arkoi_language/il/cfg.hpp"
@@ -36,7 +37,7 @@ public:
 private:
     Function& _function;
 };
-}
+} // namespace arkoi::il
 
 //==============================================================================
 // BSD 3-Clause License

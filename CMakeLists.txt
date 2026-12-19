@@ -2,10 +2,17 @@
 cmake_minimum_required(VERSION 4.2)   # Require CMake 4.2 or later
 project(arkoi_language VERSION 0.1.0)
 
-# Use C++23 and enforce it
-set(CMAKE_CXX_STANDARD 23)
+# Use C++26 and enforce it
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+# Reflection is needed, and an older compiler would only fail with an unknown flag or confusing errors
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_VERSION VERSION_LESS 16)
+    message(FATAL_ERROR
+            "GCC 16 or newer is required, but the compiler is ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}. "
+            "Configure with 'cmake --preset debug --fresh', or select it with -DCMAKE_CXX_COMPILER=g++-16.")
+endif()
 
 # Option to enable/disable testing:
 option(BUILD_TESTING "Enable testing" ON)
@@ -17,13 +24,16 @@ option(MAKE_INSTALLABLE "Make the library installable" ON)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 # Option to update all the snapshots
 option(UPDATE_SNAPSHOTS "Regenerate snapshot tests" OFF)
-# Option to enable/disable the sanitizers, which are only enabled by default for debug builds
+# The checks that slow down the compiler are only enabled by default for debug builds
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set(ENABLE_SANITIZERS_DEFAULT ON)
+    set(ENABLE_DEBUG_CHECKS_DEFAULT ON)
 else()
-    set(ENABLE_SANITIZERS_DEFAULT OFF)
+    set(ENABLE_DEBUG_CHECKS_DEFAULT OFF)
 endif()
-option(ENABLE_SANITIZERS "Build with the address, undefined behavior and leak sanitizers" ${ENABLE_SANITIZERS_DEFAULT})
+# Option to enable/disable the sanitizers
+option(ENABLE_SANITIZERS "Build with the address, undefined behavior and leak sanitizers" ${ENABLE_DEBUG_CHECKS_DEFAULT})
+# Option to enable/disable the IL verifier
+option(ENABLE_IL_VERIFIER "Verify the IL after generating it and after every pass" ${ENABLE_DEBUG_CHECKS_DEFAULT})
 
 # Add some flags to ensure consistency
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror -Wpedantic -Wswitch -Wno-maybe-uninitialized")
@@ -31,8 +41,23 @@ if(ENABLE_SANITIZERS)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address,undefined,leak")
 endif()
 
-# Find pretty diagnostics on the system
-find_package(pretty_diagnostics CONFIG REQUIRED)
+# These are only used for our own targets, as other projects (e.g. GoogleTest) don't compile with them
+set(PROJECT_WARNINGS
+        -Wshadow
+        -Wconversion
+        -Wsign-conversion
+        -Wold-style-cast
+        -Wuseless-cast
+        -Wcast-align
+        -Wnon-virtual-dtor
+        -Woverloaded-virtual
+        -Wnull-dereference
+        -Wduplicated-cond
+        -Wduplicated-branches
+        -Wlogical-op
+        -Wredundant-decls
+        -Wextra-semi
+        -Wformat=2)
 
 ### --- CMake Modules for Installation and Fetching --- ###
 include(CMakePackageConfigHelpers) # Helper for creating config files for package managers
@@ -51,7 +76,6 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/sem/name_resolver.tpp
         src/arkoi_language/sem/name_resolver.cpp
         src/arkoi_language/sem/symbol_table.tpp
-        src/arkoi_language/sem/symbol_table.cpp
         src/arkoi_language/sem/symbol.cpp
         src/arkoi_language/sem/numeric_literal.cpp
         src/arkoi_language/sem/type_resolver.cpp
@@ -65,6 +89,7 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/il/operand.cpp
         src/arkoi_language/il/cfg.cpp
         src/arkoi_language/il/ssa.cpp
+        src/arkoi_language/il/verifier.cpp
         src/arkoi_language/opt/pass.cpp
         src/arkoi_language/opt/pass.tpp
         src/arkoi_language/opt/copy_propagation.cpp
@@ -83,11 +108,21 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/utils/driver.cpp
         src/arkoi_language/utils/utils.cpp
         src/arkoi_language/utils/size.cpp
+        src/pretty_diagnostics/pretty_diagnostics.cpp
 )
 # Create an alias for the library
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC pretty_diagnostics::pretty_diagnostics)
+# The public headers use reflection through pretty_diagnostics
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_26)
+target_compile_options(${PROJECT_NAME} PUBLIC -freflection)
+target_compile_options(${PROJECT_NAME} PRIVATE ${PROJECT_WARNINGS})
+# The warnings are only for our own code
+set_source_files_properties(src/pretty_diagnostics/pretty_diagnostics.cpp PROPERTIES COMPILE_OPTIONS -w)
+
+if(ENABLE_IL_VERIFIER)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE ENABLE_IL_VERIFIER)
+endif()
 
 # Setup include directories for consumers and installers
 target_include_directories(
@@ -113,6 +148,7 @@ set(PUBLIC_HEADERS
         include/arkoi_language/il/il_printer.hpp
         include/arkoi_language/il/instruction.hpp
         include/arkoi_language/il/operand.hpp
+        include/arkoi_language/il/verifier.hpp
         include/arkoi_language/il/visitor.hpp
         include/arkoi_language/opt/copy_propagation.hpp
         include/arkoi_language/opt/constant_folding.hpp
@@ -128,6 +164,7 @@ set(PUBLIC_HEADERS
         include/arkoi_language/utils/driver.hpp
         include/arkoi_language/utils/interference_graph.hpp
         include/arkoi_language/utils/diagnostics.hpp
+        include/arkoi_language/utils/reports.hpp
         include/arkoi_language/utils/ordered_set.hpp
         include/arkoi_language/utils/size.hpp
         include/arkoi_language/utils/utils.hpp
@@ -154,9 +191,10 @@ if(BUILD_EXECUTABLE)
     # Create the main executable from the main source file
     add_executable(${PROJECT_NAME}_app src/main.cpp)
     # Link the library with the application
-    target_link_libraries(${PROJECT_NAME}_app PRIVATE ${PROJECT_NAME} pretty_diagnostics::pretty_diagnostics)
+    target_link_libraries(${PROJECT_NAME}_app PRIVATE ${PROJECT_NAME})
     # Includes the headers to the application
     target_include_directories(${PROJECT_NAME}_app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(${PROJECT_NAME}_app PRIVATE ${PROJECT_WARNINGS})
 endif()
 
 

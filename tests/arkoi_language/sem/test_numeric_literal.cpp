@@ -1,20 +1,19 @@
 #include <limits>
-#include <memory>
 #include <string>
 #include <vector>
 
 #include "gtest/gtest.h"
 
-#include "arkoi_language/front/parser.hpp"
-#include "arkoi_language/front/scanner.hpp"
-#include "arkoi_language/sem/name_resolver.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
-#include "arkoi_language/sem/type_resolver.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/reports.hpp"
+
+#include "../../support/analyze.hpp"
 
 using namespace arkoi;
 
 static sem::ResolvedNumeric parse(const std::string& literal) {
-    const auto source = std::make_shared<pretty_diagnostics::StringSource>(literal);
+    const auto source = pretty_diagnostics::make_source(literal);
     const auto span = pretty_diagnostics::Span(source, 0, literal.size());
     const auto token = front::Token(front::Token::Type::Numeric, span);
     const auto node = ast::Immediate(token, ast::Immediate::Kind::Numeric, span);
@@ -23,26 +22,6 @@ static sem::ResolvedNumeric parse(const std::string& literal) {
 
 static sem::ResolvedInteger parse_integer(const std::string& literal) {
     return std::get<sem::ResolvedInteger>(parse(literal));
-}
-
-static std::vector<std::string> resolve_errors(const std::string& code) {
-    const auto source = std::make_shared<pretty_diagnostics::StringSource>(code);
-
-    auto diagnostics = utils::Diagnostics();
-    auto scanner = front::Scanner(source, diagnostics);
-    auto parser = front::Parser(source, scanner.tokenize(), diagnostics);
-    auto program = parser.parse_program();
-    EXPECT_FALSE(diagnostics.has_errors()) << "The test program must be syntactically valid";
-
-    sem::NameResolver(diagnostics).visit(program);
-    sem::TypeResolver(diagnostics).visit(program);
-
-    std::vector<std::string> codes;
-    for (const auto& report : diagnostics.reports()) {
-        codes.push_back(report.code().value_or("<none>"));
-    }
-
-    return codes;
 }
 
 TEST(NumericLiteral, ParsesAllBases) {
@@ -89,8 +68,8 @@ TEST(NumericLiteral, ParsesFloating) {
 }
 
 TEST(NumericLiteral, RejectsLiteralsBeyondSupportedRange) {
-    EXPECT_THROW(parse("18446744073709551616"), sem::NumericLiteralOutOfRange);
-    EXPECT_THROW(parse("1e99999"), sem::NumericLiteralOutOfRange);
+    EXPECT_THROW(parse("18446744073709551616"), utils::Error<reports::NumericLiteralOutOfRange>);
+    EXPECT_THROW(parse("1e99999"), utils::Error<reports::NumericLiteralOutOfRange>);
 }
 
 TEST(NumericLiteral, InfersDefaultTypes) {
@@ -123,36 +102,34 @@ TEST(NumericLiteral, ChecksRepresentability) {
 }
 
 TEST(NumericLiteralDiagnostics, AcceptsValidLiterals) {
-    const auto errors = resolve_errors(
-        "fun main() @s32:\n"
-        "    a @u8 = 255\n"
-        "    b @s8 = -128\n"
-        "    c @u32 = -0\n"
-        "    d @u64 = 18446744073709551615\n"
-        "    e @f32 = 1.5\n"
-        "    return 'e'\n"
-    );
+    const auto errors = error_codes(analyze("fun main() @s32:\n"
+                                            "    a @u8 = 255\n"
+                                            "    b @s8 = -128\n"
+                                            "    c @u32 = -0\n"
+                                            "    d @u64 = 18446744073709551615\n"
+                                            "    e @f32 = 1.5\n"
+                                            "    return 'e'\n"));
     EXPECT_TRUE(errors.empty());
 }
 
 TEST(NumericLiteralDiagnostics, ReportsNotRepresentable) {
-    EXPECT_EQ(resolve_errors("fun main() @s32:\n    x @u8 = 256\n    return 0\n"), std::vector<std::string>{ "E3004" });
-    EXPECT_EQ(resolve_errors("fun main() @s32:\n    x @s32 = 1.5\n    return 0\n"), std::vector<std::string>{ "E3004" });
-    EXPECT_EQ(resolve_errors("fun main() @s32:\n    return 300@u8\n"), std::vector<std::string>{ "E3004" });
+    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @u8 = 256\n    return 0\n")),
+              std::vector<std::string>{ "E3004" });
+    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @s32 = 1.5\n    return 0\n")),
+              std::vector<std::string>{ "E3004" });
+    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    return 300@u8\n")), std::vector<std::string>{ "E3004" });
 }
 
 TEST(NumericLiteralDiagnostics, ReportsOutOfRange) {
-    const auto errors = resolve_errors("fun main() @s32:\n    x @u64 = 99999999999999999999\n    return 0\n");
+    const auto errors = error_codes(analyze("fun main() @s32:\n    x @u64 = 99999999999999999999\n    return 0\n"));
     EXPECT_EQ(errors, std::vector<std::string>{ "E3003" });
 }
 
 TEST(NumericLiteralDiagnostics, ContinuesAfterAnError) {
-    const auto errors = resolve_errors(
-        "fun main() @s32:\n"
-        "    x @u8 = 256\n"
-        "    y @u64 = 99999999999999999999\n"
-        "    return 2.5@s32\n"
-    );
+    const auto errors = error_codes(analyze("fun main() @s32:\n"
+                                            "    x @u8 = 256\n"
+                                            "    y @u64 = 99999999999999999999\n"
+                                            "    return 2.5@s32\n"));
     EXPECT_EQ(errors, (std::vector<std::string>{ "E3004", "E3003", "E3004" }));
 }
 

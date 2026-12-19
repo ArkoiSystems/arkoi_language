@@ -16,6 +16,10 @@ namespace arkoi::sem {
  */
 class Variable {
 public:
+    /// How a symbol of this type is called in messages.
+    static constexpr auto KIND = "variable";
+
+public:
     /**
      * @brief Constructs a `Variable` symbol with an explicit name and type.
      *
@@ -23,7 +27,8 @@ public:
      * @param type The semantic type of the variable.
      */
     Variable(front::Token name, Type type) :
-        _type(type), _name(std::move(name)) { }
+        _type(type),
+        _name(std::move(name)) { }
 
     /**
      * @brief Constructs a `Variable` symbol with only a name.
@@ -69,6 +74,10 @@ private:
  * symbols, and its return type.
  */
 class Function {
+public:
+    /// How a symbol of this type is called in messages.
+    static constexpr auto KIND = "function";
+
 public:
     /**
      * @brief Constructs a `Function` symbol.

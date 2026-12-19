@@ -7,23 +7,35 @@
 using namespace arkoi::il;
 
 void BasicBlock::set_branch(BasicBlock* target) {
-    if (_branch == target) return;
+    if (_branch == target) {
+        return;
+    }
 
-    if (_branch != nullptr) _branch->remove_predecessor(this);
+    if (_branch != nullptr) {
+        _branch->remove_predecessor(this);
+    }
 
     _branch = target;
 
-    if (_branch != nullptr) _branch->add_predecessor(this);
+    if (_branch != nullptr) {
+        _branch->add_predecessor(this);
+    }
 }
 
 void BasicBlock::set_next(BasicBlock* target) {
-    if (_next == target) return;
+    if (_next == target) {
+        return;
+    }
 
-    if (_next) _next->remove_predecessor(this);
+    if (_next) {
+        _next->remove_predecessor(this);
+    }
 
     _next = target;
 
-    if (_next) _next->add_predecessor(this);
+    if (_next) {
+        _next->add_predecessor(this);
+    }
 }
 
 BlockTraversal::BlockOrder BlockTraversal::build(BasicBlock* start, const DFSOrder order) {
@@ -47,12 +59,10 @@ BlockTraversal::BlockOrder BlockTraversal::build(BasicBlock* start, const DFSOrd
     return block_order;
 }
 
-void BlockTraversal::_dfs(
-    BasicBlock* current,
-    const DFSOrder order,
-    std::unordered_set<BasicBlock*>& visited,
-    std::vector<BasicBlock*>& blocks
-) {
+void BlockTraversal::_dfs(BasicBlock* current,
+                          const DFSOrder order,
+                          std::unordered_set<BasicBlock*>& visited,
+                          std::vector<BasicBlock*>& blocks) {
     if (!current || visited.contains(current)) {
         return;
     }
@@ -63,8 +73,12 @@ void BlockTraversal::_dfs(
         blocks.push_back(current);
     }
 
-    if (current->next()) _dfs(current->next(), order, visited, blocks);
-    if (current->branch()) _dfs(current->branch(), order, visited, blocks);
+    if (current->next()) {
+        _dfs(current->next(), order, visited, blocks);
+    }
+    if (current->branch()) {
+        _dfs(current->branch(), order, visited, blocks);
+    }
 
     if (order == DFSOrder::PostOrder || order == DFSOrder::ReversePostOrder) {
         blocks.push_back(current);
@@ -73,7 +87,9 @@ void BlockTraversal::_dfs(
 
 DominatorTree::Immediates DominatorTree::compute_immediates(const Function& function) {
     Immediates immediates{ };
-    if (function.entry() == nullptr) return immediates;
+    if (function.entry() == nullptr) {
+        return immediates;
+    }
 
     auto [indices, blocks] = BlockTraversal::build(function.entry(), BlockTraversal::DFSOrder::ReversePostOrder);
 
@@ -97,7 +113,9 @@ DominatorTree::Immediates DominatorTree::compute_immediates(const Function& func
                 }
             }
 
-            if (!dominator) continue;
+            if (!dominator) {
+                continue;
+            }
 
             for (auto* predecessor : current->predecessors()) {
                 if (immediates.at(predecessor) != nullptr) {
@@ -119,7 +137,9 @@ DominatorTree::Immediates DominatorTree::compute_immediates(const Function& func
 
 DominatorTree::Frontiers DominatorTree::compute_frontiers(const Function& function) {
     Frontiers frontiers{ };
-    if (function.entry() == nullptr) return frontiers;
+    if (function.entry() == nullptr) {
+        return frontiers;
+    }
 
     auto immediates = compute_immediates(function);
     for (auto* block : immediates | std::views::keys) {
@@ -141,12 +161,10 @@ DominatorTree::Frontiers DominatorTree::compute_frontiers(const Function& functi
     return frontiers;
 }
 
-BasicBlock* DominatorTree::_intersect(
-    BasicBlock* u,
-    BasicBlock* v,
-    const Immediates& immediates,
-    const BlockTraversal::BlockOrder::Indices& rpo_indices
-) {
+BasicBlock* DominatorTree::_intersect(BasicBlock* u,
+                                      BasicBlock* v,
+                                      const Immediates& immediates,
+                                      const BlockTraversal::BlockOrder::Indices& rpo_indices) {
     while (u != v) {
         while (rpo_indices.at(u) > rpo_indices.at(v)) {
             u = immediates.at(u);
@@ -161,8 +179,12 @@ BasicBlock* DominatorTree::_intersect(
 }
 
 BlockIterator::BlockIterator(Function* function) :
-    _function(function), _current(nullptr), _index(0) {
-    if (!_function || !_function->entry()) return;
+    _function(function),
+    _current(nullptr),
+    _index(0) {
+    if (!_function || !_function->entry()) {
+        return;
+    }
 
     _order = BlockTraversal::build(_function->entry(), BlockTraversal::DFSOrder::PreOrder);
     if (!_order.blocks.empty()) {
@@ -171,7 +193,9 @@ BlockIterator::BlockIterator(Function* function) :
 }
 
 BlockIterator& BlockIterator::operator++() {
-    if (!_current) return *this;
+    if (!_current) {
+        return *this;
+    }
 
     _index++;
     if (_index < _order.blocks.size()) {
@@ -209,17 +233,20 @@ BlockIterator::reference BlockIterator::operator[](const size_t index) const {
 }
 
 ptrdiff_t BlockIterator::operator-(const BlockIterator& other) const {
-    return _index - other._index;
+    return static_cast<ptrdiff_t>(_index) - static_cast<ptrdiff_t>(other._index);
 }
 
 Function::Function(const std::string& name, std::vector<Variable> parameters, const sem::Type& type) :
     Function(name, std::move(parameters), type, name + "_entry", name + "_exit") { }
 
-Function::Function(
-    std::string name, std::vector<Variable> parameters, const sem::Type& type, std::string entry_label,
-    std::string exit_label
-) :
-    _parameters(std::move(parameters)), _name(std::move(name)), _type(type) {
+Function::Function(std::string name,
+                   std::vector<Variable> parameters,
+                   const sem::Type& type,
+                   std::string entry_label,
+                   std::string exit_label) :
+    _parameters(std::move(parameters)),
+    _name(std::move(name)),
+    _type(type) {
     _entry = emplace_back(std::move(entry_label));
     _exit = emplace_back(std::move(exit_label));
 }
@@ -233,7 +260,9 @@ BasicBlock* Function::emplace_back(const std::string& label) {
 bool Function::is_leaf() {
     for (auto& block : *this) {
         for (const auto& instruction : block) {
-            if (std::holds_alternative<Call>(instruction)) return false;
+            if (std::holds_alternative<Call>(instruction)) {
+                return false;
+            }
         }
     }
 

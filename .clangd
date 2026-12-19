@@ -1,0 +1,7 @@
+# clangd doesn't support C++26 reflection, which the build uses through GCC 16. It rejects -freflection, the
+# annotations and std::meta, so its errors are wrong and hidden; GCC reports the real ones (task check-current-file).
+CompileFlags:
+  Remove: [-freflection]
+  Add: [-ferror-limit=0]
+Diagnostics:
+  Suppress: "*"

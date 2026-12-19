@@ -20,6 +20,11 @@ namespace arkoi::opt {
 class DeadCodeElimination final : public Pass {
 public:
     /**
+     * @brief Returns the name of the pass.
+     */
+    [[nodiscard]] std::string name() const override { return "DeadCodeElimination"; }
+
+    /**
      * @brief No-op for module entry.
      */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
