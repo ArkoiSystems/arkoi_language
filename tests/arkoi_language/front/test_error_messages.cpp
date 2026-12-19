@@ -247,8 +247,8 @@ static const std::vector<Example> EXAMPLES{
     },
 };
 
-INSTANTIATE_TEST_SUITE_P(Examples, ErrorMessages, testing::ValuesIn(EXAMPLES), [](const auto& info) {
-    return info.param.name;
+INSTANTIATE_TEST_SUITE_P(Examples, ErrorMessages, testing::ValuesIn(EXAMPLES), [](const auto& example) {
+    return example.param.name;
 });
 
 //==============================================================================

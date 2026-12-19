@@ -303,10 +303,10 @@ Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
 
 bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
     const auto fits = match{
-        [](const ResolvedInteger& value, const Integral& target) { return fits_integral(value, target); },
-        [](const ResolvedInteger& value, const Floating& target) { return fits_floating(value, target); },
-        [](const ResolvedFloating& value, const Integral& target) { return fits_integral(value, target); },
-        [](const ResolvedFloating& value, const Floating& target) { return fits_floating(value, target); },
+        [](const ResolvedInteger& literal, const Integral& type) { return fits_integral(literal, type); },
+        [](const ResolvedInteger& literal, const Floating& type) { return fits_floating(literal, type); },
+        [](const ResolvedFloating& literal, const Integral& type) { return fits_integral(literal, type); },
+        [](const ResolvedFloating& literal, const Floating& type) { return fits_floating(literal, type); },
         [](const auto&, const Boolean&) { return false; },
     };
 

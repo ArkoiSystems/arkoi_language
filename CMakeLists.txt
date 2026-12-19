@@ -41,6 +41,24 @@ if(ENABLE_SANITIZERS)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address,undefined,leak")
 endif()
 
+# These are only used for our own targets, as other projects (e.g. GoogleTest) don't compile with them
+set(PROJECT_WARNINGS
+        -Wshadow
+        -Wconversion
+        -Wsign-conversion
+        -Wold-style-cast
+        -Wuseless-cast
+        -Wcast-align
+        -Wnon-virtual-dtor
+        -Woverloaded-virtual
+        -Wnull-dereference
+        -Wduplicated-cond
+        -Wduplicated-branches
+        -Wlogical-op
+        -Wredundant-decls
+        -Wextra-semi
+        -Wformat=2)
+
 # Find pretty diagnostics on the system
 find_package(pretty_diagnostics CONFIG REQUIRED)
 
@@ -98,6 +116,7 @@ add_library(${PROJECT_NAME}
 add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 target_link_libraries(${PROJECT_NAME} PUBLIC pretty_diagnostics::pretty_diagnostics)
+target_compile_options(${PROJECT_NAME} PRIVATE ${PROJECT_WARNINGS})
 
 if(ENABLE_IL_VERIFIER)
     target_compile_definitions(${PROJECT_NAME} PRIVATE ENABLE_IL_VERIFIER)
@@ -173,6 +192,7 @@ if(BUILD_EXECUTABLE)
     target_link_libraries(${PROJECT_NAME}_app PRIVATE ${PROJECT_NAME} pretty_diagnostics::pretty_diagnostics)
     # Includes the headers to the application
     target_include_directories(${PROJECT_NAME}_app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(${PROJECT_NAME}_app PRIVATE ${PROJECT_WARNINGS})
 endif()
 
 

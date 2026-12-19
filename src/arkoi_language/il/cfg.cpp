@@ -233,7 +233,7 @@ BlockIterator::reference BlockIterator::operator[](const size_t index) const {
 }
 
 ptrdiff_t BlockIterator::operator-(const BlockIterator& other) const {
-    return _index - other._index;
+    return static_cast<ptrdiff_t>(_index) - static_cast<ptrdiff_t>(other._index);
 }
 
 Function::Function(const std::string& name, std::vector<Variable> parameters, const sem::Type& type) :

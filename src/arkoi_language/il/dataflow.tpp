@@ -96,21 +96,18 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                 }
 
                 auto& first_instruction = block->instructions().front();
-                auto new_in = _pass->merge(states);
-                auto new_out = _pass->transfer(first_instruction, new_in);
-                _in[&first_instruction] = std::move(new_in);
+                auto first_in = _pass->merge(states);
+                auto first_out = _pass->transfer(first_instruction, first_in);
+                _in[&first_instruction] = std::move(first_in);
 
-                auto changed = new_out != _out[&first_instruction];
-                _out[&first_instruction] = std::move(new_out);
+                auto changed = first_out != _out[&first_instruction];
+                _out[&first_instruction] = std::move(first_out);
 
                 for (auto it = block->instructions().begin() + 1; it != block->instructions().end(); ++it) {
                     auto& previous_instruction = *(it - 1);
                     auto& instruction = *it;
 
-                    std::vector<State> states;
-                    states.push_back(_out[&previous_instruction]);
-
-                    auto new_in = _pass->merge(states);
+                    auto new_in = _pass->merge({ _out[&previous_instruction] });
                     auto new_out = _pass->transfer(instruction, new_in);
                     _in[&instruction] = std::move(new_in);
 
@@ -141,21 +138,18 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                 }
 
                 auto& last_instruction = block->instructions().back();
-                auto new_out = _pass->merge(states);
-                auto new_in = _pass->transfer(last_instruction, new_out);
-                _out[&last_instruction] = std::move(new_out);
+                auto last_out = _pass->merge(states);
+                auto last_in = _pass->transfer(last_instruction, last_out);
+                _out[&last_instruction] = std::move(last_out);
 
-                auto changed = new_in != _in[&last_instruction];
-                _in[&last_instruction] = std::move(new_in);
+                auto changed = last_in != _in[&last_instruction];
+                _in[&last_instruction] = std::move(last_in);
 
                 for (auto it = block->instructions().rbegin() + 1; it != block->instructions().rend(); ++it) {
                     auto& previous_instruction = *(it - 1);
                     auto& instruction = *it;
 
-                    std::vector<State> states;
-                    states.push_back(_in[&previous_instruction]);
-
-                    auto new_out = _pass->merge(states);
+                    auto new_out = _pass->merge({ _in[&previous_instruction] });
                     auto new_in = _pass->transfer(instruction, new_out);
                     _out[&instruction] = std::move(new_out);
 
