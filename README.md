@@ -1,6 +1,6 @@
 <h1 align="center" id="title">Arkoi Language</h1>
 
-![State](https://img.shields.io/github/actions/workflow/status/ArkoiSystems/arkoi_language/cmake-single-platform.yml?style=flat&label=Build%2FTest)
+![State](https://img.shields.io/github/actions/workflow/status/ArkoiSystems/arkoi_language/ci.yml?style=flat&label=Build%2FTest)
 ![Last Commit](https://img.shields.io/github/last-commit/ArkoiSystems/arkoi_language?style=flat&label=Last%20Commit)
 ![Contributors](https://img.shields.io/github/contributors/ArkoiSystems/arkoi_language?style=flat&label=Contributors)
 ![Visitors](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FArkoiSystems%2Farkoi_language&label=Repository%20Visits&countColor=%232ccce4&style=flat&labelStyle=none)
