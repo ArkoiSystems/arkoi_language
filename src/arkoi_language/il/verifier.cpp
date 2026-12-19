@@ -1,6 +1,7 @@
 #include "arkoi_language/il/verifier.hpp"
 
 #include <algorithm>
+#include <format>
 #include <ranges>
 #include <set>
 
@@ -15,7 +16,7 @@ static std::string quote_all(const std::set<std::string>& labels) {
         if (!result.empty()) {
             result += ", ";
         }
-        result += "'" + label + "'";
+        result += std::format("'{}'", label);
     }
 
     return result.empty() ? "nothing" : result;
@@ -82,24 +83,24 @@ void Verifier::_verify_edge(const BasicBlock& block,
                             const std::optional<std::string>& label) {
     if (!label) {
         if (target) {
-            _report(block, "has a " + name + " edge that its terminator doesn't use");
+            _report(block, std::format("has a {} edge that its terminator doesn't use", name));
         }
         return;
     }
 
     const auto entry = _function.block_pool().find(*label);
     if (entry == _function.block_pool().end()) {
-        _report(block, "jumps to '" + *label + "', which doesn't exist");
+        _report(block, std::format("jumps to '{}', which doesn't exist", *label));
         return;
     }
 
     if (entry->second.get() != target) {
-        _report(block, "jumps to '" + *label + "', but its " + name + " edge doesn't lead there");
+        _report(block, std::format("jumps to '{}', but its {} edge doesn't lead there", *label, name));
         return;
     }
 
     if (!std::ranges::contains(target->predecessors(), &block)) {
-        _report(block, "is missing in the predecessors of '" + *label + "'");
+        _report(block, std::format("is missing in the predecessors of '{}'", *label));
     }
 }
 
@@ -108,7 +109,7 @@ void Verifier::_verify_predecessors(const BasicBlock& block) {
         if (!_blocks.contains(predecessor)) {
             _report(block, "has a predecessor that doesn't exist anymore");
         } else if (predecessor->next() != &block && predecessor->branch() != &block) {
-            _report(block, "has the predecessor '" + predecessor->label() + "', which has no edge to it");
+            _report(block, std::format("has the predecessor '{}', which has no edge to it", predecessor->label()));
         }
     }
 }
@@ -134,13 +135,15 @@ void Verifier::_verify_phis(const BasicBlock& block) {
         }
 
         _report(block,
-                "has a phi for '" + phi->result().name() + "' with values from " + quote_all(incoming) +
-                    ", but its predecessors are " + quote_all(predecessors));
+                std::format("has a phi for '{}' with values from {}, but its predecessors are {}",
+                            phi->result().name(),
+                            quote_all(incoming),
+                            quote_all(predecessors)));
     }
 }
 
 void Verifier::_report(const BasicBlock& block, const std::string& message) {
-    _violations.push_back("Block '" + block.label() + "' " + message + ".");
+    _violations.push_back(std::format("Block '{}' {}.", block.label(), message));
 }
 
 void il::verify_module([[maybe_unused]] Module& module, [[maybe_unused]] const std::string& stage) {
@@ -151,7 +154,7 @@ void il::verify_module([[maybe_unused]] Module& module, [[maybe_unused]] const s
             if (!violations.empty()) {
                 violations += "\n";
             }
-            violations += function.name() + ": " + violation;
+            violations += std::format("{}: {}", function.name(), violation);
         }
     }
 

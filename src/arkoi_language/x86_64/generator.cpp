@@ -55,7 +55,7 @@ void Generator::visit(il::Module& module) {
     _directive(".section .data", _data);
 
     _directive(".intel_syntax noprefix", _text);
-    _directive(".file 1 \"" + _source->path() + "\"", _text);
+    _directive(std::format(".file 1 \"{}\"", _source->path()), _text);
     _newline(_text);
 
     _directive(".section .text", _text);
@@ -77,7 +77,7 @@ void Generator::visit(il::Function& function) {
     _function = &function;
 
     _directive(".global " + function.name(), _text);
-    _directive(".type " + function.name() + ", @function", _text);
+    _directive(std::format(".type {}, @function", function.name()), _text);
 
     _label(function.name());
     for (auto& block : function) {
@@ -85,7 +85,7 @@ void Generator::visit(il::Function& function) {
     }
 
 
-    _directive(".size " + function.name() + ", .-" + function.name(), _text);
+    _directive(std::format(".size {0}, .-{0}", function.name()), _text);
 }
 
 void Generator::visit(il::BasicBlock& block) {
@@ -1003,11 +1003,8 @@ void Generator::visit(il::Assign& instruction) {
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
     const auto name = "int" + std::to_string(_constants++);
 
-    std::stringstream value;
-    value << immediate;
-
     const auto directive = (size == Size::QWORD) ? ".quad" : ".long";
-    _directive("\t" + name + ": " + directive + "\t" + value.str(), _data);
+    _directive(std::format("\t{}: {}\t{}", name, directive, to_string(immediate)), _data);
 
     return Memory(size, name);
 }
@@ -1023,15 +1020,13 @@ Operand Generator::_load(const il::Operand& operand) {
             // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
             if (std::holds_alternative<double>(immediate)) {
                 const auto name = "float" + std::to_string(_constants++);
-                const auto value = std::format("{}", std::get<double>(immediate));
-                _directive("\t" + name + ": .double\t" + value, _data);
+                _directive(std::format("\t{}: .double\t{}", name, std::get<double>(immediate)), _data);
                 return Memory(Size::QWORD, name);
             }
 
             if (std::holds_alternative<float>(immediate)) {
                 auto name = "float" + std::to_string(_constants++);
-                const auto value = std::format("{}", std::get<float>(immediate));
-                _directive("\t" + name + ": .float\t" + value, _data);
+                _directive(std::format("\t{}: .float\t{}", name, std::get<float>(immediate)), _data);
                 return Memory(Size::DWORD, name);
             }
 
@@ -1102,7 +1097,7 @@ void Generator::_debug_line(const il::Instruction& instruction) {
         }
     }
 
-    _directive("\t.loc 1 " + std::to_string(span.start().row() + 1) + " 0", _text);
+    _directive(std::format("\t.loc 1 {} 0", span.start().row() + 1), _text);
     _debug_span = span;
 }
 

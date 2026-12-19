@@ -1,3 +1,4 @@
+#include <format>
 #include <sstream>
 #include <string>
 
@@ -39,13 +40,13 @@ TEST_F(Diagnostics, ProgressCanBeHidden) {
 }
 
 TEST_F(Diagnostics, OnlyProgressIsNeverWrapped) {
-    const auto command = "ld " + std::string(100, 'A') + " " + std::string(100, 'B');
+    const auto command = std::format("ld {} {}", std::string(100, 'A'), std::string(100, 'B'));
 
     _diagnostics.report(reports::Progress{
         .stage = "linking",
         .details = command,
     });
-    EXPECT_EQ(_output.str(), "info[linking]: " + command + "\n");
+    EXPECT_EQ(_output.str(), std::format("info[linking]: {}\n", command));
 
     _output.str("");
     _diagnostics.report(reports::InvalidArguments{

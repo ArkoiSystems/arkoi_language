@@ -29,7 +29,7 @@ static std::optional<std::string> char_literal_error(const std::string_view cont
             return std::nullopt;
         }
         if (content.size() == 2) {
-            return "Unknown escape sequence '" + std::string(content) + "'";
+            return std::format("Unknown escape sequence '{}'", content);
         }
 
         return "Only a single character is allowed";

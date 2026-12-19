@@ -1,5 +1,6 @@
 #include "arkoi_language/front/token.hpp"
 
+#include <format>
 #include <unordered_map>
 
 #include "arkoi_language/utils/utils.hpp"
@@ -18,17 +19,17 @@ std::string Token::describe() const {
 
     const auto text = _span.substr();
     if (_type == Type::Identifier) {
-        return "identifier '" + text + "'";
+        return std::format("identifier '{}'", text);
     }
 
     if (_type != Type::Numeric) {
-        return "'" + text + "'";
+        return std::format("'{}'", text);
     }
 
     if (text.starts_with('\'')) {
         return "character literal " + text;
     } else {
-        return "number '" + text + "'";
+        return std::format("number '{}'", text);
     }
 }
 
@@ -61,7 +62,7 @@ std::string Token::describe_expected(const Type type) {
         case Type::Bool:
         case Type::True:
         case Type::False:
-        case Type::While: return "'" + to_string(type) + "'";
+        case Type::While: return std::format("'{}'", to_string(type));
 
         case Type::LParent: return "'('";
         case Type::RParent: return "')'";

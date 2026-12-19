@@ -1,3 +1,4 @@
+#include <format>
 #include <string>
 #include <vector>
 
@@ -7,7 +8,7 @@
 
 // Analyzes the literal, so follow-up errors of the parser are included as well
 static std::vector<std::string> literal_errors(const std::string& literal) {
-    return error_codes(analyze("fun main() @s32:\n    return " + literal + "\n"));
+    return error_codes(analyze(std::format("fun main() @s32:\n    return {}\n", literal)));
 }
 
 static const std::vector<std::string> INVALID_CHAR_LITERAL{ "E1004" };

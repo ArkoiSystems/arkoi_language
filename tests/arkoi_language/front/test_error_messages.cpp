@@ -1,3 +1,4 @@
+#include <format>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -47,7 +48,7 @@ TEST_P(ErrorMessages, DescribesTheMistake) {
 }
 
 static std::string in_main(const std::string& statement) {
-    return "fun main() @s32:\n    " + statement + "\n    return 0\n";
+    return std::format("fun main() @s32:\n    {}\n    return 0\n", statement);
 }
 
 static const std::vector<Example> EXAMPLES{

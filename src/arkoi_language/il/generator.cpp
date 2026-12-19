@@ -1,6 +1,7 @@
 #include "arkoi_language/il/generator.hpp"
 
 #include <cassert>
+#include <format>
 #include <limits>
 
 #include "arkoi_language/ast/nodes.hpp"
@@ -502,15 +503,11 @@ std::string Generator::_make_label_symbol() {
 }
 
 Variable Generator::_make_temporary(const sem::Type& type) {
-    std::ostringstream oss;
-    oss << std::setw(2) << std::setfill('0') << ++_temp_index;
-    return { oss.str(), type };
+    return { std::format("{:02}", ++_temp_index), type };
 }
 
 Memory Generator::_make_memory(const sem::Type& type) {
-    std::ostringstream oss;
-    oss << std::setw(2) << std::setfill('0') << ++_temp_index;
-    return { oss.str(), type };
+    return { std::format("{:02}", ++_temp_index), type };
 }
 
 //==============================================================================

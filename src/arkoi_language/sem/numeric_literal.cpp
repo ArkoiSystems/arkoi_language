@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <format>
 #include <limits>
 #include <string>
 #include <string_view>
@@ -338,7 +339,7 @@ sem::describe_not_representable(const front::Token& literal, const ResolvedNumer
 
     const auto min = integral->sign() ? "-" + std::to_string(integral->max() + 1) : "0";
     const auto max = std::to_string(integral->max());
-    report.range = min + " to " + max;
+    report.range = std::format("{} to {}", min, max);
 
     return report;
 }
