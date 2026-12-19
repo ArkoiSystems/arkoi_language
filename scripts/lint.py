@@ -88,7 +88,7 @@ def write_overlay(build: Path, output: Path, fix: bool) -> Path:
         copy.write_text(content)
         roots.append({"type": "file", "name": str(header), "external-contents": str(copy)})
 
-    # Findings are reported for the real header. A fix has to change the copy though, as it would otherwise 
+    # Findings are reported for the real header. A fix has to change the copy though, as it would otherwise
     # overwrite the real header with the version that has no annotations.
     overlay = output / "overlay.yaml"
     overlay.write_text(json.dumps({"version": 0, "use-external-names": fix, "roots": roots}))
@@ -101,7 +101,7 @@ def write_compile_commands(build: Path, output: Path) -> list[Path]:
 
     commands = json.loads((build / "compile_commands.json").read_text())
     commands = [command for command in commands if not Path(command["file"]).is_relative_to(build)]
-    
+
     for command in commands:
         command["command"] = GCC_ONLY_FLAG.sub("", command["command"])
 
@@ -130,19 +130,19 @@ def run_clang_tidy(command: list, files: list[Path], jobs: int) -> bool:
 
     succeeded = True
     printed = set()
-    
+
     with ThreadPoolExecutor(jobs) as executor:
         for result in executor.map(lint, files):
+            if result.returncode != 0:
+                succeeded = False
+                # Without a finding, clang-tidy itself failed (e.g. because of a wrong configuration)
+                if not FINDING_START.search(result.stdout):
+                    sys.exit(result.stderr)
+
             for finding in FINDING_START.split(result.stdout):
                 if finding not in printed:
                     printed.add(finding)
                     print(finding, end="")
-
-            if result.returncode != 0:
-                succeeded = False
-                # Without a finding, clang-tidy itself failed (e.g. because of a wrong configuration)
-                if not result.stdout.strip():
-                    print(result.stderr, file=sys.stderr)
 
     return succeeded
 
