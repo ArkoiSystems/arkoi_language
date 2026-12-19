@@ -22,7 +22,7 @@ fi
 
 unformatted=()
 for file in "${files[@]}"; do
-    if ! git show ":$file" | "$clang_format" --dry-run -Werror --assume-filename="$file" 2> /dev/null; then
+    if ! git show ":$file" | "$clang_format" --dry-run -Werror --assume-filename="$file" > /dev/null 2>&1; then
         unformatted+=("$file")
     fi
 done
