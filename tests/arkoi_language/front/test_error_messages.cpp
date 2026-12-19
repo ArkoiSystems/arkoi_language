@@ -140,6 +140,27 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "Expected a statement" },
     },
     {
+        .name = "LoneIdentifier",
+        .code = "E2001",
+        .source = in_main("a"),
+        .message = "Unexpected end of the line",
+        .labels = { "Expected '(', '=' or '@'" },
+    },
+    {
+        .name = "LoneIdentifierAfterIf",
+        .code = "E2001",
+        .source = in_main("if true: a"),
+        .message = "Unexpected end of the line",
+        .labels = { "Expected '(', '=' or '@'" },
+    },
+    {
+        .name = "LoneIdentifierAtTheEnd",
+        .code = "E2001",
+        .source = "fun main() @s32:\n    a",
+        .message = "Unexpected end of the line",
+        .labels = { "Expected '(', '=' or '@'" },
+    },
+    {
         .name = "CharacterLiteral",
         .code = "E2001",
         .source = in_main("'a'"),

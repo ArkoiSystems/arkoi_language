@@ -115,7 +115,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 ## Phase 6: Correct language behavior
 
 - [ ] **6.1 NaN comparisons**: `==`, `<` and `<=` must be false and `!=` true when an operand is NaN.
-- [ ] **6.2 Parser crashes**: empty file, function without a body, and a lone `a` as a statement.
+- [x] **6.2 Parser crashes**: empty file, function without a body, and a lone `a` as a statement.
 - [x] **6.3 Type errors as diagnostics**: replace the `std::runtime_error` throws for user mistakes in `type_resolver.cpp` (e.g. a wrong argument count).
 - [ ] **6.4 Missing `return`**: see decision A.
 - [ ] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`.

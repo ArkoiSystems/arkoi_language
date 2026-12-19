@@ -269,6 +269,15 @@ std::unique_ptr<ast::Node> Parser::_parse_block_statement() {
             result = _parse_assign(consumed);
         } else if (current.type() == Token::Type::At) {
             result = _parse_variable(consumed);
+        } else {
+            throw utils::Error(reports::UnexpectedToken{
+                .got = current.describe(),
+                .expected = {
+                    .value = "'(', '=' or '@'",
+                    .span = current.span(),
+                },
+                .explanation = "A statement that starts with a name is a call, assignment or variable",
+            });
         }
         _consume(Token::Type::Newline);
     } else if (consumed.type() == Token::Type::If) {
