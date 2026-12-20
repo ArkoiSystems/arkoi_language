@@ -277,6 +277,10 @@ bool Function::remove(BasicBlock* target) {
     return _block_pool.erase(target->label());
 }
 
+bool Module::has_main() const {
+    return std::ranges::any_of(_functions, [](const auto& function) { return function.name() == MAIN_FUNCTION; });
+}
+
 //==============================================================================
 // BSD 3-Clause License
 //

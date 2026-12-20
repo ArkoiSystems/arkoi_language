@@ -1,6 +1,5 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
-#include <algorithm>
 #include <format>
 #include <ranges>
 #include <utility>
@@ -14,7 +13,6 @@ using namespace arkoi::x86_64;
 using namespace arkoi;
 
 static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
-static constexpr std::string MAIN_FUNCTION = "main";
 static constexpr std::string FUNCTION_PREFIX = "arkoi_";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
@@ -41,7 +39,7 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
 
 // The prefix allows names that the assembler reserves (e.g. "rax") or that the generator uses itself (e.g. "_start").
 static std::string symbol_name(const std::string& function_name) {
-    return function_name == MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
+    return function_name == il::MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
 }
 
 static bool is_signed(const sem::Type& type) {
@@ -75,14 +73,11 @@ void Generator::visit(il::Module& module) {
 
     _directive(".section .text", _text);
 
-    const auto has_main =
-        std::ranges::any_of(module, [](const il::Function& function) { return function.name() == MAIN_FUNCTION; });
-
     // Several files can be linked together, but a program only has a single start.
-    if (has_main) {
+    if (module.has_main()) {
         _directive(".global _start", _text);
         _label("_start");
-        _call(symbol_name(MAIN_FUNCTION));
+        _call(symbol_name(il::MAIN_FUNCTION));
         _mov(RDI, RAX);
         _mov(RAX, SYSCALL_EXIT);
         _syscall();

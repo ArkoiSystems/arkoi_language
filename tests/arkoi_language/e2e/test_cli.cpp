@@ -221,7 +221,7 @@ TEST_F(CommandLine, RequiresExactlyOneMain) {
     write("second.ark", "fun second() @s32:\n    return 0\n");
 
     EXPECT_EQ(compile("first.ark second.ark"), 1);
-    EXPECT_THAT(read("output"), HasSubstr("required symbol `main' not defined"));
+    EXPECT_THAT(read("output"), HasSubstr("E0008"));
 
     write("first.ark", EMPTY_PROGRAM);
     write("second.ark", EMPTY_PROGRAM);

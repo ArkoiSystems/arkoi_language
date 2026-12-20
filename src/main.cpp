@@ -247,11 +247,11 @@ static bool is_input(const std::filesystem::path& path, const Options& options) 
     });
 }
 
-static bool
+static std::optional<utils::CompileResult>
 compile_file(const FileUnit& file_unit, const utils::OptimizationLevel opt_level, DiagnosticSink& diagnostics) {
     const auto source = utils::read_source(file_unit.input_path, diagnostics);
     if (!source) {
-        return false;
+        return std::nullopt;
     }
 
     // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
@@ -259,25 +259,29 @@ compile_file(const FileUnit& file_unit, const utils::OptimizationLevel opt_level
     std::ostringstream cfg_output;
     std::ostringstream asm_output;
 
-    const auto compiled = utils::compile(source,
-                                         file_unit.il_path ? &il_output : nullptr,
-                                         file_unit.cfg_path ? &cfg_output : nullptr,
-                                         &asm_output,
-                                         opt_level,
-                                         diagnostics);
-    if (!compiled) {
-        return false;
+    const auto result = utils::compile(source,
+                                       file_unit.il_path ? &il_output : nullptr,
+                                       file_unit.cfg_path ? &cfg_output : nullptr,
+                                       &asm_output,
+                                       opt_level,
+                                       diagnostics);
+    if (!result) {
+        return std::nullopt;
     }
 
     if (file_unit.il_path && !utils::write_output(*file_unit.il_path, il_output.view(), diagnostics)) {
-        return false;
+        return std::nullopt;
     }
 
     if (file_unit.cfg_path && !utils::write_output(*file_unit.cfg_path, cfg_output.view(), diagnostics)) {
-        return false;
+        return std::nullopt;
     }
 
-    return utils::write_output(file_unit.asm_path, asm_output.view(), diagnostics);
+    if (!utils::write_output(file_unit.asm_path, asm_output.view(), diagnostics)) {
+        return std::nullopt;
+    }
+
+    return result;
 }
 
 static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
@@ -296,10 +300,14 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
         }
     }
 
+    bool has_main = false;
     for (const auto& file_unit : file_units) {
-        if (!compile_file(file_unit, options.opt_level, diagnostics)) {
+        const auto result = compile_file(file_unit, options.opt_level, diagnostics);
+        if (!result) {
             return EXIT_FAILURE;
         }
+
+        has_main |= result->has_main;
     }
 
     if (options.last_stage == Stage::Compile) {
@@ -317,6 +325,11 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
 
     if (options.last_stage == Stage::Assemble) {
         return EXIT_SUCCESS;
+    }
+
+    if (!has_main) {
+        diagnostics.report(reports::MissingMain{ });
+        return EXIT_FAILURE;
     }
 
     if (!utils::link(obj_paths, executable_path, diagnostics)) {

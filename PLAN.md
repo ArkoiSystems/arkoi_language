@@ -133,7 +133,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [x] **6.3 Type errors as diagnostics**: replace the `std::runtime_error` throws for user mistakes in `type_resolver.cpp` (e.g. a wrong argument count).
 - [ ] **6.4 Missing `return`**: see decision A.
 - [ ] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`.
-- [ ] **6.6 Missing `main`**: report it before the linker does.
+- [x] **6.6 Missing `main`**: report it before the linker does.
 - [x] **6.7 Function names such as `rax` or `_start`**: all functions except `main` get the prefix `arkoi_` in the assembly, so that every name stays allowed.
 - [ ] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.
 - [ ] **6.9 Handle UTF-8 safely in the scanner (tried)**
@@ -144,6 +144,7 @@ Independent of phases 2 and 3, so it can be moved forward.
     - Skip the whole character after an error, instead of one byte.
   - A label for the whole character is drawn too wide (`╰┴─▶` for `ä`), so `pretty_diagnostics` must be fixed before the span can cover all bytes.
   - Done when: `ä`, `€` and an invalid byte each give a single error, and the message is always valid UTF-8.
+- [ ] **6.10 Signature of `main`**: report parameters, as nobody passes a value for them, and a return type that is not an integer, as it becomes the exit code.
 
 ## Phase 7: Packaging, docs and cleanup
 

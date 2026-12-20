@@ -106,6 +106,12 @@ struct [[
     std::string path; ///< The path of the output file.
 };
 
+/** @brief None of the input files contains the function that starts the program. */
+struct [[
+    =pretty_diagnostics::error("E0008", "The program has no function 'main'"),
+    =pretty_diagnostics::help("Every program starts there, so one of its files must contain it")
+]] MissingMain {};
+
 /** @brief A line doesn't start with a multiple of the required spaces. */
 struct [[
     =pretty_diagnostics::error("E1000", "The indentation is not a multiple of {step} spaces")

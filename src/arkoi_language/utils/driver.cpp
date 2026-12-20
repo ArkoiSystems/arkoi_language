@@ -220,15 +220,15 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
     return program;
 }
 
-bool utils::compile(const std::shared_ptr<Source>& source,
-                    std::ostream* il_ostream,
-                    std::ostream* cfg_ostream,
-                    std::ostream* asm_ostream,
-                    const OptimizationLevel opt_level,
-                    DiagnosticSink& diagnostics) {
+std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>& source,
+                                                   std::ostream* il_ostream,
+                                                   std::ostream* cfg_ostream,
+                                                   std::ostream* asm_ostream,
+                                                   const OptimizationLevel opt_level,
+                                                   DiagnosticSink& diagnostics) {
     auto program = analyze(source, diagnostics);
     if (!program) {
-        return false;
+        return std::nullopt;
     }
 
     const auto path = source->path();
@@ -336,7 +336,9 @@ bool utils::compile(const std::shared_ptr<Source>& source,
         *asm_ostream << asm_generator.output().str();
     }
 
-    return true;
+    return CompileResult{
+        .has_main = module.has_main(),
+    };
 }
 
 bool utils::assemble(const std::filesystem::path& input_path,
@@ -367,8 +369,7 @@ bool utils::link(const std::vector<std::filesystem::path>& object_paths,
         return false;
     }
 
-    // Without a main function there is no start, which is only a warning for the linker.
-    auto arguments = std::format("--require-defined=main -o {}", quote_argument(output_path));
+    auto arguments = "-o " + quote_argument(output_path);
     for (const auto& object_path : object_paths) {
         arguments += " " + quote_argument(object_path);
     }

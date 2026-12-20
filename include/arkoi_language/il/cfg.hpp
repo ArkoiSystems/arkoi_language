@@ -10,6 +10,9 @@
 #include "arkoi_language/utils/ordered_set.hpp"
 
 namespace arkoi::il {
+/** @brief The name of the function that starts the program. */
+static constexpr std::string MAIN_FUNCTION = "main";
+
 /**
  * @brief A list of instructions that are always executed from the first to the last one.
  *
@@ -399,6 +402,9 @@ public:
      */
     template <typename... Args>
     Function& emplace_back(Args&&... args);
+
+    /** @brief Returns whether the module contains the function that starts the program. */
+    [[nodiscard]] bool has_main() const;
 
     /** @brief Returns an iterator to the first function. */
     Functions::iterator begin() { return _functions.begin(); }
