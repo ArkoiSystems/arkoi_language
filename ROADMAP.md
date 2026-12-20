@@ -30,6 +30,9 @@ Checklist convention:
 - [x] Type resolver
   - Summary: Computes expression and declaration types
   - Files: include/sem/type_resolver.hpp, src/sem/type_resolver.cpp
+- [x] Numeric literals
+  - Summary: Parses numbers in four bases and checks whether their type can represent them
+  - Files: include/sem/numeric_literal.hpp, src/sem/numeric_literal.cpp
 - [ ] Imports
   - Summary: Makes the functions of another file visible, so that several files can share code
   - First version: `import other` loads `other.ark` from the same folder, without packages or renaming
@@ -41,6 +44,17 @@ Checklist convention:
   - Summary: Types with several fields, which can also be passed to functions and returned
 - [ ] Several results
   - Summary: Functions that return more than one value
+- [ ] Endless loops
+  - Summary: Adds `loop` with `break` and `continue`, so an endless loop doesn't need `while true`
+- [ ] Explicit conversions
+  - Summary: Converts any value to another type, where `x@u8` is a syntax error today
+- [ ] More operators
+  - Summary: Adds `%`, `!` and the bit operations
+- [ ] Character type
+  - Summary: A real `@char`, as a character is only a `@u8` today
+- [ ] Arrays and strings
+  - Summary: Types for several values in a row
+  - Needs: Pointers
 
 ## 2. Intermediate Representation
 - [x] IR generator from AST
@@ -58,6 +72,12 @@ Checklist convention:
 - [x] Liveness analyses
   - Summary: Computes live-in/live-out for values and registers
   - Files: include/il/analyses.hpp, src/il/analyses.cpp
+- [x] SSA form
+  - Summary: Gives every variable a single definition, and replaces the phi instructions again before generating code
+  - Files: include/il/ssa.hpp, src/il/ssa.cpp
+- [x] IL verifier
+  - Summary: Finds invalid IL after the generator and after every pass, which is only enabled for debug builds
+  - Files: include/il/verifier.hpp, src/il/verifier.cpp
 - [x] ILPrinter
   - Summary: Textual IL pretty-printer for inspection and debugging
   - Files: include/il/il_printer.hpp, src/il/il_printer.cpp
@@ -70,14 +90,27 @@ Checklist convention:
   - Summary: Manages a sequence of optimization passes and their dependencies
   - Files: include/opt/pass.hpp, src/opt/pass.cpp
 - [x] Constant Folding
-  - Summary: Replaces compile-time computable expressions with constants
+  - Summary: Calculates conversions of constants at compile time
   - Files: include/opt/constant_folding.hpp, src/opt/constant_folding.cpp
+- [x] Constant Propagation
+  - Summary: Replaces variables with their constant value
+  - Files: include/opt/constant_propagation.hpp, src/opt/constant_propagation.cpp
+- [x] Copy Propagation
+  - Summary: Replaces copies of a variable with the variable itself
+  - Files: include/opt/copy_propagation.hpp, src/opt/copy_propagation.cpp
 - [x] Dead Code Elimination
   - Summary: Removes instructions with no observable side effects
   - Files: include/opt/dead_code_elimination.hpp, src/opt/dead_code_elimination.cpp
 - [x] Simplify CFG
   - Summary: Merges trivial blocks and removes unreachable edges
   - Files: include/opt/simplify_cfg.hpp, src/opt/simplify_cfg.cpp
+- [x] Return check
+  - Summary: Reports functions that don't return a value on every path
+  - Files: include/opt/return_checker.hpp, src/opt/return_checker.cpp
+- [ ] Folding of arithmetic
+  - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
+- [ ] Inlining
+  - Summary: Replaces calls of small functions with their code
 
 ## 4. Code Generation (x86_64)
 - [x] Instruction selection / code generation
@@ -106,7 +139,20 @@ Checklist convention:
 - [ ] System calls
   - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
 
-## 5. Testing
+## 5. Diagnostics
+- [x] Error messages
+  - Summary: Shows mistakes with their place in the source, and continues to find further ones
+  - Files: include/utils/diagnostics.hpp, include/utils/reports.hpp, src/utils/diagnostics.cpp
+- [x] JSON output
+  - Summary: Prints every message as a JSON object with `--json`, so that other programs can read it
+  - Files: src/main.cpp
+- [ ] Warnings for conversions
+  - Summary: Warns if a conversion can lose a part of the value
+- [ ] Whole UTF-8 characters
+  - Summary: Reports a character like `ä` once and marks all of it
+  - Steps: see 6.9 in PLAN.md
+
+## 6. Testing
 - [x] GoogleTest integration
   - Summary: Third-party test framework wired into the build
   - Target: arkoi_language_tests

@@ -154,7 +154,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [x] **7.2 README and install guide**: CMake 4.2, the real binary path, `-O0`/`-O1`, and `tests/` instead of `test/`.
 - [x] **7.3 Language docs**: numeric literals, type suffixes and unary operators.
 - [x] **7.4 Cleanup**: remove unused functions (e.g. `get_base_path`, unused since 1.1), and regenerate the files in `example/`.
-- [ ] **7.5 Roadmap**: add planned features, so that it shows more than finished work.
+- [x] **7.5 Roadmap**: add planned features, so that it shows more than finished work.
 - [ ] **7.6 Pull requests**: merge #12, rerun CI for #11 and then merge it. For #10, see decision C.
 
 ## Phase C: Calling conventions
@@ -195,4 +195,4 @@ A new feature, so it starts after the stabilization is merged and gets its own b
 
 ## Later
 
-Not part of this plan: a real `@char` type, folding of arithmetic (only casts are folded today), and relaxing the strict rule for literals next to a typed operand.
+Not part of this plan: the planned features in ROADMAP.md, and relaxing the strict rule for literals next to a typed operand.
