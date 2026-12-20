@@ -50,7 +50,7 @@ private:
     /** @brief Does nothing, as a literal doesn't contain any names. */
     void visit([[maybe_unused]] ast::Immediate& node) override { }
 
-    /** @brief Declares the variable in the current scope, then resolves its initial value. */
+    /** @brief Resolves the initial value, then declares the variable in the current scope. */
     void visit(ast::Variable& node) override;
 
     /** @brief Resolves the returned expression. */

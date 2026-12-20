@@ -134,7 +134,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [x] **6.4 Missing `return`**: report a function whose end can be reached, as every path must return a value.
   - The end of a function is marked as `Unreachable` in the IL. `ConstantPropagation` and `SimplifyCFG` run at every optimization level and remove the ones that are never reached, and the `ReturnChecker` reports the rest.
   - These passes decide which programs are valid. They can accept more later (e.g. `while 1 == 1`), but never less.
-- [ ] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`.
+- [x] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`. If an outer scope has a variable with the same name, its value is used.
 - [x] **6.6 Missing `main`**: report it before the linker does.
 - [x] **6.7 Function names such as `rax` or `_start`**: all functions except `main` get the prefix `arkoi_` in the assembly, so that every name stays allowed.
 - [ ] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.

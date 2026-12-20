@@ -219,6 +219,13 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "No variable with this name is visible here" },
     },
     {
+        .name = "VariableInItsOwnDeclaration",
+        .code = "E3002",
+        .source = in_main("x @s32 = x + 1"),
+        .message = "The variable 'x' was not found",
+        .labels = { "No variable with this name is visible here" },
+    },
+    {
         .name = "MissingFunction",
         .code = "E3002",
         .source = in_main("x @s32 = f()"),

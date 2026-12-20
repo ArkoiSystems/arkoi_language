@@ -73,10 +73,10 @@ void NameResolver::visit(ast::Identifier& node) {
 }
 
 void NameResolver::visit(ast::Variable& node) {
+    node.expression()->accept(*this);
+
     _check_non_existence<Variable>(node.name().value());
     node.name().accept(*this);
-
-    node.expression()->accept(*this);
 }
 
 void NameResolver::visit(ast::Return& node) {

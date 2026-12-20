@@ -19,6 +19,7 @@ This page records the rules that define Arkoi’s behavior.
 
 - Each function introduces a new scope.
 - Variables live within the block where they are declared.
+- A variable can have the same name as one of an outer scope. Its initial value can still use the outer one, but never the variable itself.
 - Parameters are available throughout the function body.
 
 ## Control flow
