@@ -78,7 +78,7 @@ Comes before phase 4, as 4.4, 6.3 and 6.8 build on it. Every message is a `prett
   - Add `ReportError` as the base class of every thrown error, and `InternalError` for compiler bugs.
   - The `DiagnosticSink` writes every report immediately, so errors are also visible if the compiler crashes afterwards. A filter hides the progress without `--verbose`.
   - Error codes: `E0xxx` for files and tools, `E1xxx` for the scanner, `E2xxx` for the parser and `E3xxx` for names and types.
-  - Exit codes: 1 for reported errors and 2 for compiler bugs. `--run` still returns the exit code of the program.
+  - Exit codes: 1 for every error, including compiler bugs. `--run` still returns the exit code of the program.
   - Done when: a missing file, a missing `as` or `ld`, and a compiler bug each print a report instead of crashing.
 - [x] **M.3 Describe every message as an annotated struct**
   - Add annotations to `pretty_diagnostics`, so a struct with `[[=error("E1002", "Unexpected {got}")]]` describes a report.

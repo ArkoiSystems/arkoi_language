@@ -107,6 +107,13 @@ struct [[
     std::string_view name; ///< The name of the signal (e.g. "Segmentation fault").
 };
 
+/** @brief An output file is also an input file, which would be lost. */
+struct [[
+    =pretty_diagnostics::error("E0007", "The output '{path}' would overwrite an input")
+]] OverwrittenInput {
+    std::string path; ///< The path of the output file.
+};
+
 /** @brief A line doesn't start with a multiple of the required spaces. */
 struct [[
     =pretty_diagnostics::error("E1000", "The indentation is not a multiple of {step} spaces")

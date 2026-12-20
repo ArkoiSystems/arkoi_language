@@ -12,17 +12,16 @@ arkoi_language [options] <inputs...>
 
 - `-h`, `--help` shows the help text
 - `--version` prints the compiler version
-- `-o`, `--output <file>` sets the name of the executable, which is `a.out` by default
+- `-o`, `--output <file>` sets the name of the executable, which is `a.out` by default. With `-c` or `-a` and a single source, it's the name of the generated file instead
 - `-v`, `--verbose` prints the commands used during compilation
 - `-c`, `--compile-only` only generates a `.s` file for each source
 - `-a`, `--assemble-only` only generates a `.o` file for each source
-- `-l`, `--link-only` stops after linking, which is also the default
 - `-r`, `--run` runs the program after linking, and only keeps it if it's named with `--output`
 - `--emit-asm` writes `.s` files
 - `--emit-cfg` writes `.dot` control-flow graph files
 - `--emit-il` writes `.il` files
 
-All of these files are written next to their source, except for the executable. Other files are only temporary.
+Without `--output`, all of these files are written next to their source, except for the executable. Other files are only temporary. An output never overwrites one of the inputs, and nothing is written for a source with errors.
 
 ## Typical workflow
 

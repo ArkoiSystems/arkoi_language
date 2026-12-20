@@ -161,6 +161,18 @@ std::ofstream utils::open_output(const std::filesystem::path& path, DiagnosticSi
     return output;
 }
 
+bool utils::write_output(const std::filesystem::path& path,
+                         const std::string_view contents,
+                         DiagnosticSink& diagnostics) {
+    auto output = open_output(path, diagnostics);
+    if (!output.is_open()) {
+        return false;
+    }
+
+    output << contents;
+    return true;
+}
+
 std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source, DiagnosticSink& diagnostics) {
     const auto path = source->path();
 
@@ -209,9 +221,9 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
 }
 
 bool utils::compile(const std::shared_ptr<Source>& source,
-                    std::ofstream* il_ostream,
-                    std::ofstream* cfg_ostream,
-                    std::ofstream* asm_ostream,
+                    std::ostream* il_ostream,
+                    std::ostream* cfg_ostream,
+                    std::ostream* asm_ostream,
                     const OptimizationLevel opt_level,
                     DiagnosticSink& diagnostics) {
     auto program = analyze(source, diagnostics);
@@ -267,7 +279,6 @@ bool utils::compile(const std::shared_ptr<Source>& source,
 
         auto il_printer = il::ILPrinter(*il_ostream);
         il_printer.visit(module);
-        il_ostream->flush();
     }
 
     if (cfg_ostream) {
@@ -278,7 +289,6 @@ bool utils::compile(const std::shared_ptr<Source>& source,
 
         auto cfg_printer = il::CFGPrinter(*cfg_ostream);
         cfg_printer.visit(module);
-        cfg_ostream->flush();
     }
 
     diagnostics.report(reports::Progress{
@@ -324,7 +334,6 @@ bool utils::compile(const std::shared_ptr<Source>& source,
         asm_generator.run();
 
         *asm_ostream << asm_generator.output().str();
-        asm_ostream->flush();
     }
 
     return true;

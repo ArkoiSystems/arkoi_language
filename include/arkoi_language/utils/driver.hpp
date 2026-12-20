@@ -5,7 +5,9 @@
 #include <fstream>
 #include <memory>
 #include <optional>
+#include <ostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "arkoi_language/ast/nodes.hpp"
@@ -68,6 +70,18 @@ private:
                                         pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
+ * @brief Writes a file.
+ *
+ * @param path The path of the file, which is created or overwritten.
+ * @param contents The new contents of the file.
+ * @param diagnostics Receives an error if the file can't be written.
+ * @return True if the file was written.
+ */
+[[nodiscard]] bool write_output(const std::filesystem::path& path,
+                                std::string_view contents,
+                                pretty_diagnostics::DiagnosticSink& diagnostics);
+
+/**
  * @brief Runs the stages from the scanner up to the type resolver.
  *
  * The parser also runs if the scanner has reported an error. After that, the first stage that reports one is the last
@@ -92,9 +106,9 @@ private:
  * @return True if the source was compiled without errors.
  */
 [[nodiscard]] bool compile(const std::shared_ptr<pretty_diagnostics::Source>& source,
-                           std::ofstream* il_ostream,
-                           std::ofstream* cfg_ostream,
-                           std::ofstream* asm_ostream,
+                           std::ostream* il_ostream,
+                           std::ostream* cfg_ostream,
+                           std::ostream* asm_ostream,
                            OptimizationLevel opt_level,
                            pretty_diagnostics::DiagnosticSink& diagnostics);
 

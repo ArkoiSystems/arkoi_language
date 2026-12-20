@@ -18,13 +18,14 @@ using testing::HasSubstr;
 using testing::IsEmpty;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
+static const std::string EMPTY_PROGRAM = "fun main() @s32:\n    return 0\n";
 
 // Every test runs the compiler in its own directory, which contains the example of the documentation.
 class CommandLine : public TemporaryDirectoryTest {
 protected:
     void SetUp() override {
         std::filesystem::create_directories(_directory.path() / "temporary");
-        write(EXAMPLE, "fun main() @s32:\n    return 0\n");
+        write(EXAMPLE, EMPTY_PROGRAM);
     }
 
     void write(const std::filesystem::path& path, const std::string& contents) const {
@@ -68,15 +69,75 @@ TEST_F(CommandLine, CreatesAnExecutable) {
     EXPECT_EQ(run("./a.out"), 0);
 }
 
-TEST_F(CommandLine, LinkOnlyCreatesAnExecutable) {
-    EXPECT_EQ(compile(EXAMPLE + " --link-only"), 0);
-    EXPECT_THAT(created_files(), ElementsAre("a.out"));
-}
-
 TEST_F(CommandLine, OutputNamesTheExecutable) {
     EXPECT_EQ(compile(EXAMPLE + " --output hello"), 0);
     EXPECT_THAT(created_files(), ElementsAre("hello"));
     EXPECT_EQ(run("./hello"), 0);
+}
+
+TEST_F(CommandLine, OutputNamesTheAssembly) {
+    EXPECT_EQ(compile(EXAMPLE + " --compile-only --output hello.asm"), 0);
+    EXPECT_THAT(created_files(), ElementsAre("hello.asm"));
+    EXPECT_THAT(read("hello.asm"), HasSubstr("main:"));
+}
+
+TEST_F(CommandLine, OutputNamesTheObjectFile) {
+    EXPECT_EQ(compile(EXAMPLE + " --assemble-only --output hello.obj"), 0);
+    EXPECT_THAT(created_files(), ElementsAre("hello.obj"));
+}
+
+TEST_F(CommandLine, OutputCantNameSeveralFiles) {
+    write("other.ark", "fun other() @s32:\n    return 0\n");
+
+    for (const std::string mode : { "--compile-only", "--assemble-only" }) {
+        EXPECT_EQ(compile(std::format("{} other.ark --output hello {}", EXAMPLE, mode)), 1);
+        EXPECT_THAT(read("output"), HasSubstr("E0000"));
+        EXPECT_THAT(created_files(), IsEmpty());
+    }
+}
+
+TEST_F(CommandLine, NeverOverwritesAnInput) {
+    const std::vector<std::string> paths = {
+        "program.ark", "program.s", "program.o", "program.il", "program.dot", "a.out",
+    };
+    for (const auto& path : paths) {
+        write(path, EMPTY_PROGRAM);
+    }
+    std::filesystem::create_symlink("program.ark", _directory.path() / "link");
+
+    for (const std::string arguments : {
+             "program.ark --output program.ark",
+             "program.ark --output ./program.ark",
+             "program.ark --output link",
+             "program.ark --output program.ark --run",
+             "program.ark --output program.ark --compile-only",
+             "program.s --compile-only",
+             "program.s --emit-asm",
+             "program.o --assemble-only",
+             "program.il --emit-il",
+             "program.dot --emit-cfg",
+             "a.out",
+         }) {
+        EXPECT_EQ(compile(arguments), 1) << arguments;
+        EXPECT_THAT(read("output"), HasSubstr("E0007")) << arguments;
+    }
+
+    for (const auto& path : paths) {
+        EXPECT_EQ(read(path), EMPTY_PROGRAM) << path;
+    }
+}
+
+TEST_F(CommandLine, ErrorsKeepTheExistingFiles) {
+    write("program.ark", "fun main() @s32:\n    return missing\n");
+    const std::vector<std::string> paths = { "program.s", "program.il", "program.dot" };
+    for (const auto& path : paths) {
+        write(path, "from the last success");
+    }
+
+    EXPECT_EQ(compile("program.ark --compile-only --emit-il --emit-cfg"), 1);
+    for (const auto& path : paths) {
+        EXPECT_EQ(read(path), "from the last success") << path;
+    }
 }
 
 TEST_F(CommandLine, RunLeavesNoFiles) {
@@ -130,7 +191,7 @@ TEST_F(CommandLine, IgnoresExistingAssembly) {
 }
 
 TEST_F(CommandLine, AcceptsSeveralInputs) {
-    write("first/program.ark", "fun main() @s32:\n    return 0\n");
+    write("first/program.ark", EMPTY_PROGRAM);
     write("second/program.ark", "fun other() @s32:\n    return 0\n");
 
     EXPECT_EQ(compile("first/program.ark second/program.ark --assemble-only"), 0);

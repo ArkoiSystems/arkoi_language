@@ -69,7 +69,7 @@ TEST_F(Driver, ReportsASourceWithATooLongName) {
 }
 
 TEST_F(Driver, ReportsAnUnwritableFile) {
-    EXPECT_FALSE(utils::open_output(_directory.path() / "missing" / "program.s", _diagnostics).is_open());
+    EXPECT_FALSE(utils::write_output(_directory.path() / "missing" / "program.s", "nop\n", _diagnostics));
     EXPECT_THAT(codes(), ElementsAre("E0002"));
 }
 

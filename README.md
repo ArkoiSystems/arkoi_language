@@ -94,7 +94,7 @@ Once the Arkoi compiler is built, you can use it to compile Arkoi source files i
 ### CLI Options
 
 ```bash
-Usage: arkoi_language [--help] [--version] [--output VAR] [--verbose] [--compile-only] [--assemble-only] [--link-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
+Usage: arkoi_language [--help] [--version] [--output VAR] [--verbose] [--compile-only] [--assemble-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
 
 The Arkoi Compiler is a lightweight experimental compiler for the Arkoi
 Programming Language, designed to explore a mix of Python and C programming
@@ -110,8 +110,8 @@ Optional arguments:
    --version            Prints version information and exits
 
 Input and output control (detailed usage):
-   -o, --output         The output file name of the compiled files
-                                  [nargs=0..1] [default: "a.out"]
+   -o, --output         The name of the executable, which is "a.out" by default.
+                        With "--compile-only" or "--assemble-only" it's the name of the generated file instead
    -v, --verbose        Print (on the standard error output) the commands executed to run the stages of compilation
 
 Compilation modes (detailed usage):
@@ -119,7 +119,6 @@ Compilation modes (detailed usage):
                         For each source an assembly file ".s" is generated
    -a, --assemble-only  Only compile and assemble, but do not link.
                         For each source an object file ".o" is generated
-   -l, --link-only      Only compile, assemble and link, but do not run the program afterwards
    -r, --run            Compile, assemble, link and run the program afterwards.
                         The program is only kept if it's named with "--output"
 
