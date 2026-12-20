@@ -1,0 +1,69 @@
+fun main() @s32:
+    if return_in_loop(5) != 10:
+        return 1
+    if return_in_branches(0) != 3:
+        return 2
+    if return_in_branches(7) != 7:
+        return 3
+    if return_in_inner_loop(3) != 6:
+        return 4
+    if loop_in_branch(1) != 1:
+        return 5
+    if immediate_return(4) != 4:
+        return 6
+    if literal_condition(5) != 5:
+        return 7
+    if loop_in_single_block(0) != 0:
+        return 8
+    return 0
+
+fun return_in_loop(n @s32) @s32:
+    while true:
+        n = n + 1
+        if n == 10:
+            return n
+
+# Both branches end the first iteration or continue with the next one
+fun return_in_branches(n @s32) @s32:
+    while true:
+        if n > 2:
+            return n
+        else:
+            n = n + 1
+
+fun return_in_inner_loop(n @s32) @s32:
+    while true:
+        while n < 6:
+            n = n + 1
+        while true:
+            return n
+
+# The loops are never left, so the function needs no return after them
+fun loop_in_branch(n @s32) @s32:
+    if n == 1:
+        return n
+    else if n == 2:
+        while true:
+            n = 5
+    else:
+        while true:
+            n = n + 1
+
+fun immediate_return(n @s32) @s32:
+    while true:
+        return n
+
+fun literal_condition(n @s32) @s32:
+    if true:
+        return n
+
+# Nothing leaves the loop, so it consists of a single block that jumps to itself
+fun loop_in_single_block(n @s32) @s32:
+    a @s32 = 1
+    b @s32 = 2
+    if n == 0:
+        return n
+    while true:
+        a = a + b
+        b = b + n
+        n = n + a

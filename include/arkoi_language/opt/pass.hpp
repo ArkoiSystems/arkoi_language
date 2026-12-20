@@ -8,7 +8,7 @@
 
 namespace arkoi::opt {
 /**
- * @brief The base class of all optimizations.
+ * @brief The base class of all optimizations and checks.
  *
  * The `PassManager` calls the functions in the order in which it walks through a module. Every one of them returns
  * whether it has changed something.
@@ -59,6 +59,13 @@ public:
      * @return True if something was changed.
      */
     virtual bool on_block(il::BasicBlock& block) = 0;
+
+    /**
+     * @brief Called once for the final result, when none of the passes changes anything anymore.
+     *
+     * @param module The module, which can't be changed at this point.
+     */
+    virtual void finish([[maybe_unused]] const il::Module& module) { }
 };
 
 /** @brief Runs several passes on a module. */
@@ -66,7 +73,7 @@ class PassManager {
 public:
     /**
      * @brief Runs all passes in the order in which they were added, and repeats this until none of them changes
-     * anything.
+     * anything. Every pass can then look at the result once.
      *
      * The module is verified after each pass.
      *

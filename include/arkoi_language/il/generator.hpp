@@ -22,7 +22,11 @@ public:
     [[nodiscard]] auto& module(this auto& self) { return self._module; }
 
 private:
-    /** @brief Reserves memory for the return value and the parameters, then generates the block and the exit. */
+    /**
+     * @brief Reserves memory for the return value and the parameters, then generates the block and the exit.
+     *
+     * If the block doesn't end with a return statement, its end is marked by an `Unreachable`.
+     */
     void visit(ast::Function& node) override;
 
     /** @brief Generates the statements up to the first one that ends the block, as the others can't be reached. */

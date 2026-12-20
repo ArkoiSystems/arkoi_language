@@ -131,7 +131,9 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [x] **6.1 NaN comparisons**: `==`, `<` and `<=` must be false and `!=` true when an operand is NaN.
 - [x] **6.2 Parser crashes**: empty file, function without a body, and a lone `a` as a statement.
 - [x] **6.3 Type errors as diagnostics**: replace the `std::runtime_error` throws for user mistakes in `type_resolver.cpp` (e.g. a wrong argument count).
-- [ ] **6.4 Missing `return`**: see decision A.
+- [x] **6.4 Missing `return`**: report a function whose end can be reached, as every path must return a value.
+  - The end of a function is marked as `Unreachable` in the IL. `ConstantPropagation` and `SimplifyCFG` run at every optimization level and remove the ones that are never reached, and the `ReturnChecker` reports the rest.
+  - These passes decide which programs are valid. They can accept more later (e.g. `while 1 == 1`), but never less.
 - [ ] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`.
 - [x] **6.6 Missing `main`**: report it before the linker does.
 - [x] **6.7 Function names such as `rax` or `_start`**: all functions except `main` get the prefix `arkoi_` in the assembly, so that every name stays allowed.
@@ -189,7 +191,6 @@ A new feature, so it starts after the stabilization is merged and gets its own b
 
 | | Question | Needed before | Recommendation |
 |---|---|---|---|
-| A | What happens when a function can end without `return`? | 6.4 | Compile error, as every function declares a return type |
 | C | How do we continue with the docs rework (#10)? | 7.6 | New branch from `main` with only the `mkdocs/` changes, as the numeric work is already merged |
 
 ## Later

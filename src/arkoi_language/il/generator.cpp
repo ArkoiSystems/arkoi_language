@@ -110,8 +110,10 @@ void Generator::visit(ast::Function& node) {
 
     node.block()->accept(*this);
 
-    // Connect the last current block of this function with the end basic block
-    _connect(_current_function->exit());
+    // Whether this place can really be reached is decided later by the `opt::ReturnChecker`.
+    if (!_is_terminated()) {
+        _current_block->emplace_back<Unreachable>(node.type_span());
+    }
 
     _current_block = _current_function->exit();
 

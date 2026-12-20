@@ -25,6 +25,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::ENTER: return os << "enter";
         case Instruction::Opcode::LEAVE: return os << "leave";
         case Instruction::Opcode::RET: return os << "ret";
+        case Instruction::Opcode::UD2: return os << "ud2";
         case Instruction::Opcode::ADDSD: return os << "addsd";
         case Instruction::Opcode::ADDSS: return os << "addss";
         case Instruction::Opcode::SUBSD: return os << "subsd";

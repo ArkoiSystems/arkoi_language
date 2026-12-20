@@ -147,7 +147,7 @@ void Verifier::_report(const BasicBlock& block, const std::string& message) {
     _violations.push_back(std::format("Block '{}' {}.", block.label(), message));
 }
 
-void il::verify_module([[maybe_unused]] Module& module, [[maybe_unused]] const std::string& stage) {
+void il::verify_module([[maybe_unused]] const Module& module, [[maybe_unused]] const std::string& stage) {
 #ifdef ENABLE_IL_VERIFIER
     std::string violations;
     for (const auto& function : module) {

@@ -288,6 +288,44 @@ static const std::vector<Example> EXAMPLES{
         .message = "The function 'main' must return an integer",
         .labels = { "Expected an integer type, but got @bool" },
     },
+    {
+        .name = "MissingReturn",
+        .code = "E3008",
+        .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + in_main("x @s32 = f(1)"),
+        .message = "The function 'f' doesn't always return a value",
+        .labels = { "Every path must return a value of the type @s32" },
+    },
+    {
+        .name = "MissingReturnWithoutElse",
+        .code = "E3008",
+        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        return 1\n\n" + in_main("x @s32 = f(1)"),
+        .message = "The function 'f' doesn't always return a value",
+        .labels = { "Every path must return a value of the type @s32" },
+    },
+    {
+        .name = "MissingReturnInBranch",
+        .code = "E3008",
+        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        a = 1\n    else:\n        return 1\n\n" +
+            in_main("x @s32 = f(1)"),
+        .message = "The function 'f' doesn't always return a value",
+        .labels = { "Every path must return a value of the type @s32" },
+    },
+    {
+        .name = "MissingReturnInElse",
+        .code = "E3008",
+        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        return 1\n    else if a < 1:\n        return 2\n    "
+                  "else:\n        a = 1\n\n" +
+            in_main("x @s32 = f(1)"),
+        .message = "The function 'f' doesn't always return a value",
+        .labels = { "Every path must return a value of the type @s32" },
+    },
+    {
+        .name = "MissingReturnAfterLoop",
+        .code = "E3008",
+        .source = "fun f(a @s32) @s32:\n    while a < 0:\n        return 1\n\n" + in_main("x @s32 = f(1)"),
+        .message = "The function 'f' doesn't always return a value",
+        .labels = { "Every path must return a value of the type @s32" },
+    },
 };
 
 INSTANTIATE_TEST_SUITE_P(Examples, ErrorMessages, testing::ValuesIn(EXAMPLES), [](const auto& example) {

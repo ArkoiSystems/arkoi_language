@@ -47,6 +47,43 @@ private:
     std::string _label;
 };
 
+/**
+ * @brief Marks the end of a function that doesn't return a value there.
+ *
+ * In a valid program it can never be executed, which is checked by the `opt::ReturnChecker`.
+ */
+class Unreachable final {
+public:
+    /**
+     * @brief Constructs an `Unreachable`.
+     *
+     * @param span The place of the return type, as this is why a value is needed.
+     */
+    explicit Unreachable(pretty_diagnostics::Span span) :
+        _span(std::move(span)) { }
+
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
+    void accept(Visitor& visitor) { visitor.visit(*this); }
+
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> defs() const { return { }; }
+
+    /** @brief Returns nothing, as the instruction doesn't read a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> uses() const { return { }; }
+
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] bool is_constant() const { return false; }
+
+    /** @brief Returns the place of the return type, which is always known. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+private:
+    pretty_diagnostics::Span _span;
+};
+
 /** @brief Jumps to one of two blocks, depending on a condition. */
 class If final {
 public:
@@ -600,7 +637,7 @@ private:
 
 /** @brief Any instruction of the intermediate language. */
 struct Instruction final :
-    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign> {
+    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Unreachable> {
     using variant::variant;
 
     /** @brief Calls the `visit()` of the visitor that belongs to the actual instruction. */
@@ -615,7 +652,7 @@ struct Instruction final :
     /** @brief Returns whether the instruction only depends on constants, so the compiler can evaluate it. */
     [[nodiscard]] bool is_constant() const;
 
-    /** @brief Returns whether the instruction ends a block, which applies to `Goto`, `If` and `Return`. */
+    /** @brief Returns whether the instruction ends a block, like `Goto`, `If`, `Return` and `Unreachable`. */
     [[nodiscard]] bool is_terminator() const;
 
     /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */

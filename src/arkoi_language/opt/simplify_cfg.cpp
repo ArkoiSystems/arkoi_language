@@ -1,6 +1,8 @@
 #include "arkoi_language/opt/simplify_cfg.hpp"
 
 #include <cassert>
+#include <ranges>
+#include <vector>
 
 using namespace arkoi::opt;
 using namespace arkoi;
@@ -28,7 +30,90 @@ static void replace_phi_predecessor(il::BasicBlock& block,
     }
 }
 
+static void remove_phi_predecessor(il::BasicBlock& block, const std::string& label) {
+    for (auto& instruction : block.instructions()) {
+        auto* phi = std::get_if<il::Phi>(&instruction);
+        if (!phi) {
+            continue;
+        }
+
+        auto& incoming = phi->incoming();
+        incoming.erase(label);
+
+        // There is nothing left to select, and the block can now be merged into its only predecessor.
+        if (incoming.size() == 1) {
+            instruction = il::Assign(phi->result(), incoming.begin()->second, phi->span());
+        }
+    }
+}
+
+bool SimplifyCFG::on_block(il::BasicBlock& block) {
+    auto& terminator = block.instructions().back();
+
+    const auto* if_instruction = std::get_if<il::If>(&terminator);
+    if (!if_instruction) {
+        return false;
+    }
+
+    const auto* immediate = std::get_if<il::Immediate>(&if_instruction->condition());
+    if (!immediate) {
+        return false;
+    }
+
+    const auto condition = std::get<bool>(*immediate);
+    auto* target = condition ? block.branch() : block.next();
+    auto* skipped = condition ? block.next() : block.branch();
+
+    terminator = il::Goto(target->label(), terminator.span());
+
+    // Both edges are removed first, as they could lead to the same block.
+    block.set_branch(nullptr);
+    block.set_next(nullptr);
+    block.set_next(target);
+
+    if (skipped != target) {
+        remove_phi_predecessor(*skipped, block.label());
+    }
+
+    return true;
+}
+
+bool SimplifyCFG::_remove_unreachable_blocks(il::Function& function) {
+    const auto reachable = il::BlockTraversal::build(function.entry()).indices;
+
+    std::vector<il::BasicBlock*> unreachable;
+    for (const auto& block : function.block_pool() | std::views::values) {
+        if (!reachable.contains(block.get()) && block.get() != function.exit()) {
+            unreachable.push_back(block.get());
+        }
+    }
+
+    // The blocks can lead to each other, so all edges must be removed before the first block.
+    for (auto* block : unreachable) {
+        for (auto* successor : { block->next(), block->branch() }) {
+            if (successor) {
+                remove_phi_predecessor(*successor, block->label());
+            }
+        }
+
+        block->set_next(nullptr);
+        block->set_branch(nullptr);
+    }
+
+    for (auto* block : unreachable) {
+        // Don't remove the block inside of the assert, as release builds don't evaluate it.
+        [[maybe_unused]] const auto removed = function.remove(block);
+        assert(removed);
+    }
+
+    return !unreachable.empty();
+}
+
 bool SimplifyCFG::exit_function(il::Function& function) {
+    if (_remove_unreachable_blocks(function)) {
+        return true;
+    }
+
     for (auto& block : function) {
         // The entry block can consist of a single goto as well, but the function always needs it.
         if (&block == function.entry()) {
@@ -75,6 +160,11 @@ bool SimplifyCFG::_is_proxy_block(il::BasicBlock& block) {
         return false;
     }
     if (!std::holds_alternative<il::Goto>(block.instructions().front())) {
+        return false;
+    }
+
+    // An endless loop without a body jumps to itself, so its predecessors can't skip it.
+    if (block.next() == &block) {
         return false;
     }
 

@@ -98,6 +98,9 @@ private:
     /** @brief Does nothing, as the instruction has no result. */
     void visit([[maybe_unused]] il::Goto& instruction) override { }
 
+    /** @brief Does nothing, as the instruction has no result. */
+    void visit([[maybe_unused]] il::Unreachable& instruction) override { }
+
     /** @brief Adds the reserved memory to the operands that need a place. */
     void visit(il::Alloca& instruction) override;
 

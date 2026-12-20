@@ -23,9 +23,9 @@ private:
 };
 
 /**
- * @brief Runs `arkoi::utils::analyze` and collects its reports.
+ * @brief Compiles a source without writing any output and collects the reports.
  *
- * @param contents The source code to analyze.
+ * @param contents The source code to compile.
  * @return Everything that was reported, except for the progress.
  */
 [[nodiscard]] std::vector<pretty_diagnostics::Report> analyze(const std::string& contents);

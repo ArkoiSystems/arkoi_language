@@ -43,6 +43,9 @@ public:
     /** @brief Prints an unconditional jump (e.g. `goto L1`). */
     void visit(Goto& instruction) override;
 
+    /** @brief Prints `unreachable`. */
+    void visit(Unreachable& instruction) override;
+
     /** @brief Prints a conditional jump (e.g. `if $01.0 then L1 else L2`). */
     void visit(If& instruction) override;
 

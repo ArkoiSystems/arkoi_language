@@ -67,6 +67,9 @@ private:
     void visit([[maybe_unused]] il::Goto& instruction) override { }
 
     /** @brief Does nothing, as no specific register is required. */
+    void visit([[maybe_unused]] il::Unreachable& instruction) override { }
+
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Alloca& instruction) override { }
 
     /** @brief Does nothing, as no specific register is required. */

@@ -3,6 +3,7 @@
 #include <set>
 #include <stack>
 
+#include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/cfg.hpp"
 
 namespace arkoi::il {
@@ -35,7 +36,10 @@ private:
     [[nodiscard]] std::set<std::string> _collect_candidates() const;
 
     /**
-     * @brief Places an empty `Phi` for a variable wherever several of its versions can meet.
+     * @brief Places an empty `Phi` for a variable wherever several of its versions can meet and its value is still
+     * read.
+     *
+     * Without the second condition, a `Phi` could select a version that was never assigned on one of the paths.
      *
      * @param candidate The name of the variable.
      */
@@ -52,6 +56,7 @@ private:
 
 private:
     std::unordered_map<BasicBlock*, std::vector<BasicBlock*>> _children;
+    DataflowAnalysis<BlockLivenessAnalysis> _liveness;
     DominatorTree::Frontiers _frontiers;
     Function& _function;
 

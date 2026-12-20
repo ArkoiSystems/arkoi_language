@@ -25,6 +25,7 @@
 #include "arkoi_language/opt/copy_propagation.hpp"
 #include "arkoi_language/opt/dead_code_elimination.hpp"
 #include "arkoi_language/opt/pass.hpp"
+#include "arkoi_language/opt/return_checker.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
 #include "arkoi_language/sem/name_resolver.hpp"
 #include "arkoi_language/sem/type_resolver.hpp"
@@ -256,19 +257,33 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
 
     il::verify_module(module, "the SSA promotion");
 
+    diagnostics.report(reports::Progress{
+        .stage = "control flow check",
+        .details = path,
+    });
+
+    opt::PassManager checks;
+    checks.add<opt::ConstantPropagation>();
+    checks.add<opt::SimplifyCFG>();
+    checks.add<opt::ReturnChecker>(diagnostics);
+    checks.run(module);
+    if (diagnostics.has_errors()) {
+        return std::nullopt;
+    }
+
     if (opt_level == OptimizationLevel::Common) {
         diagnostics.report(reports::Progress{
             .stage = "optimization",
             .details = path,
         });
 
-        opt::PassManager manager;
-        manager.add<opt::ConstantFolding>();
-        manager.add<opt::ConstantPropagation>();
-        manager.add<opt::CopyPropagation>();
-        manager.add<opt::DeadCodeElimination>();
-        manager.add<opt::SimplifyCFG>();
-        manager.run(module);
+        opt::PassManager optimizations;
+        optimizations.add<opt::ConstantFolding>();
+        optimizations.add<opt::ConstantPropagation>();
+        optimizations.add<opt::CopyPropagation>();
+        optimizations.add<opt::DeadCodeElimination>();
+        optimizations.add<opt::SimplifyCFG>();
+        optimizations.run(module);
     }
 
     if (il_ostream) {

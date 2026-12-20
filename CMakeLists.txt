@@ -96,6 +96,7 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/opt/constant_folding.cpp
         src/arkoi_language/opt/constant_propagation.cpp
         src/arkoi_language/opt/dead_code_elimination.cpp
+        src/arkoi_language/opt/return_checker.cpp
         src/arkoi_language/opt/simplify_cfg.cpp
         src/arkoi_language/x86_64/assembly.cpp
         src/arkoi_language/x86_64/allocator.cpp
@@ -156,6 +157,7 @@ set(PUBLIC_HEADERS
         include/arkoi_language/opt/constant_propagation.hpp
         include/arkoi_language/opt/dead_code_elimination.hpp
         include/arkoi_language/opt/pass.hpp
+        include/arkoi_language/opt/return_checker.hpp
         include/arkoi_language/opt/simplify_cfg.hpp
         include/arkoi_language/sem/name_resolver.hpp
         include/arkoi_language/sem/symbol.hpp

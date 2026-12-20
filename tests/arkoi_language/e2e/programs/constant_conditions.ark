@@ -1,0 +1,52 @@
+fun main() @s32:
+    if branches(1) != 12:
+        return 1
+    if skipped_loop(5) != 5:
+        return 2
+    if removed_assignment(5) != 6:
+        return 3
+    if removed_assignment(2) != 3:
+        return 4
+    if removed_loop(7) != 207:
+        return 5
+    if removed_loop(1) != 401:
+        return 6
+    return 0
+
+fun branches(n @s32) @s32:
+    if true:
+        n = n + 1
+    else:
+        n = n + 100
+    if false:
+        n = n + 100
+    else:
+        n = n + 10
+    return n
+
+fun skipped_loop(n @s32) @s32:
+    while false:
+        n = n + 1
+    return n
+
+# The first condition with a logical operator is removed, but the others still need their own result
+fun removed_assignment(n @s32) @s32:
+    if false:
+        if n > 1 || n == 2:
+            n = n + 100
+    else:
+        while n < 2 && n != 3:
+            return n
+    if n > 4 || n == 2:
+        n = n + 1
+    return n
+
+fun removed_loop(n @s32) @s32:
+    while true:
+        if false:
+            while n < 3 && n != 4:
+                return n + 100
+        while true:
+            if n > 6:
+                return n + 200
+            return n + 400

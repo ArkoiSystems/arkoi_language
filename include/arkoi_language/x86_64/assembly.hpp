@@ -53,6 +53,7 @@ public:
         ENTER,
         LEAVE,
         RET,
+        UD2,
         ADDSD,
         ADDSS,
         ADD,

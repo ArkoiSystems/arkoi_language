@@ -103,7 +103,7 @@ private:
  * @param stage What was done last for the error message (e.g. the name of a pass).
  * @throws utils::InternalError If a function is invalid, as this is always a bug in the compiler.
  */
-void verify_module(Module& module, const std::string& stage);
+void verify_module(const Module& module, const std::string& stage);
 } // namespace arkoi::il
 
 //==============================================================================

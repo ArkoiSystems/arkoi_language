@@ -255,6 +255,17 @@ struct [[
     pretty_diagnostics::Spanned<std::string> type; ///< The return type that was found (e.g. "@f64").
 };
 
+/** @brief The end of a function can be reached without returning a value. */
+struct [[
+    =pretty_diagnostics::error("E3008", "The function '{name}' doesn't always return a value"),
+    =pretty_diagnostics::help("Add a return at the end of the function")
+]] MissingReturn {
+    std::string name;                              ///< The name of the function.
+
+    [[=pretty_diagnostics::label("Every path must return a value of the type {type}")]]
+    pretty_diagnostics::Spanned<std::string> type; ///< The return type of the function (e.g. "@s32").
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 

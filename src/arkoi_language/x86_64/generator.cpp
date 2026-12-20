@@ -834,6 +834,10 @@ void Generator::visit(il::Goto& instruction) {
     _jmp(instruction.label());
 }
 
+void Generator::visit([[maybe_unused]] il::Unreachable& instruction) {
+    _ud2();
+}
+
 void Generator::visit(il::Store& instruction) {
     const auto result = _load(instruction.result());
     const auto source = _load(instruction.source());
@@ -1204,6 +1208,10 @@ void Generator::_leave() {
 
 void Generator::_ret() {
     _text.emplace_back(Instruction(Instruction::Opcode::RET, { }));
+}
+
+void Generator::_ud2() {
+    _text.emplace_back(Instruction(Instruction::Opcode::UD2, { }));
 }
 
 void Generator::_newline(std::vector<AssemblyItem>& output) {

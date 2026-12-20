@@ -73,6 +73,10 @@ void ILPrinter::visit(Goto& instruction) {
     _output << "goto " << instruction.label();
 }
 
+void ILPrinter::visit([[maybe_unused]] Unreachable& instruction) {
+    _output << "unreachable";
+}
+
 void ILPrinter::visit(If& instruction) {
     _output << "if " << instruction.condition();
     _output << " then " << instruction.branch();

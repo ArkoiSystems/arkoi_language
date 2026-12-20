@@ -10,6 +10,7 @@ using namespace arkoi;
 SSAPromoter::SSAPromoter(Function& function) :
     _function(function) {
     _frontiers = DominatorTree::compute_frontiers(_function);
+    _liveness.run(_function);
 
     _candidates = _collect_candidates();
     for (const auto& candidate : _candidates) {
@@ -63,7 +64,7 @@ std::set<std::string> SSAPromoter::_collect_candidates() const {
 void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
     std::unordered_set<BasicBlock*> definition_blocks{ };
 
-    std::optional<sem::Type> type{ };
+    std::optional<Memory> memory{ };
     for (auto& block : _function) {
         for (auto& instruction : block) {
             if (const auto* alloca = std::get_if<Alloca>(&instruction)) {
@@ -74,7 +75,7 @@ void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
 
                 // This will only be set once, because `_collect_candidates` makes sure
                 // that a name only has one alloca.
-                type = alloca->result().type();
+                memory = alloca->result();
             }
 
             if (const auto* store = std::get_if<Store>(&instruction)) {
@@ -86,7 +87,7 @@ void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
         }
     }
 
-    const Variable variable{ candidate, type.value() };
+    const Variable variable{ candidate, memory->type() };
 
     std::deque worklist(definition_blocks.begin(), definition_blocks.end());
     std::unordered_set<BasicBlock*> inserted_blocks{ };
@@ -100,7 +101,7 @@ void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
         }
 
         for (auto* frontier : _frontiers.at(block)) {
-            if (inserted_blocks.contains(frontier)) {
+            if (inserted_blocks.contains(frontier) || !_liveness.in().at(frontier).contains(memory.value())) {
                 continue;
             }
             inserted_blocks.insert(frontier);
@@ -209,27 +210,24 @@ PhiLowerer::PhiLowerer(Function& function) :
 
 void PhiLowerer::lower() const {
     for (auto& block : _function) {
-        std::vector<Phi*> phis;
-
-        for (auto& instruction : block.instructions()) {
-            auto* phi = std::get_if<Phi>(&instruction);
+        // They are removed first, as a loop can be its own predecessor and thus changes the instructions below.
+        std::vector<Phi> phis;
+        std::erase_if(block.instructions(), [&](const auto& instruction) {
+            const auto* phi = std::get_if<Phi>(&instruction);
             if (!phi) {
-                continue;
+                return false;
             }
 
-            phis.push_back(phi);
-        }
-
-        if (phis.empty()) {
-            continue;
-        }
+            phis.push_back(*phi);
+            return true;
+        });
 
         for (auto* predecessor : block.predecessors()) {
             for (const auto& phi : phis) {
-                const auto& result = phi->result();
+                const auto& result = phi.result();
 
-                const auto source_result = phi->incoming().find(predecessor->label());
-                if (source_result == phi->incoming().end()) {
+                const auto source_result = phi.incoming().find(predecessor->label());
+                if (source_result == phi.incoming().end()) {
                     continue;
                 }
 
@@ -245,9 +243,6 @@ void PhiLowerer::lower() const {
                 predecessor->instructions().insert(rit.base(), Assign(result, source, std::nullopt));
             }
         }
-
-        auto& instructions = block.instructions();
-        std::erase_if(instructions, [](auto& instruction) { return std::holds_alternative<Phi>(instruction); });
     }
 }
 

@@ -404,10 +404,10 @@ public:
     [[nodiscard]] bool has_main() const;
 
     /** @brief Returns an iterator to the first function. */
-    Functions::iterator begin() { return _functions.begin(); }
+    [[nodiscard]] auto begin(this auto& self) { return self._functions.begin(); }
 
     /** @brief Returns the iterator behind the last function. */
-    Functions::iterator end() { return _functions.end(); }
+    [[nodiscard]] auto end(this auto& self) { return self._functions.end(); }
 
 private:
     Functions _functions;

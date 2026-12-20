@@ -30,6 +30,10 @@ void PassManager::run(il::Module& module) const {
             break;
         }
     }
+
+    for (const auto& pass : _passes) {
+        pass->finish(module);
+    }
 }
 
 //==============================================================================

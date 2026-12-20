@@ -6,6 +6,8 @@ namespace arkoi::opt {
 /**
  * @brief Reduces the number of blocks in a function.
  *
+ * - A conditional jump with a constant condition becomes an unconditional one.
+ * - A block that can't be reached is removed, except for the exit of the function.
  * - A block that only consists of a jump is skipped, if only other jumps lead to it.
  * - A block with a single predecessor is merged into it, if the predecessor has no other block to continue with.
  */
@@ -24,18 +26,33 @@ public:
     bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
 
     /**
-     * @brief Removes the first block that isn't needed, where the next one follows when the `PassManager` runs the pass
-     * again.
+     * @brief Removes the unreachable blocks, or otherwise the first block that isn't needed. The next one follows when
+     * the `PassManager` runs the pass again.
      *
      * @param function The function to optimize.
      * @return True if a block was removed.
      */
     bool exit_function([[maybe_unused]] il::Function& function) override;
 
-    /** @brief Does nothing, as the pass has no work to do here. */
-    bool on_block([[maybe_unused]] il::BasicBlock& block) override { return false; }
+    /**
+     * @brief Replaces the conditional jump of a block if its condition is constant.
+     *
+     * @param block The block to optimize.
+     * @return True if the jump was replaced.
+     */
+    bool on_block(il::BasicBlock& block) override;
 
 private:
+    /**
+     * @brief Removes all blocks that can't be reached from the entry.
+     *
+     * The exit is kept, as the function always needs it, even if an endless loop never gets there.
+     *
+     * @param function The function to optimize.
+     * @return True if a block was removed.
+     */
+    [[nodiscard]] static bool _remove_unreachable_blocks(il::Function& function);
+
     /**
      * @brief Connects the predecessors of a block with its target if it only consists of a jump.
      *

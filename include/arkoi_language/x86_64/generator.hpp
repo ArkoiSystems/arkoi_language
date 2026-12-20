@@ -294,6 +294,9 @@ private:
     /** @brief Generates a jump to the block. */
     void visit(il::Goto& instruction) override;
 
+    /** @brief Generates an invalid instruction, which stops the program instead of executing what follows. */
+    void visit(il::Unreachable& instruction) override;
+
     /** @brief Does nothing, as the memory is part of the stack frame. */
     void visit([[maybe_unused]] il::Alloca& instruction) override { }
 
@@ -839,6 +842,9 @@ private:
 
     /** @brief Adds a `RET`, which returns to the caller. */
     void _ret();
+
+    /** @brief Adds a `UD2`, which always raises an error in the processor. */
+    void _ud2();
 
     /**
      * @brief Adds an empty line.

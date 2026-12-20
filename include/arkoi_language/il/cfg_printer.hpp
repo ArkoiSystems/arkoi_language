@@ -52,6 +52,9 @@ private:
     void visit(Goto& instruction) override { _printer.visit(instruction); }
 
     /** @brief Prints the instruction with the `ILPrinter`. */
+    void visit(Unreachable& instruction) override { _printer.visit(instruction); }
+
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(If& instruction) override { _printer.visit(instruction); }
 
     /** @brief Prints the instruction with the `ILPrinter`. */

@@ -2,6 +2,7 @@
 
 namespace arkoi::il {
 class BasicBlock;
+class Unreachable;
 class Argument;
 class Function;
 class Module;
@@ -56,6 +57,9 @@ public:
 
     /** @brief Visits an unconditional jump. */
     virtual void visit(Goto& instruction) = 0;
+
+    /** @brief Visits the end of a function that is never reached. */
+    virtual void visit(Unreachable& instruction) = 0;
 
     /** @brief Visits a reservation of memory on the stack. */
     virtual void visit(Alloca& instruction) = 0;
