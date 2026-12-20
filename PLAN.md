@@ -137,7 +137,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [x] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`. If an outer scope has a variable with the same name, its value is used.
 - [x] **6.6 Missing `main`**: report it before the linker does.
 - [x] **6.7 Function names such as `rax` or `_start`**: all functions except `main` get the prefix `arkoi_` in the assembly, so that every name stays allowed.
-- [ ] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.
+- [x] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.
 - [ ] **6.9 Handle UTF-8 safely in the scanner (tried)**
   - Problem: the scanner reads single bytes, so `ä` is reported twice and `€` three times, and only as a "non-ASCII character".
   - Fix:

@@ -34,8 +34,6 @@ ast::Program Parser::parse_program() {
 
         try {
             statements.push_back(_parse_program_statement());
-        } catch (const utils::Error<reports::UnexpectedEndOfTokens>&) {
-            break;
         } catch (const utils::SourceError& error) {
             _diagnostics.report(error.report());
             _recover_program();
@@ -116,11 +114,6 @@ std::vector<ast::Parameter> Parser::_parse_parameters() {
 
     while (true) {
         const auto& current = _current();
-        if (current.type() == Token::Type::EndOfFile) {
-            throw utils::Error(reports::UnexpectedEndOfTokens{
-                .last_token_span = _tokens.back().span(),
-            });
-        }
         if (current.type() == Token::Type::RParent) {
             break;
         }
@@ -131,12 +124,14 @@ std::vector<ast::Parameter> Parser::_parse_parameters() {
 
         try {
             parameters.push_back(_parse_parameter());
-        } catch (const utils::Error<reports::UnexpectedEndOfTokens>&) {
-            // Propagate this error and don't try to recover here.
-            throw;
         } catch (const utils::SourceError& error) {
-            _diagnostics.report(error.report());
             _recover_parameters();
+            if (_current().type() == Token::Type::EndOfFile) {
+                // Nothing is left to continue with, so the program reports the error
+                throw;
+            }
+
+            _diagnostics.report(error.report());
         }
     }
 
@@ -209,20 +204,12 @@ std::unique_ptr<ast::Block> Parser::_parse_block() {
 
     while (true) {
         const auto& current = _current();
-        if (current.type() == Token::Type::EndOfFile) {
-            throw utils::Error(reports::UnexpectedEndOfTokens{
-                .last_token_span = _tokens.back().span(),
-            });
-        }
         if (current.type() == Token::Type::Dedentation) {
             break;
         }
 
         try {
             statements.push_back(_parse_block_statement());
-        } catch (const utils::Error<reports::UnexpectedEndOfTokens>&) {
-            // Propagate this error and don't try to recover here.
-            throw;
         } catch (const utils::SourceError& error) {
             _diagnostics.report(error.report());
             _recover_block();
@@ -395,11 +382,6 @@ std::unique_ptr<ast::Call> Parser::_parse_call(const Token& name) {
     std::vector<std::unique_ptr<ast::Node>> arguments;
     while (true) {
         const auto& current = _current();
-        if (current.type() == Token::Type::EndOfFile) {
-            throw utils::Error(reports::UnexpectedEndOfTokens{
-                .last_token_span = _tokens.back().span(),
-            });
-        }
         if (current.type() == Token::Type::RParent) {
             break;
         }
@@ -594,23 +576,14 @@ void Parser::_exit_scope() {
 }
 
 const Token& Parser::_current() {
-    if (_position >= _tokens.size()) {
-        throw utils::Error(reports::UnexpectedEndOfTokens{
-            .last_token_span = _tokens.back().span(),
-        });
-    }
-
     return _tokens[_position];
 }
 
 void Parser::_next() {
-    if (_position >= _tokens.size()) {
-        throw utils::Error(reports::UnexpectedEndOfTokens{
-            .last_token_span = _tokens.back().span(),
-        });
+    // The end of the file is never consumed, so there is always a current token
+    if (_current().type() != Token::Type::EndOfFile) {
+        _position++;
     }
-
-    _position++;
 }
 
 const Token& Parser::_consume_any() {
@@ -621,19 +594,23 @@ const Token& Parser::_consume_any() {
 
 const Token& Parser::_consume(const Token::Type type) {
     const auto& current = _current();
-    _next();
-
-    if (current.type() != type) {
-        throw utils::Error(reports::UnexpectedToken{
-            .got = current.describe(),
-            .expected = {
-                .value = Token::describe_expected(type),
-                .span = current.span(),
-            },
-        });
+    if (current.type() == type) {
+        _next();
+        return current;
     }
 
-    return current;
+    // An unexpected end of a block is kept, as the block around it still needs it
+    if (current.type() != Token::Type::Dedentation) {
+        _next();
+    }
+
+    throw utils::Error(reports::UnexpectedToken{
+        .got = current.describe(),
+        .expected = {
+            .value = Token::describe_expected(type),
+            .span = current.span(),
+        },
+    });
 }
 
 std::optional<Token> Parser::_try_consume(const std::function<bool(const Token&)>& predicate) {

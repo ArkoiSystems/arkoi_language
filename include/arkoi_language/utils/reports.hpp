@@ -158,14 +158,6 @@ struct [[
     pretty_diagnostics::Spanned<std::string> reason; ///< What is wrong, shown at the literal.
 };
 
-/** @brief The file ends in the middle of something. */
-struct [[
-    =pretty_diagnostics::error("E2000", "Unexpected end of the file")
-]] UnexpectedEndOfTokens {
-    [[=pretty_diagnostics::label("Something is missing after this")]]
-    pretty_diagnostics::Span last_token_span; ///< Where the last token of the file is.
-};
-
 /** @brief A token doesn't match the grammar. */
 struct [[
     =pretty_diagnostics::error("E2001", "Unexpected {got}"),

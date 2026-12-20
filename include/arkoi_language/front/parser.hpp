@@ -71,7 +71,7 @@ private:
      * An invalid parameter is reported and left out.
      *
      * @return The parsed parameters, which can be empty.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If the closing parenthesis is missing.
+     * @throws utils::SourceError If the file ends before the next parameter can be parsed.
      */
     [[nodiscard]] std::vector<ast::Parameter> _parse_parameters();
 
@@ -99,7 +99,7 @@ private:
      * An invalid statement is reported and left out.
      *
      * @return The parsed block.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If the tokens end inside the block.
+     * @throws utils::Error<reports::UnexpectedToken> If the block isn't indented.
      */
     [[nodiscard]] std::unique_ptr<ast::Block> _parse_block();
 
@@ -262,34 +262,27 @@ private:
      * @brief Returns the current token without consuming it.
      *
      * @return The current token.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If all tokens are consumed.
      */
     [[nodiscard]] const Token& _current();
 
-    /**
-     * @brief Skips the current token.
-     *
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If all tokens are consumed.
-     */
+    /** @brief Skips the current token, unless it's the end of the file. */
     void _next();
 
     /**
      * @brief Consumes the current token, whatever its type is.
      *
      * @return The consumed token.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If all tokens are consumed.
      */
     const Token& _consume_any();
 
     /**
      * @brief Consumes the current token, which must have the given type.
      *
-     * The token is also consumed if it has another type.
+     * The token is also consumed if it has another type, unless it's the end of a block.
      *
      * @param type The required type.
      * @return The consumed token.
      * @throws utils::Error<reports::UnexpectedToken> If the token has another type.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If all tokens are consumed.
      */
     const Token& _consume(Token::Type type);
 
@@ -298,7 +291,6 @@ private:
      *
      * @param predicate Decides whether the token gets consumed.
      * @return The consumed token, or std::nullopt if the predicate rejects it.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If all tokens are consumed.
      */
     [[nodiscard]] std::optional<Token> _try_consume(const std::function<bool(const Token&)>& predicate);
 
@@ -307,7 +299,6 @@ private:
      *
      * @param type The type to look for.
      * @return The consumed token, or std::nullopt if it has another type.
-     * @throws utils::Error<reports::UnexpectedEndOfTokens> If all tokens are consumed.
      */
     std::optional<Token> _try_consume(Token::Type type);
 

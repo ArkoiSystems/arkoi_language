@@ -89,6 +89,27 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "Expected a digit (0-9)" },
     },
     {
+        .name = "CharacterInOctalNumber",
+        .code = "E1002",
+        .source = in_main("x @s32 = 0o8"),
+        .message = "Unexpected character '8'",
+        .labels = { "Expected an octal digit (0-7)" },
+    },
+    {
+        .name = "MissingExponent",
+        .code = "E1001",
+        .source = in_main("x @f64 = 1e+"),
+        .message = "Unexpected end of the line",
+        .labels = { "Expected a digit (0-9)" },
+    },
+    {
+        .name = "RepeatedSeparatorInNumber",
+        .code = "E1002",
+        .source = in_main("x @s32 = 1__2"),
+        .message = "Unexpected character '_'",
+        .labels = { "Expected a digit (0-9)" },
+    },
+    {
         .name = "UnknownCharacter",
         .code = "E1003",
         .source = in_main("x @s32 = 1 $ 2"),
@@ -101,6 +122,41 @@ static const std::vector<Example> EXAMPLES{
         .source = in_main("x @s32 = ''"),
         .message = "Invalid character literal",
         .labels = { "A character literal can't be empty" },
+    },
+    {
+        .name = "MissingClosingQuote",
+        .code = "E1004",
+        .source = in_main("x @u8 = 'a"),
+        .message = "Invalid character literal",
+        .labels = { "The closing quote is missing" },
+    },
+    {
+        .name = "UnescapedQuote",
+        .code = "E1004",
+        .source = in_main("x @u8 = '''"),
+        .message = "Invalid character literal",
+        .labels = { "The quote must be escaped as '\\''" },
+    },
+    {
+        .name = "SeveralCharacters",
+        .code = "E1004",
+        .source = in_main("x @u8 = 'ab'"),
+        .message = "Invalid character literal",
+        .labels = { "Only a single character is allowed" },
+    },
+    {
+        .name = "UnknownEscapeSequence",
+        .code = "E1004",
+        .source = in_main("x @u8 = '\\q'"),
+        .message = "Invalid character literal",
+        .labels = { "Unknown escape sequence '\\q'" },
+    },
+    {
+        .name = "NonAsciiCharacterLiteral",
+        .code = "E1004",
+        .source = in_main("x @u8 = 'ä'"),
+        .message = "Invalid character literal",
+        .labels = { "Only ASCII characters are allowed" },
     },
 
     // Parser
@@ -196,6 +252,20 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "Expected an indented block" },
     },
     {
+        .name = "MissingBlockBeforeTheEndOfTheBlock",
+        .code = "E2001",
+        .source = "fun main() @s32:\n    if true:\n",
+        .message = "Unexpected end of the block",
+        .labels = { "Expected an indented block" },
+    },
+    {
+        .name = "MissingBlockAtTheEndOfTheFile",
+        .code = "E2001",
+        .source = "fun main() @s32:\n",
+        .message = "Unexpected end of the file",
+        .labels = { "Expected an indented block" },
+    },
+    {
         .name = "IndentationInsideBlock",
         .code = "E2001",
         .source = "fun main() @s32:\n        return 0\n",
@@ -205,10 +275,24 @@ static const std::vector<Example> EXAMPLES{
 
     // Names and numbers
     {
-        .name = "TakenIdentifier",
+        .name = "TakenParameter",
         .code = "E3001",
         .source = "fun main(a @s32, a @s32) @s32:\n    return 0\n",
         .message = "The identifier 'a' is already taken",
+        .labels = { "This is the first definition", "This is the second definition" },
+    },
+    {
+        .name = "TakenVariable",
+        .code = "E3001",
+        .source = in_main("x @s32 = 1\n    x @s32 = 2"),
+        .message = "The identifier 'x' is already taken",
+        .labels = { "This is the first definition", "This is the second definition" },
+    },
+    {
+        .name = "TakenFunction",
+        .code = "E3001",
+        .source = "fun f() @s32:\n    return 1\n\nfun f() @s32:\n    return 2\n",
+        .message = "The identifier 'f' is already taken",
         .labels = { "This is the first definition", "This is the second definition" },
     },
     {

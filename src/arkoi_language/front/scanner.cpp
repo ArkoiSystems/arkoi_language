@@ -50,6 +50,9 @@ static std::optional<std::string> char_literal_error(const std::string_view cont
 std::vector<Token> Scanner::tokenize() {
     std::vector<Token> tokens;
 
+    // The end of a block or the file has no characters, thus it's shown behind the last line with a statement
+    auto last_line_end = Span(_source, 0, 0);
+
     std::istringstream stream(_source->contents());
     while (std::getline(stream, _current_line)) {
         // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
@@ -92,7 +95,7 @@ std::vector<Token> Scanner::tokenize() {
         }
 
         while (leading_spaces < _indentation) {
-            tokens.emplace_back(Token::Type::Dedentation, Span(_source, 0, 0));
+            tokens.emplace_back(Token::Type::Dedentation, last_line_end);
 
             _indentation -= SPACE_INDENTATION;
             _column -= SPACE_INDENTATION;
@@ -119,19 +122,20 @@ std::vector<Token> Scanner::tokenize() {
             }
         }
 
-        tokens.emplace_back(Token::Type::Newline, _current_span());
+        last_line_end = _current_span();
+        tokens.emplace_back(Token::Type::Newline, last_line_end);
 
         _column = _indentation;
         _row++;
     }
 
     while (_indentation) {
-        tokens.emplace_back(Token::Type::Dedentation, Span(_source, 0, 0));
+        tokens.emplace_back(Token::Type::Dedentation, last_line_end);
 
         _indentation -= SPACE_INDENTATION;
     }
 
-    tokens.emplace_back(Token::Type::EndOfFile, Span(_source, 0, 0));
+    tokens.emplace_back(Token::Type::EndOfFile, last_line_end);
 
     return tokens;
 }
