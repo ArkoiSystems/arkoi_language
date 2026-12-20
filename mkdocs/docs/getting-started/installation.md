@@ -5,9 +5,10 @@ This page covers the minimum needed to build Arkoi locally and run the compiler 
 ## Requirements
 
 - Git
-- CMake
-- Ninja
+- CMake 4.2 or newer
+- Ninja, which the CMake presets use
 - GCC 16 or newer, as C++26 with reflection is used
+- GNU binutils, as the compiler runs `as` and `ld`
 
 ## Quick path
 

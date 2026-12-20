@@ -21,6 +21,8 @@ arkoi [options] <inputs...>
 - `--emit-asm` writes `.s` files
 - `--emit-cfg` writes `.dot` control-flow graph files
 - `--emit-il` writes `.il` files
+- `-O0` performs no optimizations, which is the default
+- `-O1` performs the most common optimizations
 
 Without `--output`, all of these files are written next to their source, except for the executable. Other files are only temporary. An output never overwrites one of the inputs, and nothing is written for a source with errors.
 

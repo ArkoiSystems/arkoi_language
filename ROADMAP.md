@@ -112,13 +112,13 @@ Checklist convention:
   - Target: arkoi_language_tests
 - [x] Snapshot tests for scanner
   - Summary: Ensures tokenization output remains stable
-  - Files: test/snapshot/scanner/*
+  - Files: tests/snapshot/scanner/*
 - [x] Snapshot tests for parser
   - Summary: Ensures parsed output remains stable
-  - Files: test/snapshot/parser/*
+  - Files: tests/snapshot/parser/*
 - [x] End-to-end tests
   - Summary: Compiles and executes a program and validates output
-  - Files: test/e2e/*
+  - Files: tests/e2e/*
 - [x] Unit tests
   - Summary: Validates CFG utilities and interference graph behavior
-  - Files: test/test_cfg.cpp, test/test_interference.cpp
+  - Files: tests/il/test_cfg.cpp, tests/utils/test_interference.cpp
