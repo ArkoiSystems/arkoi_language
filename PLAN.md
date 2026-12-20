@@ -117,9 +117,9 @@ Independent of phases 2 and 3, so it can be moved forward.
     - `ArgumentRegisters` becomes `ArgumentPlaces`, where `next()` returns a register or a stack offset. It also counts the bytes that the arguments need on the stack.
     - The caller writes 8-byte slots, and the callee reads them relative to `rbp`. Such functions therefore need a stack frame.
   - Done when: tests pass for 7 and 8 integers, 9 floats and a mix of both.
-- [ ] **5.5 Align the stack at every call**
+- [x] **5.5 Align the stack at every call**
   - Problem: an odd number of saved registers or stack arguments leaves the stack misaligned. C requires a multiple of 16 bytes, so a C function can crash.
-  - Fix: the alignment, the reserved space and the size of the red zone become part of the `CallingConvention`, instead of being fixed in the `Resolver`.
+  - Fix: the alignment and the size of the red zone become part of the `CallingConvention`, instead of being fixed in the `Resolver`.
   - Done when: the stack is aligned at every call, for even and odd numbers of saved registers and stack arguments. As Arkoi can't call C yet, the test adds a check before every `call` in the generated assembly.
 - [ ] **5.6 Generate the same assembly every time**
   - Problem: the same source can give different assembly, for example when only the output path is longer. The likely cause is looping over hash sets of pointers, such as the ones in `ssa.cpp`.
@@ -177,6 +177,7 @@ A new feature, so it starts after the stabilization is merged and gets its own b
 - [ ] **C.5 Support the calling convention of Windows**
   - Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`.
   - Needs C.4, as functions must preserve `xmm10` and `xmm11`.
+  - The caller also has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet.
   - Done when: calls in both directions work with `ms_abi` functions of GCC.
 - [ ] **C.6 Give `arkoi` its own rules**
   - Done when: the test programs are measurably faster than with the rules of `c`.

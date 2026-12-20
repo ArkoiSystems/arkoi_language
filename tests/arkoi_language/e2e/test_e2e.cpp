@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <filesystem>
+#include <format>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -56,29 +58,63 @@ class EndToEnd : public TemporaryDirectoryTest, public testing::WithParamInterfa
 protected:
     void SetUp() override { _diagnostics.set_filter(utils::hide_progress); }
 
+    void compile(std::string& assembly) {
+        const auto& [program_path, level] = GetParam();
+        const auto source = pretty_diagnostics::load_source(program_path);
+
+        std::ostringstream asm_ostream;
+        ASSERT_TRUE(utils::compile(source, nullptr, nullptr, &asm_ostream, level, _diagnostics));
+        assembly = asm_ostream.str();
+    }
+
+    void expect_success(const std::string& assembly) {
+        const auto asm_path = (_directory.path() / "program.s").string();
+        std::ofstream(asm_path) << assembly;
+
+        const auto obj_path = (_directory.path() / "program.o").string();
+        ASSERT_TRUE(utils::assemble(asm_path, obj_path, _diagnostics));
+
+        const auto bin_path = (_directory.path() / "program.out").string();
+        ASSERT_TRUE(utils::link({ obj_path }, bin_path, _diagnostics));
+
+        EXPECT_EQ(0, utils::run_binary(bin_path, _diagnostics));
+    }
+
     pretty_diagnostics::TextRenderer _renderer;
     pretty_diagnostics::DiagnosticSink _diagnostics{ _renderer };
 };
 
-TEST_P(EndToEnd, ExitsSuccessfully) {
-    const auto& [program_path, level] = GetParam();
+// Crashes the program before a call if the stack isn't aligned to 16 bytes.
+static std::string check_alignment(const std::string& assembly) {
+    std::istringstream input(assembly);
+    std::ostringstream output;
 
-    const auto source = pretty_diagnostics::load_source(program_path);
-
-    const auto asm_path = (_directory.path() / "program.s").string();
-    { // Compile the source to assembly
-        std::ofstream asm_ostream(asm_path);
-        ASSERT_TRUE(utils::compile(source, nullptr, nullptr, &asm_ostream, level, _diagnostics));
+    size_t checks = 0;
+    for (std::string line; std::getline(input, line);) {
+        if (line.starts_with("\tcall ")) {
+            output << std::format("\ttest rsp, 15\n\tjz .Laligned{0}\n\tud2\n.Laligned{0}:\n", checks++);
+        }
+        output << line << "\n";
     }
 
-    const auto obj_path = (_directory.path() / "program.o").string();
-    ASSERT_TRUE(utils::assemble(asm_path, obj_path, _diagnostics));
+    return output.str();
+}
 
-    const auto bin_path = (_directory.path() / "program.out").string();
-    ASSERT_TRUE(utils::link({ obj_path }, bin_path, _diagnostics));
+TEST_P(EndToEnd, ExitsSuccessfully) {
+    std::string assembly;
+    ASSERT_NO_FATAL_FAILURE(compile(assembly));
 
-    // Run the resulting binary
-    EXPECT_EQ(0, utils::run_binary(bin_path, _diagnostics));
+    expect_success(assembly);
+}
+
+TEST_P(EndToEnd, AlignsTheStackAtEveryCall) {
+    std::string assembly;
+    ASSERT_NO_FATAL_FAILURE(compile(assembly));
+
+    const auto checked = check_alignment(assembly);
+    ASSERT_NE(assembly, checked);
+
+    expect_success(checked);
 }
 
 INSTANTIATE_TEST_SUITE_P(

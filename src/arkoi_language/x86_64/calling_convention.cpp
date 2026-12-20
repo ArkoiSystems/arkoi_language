@@ -31,6 +31,9 @@ static constexpr std::array C_FLOATING_CALLER_SAVED{
     Register::Base::XMM13, Register::Base::XMM14, Register::Base::XMM15,
 };
 
+static constexpr size_t C_STACK_ALIGNMENT = 16;
+static constexpr size_t C_REDZONE_SIZE = 128;
+
 constexpr CallingConvention arkoi::x86_64::C_CONVENTION{
     .integer_arguments = C_INTEGER_ARGUMENTS,
     .floating_arguments = C_FLOATING_ARGUMENTS,
@@ -39,6 +42,8 @@ constexpr CallingConvention arkoi::x86_64::C_CONVENTION{
     .floating_caller_saved = C_FLOATING_CALLER_SAVED,
     .integer_result = Register::Base::A,
     .floating_result = Register::Base::XMM0,
+    .stack_alignment = C_STACK_ALIGNMENT,
+    .redzone_size = C_REDZONE_SIZE,
 };
 
 Register CallingConvention::result_register(const sem::Type& type) const {

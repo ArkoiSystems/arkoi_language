@@ -12,6 +12,9 @@ namespace arkoi::x86_64 {
  *
  * A called function has to restore the callee-saved registers before it returns, while it can overwrite all others. The
  * lists only contain the registers that the `RegisterAllocator` can use.
+ *
+ * The stack pointer must be a multiple of `stack_alignment` at every call. Up to `redzone_size` bytes below it can be
+ * used without reserving them, as long as no other function is called.
  */
 struct CallingConvention {
     std::span<const Register::Base> integer_arguments;
@@ -23,6 +26,9 @@ struct CallingConvention {
 
     Register::Base integer_result;
     Register::Base floating_result;
+
+    size_t stack_alignment;
+    size_t redzone_size;
 
     /**
      * @brief Returns the register that contains the result of a function.

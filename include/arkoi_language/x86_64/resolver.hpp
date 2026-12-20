@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <unordered_map>
 
 #include "allocator.hpp"
@@ -8,7 +9,7 @@
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
-/** @brief The arguments of a call in their order, and the number of bytes that they need on the stack. */
+/** @brief The arguments of a call in their order, and the number of bytes to reserve for them on the stack. */
 struct CallFrame {
     std::vector<il::Argument*> arguments;
     size_t stack_size{ };
@@ -21,9 +22,6 @@ struct CallFrame {
  * memory below the stack pointer, which doesn't have to be reserved.
  */
 class Resolver final : il::Visitor {
-public:
-    static constexpr size_t REDZONE_SIZE = 128;
-
 public:
     /**
      * @brief Determines the places of all operands.
@@ -44,27 +42,26 @@ public:
      */
     [[nodiscard]] Operand operator[](const il::Operand& operand) const;
 
-    /** @brief Returns the number of bytes that the function needs on the stack, rounded up by `align_size()`. */
+    /**
+     * @brief Returns the number of bytes that the function reserves on the stack for its operands.
+     *
+     * This includes the bytes that are needed to align the stack after the registers are saved.
+     */
     [[nodiscard]] size_t stack_size() const;
 
     /**
      * @brief Returns whether the function needs its own stack frame.
      *
-     * That's the case if it calls another function, has parameters on the stack or needs more than `REDZONE_SIZE`
-     * bytes.
+     * That's the case if it calls another function, has parameters on the stack or needs more bytes than the
+     * red zone has.
      */
     [[nodiscard]] bool needs_frame() const { return _needs_frame; }
 
+    /** @brief Returns the used registers that the function has to restore before it returns. */
+    [[nodiscard]] auto& saved_registers(this auto& self) { return self._saved_registers; }
+
     /** @brief Returns the arguments of every call in the function. */
     [[nodiscard]] auto& call_frames(this auto& self) { return self._call_frames; }
-
-    /**
-     * @brief Rounds a size up to a multiple of 16, as the calling convention requires for the stack.
-     *
-     * @param input The number of bytes.
-     * @return The rounded number of bytes.
-     */
-    [[nodiscard]] static size_t align_size(size_t input);
 
 private:
     /**
@@ -130,6 +127,7 @@ private:
     std::unordered_map<il::Call*, CallFrame> _call_frames;
     std::vector<il::Argument*> _current_arguments;
 
+    std::set<Register::Base> _saved_registers;
     bool _needs_frame{ };
 };
 } // namespace arkoi::x86_64

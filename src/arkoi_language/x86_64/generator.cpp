@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <format>
 #include <ranges>
-#include <set>
 #include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
@@ -109,24 +108,7 @@ void Generator::visit(il::BasicBlock& block) {
             _enter(_current_resolver().stack_size());
         }
 
-        const auto& mappings = _current_resolver().mappings();
-        std::set<Register::Base> saved_registers;
-
-        for (const auto& operand : mappings | std::views::values) {
-            const auto* reg = std::get_if<Register>(&operand);
-            if (!reg) {
-                continue;
-            }
-
-            const auto base = reg->base();
-            if (!std::ranges::contains(C_CONVENTION.integer_callee_saved, base)) {
-                continue;
-            }
-
-            saved_registers.insert(base);
-        }
-
-        for (const auto& base : saved_registers) {
+        for (const auto& base : _current_resolver().saved_registers()) {
             _push(Register(base, Size::QWORD));
         }
     } else {
@@ -156,24 +138,7 @@ void Generator::visit(il::BasicBlock& block) {
     }
 
     if (_function->exit() == &block) {
-        const auto& mappings = _current_resolver().mappings();
-        std::set<Register::Base> saved_registers;
-
-        for (const auto& operand : mappings | std::views::values) {
-            const auto* reg = std::get_if<Register>(&operand);
-            if (!reg) {
-                continue;
-            }
-
-            const auto base = reg->base();
-            if (!std::ranges::contains(C_CONVENTION.integer_callee_saved, base)) {
-                continue;
-            }
-
-            saved_registers.insert(base);
-        }
-
-        for (const auto& base : std::views::reverse(saved_registers)) {
+        for (const auto& base : std::views::reverse(_current_resolver().saved_registers())) {
             _pop(Register(base, Size::QWORD));
         }
 
