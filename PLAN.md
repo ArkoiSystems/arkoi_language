@@ -121,10 +121,10 @@ Independent of phases 2 and 3, so it can be moved forward.
   - Problem: an odd number of saved registers or stack arguments leaves the stack misaligned. C requires a multiple of 16 bytes, so a C function can crash.
   - Fix: the alignment and the size of the red zone become part of the `CallingConvention`, instead of being fixed in the `Resolver`.
   - Done when: the stack is aligned at every call, for even and odd numbers of saved registers and stack arguments. As Arkoi can't call C yet, the test adds a check before every `call` in the generated assembly.
-- [ ] **5.6 Generate the same assembly every time**
-  - Problem: the same source can give different assembly, for example when only the output path is longer. The likely cause is looping over hash sets of pointers, such as the ones in `ssa.cpp`.
-  - Fix: loop in the order of the blocks and instructions instead.
-  - Done when: the assembly of all test programs is identical for different output paths and settings of `malloc`.
+- [x] **5.6 Generate the same assembly every time**
+  - Problem: the same source can give different assembly, for example when only the output path is longer. The cause is looping over hash containers with pointers as keys, whose order depends on the memory addresses.
+  - Fix: loop in the order of the blocks when the variables are renamed, and keep the predecessors of a block in an `OrderedSet`.
+  - Done when: the assembly, IL and CFG of all test programs are identical for different output paths and settings of `malloc`.
 
 ## Phase 6: Correct language behavior
 

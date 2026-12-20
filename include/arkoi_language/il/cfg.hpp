@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "arkoi_language/il/instruction.hpp"
+#include "arkoi_language/utils/ordered_set.hpp"
 
 namespace arkoi::il {
 /**
@@ -16,7 +17,7 @@ namespace arkoi::il {
  */
 class BasicBlock {
 public:
-    using Predecessors = std::unordered_set<BasicBlock*>;
+    using Predecessors = OrderedSet<BasicBlock*>;
     using Instructions = std::vector<Instruction>;
 
 public:

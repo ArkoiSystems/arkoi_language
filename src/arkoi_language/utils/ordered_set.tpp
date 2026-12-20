@@ -1,6 +1,13 @@
 #pragma once
 
 template <typename T>
+OrderedSet<T>::OrderedSet(const std::initializer_list<T> values) {
+    for (const auto& value : values) {
+        insert(value);
+    }
+}
+
+template <typename T>
 bool OrderedSet<T>::insert(const T& value) {
     if (this->contains(value)) {
         return false;

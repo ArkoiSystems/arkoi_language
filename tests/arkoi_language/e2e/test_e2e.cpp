@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -115,6 +116,25 @@ TEST_P(EndToEnd, AlignsTheStackAtEveryCall) {
     ASSERT_NE(assembly, checked);
 
     expect_success(checked);
+}
+
+// The compiled blocks and instructions have other addresses each time, which must not have an effect.
+TEST_P(EndToEnd, GeneratesTheSameOutputEveryTime) {
+    static constexpr size_t REPETITIONS = 5;
+
+    const auto& [program_path, level] = GetParam();
+    const auto source = pretty_diagnostics::load_source(program_path);
+
+    std::set<std::string> outputs;
+    for (size_t index = 0; index < REPETITIONS; index++) {
+        std::ostringstream il;
+        std::ostringstream cfg;
+        std::ostringstream assembly;
+        ASSERT_TRUE(utils::compile(source, &il, &cfg, &assembly, level, _diagnostics));
+        outputs.insert(il.str() + cfg.str() + assembly.str());
+    }
+
+    EXPECT_EQ(outputs.size(), 1);
 }
 
 INSTANTIATE_TEST_SUITE_P(

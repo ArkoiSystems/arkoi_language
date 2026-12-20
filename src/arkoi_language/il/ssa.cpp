@@ -17,12 +17,12 @@ SSAPromoter::SSAPromoter(Function& function) :
         _counters[candidate] = 0;
     }
 
-    auto immediates = DominatorTree::compute_immediates(_function);
-    for (auto& [block, immediate] : immediates) {
-        if (!immediate) {
-            continue;
+    // The order of the children determines the versions of the variables, so it must not depend on the addresses.
+    const auto immediates = DominatorTree::compute_immediates(_function);
+    for (auto& block : _function) {
+        if (auto* immediate = immediates.at(&block)) {
+            _children[immediate].push_back(&block);
         }
-        _children[immediate].push_back(block);
     }
 }
 

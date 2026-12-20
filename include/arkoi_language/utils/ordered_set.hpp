@@ -1,5 +1,6 @@
 #pragma once
 
+#include <initializer_list>
 #include <unordered_map>
 #include <vector>
 
@@ -18,6 +19,15 @@ public:
     using iterator = std::vector<T>::iterator;
 
 public:
+    OrderedSet() = default;
+
+    /**
+     * @brief Constructs an `OrderedSet` with the given values.
+     *
+     * @param values The values in their order, where duplicates are skipped.
+     */
+    OrderedSet(std::initializer_list<T> values);
+
     /**
      * @brief Adds a value to the end, unless it already exists.
      *
