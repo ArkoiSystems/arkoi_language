@@ -134,7 +134,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [ ] **6.4 Missing `return`**: see decision A.
 - [ ] **6.5 Use of a variable in its own declaration**: reject `a @s32 = a`.
 - [ ] **6.6 Missing `main`**: report it before the linker does.
-- [ ] **6.7 Function names such as `rax` or `_start`**: see decision B.
+- [x] **6.7 Function names such as `rax` or `_start`**: all functions except `main` get the prefix `arkoi_` in the assembly, so that every name stays allowed.
 - [ ] **6.8 Diagnostic tests**: programs that must fail, each with its expected error code.
 - [ ] **6.9 Handle UTF-8 safely in the scanner (tried)**
   - Problem: the scanner reads single bytes, so `ä` is reported twice and `€` three times, and only as a "non-ASCII character".
@@ -161,6 +161,7 @@ A new feature, so it starts after the stabilization is merged and gets its own b
 - [ ] **C.1 Select the calling convention per function**
   - Syntax: for example `fun[c] add(a @s32, b @s32) @s32:`. An unknown name is an error.
   - `arkoi` is the default. It starts with the rules of `c`, but is documented as unstable, so that it can be optimized later. `main` always uses `c`.
+  - Functions with `c` don't get the prefix `arkoi_` (6.7), as C couldn't find them otherwise.
   - `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function.
   - Done when: a C program can call a `c` function.
 - [ ] **C.2 Declare external functions and link with libc**
@@ -188,7 +189,6 @@ A new feature, so it starts after the stabilization is merged and gets its own b
 | | Question | Needed before | Recommendation |
 |---|---|---|---|
 | A | What happens when a function can end without `return`? | 6.4 | Compile error, as every function declares a return type |
-| B | How do we handle function names that the assembler reserves? | 6.7 | Add a prefix to all generated symbols, so that every name stays allowed. Functions with the convention of C (C.1) keep their name, as C couldn't find them otherwise |
 | C | How do we continue with the docs rework (#10)? | 7.6 | New branch from `main` with only the `mkdocs/` changes, as the numeric work is already merged |
 
 ## Later

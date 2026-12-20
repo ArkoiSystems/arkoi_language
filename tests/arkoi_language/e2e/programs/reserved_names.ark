@@ -1,0 +1,52 @@
+fun main() @s32:
+    if rax() != 0.5:
+        return 1
+    if xmm0() != 1.5:
+        return 2
+    if offset() != 2.5:
+        return 3
+    if byte() != 3.5:
+        return 4
+    if and() != 4.5:
+        return 5
+    if mod() != 5.5:
+        return 6
+    if _start() != 6.5:
+        return 7
+    if L1() != 7.5:
+        return 8
+    if float0() != 8.5:
+        return 9
+    if arkoi_rax() != 9.5:
+        return 10
+    return 0
+
+fun rax() @f64:
+    return 0.5
+
+fun xmm0() @f64:
+    return 1.5
+
+fun offset() @f64:
+    return 2.5
+
+fun byte() @f64:
+    return 3.5
+
+fun and() @f64:
+    return 4.5
+
+fun mod() @f64:
+    return 5.5
+
+fun _start() @f64:
+    return 6.5
+
+fun L1() @f64:
+    return 7.5
+
+fun float0() @f64:
+    return 8.5
+
+fun arkoi_rax() @f64:
+    return 9.5

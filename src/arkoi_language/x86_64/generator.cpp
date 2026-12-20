@@ -15,6 +15,7 @@ using namespace arkoi;
 
 static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
 static constexpr std::string MAIN_FUNCTION = "main";
+static constexpr std::string FUNCTION_PREFIX = "arkoi_";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
 
@@ -36,6 +37,11 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
         [](const uint64_t value) { return !std::in_range<int32_t>(static_cast<int64_t>(value)); },
         [](const auto&) { return false; },
     });
+}
+
+// The prefix allows names that the assembler reserves (e.g. "rax") or that the generator uses itself (e.g. "_start").
+static std::string symbol_name(const std::string& function_name) {
+    return function_name == MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
 }
 
 static bool is_signed(const sem::Type& type) {
@@ -76,7 +82,7 @@ void Generator::visit(il::Module& module) {
     if (has_main) {
         _directive(".global _start", _text);
         _label("_start");
-        _call(MAIN_FUNCTION);
+        _call(symbol_name(MAIN_FUNCTION));
         _mov(RDI, RAX);
         _mov(RAX, SYSCALL_EXIT);
         _syscall();
@@ -92,16 +98,18 @@ void Generator::visit(il::Module& module) {
 void Generator::visit(il::Function& function) {
     _function = &function;
 
-    _directive(".global " + function.name(), _text);
-    _directive(std::format(".type {}, @function", function.name()), _text);
+    const auto symbol = symbol_name(function.name());
 
-    _label(function.name());
+    _directive(".global " + symbol, _text);
+    _directive(std::format(".type {}, @function", symbol), _text);
+
+    _label(symbol);
     for (auto& block : function) {
         block.accept(*this);
     }
 
 
-    _directive(std::format(".size {0}, .-{0}", function.name()), _text);
+    _directive(std::format(".size {0}, .-{0}", symbol), _text);
 }
 
 void Generator::visit(il::BasicBlock& block) {
@@ -791,7 +799,7 @@ void Generator::visit(il::Call& instruction) {
         _generate_argument(*argument);
     }
 
-    _call(instruction.name());
+    _call(symbol_name(instruction.name()));
 
     if (stack_size != 0) {
         _add(RSP, stack_size);
