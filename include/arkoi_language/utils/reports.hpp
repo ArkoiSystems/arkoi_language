@@ -238,6 +238,23 @@ struct [[
     size_t got;                                        ///< How many arguments were passed.
 };
 
+/** @brief The function that starts the program has parameters. */
+struct [[
+    =pretty_diagnostics::error("E3006", "The function 'main' can't have parameters")
+]] MainWithParameters {
+    [[=pretty_diagnostics::label("Nothing is passed to 'main' when the program starts")]]
+    pretty_diagnostics::Span parameters_span; ///< Where the parameters are.
+};
+
+/** @brief The function that starts the program returns something that can't be the exit code. */
+struct [[
+    =pretty_diagnostics::error("E3007", "The function 'main' must return an integer"),
+    =pretty_diagnostics::note("The returned value is the exit code of the program")
+]] MainWithoutExitCode {
+    [[=pretty_diagnostics::label("Expected an integer type, but got {type}")]]
+    pretty_diagnostics::Spanned<std::string> type; ///< The return type that was found (e.g. "@f64").
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 

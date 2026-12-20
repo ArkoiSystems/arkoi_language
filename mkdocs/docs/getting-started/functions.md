@@ -9,6 +9,8 @@ fun main() @u64:
     return 0
 ```
 
+Every program starts with the function `main`. It has no parameters and returns an integer, which is the exit code of the program.
+
 ## Parameters
 
 Parameters are declared with a name and a type.

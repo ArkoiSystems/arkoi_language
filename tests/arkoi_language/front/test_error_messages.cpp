@@ -267,6 +267,27 @@ static const std::vector<Example> EXAMPLES{
         .message = "Wrong number of arguments for the function 'f'",
         .labels = { "Expected 2 arguments, but got 1" },
     },
+    {
+        .name = "MainWithParameters",
+        .code = "E3006",
+        .source = "fun main(a @s32, b @s32) @s32:\n    return 0\n",
+        .message = "The function 'main' can't have parameters",
+        .labels = { "Nothing is passed to 'main' when the program starts" },
+    },
+    {
+        .name = "MainWithFloat",
+        .code = "E3007",
+        .source = "fun main() @f64:\n    return 0.5\n",
+        .message = "The function 'main' must return an integer",
+        .labels = { "Expected an integer type, but got @f64" },
+    },
+    {
+        .name = "MainWithBoolean",
+        .code = "E3007",
+        .source = "fun main() @bool:\n    return true\n",
+        .message = "The function 'main' must return an integer",
+        .labels = { "Expected an integer type, but got @bool" },
+    },
 };
 
 INSTANTIATE_TEST_SUITE_P(Examples, ErrorMessages, testing::ValuesIn(EXAMPLES), [](const auto& example) {

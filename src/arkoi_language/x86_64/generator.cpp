@@ -39,7 +39,7 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
 
 // The prefix allows names that the assembler reserves (e.g. "rax") or that the generator uses itself (e.g. "_start").
 static std::string symbol_name(const std::string& function_name) {
-    return function_name == il::MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
+    return function_name == sem::MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
 }
 
 static bool is_signed(const sem::Type& type) {
@@ -77,7 +77,7 @@ void Generator::visit(il::Module& module) {
     if (module.has_main()) {
         _directive(".global _start", _text);
         _label("_start");
-        _call(symbol_name(il::MAIN_FUNCTION));
+        _call(symbol_name(sem::MAIN_FUNCTION));
         _mov(RDI, RAX);
         _mov(RAX, SYSCALL_EXIT);
         _syscall();

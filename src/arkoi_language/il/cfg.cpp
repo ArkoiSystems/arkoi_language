@@ -278,7 +278,7 @@ bool Function::remove(BasicBlock* target) {
 }
 
 bool Module::has_main() const {
-    return std::ranges::any_of(_functions, [](const auto& function) { return function.name() == MAIN_FUNCTION; });
+    return std::ranges::any_of(_functions, [](const auto& function) { return function.name() == sem::MAIN_FUNCTION; });
 }
 
 //==============================================================================

@@ -209,6 +209,7 @@ public:
      * @param name The name of the function.
      * @param parameters The parameters of the function.
      * @param type The return type of the function.
+     * @param type_span The span of the return type.
      * @param block The block that is executed by a call.
      * @param span The span from the `fun` to the end of the block.
      * @param table The symbols of the scope that contains the parameters, which is around the one of the block.
@@ -216,10 +217,12 @@ public:
     Function(Identifier name,
              std::vector<Parameter>&& parameters,
              sem::Type type,
+             pretty_diagnostics::Span type_span,
              std::unique_ptr<Block>&& block,
              pretty_diagnostics::Span span,
              std::shared_ptr<sem::SymbolTable> table) :
         _table(std::move(table)),
+        _type_span(std::move(type_span)),
         _parameters(std::move(parameters)),
         _span(std::move(span)),
         _block(std::move(block)),
@@ -241,6 +244,9 @@ public:
     /** @brief Returns the return type of the function. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
+    /** @brief Returns the span of the return type in the source. */
+    [[nodiscard]] const pretty_diagnostics::Span& type_span() const { return _type_span; }
+
     /** @brief Returns the block that is executed by a call. */
     [[nodiscard]] auto& block(this auto& self) { return self._block; }
 
@@ -249,6 +255,7 @@ public:
 
 private:
     std::shared_ptr<sem::SymbolTable> _table;
+    pretty_diagnostics::Span _type_span;
     std::vector<Parameter> _parameters;
     pretty_diagnostics::Span _span;
     std::unique_ptr<Block> _block;

@@ -10,9 +10,6 @@
 #include "arkoi_language/utils/ordered_set.hpp"
 
 namespace arkoi::il {
-/** @brief The name of the function that starts the program. */
-static constexpr std::string MAIN_FUNCTION = "main";
-
 /**
  * @brief A list of instructions that are always executed from the first to the last one.
  *

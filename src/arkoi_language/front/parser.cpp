@@ -103,6 +103,7 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
     return std::make_unique<ast::Function>(identifier,
                                            std::move(parameters),
                                            return_type,
+                                           return_span,
                                            std::move(block),
                                            span,
                                            own_scope);

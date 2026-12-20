@@ -35,6 +35,28 @@ void TypeResolver::_visit_as_prototype(ast::Function& node) {
 
     auto& function = std::get<Function>(*node.name().symbol());
     function.set_return_type(node.type());
+
+    if (node.name().value().span().substr() == MAIN_FUNCTION) {
+        _check_main(node);
+    }
+}
+
+void TypeResolver::_check_main(const ast::Function& node) {
+    const auto& parameters = node.parameters();
+    if (!parameters.empty()) {
+        _diagnostics.report(reports::MainWithParameters{
+            .parameters_span = parameters.front().span().join(parameters.back().span()),
+        });
+    }
+
+    if (!std::holds_alternative<Integral>(node.type())) {
+        _diagnostics.report(reports::MainWithoutExitCode{
+            .type = {
+                .value = "@" + to_string(node.type()),
+                .span = node.type_span(),
+            },
+        });
+    }
 }
 
 void TypeResolver::visit(ast::Function& node) {

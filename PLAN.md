@@ -144,7 +144,7 @@ Independent of phases 2 and 3, so it can be moved forward.
     - Skip the whole character after an error, instead of one byte.
   - A label for the whole character is drawn too wide (`╰┴─▶` for `ä`), so `pretty_diagnostics` must be fixed before the span can cover all bytes.
   - Done when: `ä`, `€` and an invalid byte each give a single error, and the message is always valid UTF-8.
-- [ ] **6.10 Signature of `main`**: report parameters, as nobody passes a value for them, and a return type that is not an integer, as it becomes the exit code.
+- [x] **6.10 Signature of `main`**: report parameters, as nobody passes a value for them, and a return type that is not an integer, as it becomes the exit code.
 
 ## Phase 7: Packaging, docs and cleanup
 

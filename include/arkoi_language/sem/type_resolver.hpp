@@ -37,6 +37,13 @@ private:
      */
     void _visit_as_prototype(ast::Function& node);
 
+    /**
+     * @brief Reports parameters and a return type that the function that starts the program can't have.
+     *
+     * @param node The function that starts the program.
+     */
+    void _check_main(const ast::Function& node);
+
     /** @brief Resolves the block of the function, where the signature is already resolved. */
     void visit(ast::Function& node) override;
 

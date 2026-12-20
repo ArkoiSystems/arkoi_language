@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -9,6 +10,9 @@
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::sem {
+/** @brief The name of the function that starts the program. */
+static constexpr std::string MAIN_FUNCTION = "main";
+
 /** @brief The symbol of a variable or a parameter. */
 class Variable {
 public:
