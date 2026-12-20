@@ -5,11 +5,9 @@
 #include <cstdio>
 #include <cstring>
 #include <format>
-#include <iomanip>
 #include <optional>
 #include <random>
 #include <spawn.h>
-#include <sstream>
 #include <string_view>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -40,6 +38,9 @@ using namespace arkoi;
 // Exit codes of a shell, which are also used if a program couldn't be started or was terminated by a signal.
 static constexpr int32_t EXIT_COMMAND_NOT_FOUND = 127;
 static constexpr int32_t EXIT_SIGNAL_OFFSET = 128;
+
+// Long enough that two compilers never choose the same name for their temporary directory.
+static constexpr size_t RANDOM_NAME_LENGTH = 12;
 
 struct ToolResult {
     std::string output;
@@ -82,16 +83,18 @@ static std::optional<ToolResult> run_tool(const std::string_view name,
     };
 }
 
-static void move_contents(const std::string& from_path, std::ofstream& to) {
-    { // Copy the contents, where an empty file would set the fail bit of the stream
-        std::ifstream input(from_path, std::ios::binary);
-        if (input.peek() != std::ifstream::traits_type::eof()) {
-            to << input.rdbuf();
+static std::string quote_argument(const std::string& argument) {
+    std::string quoted = "'";
+
+    for (const auto current : argument) {
+        if (current == '\'') {
+            quoted += "'\\''";
+        } else {
+            quoted += current;
         }
-        to.flush();
     }
 
-    std::filesystem::remove(from_path);
+    return quoted + "'";
 }
 
 static std::string random_hex(size_t length) {
@@ -108,10 +111,21 @@ static std::string random_hex(size_t length) {
     return result;
 }
 
-std::filesystem::path utils::generate_temp_path() {
-    const auto temp_dir = std::filesystem::temp_directory_path();
-    const auto unique_name = random_hex(12);
-    return temp_dir / ("arkoi_" + unique_name);
+TemporaryDirectory::TemporaryDirectory() {
+    try {
+        _path = std::filesystem::temp_directory_path() / ("arkoi_" + random_hex(RANDOM_NAME_LENGTH));
+        std::filesystem::create_directory(_path);
+    } catch (const std::filesystem::filesystem_error& error) {
+        throw Error(reports::UnwritableFile{
+            .path = error.path1().string(),
+        });
+    }
+}
+
+TemporaryDirectory::~TemporaryDirectory() {
+    // A destructor must not throw, and a file that is left behind isn't a problem for the user.
+    std::error_code error;
+    std::filesystem::remove_all(_path, error);
 }
 
 std::shared_ptr<Source> utils::read_source(const std::filesystem::path& path, DiagnosticSink& diagnostics) {
@@ -316,20 +330,16 @@ bool utils::compile(const std::shared_ptr<Source>& source,
     return true;
 }
 
-bool utils::assemble(const std::string& input_file, std::ofstream& output, DiagnosticSink& diagnostics) {
-    if (!std::filesystem::exists(input_file)) {
-        diagnostics.report(reports::MissingFile{
-            .path = input_file,
-        });
+bool utils::assemble(const std::filesystem::path& input_path,
+                     const std::filesystem::path& output_path,
+                     DiagnosticSink& diagnostics) {
+    if (!open_output(output_path, diagnostics).is_open()) {
         return false;
     }
 
-    const auto temp_path = generate_temp_path().string() + ".o";
+    const auto arguments = std::format("-o {} {}", quote_argument(output_path), quote_argument(input_path));
 
-    std::ostringstream arguments;
-    arguments << "-o " << std::quoted(temp_path) << " " << std::quoted(input_file);
-
-    const auto result = run_tool("as", "assembling", arguments.str(), diagnostics);
+    const auto result = run_tool("as", "assembling", arguments, diagnostics);
     if (!result) {
         return false;
     }
@@ -338,20 +348,22 @@ bool utils::assemble(const std::string& input_file, std::ofstream& output, Diagn
         throw InternalError("The generated assembly is invalid", result->output);
     }
 
-    move_contents(temp_path, output);
     return true;
 }
 
-bool utils::link(const std::vector<std::string>& object_files, std::ofstream& output, DiagnosticSink& diagnostics) {
-    const auto temp_path = generate_temp_path().string() + ".out";
-
-    std::ostringstream arguments;
-    arguments << "-o " << std::quoted(temp_path);
-    for (const auto& object_file : object_files) {
-        arguments << " " << std::quoted(object_file);
+bool utils::link(const std::vector<std::filesystem::path>& object_paths,
+                 const std::filesystem::path& output_path,
+                 DiagnosticSink& diagnostics) {
+    if (!open_output(output_path, diagnostics).is_open()) {
+        return false;
     }
 
-    const auto result = run_tool("ld", "linking", arguments.str(), diagnostics);
+    auto arguments = std::format("-o {}", quote_argument(output_path));
+    for (const auto& object_path : object_paths) {
+        arguments += " " + quote_argument(object_path);
+    }
+
+    const auto result = run_tool("ld", "linking", arguments, diagnostics);
     if (!result) {
         return false;
     }
@@ -363,34 +375,23 @@ bool utils::link(const std::vector<std::string>& object_files, std::ofstream& ou
         return false;
     }
 
-    move_contents(temp_path, output);
     return true;
 }
 
-int32_t utils::run_binary(const std::string& path, DiagnosticSink& diagnostics) {
-    std::error_code error;
-    std::filesystem::permissions(path, std::filesystem::perms::owner_exec, std::filesystem::perm_options::add, error);
-
-    if (error) {
-        diagnostics.report(reports::StartFailed{
-            .path = path,
-            .reason = error.message(),
-        });
-        return EXIT_COMMAND_NOT_FOUND;
-    }
+int32_t utils::run_binary(const std::filesystem::path& path, DiagnosticSink& diagnostics) {
+    auto program_name = path.string();
 
     diagnostics.report(reports::Progress{
         .stage = "running",
-        .details = path,
+        .details = program_name,
     });
 
-    auto program_name = path;
     const std::array<char*, 2> arguments{ program_name.data(), nullptr };
 
     pid_t pid = 0;
     if (const auto spawn_error = posix_spawn(&pid, path.c_str(), nullptr, nullptr, arguments.data(), environ)) {
         diagnostics.report(reports::StartFailed{
-            .path = path,
+            .path = program_name,
             .reason = std::strerror(spawn_error),
         });
         return EXIT_COMMAND_NOT_FOUND;
@@ -411,6 +412,7 @@ int32_t utils::run_binary(const std::string& path, DiagnosticSink& diagnostics) 
     }
 
     const auto exit_code = WEXITSTATUS(status);
+
     diagnostics.report(reports::Progress{
         .stage = "running",
         .details = std::format("The program exited with code {}", exit_code),

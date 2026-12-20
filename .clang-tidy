@@ -37,7 +37,7 @@ Checks:
 
 WarningsAsErrors: '*'
 # The tests of other projects and their headers aren't checked
-HeaderFilterRegex: '/(include/arkoi_language|src/arkoi_language|tests/(arkoi_language|snapshot|support))/'
+HeaderFilterRegex: '/(include/arkoi_language|src/arkoi_language|tests/(arkoi_language|support))/'
 CheckOptions:
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase

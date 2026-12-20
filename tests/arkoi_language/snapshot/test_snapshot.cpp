@@ -4,7 +4,7 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
-#include "../../snapshot/snapshot.hpp"
+#include "../../support/snapshot.hpp"
 
 #include "arkoi_language/ast/ast_printer.hpp"
 #include "arkoi_language/front/parser.hpp"

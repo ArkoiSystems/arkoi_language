@@ -12,15 +12,17 @@ arkoi_language [options] <inputs...>
 
 - `-h`, `--help` shows the help text
 - `--version` prints the compiler version
-- `-o`, `--output <file>` sets the output file name
+- `-o`, `--output <file>` sets the name of the executable, which is `a.out` by default
 - `-v`, `--verbose` prints the commands used during compilation
-- `-c`, `--compile-only` stops after generating assembly
-- `-a`, `--assemble-only` stops after assembling object files
-- `-l`, `--link-only` stops after linking
-- `-r`, `--run` links and runs the output binary
+- `-c`, `--compile-only` only generates a `.s` file for each source
+- `-a`, `--assemble-only` only generates a `.o` file for each source
+- `-l`, `--link-only` stops after linking, which is also the default
+- `-r`, `--run` runs the program after linking, and only keeps it if it's named with `--output`
 - `--emit-asm` writes `.s` files
 - `--emit-cfg` writes `.dot` control-flow graph files
 - `--emit-il` writes `.il` files
+
+All of these files are written next to their source, except for the executable. Other files are only temporary.
 
 ## Typical workflow
 
@@ -40,7 +42,7 @@ arkoi_language example/hello_world/hello_world.ark --run
 Generate assembly without linking:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --compile-only --emit-asm
+arkoi_language example/hello_world/hello_world.ark --compile-only
 ```
 
 Emit intermediate language and a CFG:
@@ -57,4 +59,4 @@ arkoi_language example/hello_world/hello_world.ark --output hello
 
 ## Notes
 
-Examples use the executable produced in `build/bin/arkoi_language`, while the command-line help text shown by the binary uses the same options described above.
+The examples call the compiler `arkoi_language`, which is built as `build/arkoi_language_app`. Assembling and linking requires `as` and `ld` from the GNU binutils.

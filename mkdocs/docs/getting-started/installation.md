@@ -18,15 +18,15 @@ git clone https://github.com/ArkoiSystems/arkoi_language
 cd arkoi_language
 cmake --preset debug
 cmake --build build
-./build/bin/arkoi_language example/hello_world/hello_world.ark
+./build/arkoi_language_app example/hello_world/hello_world.ark
 ```
 
 ## Run the compiler
 
-The build produces an `arkoi_language` executable. Run it against one or more `.ark` files:
+The build produces the executable `arkoi_language_app`. Run it against one or more `.ark` files:
 
 ```bash
-./build/bin/arkoi_language example/hello_world/hello_world.ark
+./build/arkoi_language_app example/hello_world/hello_world.ark
 ```
 
 ## Test

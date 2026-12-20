@@ -57,7 +57,7 @@ void Generator::visit(il::Module& module) {
     _directive(".section .data", _data);
 
     _directive(".intel_syntax noprefix", _text);
-    _directive(std::format(".file 1 \"{}\"", _source->path()), _text);
+    _directive(std::format(".file 1 {:?}", _source->path()), _text);
     _newline(_text);
 
     _directive(".section .text", _text);

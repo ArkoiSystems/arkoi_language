@@ -89,12 +89,12 @@ Comes before phase 4, as 4.4, 6.3 and 6.8 build on it. Every message is a `prett
 
 Independent of phases 2 and 3, so it can be moved forward.
 
-- [ ] **4.1 Make the default mode and `--run` work without `--emit-asm`**
+- [x] **4.1 Make the default mode and `--run` work without `--emit-asm`**
   - Use temporary `.s` and `.o` files unless the user asked to keep them.
-- [ ] **4.2 Make `-c` and `-a` write the files that the help text promises**
-- [ ] **4.3 Make the linked program executable**
+- [x] **4.2 Make `-c` and `-a` write the files that the help text promises**
+- [x] **4.3 Make the linked program executable**
   - Let `as` and `ld` write directly to the output path. Copying their temporary file into a stream is what loses the permission.
-- [ ] **4.4 Report a missing or unwritable file as an error instead of crashing**
+- [x] **4.4 Report a missing or unwritable file as an error instead of crashing**
   - Also fix the "Optimiozation" typo in the help text.
   - Done when (4.1 to 4.4): every command in `mkdocs/docs/getting-started/cli.md` works as written and has a test.
 

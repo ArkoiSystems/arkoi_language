@@ -22,6 +22,11 @@ file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS *.cpp)
 # or use this for only specific sources:
 # set(TEST_SOURCES ...)
 
+# The tests of the command line run the real compiler
+if(NOT BUILD_EXECUTABLE)
+    list(FILTER TEST_SOURCES EXCLUDE REGEX "test_cli\\.cpp$")
+endif()
+
 # Define test executable
 add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
 # Link the test binary with the main library and GoogleTest
@@ -30,6 +35,11 @@ target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME} gtest_main g
 target_compile_options(${PROJECT_NAME}_tests PRIVATE ${PROJECT_WARNINGS})
 # Add the path as a definition
 target_compile_definitions(${PROJECT_NAME}_tests PRIVATE TEST_PATH="${PROJECT_SOURCE_DIR}/tests")
+# The tests of the command line need the path of the compiler, which must be built before they run
+if(BUILD_EXECUTABLE)
+    add_dependencies(${PROJECT_NAME}_tests ${PROJECT_NAME}_app)
+    target_compile_definitions(${PROJECT_NAME}_tests PRIVATE COMPILER_PATH="$<TARGET_FILE:${PROJECT_NAME}_app>")
+endif()
 # When snapshots should get updated, pass it as a definition
 if(UPDATE_SNAPSHOTS)
     target_compile_definitions(${PROJECT_NAME}_tests PRIVATE UPDATE_SNAPSHOTS)

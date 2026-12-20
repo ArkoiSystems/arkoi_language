@@ -5,6 +5,7 @@
 #include <functional>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "argparse/argparse.hpp"
@@ -31,7 +32,6 @@ struct PipelineContext {
     std::filesystem::path output_path;
 
     bool emit_cfg = false;
-    bool emit_asm = false;
     bool emit_il = false;
 };
 
@@ -66,11 +66,7 @@ static int compile_stage(const PipelineContext& context, pretty_diagnostics::Dia
             cfg_file = utils::open_output(file_unit.cfg_path, diagnostics);
         }
 
-        std::ofstream asm_file;
-        if (context.emit_asm) {
-            asm_file = utils::open_output(file_unit.asm_path, diagnostics);
-        }
-
+        auto asm_file = utils::open_output(file_unit.asm_path, diagnostics);
         if (diagnostics.has_errors()) {
             return EXIT_REPORTED_ERROR;
         }
@@ -78,7 +74,7 @@ static int compile_stage(const PipelineContext& context, pretty_diagnostics::Dia
         const auto compiled = utils::compile(source,
                                              context.emit_il ? &il_file : nullptr,
                                              context.emit_cfg ? &cfg_file : nullptr,
-                                             context.emit_asm ? &asm_file : nullptr,
+                                             &asm_file,
                                              context.opt_level,
                                              diagnostics);
         if (!compiled) {
@@ -91,12 +87,7 @@ static int compile_stage(const PipelineContext& context, pretty_diagnostics::Dia
 
 static int assemble_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
     for (const auto& file_unit : context.file_units) {
-        auto obj_ostream = utils::open_output(file_unit.obj_path, diagnostics);
-        if (!obj_ostream.is_open()) {
-            return EXIT_REPORTED_ERROR;
-        }
-
-        if (!utils::assemble(file_unit.asm_path, obj_ostream, diagnostics)) {
+        if (!utils::assemble(file_unit.asm_path, file_unit.obj_path, diagnostics)) {
             return EXIT_REPORTED_ERROR;
         }
     }
@@ -105,31 +96,93 @@ static int assemble_stage(const PipelineContext& context, pretty_diagnostics::Di
 }
 
 static int link_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
-    auto output_ostream = utils::open_output(context.output_path, diagnostics);
-    if (!output_ostream.is_open()) {
-        return EXIT_REPORTED_ERROR;
-    }
-
-    std::vector<std::string> obj_paths;
+    std::vector<std::filesystem::path> obj_paths;
     obj_paths.reserve(context.file_units.size());
+
     for (const auto& file_unit : context.file_units) {
         obj_paths.push_back(file_unit.obj_path);
     }
 
-    return utils::link(obj_paths, output_ostream, diagnostics) ? EXIT_SUCCESS : EXIT_REPORTED_ERROR;
+    return utils::link(obj_paths, context.output_path, diagnostics) ? EXIT_SUCCESS : EXIT_REPORTED_ERROR;
 }
 
 static int run_stage(const PipelineContext& context, pretty_diagnostics::DiagnosticSink& diagnostics) {
-    const auto result = utils::run_binary(context.output_path, diagnostics);
-    std::filesystem::remove(context.output_path);
-    return result;
+    return utils::run_binary(context.output_path, diagnostics);
 }
 
-static int run_pipeline(const std::vector<Stage>& pipeline,
-                        PipelineContext& context,
-                        pretty_diagnostics::DiagnosticSink& diagnostics) {
+static PipelineMode select_mode(const argparse::ArgumentParser& arguments) {
+    if (arguments.get<bool>("--compile-only")) {
+        return PipelineMode::CompileOnly;
+    }
+
+    if (arguments.get<bool>("--assemble-only")) {
+        return PipelineMode::AssembleOnly;
+    }
+
+    if (arguments.get<bool>("--link-only")) {
+        return PipelineMode::LinkOnly;
+    }
+
+    if (arguments.get<bool>("--run")) {
+        return PipelineMode::Run;
+    }
+
+    return PipelineMode::Full;
+}
+
+static std::vector<Stage> select_stages(const PipelineMode mode) {
+    switch (mode) {
+        case PipelineMode::CompileOnly: return { compile_stage };
+        case PipelineMode::AssembleOnly: return { compile_stage, assemble_stage };
+        case PipelineMode::Full:
+        case PipelineMode::LinkOnly: return { compile_stage, assemble_stage, link_stage };
+        case PipelineMode::Run: return { compile_stage, assemble_stage, link_stage, run_stage };
+    }
+
+    std::unreachable();
+}
+
+static PipelineContext create_context(const argparse::ArgumentParser& arguments,
+                                      const PipelineMode mode,
+                                      const std::filesystem::path& temporary_path) {
+    const auto keep_asm = arguments.get<bool>("--emit-asm") || mode == PipelineMode::CompileOnly;
+    const auto keep_output = arguments.is_used("--output") || mode != PipelineMode::Run;
+    const auto keep_obj = mode == PipelineMode::AssembleOnly;
+
+    std::vector<PipelineFileUnit> file_units;
+    for (const std::filesystem::path input_path : arguments.get<std::vector<std::string>>("inputs")) {
+        // Different inputs can have the same name, thus the temporary files are numbered.
+        const auto temporary_file = temporary_path / std::to_string(file_units.size());
+
+        file_units.push_back({
+            .input_path = input_path,
+            .cfg_path = std::filesystem::path(input_path).replace_extension(".dot"),
+            .asm_path = std::filesystem::path(keep_asm ? input_path : temporary_file).replace_extension(".s"),
+            .obj_path = std::filesystem::path(keep_obj ? input_path : temporary_file).replace_extension(".o"),
+            .il_path = std::filesystem::path(input_path).replace_extension(".il"),
+        });
+    }
+
+    const std::filesystem::path output_path = arguments.get<std::string>("--output");
+    const auto optimize = arguments.get<bool>("-O1") && !arguments.get<bool>("-O0");
+
+    return {
+        .file_units = file_units,
+        .opt_level = optimize ? utils::OptimizationLevel::Common : utils::OptimizationLevel::None,
+        .output_path = keep_output ? output_path : temporary_path / output_path,
+        .emit_cfg = arguments.get<bool>("--emit-cfg"),
+        .emit_il = arguments.get<bool>("--emit-il"),
+    };
+}
+
+static int run_pipeline(const argparse::ArgumentParser& arguments, pretty_diagnostics::DiagnosticSink& diagnostics) {
+    const auto mode = select_mode(arguments);
+
     try {
-        for (const auto& stage : pipeline) {
+        const utils::TemporaryDirectory temporary_directory;
+        auto context = create_context(arguments, mode, temporary_directory.path());
+
+        for (const auto& stage : select_stages(mode)) {
             const auto exit_code = stage(context, diagnostics);
             if (exit_code != EXIT_SUCCESS) {
                 return exit_code;
@@ -196,7 +249,10 @@ int main(const int argc, const char* argv[]) {
     argument_parser.add_argument("--link-only", "-l")
         .help("Only compile, assemble and link, but do not run the program afterwards")
         .flag();
-    argument_parser.add_argument("--run", "-r").help("Compile, assemble, link and run the program afterwards").flag();
+    argument_parser.add_argument("--run", "-r")
+        .help("Compile, assemble, link and run the program afterwards.\nThe program is only kept if it's named with "
+              "\"--output\"")
+        .flag();
 
     argument_parser.add_group("Output control of compilation stages");
     argument_parser.add_argument("--emit-asm")
@@ -211,7 +267,7 @@ int main(const int argc, const char* argv[]) {
         .help("Emits the Intermediate Language of each source to a file ending in \".il\"")
         .flag();
 
-    argument_parser.add_group("Optimiozation control");
+    argument_parser.add_group("Optimization control");
     argument_parser.add_argument("-O0").help("No optimizations are performed (default)").flag();
     argument_parser.add_argument("-O1").help("Most common optimization without compromising speed for size").flag();
 
@@ -231,54 +287,7 @@ int main(const int argc, const char* argv[]) {
         diagnostics.set_filter(utils::hide_progress);
     }
 
-    std::vector<PipelineFileUnit> file_units;
-    for (const auto& input_path : argument_parser.get<std::vector<std::string>>("inputs")) {
-        const auto base_path = std::filesystem::path(input_path).replace_extension();
-
-        file_units.push_back({
-            .input_path = input_path,
-            .cfg_path = std::filesystem::path(base_path).replace_extension(".dot"),
-            .asm_path = std::filesystem::path(base_path).replace_extension(".s"),
-            .obj_path = std::filesystem::path(base_path).replace_extension(".o"),
-            .il_path = std::filesystem::path(base_path).replace_extension(".il"),
-        });
-    }
-
-    auto opt_level = utils::OptimizationLevel::None;
-    if (argument_parser.get<bool>("-O1") && !argument_parser.get<bool>("-O0")) {
-        opt_level = utils::OptimizationLevel::Common;
-    }
-
-    PipelineContext context{
-        .file_units = file_units,
-        .opt_level = opt_level,
-        .output_path = argument_parser.get<std::string>("output"),
-        .emit_cfg = argument_parser.get<bool>("--emit-cfg"),
-        .emit_asm = argument_parser.get<bool>("--emit-asm"),
-        .emit_il = argument_parser.get<bool>("--emit-il"),
-    };
-
-    auto mode = PipelineMode::Full;
-    if (argument_parser.get<bool>("--compile-only")) {
-        mode = PipelineMode::CompileOnly;
-    } else if (argument_parser.get<bool>("--assemble-only")) {
-        mode = PipelineMode::AssembleOnly;
-    } else if (argument_parser.get<bool>("--link-only")) {
-        mode = PipelineMode::LinkOnly;
-    } else if (argument_parser.get<bool>("--run")) {
-        mode = PipelineMode::Run;
-    }
-
-    std::vector<Stage> pipeline;
-    switch (mode) {
-        case PipelineMode::CompileOnly: pipeline = { compile_stage }; break;
-        case PipelineMode::AssembleOnly: pipeline = { compile_stage, assemble_stage }; break;
-        case PipelineMode::Full:
-        case PipelineMode::LinkOnly: pipeline = { compile_stage, assemble_stage, link_stage }; break;
-        case PipelineMode::Run: pipeline = { compile_stage, assemble_stage, link_stage, run_stage }; break;
-    }
-
-    return run_pipeline(pipeline, context, diagnostics);
+    return run_pipeline(argument_parser, diagnostics);
 }
 
 //==============================================================================

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <filesystem>
-
 #include "gtest/gtest.h"
 
 #include "arkoi_language/utils/driver.hpp"
@@ -9,14 +7,7 @@
 /** @brief Gives every test its own directory, so they can run in parallel and never write to the source tree. */
 class TemporaryDirectoryTest : public testing::Test {
 protected:
-    void SetUp() override {
-        _directory = arkoi::utils::generate_temp_path();
-        std::filesystem::create_directory(_directory);
-    }
-
-    void TearDown() override { std::filesystem::remove_all(_directory); }
-
-    std::filesystem::path _directory;
+    arkoi::utils::TemporaryDirectory _directory;
 };
 
 //==============================================================================

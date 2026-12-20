@@ -120,7 +120,8 @@ Compilation modes (detailed usage):
    -a, --assemble-only  Only compile and assemble, but do not link.
                         For each source an object file ".o" is generated
    -l, --link-only      Only compile, assemble and link, but do not run the program afterwards
-   -r, --run            Compile, assemble, link and run the program afterwards
+   -r, --run            Compile, assemble, link and run the program afterwards.
+                        The program is only kept if it's named with "--output"
 
 Output control of compilation stages (detailed usage):
    --emit-asm           Emits the assembly code of each source to a file ending in ".s"
