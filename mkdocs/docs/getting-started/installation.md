@@ -18,16 +18,28 @@ git clone https://github.com/ArkoiSystems/arkoi_language
 cd arkoi_language
 cmake --preset debug
 cmake --build build
-./build/arkoi_language_app example/hello_world/hello_world.ark
+./build/arkoi example/hello_world/hello_world.ark
 ```
 
 ## Run the compiler
 
-The build produces the executable `arkoi_language_app`. Run it against one or more `.ark` files:
+The build produces the executable `arkoi`. Run it against one or more `.ark` files:
 
 ```bash
-./build/arkoi_language_app example/hello_world/hello_world.ark
+./build/arkoi example/hello_world/hello_world.ark
 ```
+
+## Install the compiler
+
+Use the release build to install the compiler, as the debug build is slower and contains additional checks:
+
+```bash
+cmake --preset release
+cmake --build cmake-build-release
+cmake --install cmake-build-release --component compiler --prefix ~/.local
+```
+
+This copies `arkoi` to `~/.local/bin`, which must be in your `PATH`. To install it for all users, run the last command with `sudo` and the prefix `/usr/local`. Without `--component compiler`, the library and its headers are installed as well.
 
 ## Test
 

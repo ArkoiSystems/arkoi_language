@@ -5,7 +5,7 @@ Arkoi builds a single compiler executable. The CLI is centered around compiling 
 ## Basic usage
 
 ```bash
-arkoi_language [options] <inputs...>
+arkoi [options] <inputs...>
 ```
 
 ## Common options
@@ -35,27 +35,27 @@ Without `--output`, all of these files are written next to their source, except 
 Compile and run a program:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --run
+arkoi example/hello_world/hello_world.ark --run
 ```
 
 Generate assembly without linking:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --compile-only
+arkoi example/hello_world/hello_world.ark --compile-only
 ```
 
 Emit intermediate language and a CFG:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --emit-il --emit-cfg
+arkoi example/hello_world/hello_world.ark --emit-il --emit-cfg
 ```
 
 Use a custom output name:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --output hello
+arkoi example/hello_world/hello_world.ark --output hello
 ```
 
 ## Notes
 
-The examples call the compiler `arkoi_language`, which is built as `build/arkoi_language_app`. Assembling and linking requires `as` and `ld` from the GNU binutils.
+The compiler is built as `build/arkoi`. Assembling and linking requires `as` and `ld` from the GNU binutils.

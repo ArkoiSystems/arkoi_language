@@ -185,8 +185,7 @@ set_target_properties(${PROJECT_NAME}
 ### --- Define Executable Target --- ###
 
 if(BUILD_EXECUTABLE)
-    add_compile_definitions(PROJECT_NAME="${PROJECT_NAME}")
-    add_compile_definitions(PROJECT_VERSION="${CMAKE_PROJECT_VERSION}")
+    set(EXECUTABLE_NAME arkoi)
 
     # Create the main executable from the main source file
     add_executable(${PROJECT_NAME}_app src/main.cpp)
@@ -195,6 +194,10 @@ if(BUILD_EXECUTABLE)
     # Includes the headers to the application
     target_include_directories(${PROJECT_NAME}_app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_compile_options(${PROJECT_NAME}_app PRIVATE ${PROJECT_WARNINGS})
+    target_compile_definitions(${PROJECT_NAME}_app PRIVATE
+            EXECUTABLE_NAME="${EXECUTABLE_NAME}"
+            PROJECT_VERSION="${PROJECT_VERSION}")
+    set_target_properties(${PROJECT_NAME}_app PROPERTIES OUTPUT_NAME ${EXECUTABLE_NAME})
 endif()
 
 
@@ -208,6 +211,11 @@ if(MAKE_INSTALLABLE)
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
             PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME})
+
+    # Install the compiler, which can also be installed alone with "--component compiler"
+    if(BUILD_EXECUTABLE)
+        install(TARGETS ${PROJECT_NAME}_app RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT compiler)
+    endif()
 
     # Install the target export file (for find_package)
     install(EXPORT ${PROJECT_NAME}Targets

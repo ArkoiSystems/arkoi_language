@@ -77,7 +77,7 @@ To build and run the Arkoi compiler, follow the steps below:
 4. Run the compiler:
 
    ```bash
-   ./arkoi_language <input_file>
+   ./build/arkoi <input_file>
    ```
 
 5. Run the tests:
@@ -94,7 +94,7 @@ Once the Arkoi compiler is built, you can use it to compile Arkoi source files i
 ### CLI Options
 
 ```bash
-Usage: arkoi_language [--help] [--version] [--output VAR] [--verbose] [--compile-only] [--assemble-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
+Usage: arkoi [--help] [--version] [--output VAR] [--verbose] [--compile-only] [--assemble-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
 
 The Arkoi Compiler is a lightweight experimental compiler for the Arkoi
 Programming Language, designed to explore a mix of Python and C programming

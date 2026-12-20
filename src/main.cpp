@@ -127,7 +127,7 @@ static Stage select_last_stage(const argparse::ArgumentParser& parser) {
 }
 
 static std::optional<Options> parse_options(const int argc, const char* const* argv, DiagnosticSink& diagnostics) {
-    argparse::ArgumentParser parser(PROJECT_NAME, PROJECT_VERSION, argparse::default_arguments::none);
+    argparse::ArgumentParser parser(EXECUTABLE_NAME, PROJECT_VERSION, argparse::default_arguments::none);
     add_arguments(parser);
 
     try {
