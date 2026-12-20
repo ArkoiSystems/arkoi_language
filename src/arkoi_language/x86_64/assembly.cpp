@@ -60,6 +60,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::XORPS: return os << "xorps";
         case Instruction::Opcode::SETE: return os << "sete";
         case Instruction::Opcode::SETNE: return os << "setne";
+        case Instruction::Opcode::SETNP: return os << "setnp";
         case Instruction::Opcode::SETP: return os << "setp";
         case Instruction::Opcode::OR: return os << "or";
         case Instruction::Opcode::XOR: return os << "xor";

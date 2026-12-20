@@ -1,0 +1,161 @@
+fun main() @s32:
+    if branches_f64(1.0, 2.0) != 35:
+        return 1
+    if branches_f64(2.0, 2.0) != 26:
+        return 2
+    if branches_f64(2.0, 1.0) != 44:
+        return 3
+    if branches_f64(0.0, -0.0) != 26:
+        return 4
+    if branches_f64(nan_f64(0.0), 1.0) != 32:
+        return 5
+    if branches_f64(1.0, nan_f64(0.0)) != 32:
+        return 6
+    if branches_f64(nan_f64(0.0), nan_f64(0.0)) != 32:
+        return 7
+    if values_f64(1.0, 2.0) != 35:
+        return 8
+    if values_f64(2.0, 2.0) != 26:
+        return 9
+    if values_f64(2.0, 1.0) != 44:
+        return 10
+    if values_f64(0.0, -0.0) != 26:
+        return 11
+    if values_f64(nan_f64(0.0), 1.0) != 32:
+        return 12
+    if values_f64(1.0, nan_f64(0.0)) != 32:
+        return 13
+    if values_f64(nan_f64(0.0), nan_f64(0.0)) != 32:
+        return 14
+    if branches_f32(1.0, 2.0) != 35:
+        return 15
+    if branches_f32(2.0, 2.0) != 26:
+        return 16
+    if branches_f32(2.0, 1.0) != 44:
+        return 17
+    if branches_f32(0.0, -0.0) != 26:
+        return 18
+    if branches_f32(nan_f32(0.0), 1.0) != 32:
+        return 19
+    if branches_f32(1.0, nan_f32(0.0)) != 32:
+        return 20
+    if branches_f32(nan_f32(0.0), nan_f32(0.0)) != 32:
+        return 21
+    if values_f32(1.0, 2.0) != 35:
+        return 22
+    if values_f32(2.0, 2.0) != 26:
+        return 23
+    if values_f32(2.0, 1.0) != 44:
+        return 24
+    if values_f32(0.0, -0.0) != 26:
+        return 25
+    if values_f32(nan_f32(0.0), 1.0) != 32:
+        return 26
+    if values_f32(1.0, nan_f32(0.0)) != 32:
+        return 27
+    if values_f32(nan_f32(0.0), nan_f32(0.0)) != 32:
+        return 28
+    if loop_with_nan(nan_f64(0.0)) != 0:
+        return 29
+    return 0
+
+fun nan_f64(zero @f64) @f64:
+    return zero / zero
+
+fun branches_f64(a @f64, b @f64) @s32:
+    mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun values_f64(a @f64, b @f64) @s32:
+    less @bool = a < b
+    less_equal @bool = a <= b
+    greater @bool = a > b
+    greater_equal @bool = a >= b
+    equal @bool = a == b
+    not_equal @bool = a != b
+    second_less @bool = a < b
+    second_less_equal @bool = a <= b
+    second_greater @bool = a > b
+    second_greater_equal @bool = a >= b
+    second_equal @bool = a == b
+    second_not_equal @bool = a != b
+    first @s32 = combine(less, less_equal, greater, greater_equal, equal, not_equal)
+    second @s32 = combine(second_less, second_less_equal, second_greater, second_greater_equal, second_equal, second_not_equal)
+    if first != second:
+        return 0
+    return first
+
+fun nan_f32(zero @f32) @f32:
+    return zero / zero
+
+fun branches_f32(a @f32, b @f32) @s32:
+    mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun values_f32(a @f32, b @f32) @s32:
+    less @bool = a < b
+    less_equal @bool = a <= b
+    greater @bool = a > b
+    greater_equal @bool = a >= b
+    equal @bool = a == b
+    not_equal @bool = a != b
+    second_less @bool = a < b
+    second_less_equal @bool = a <= b
+    second_greater @bool = a > b
+    second_greater_equal @bool = a >= b
+    second_equal @bool = a == b
+    second_not_equal @bool = a != b
+    first @s32 = combine(less, less_equal, greater, greater_equal, equal, not_equal)
+    second @s32 = combine(second_less, second_less_equal, second_greater, second_greater_equal, second_equal, second_not_equal)
+    if first != second:
+        return 0
+    return first
+
+fun combine(less @bool, less_equal @bool, greater @bool, greater_equal @bool, equal @bool, not_equal @bool) @s32:
+    mask @s32 = 0
+    if less:
+        mask = mask + 1
+    if less_equal:
+        mask = mask + 2
+    if greater:
+        mask = mask + 4
+    if greater_equal:
+        mask = mask + 8
+    if equal:
+        mask = mask + 16
+    if not_equal:
+        mask = mask + 32
+    return mask
+
+fun loop_with_nan(value @f64) @s32:
+    count @s32 = 0
+    while value < 10.0:
+        count = count + 1
+        value = value + 1.0
+        if count == 3:
+            return count
+    return count

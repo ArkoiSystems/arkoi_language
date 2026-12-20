@@ -100,6 +100,15 @@ private:
     void _div(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
+     * @brief Compares two operands, where the result is only stored in the flags of the processor.
+     *
+     * @param first The left side of the comparison.
+     * @param second The right side of the comparison.
+     * @param type The type of both operands.
+     */
+    void _compare(Operand first, Operand second, const sem::Type& type);
+
+    /**
      * @brief Checks if the left operand is greater than the right one.
      *
      * @param result The place that gets the result.
@@ -107,7 +116,7 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _gth(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _gth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Checks if the left operand is less than the right one.
@@ -117,7 +126,7 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _lth(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _lth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Checks if the left operand is greater than or equal to the right one.
@@ -127,7 +136,7 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _goe(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _goe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Checks if the left operand is less than or equal to the right one.
@@ -137,7 +146,7 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _loe(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _loe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Checks if both operands are equal.
@@ -147,7 +156,7 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _equ(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _equ(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Checks if both operands differ.
@@ -157,7 +166,7 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _neq(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _neq(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /** @brief Generates the conversion for the two types. */
     void visit(il::Cast& instruction) override;
@@ -798,6 +807,13 @@ private:
      * @param destination The place that gets the result.
      */
     void _setle(const Operand& destination);
+
+    /**
+     * @brief Adds a `SETNP`, which checks if the last comparison of floating-point values didn't contain a NaN.
+     *
+     * @param destination The place that gets the result.
+     */
+    void _setnp(const Operand& destination);
 
     /**
      * @brief Adds a `SETP`, which checks if the last comparison of floating-point values contained a NaN.

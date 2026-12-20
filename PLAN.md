@@ -128,7 +128,7 @@ Independent of phases 2 and 3, so it can be moved forward.
 
 ## Phase 6: Correct language behavior
 
-- [ ] **6.1 NaN comparisons**: `==`, `<` and `<=` must be false and `!=` true when an operand is NaN.
+- [x] **6.1 NaN comparisons**: `==`, `<` and `<=` must be false and `!=` true when an operand is NaN.
 - [x] **6.2 Parser crashes**: empty file, function without a body, and a lone `a` as a statement.
 - [x] **6.3 Type errors as diagnostics**: replace the `std::runtime_error` throws for user mistakes in `type_resolver.cpp` (e.g. a wrong argument count).
 - [ ] **6.4 Missing `return`**: see decision A.
@@ -165,7 +165,8 @@ A new feature, so it starts after the stabilization is merged and gets its own b
   - Done when: a C program can call a `c` function.
 - [ ] **C.2 Declare external functions and link with libc**
   - Problem: every function needs a body, and the linked program has its own `_start` without libc.
-  - Done when: an Arkoi program calls `abs` and `sqrt`.
+  - The assembly must also contain `.section .note.GNU-stack,"",@progbits`. Without it, GCC prints a warning and makes the stack of the program executable.
+  - Done when: an Arkoi program calls `abs` and `sqrt`, and its stack isn't executable.
 - [ ] **C.3 Preserve registers per call**
   - A variable that is needed after several calls must get a register that all of them preserve. This includes floats.
   - A function must also save the registers that it has to preserve, but that a called function can overwrite.

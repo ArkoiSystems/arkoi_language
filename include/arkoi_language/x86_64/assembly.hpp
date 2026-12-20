@@ -89,6 +89,7 @@ public:
         XORPS,
         SETE,
         SETNE,
+        SETNP,
         SETP,
         OR,
         XOR,

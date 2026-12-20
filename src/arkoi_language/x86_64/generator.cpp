@@ -38,6 +38,11 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
     });
 }
 
+static bool is_signed(const sem::Type& type) {
+    const auto* integral = std::get_if<sem::Integral>(&type);
+    return integral && integral->sign();
+}
+
 void Generator::run() {
     _module.accept(*this);
 }
@@ -351,201 +356,89 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
     }
 }
 
-void Generator::_gth(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+void Generator::_compare(Operand first, Operand second, const sem::Type& type) {
+    // "ucomisd" and "ucomiss" don't accept a memory operand at first, and "cmp" doesn't accept an immediate there or
+    // two memory operands. If the first one is a register, the second one can be anything.
+    if (!std::holds_alternative<Register>(first)) {
+        first = _store_temp_1(first, type);
+    }
+
+    // As there are no direct floating immediates (they will always be replaced with memory operands, see _load), the
+    // second operand is always a register or in the memory here.
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
         const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
+        return (this->*instruction)(first, second);
+    }
 
-        _seta(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
+    // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+    if (is_wide_immediate(second, type)) {
+        second = _store_temp_2(second, type);
+    }
 
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
+    _cmp(first, second);
+}
 
-        _cmp(left, right);
+void Generator::_gth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
 
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setg : &Generator::_seta;
-        (this->*instruction)(result);
+    const auto& instruction = is_signed(type) ? &Generator::_setg : &Generator::_seta;
+    (this->*instruction)(result);
+}
+
+void Generator::_lth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    // A comparison with NaN also sets the flag for "less", so only "greater" can be used.
+    if (std::holds_alternative<sem::Floating>(type)) {
+        _compare(right, left, type);
+        return _seta(result);
+    }
+
+    _compare(left, right, type);
+
+    const auto& instruction = is_signed(type) ? &Generator::_setl : &Generator::_setb;
+    (this->*instruction)(result);
+}
+
+void Generator::_goe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
+
+    const auto& instruction = is_signed(type) ? &Generator::_setge : &Generator::_setae;
+    (this->*instruction)(result);
+}
+
+void Generator::_loe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    // A comparison with NaN also sets the flag for "less", so only "greater" can be used.
+    if (std::holds_alternative<sem::Floating>(type)) {
+        _compare(right, left, type);
+        return _setae(result);
+    }
+
+    _compare(left, right, type);
+
+    const auto& instruction = is_signed(type) ? &Generator::_setle : &Generator::_setbe;
+    (this->*instruction)(result);
+}
+
+void Generator::_equ(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
+    _sete(result);
+
+    // A comparison with NaN also sets the flag for "equal".
+    if (std::holds_alternative<sem::Floating>(type)) {
+        const auto is_number = _temp_1_register(sem::BOOL_TYPE);
+        _setnp(is_number);
+        _and(result, is_number);
     }
 }
 
-void Generator::_lth(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+void Generator::_neq(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
+    _setne(result);
+
+    // A comparison with NaN also sets the flag for "equal".
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setb(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _cmp(left, right);
-
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setl : &Generator::_setb;
-        (this->*instruction)(result);
-    }
-}
-
-void Generator::_goe(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setae(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _cmp(left, right);
-
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setge : &Generator::_setae;
-        (this->*instruction)(result);
-    }
-}
-
-void Generator::_loe(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setbe(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _cmp(left, right);
-
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setle : &Generator::_setbe;
-        (this->*instruction)(result);
-    }
-}
-
-void Generator::_equ(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _sete(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _cmp(left, right);
-
-        _sete(result);
-    }
-}
-
-void Generator::_neq(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setne(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _cmp(left, right);
-
-        _setne(result);
+        const auto is_nan = _temp_1_register(sem::BOOL_TYPE);
+        _setp(is_nan);
+        _or(result, is_nan);
     }
 }
 
@@ -1276,6 +1169,10 @@ void Generator::_setl(const Operand& destination) {
 
 void Generator::_setle(const Operand& destination) {
     _text.emplace_back(Instruction(Instruction::Opcode::SETLE, { destination }));
+}
+
+void Generator::_setnp(const Operand& destination) {
+    _text.emplace_back(Instruction(Instruction::Opcode::SETNP, { destination }));
 }
 
 void Generator::_setp(const Operand& destination) {
