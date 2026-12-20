@@ -113,23 +113,6 @@ std::string to_string(const T& value) {
     return ss.str();
 }
 
-/**
- * @brief Removes the extension of a source file (e.g. "/home/test.ark" becomes "/home/test").
- *
- * @param path The path of the file.
- * @return The path without the extension.
- * @throws std::invalid_argument If the path doesn't end with ".ark".
- */
-std::string get_base_path(const std::string& path);
-
-/**
- * @brief Reads a whole file.
- *
- * @param path The path of the file.
- * @return The contents, which are empty if the file can't be read.
- */
-std::string read_file(const std::string& path);
-
 //==============================================================================
 // BSD 3-Clause License
 //

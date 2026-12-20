@@ -5,5 +5,5 @@ digraph CFG {
 	bgcolor = "#f7f7f7";
 	splines = false;
 
-	L0 [label="fun main() @s32:\l ret 0\l\lIN:  { }\lOUT: { }\l"];
+	L0 [label="fun main() @s32:\l $02.0 @s32 = 0\l $01.0 @s32 = 0\l $03.0 @s32 = 0\l ret 0\l\lIN:  { }\lOUT: { }\l"];
 }

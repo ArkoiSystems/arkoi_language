@@ -101,15 +101,6 @@ struct Symbol : std::variant<Function, Variable> {
     /** @brief Returns the name of the symbol. */
     [[nodiscard]] const front::Token& name() const;
 };
-
-/**
- * @brief Prints the token with the name of a symbol.
- *
- * @param os The stream to print to.
- * @param symbol The symbol to print, which must not be nullptr.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const std::shared_ptr<Symbol>& symbol);
 } // namespace arkoi::sem
 
 //==============================================================================

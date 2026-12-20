@@ -97,7 +97,6 @@ add_library(${PROJECT_NAME} STATIC
         src/arkoi_language/x86_64/generator.cpp
         src/arkoi_language/utils/diagnostics.cpp
         src/arkoi_language/utils/driver.cpp
-        src/arkoi_language/utils/utils.cpp
         src/arkoi_language/utils/size.cpp
         src/pretty_diagnostics/pretty_diagnostics.cpp
 )
