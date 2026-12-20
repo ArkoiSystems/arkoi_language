@@ -31,7 +31,7 @@ fun add(lhs @s32, rhs @s32) @s32:
 
 ## Return values
 
-Every function has an explicit return type annotation.
+Every function has an explicit return type annotation, and every path through it must [return a value](control-flow.md#return).
 
 ```arkoi
 fun ok(foo1 @f64) @bool:
@@ -45,3 +45,5 @@ Functions are called by name with parentheses and comma-separated arguments.
 ```arkoi
 return test1(4, 5.0)
 ```
+
+A call needs exactly as many arguments as the function has parameters. It can also be a statement on its own, where the returned value is ignored.

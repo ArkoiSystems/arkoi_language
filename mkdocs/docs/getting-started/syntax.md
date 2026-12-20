@@ -6,7 +6,8 @@ The syntax is centered on a few explicit rules: typed functions, typed variables
 
 - Source files are plain text files with the `.ark` extension.
 - Comments start with `#` and continue to the end of the line.
-- Whitespace is used for readability and indentation in block-oriented code.
+- Blocks are indented by four spaces per level. Tabs can't be used for this.
+- Empty lines and lines with only a comment have no effect on blocks.
 
 ## Declarations
 
@@ -44,15 +45,7 @@ result = result + 1.0
 
 ## Types
 
-The language uses a compact primitive type set:
-
-- `@s32`
-- `@u32`
-- `@u64`
-- `@f32`
-- `@f64`
-- `@bool`
-- [See more about types](types.md)
+The language has signed integers (`@s8` to `@s64` and `@ssize`), unsigned integers (`@u8` to `@u64` and `@usize`), floating-point numbers (`@f32` and `@f64`) and `@bool`. The page about [types](types.md) describes all of them.
 
 Types are explicit in declarations, parameters, and return annotations.
 
@@ -64,11 +57,23 @@ The language supports arithmetic, comparisons, logical operators, function calls
 return (bar * foo2) + (foo2 < foo2)
 ```
 
-Operators shown in the examples include:
+The operators are:
 
 - Arithmetic: `+`, `-`, `*`, `/`
 - Comparison: `<`, `<=`, `>`, `>=`, `==`, `!=`
 - Boolean: `&&`, `||`
+
+### Unary operators
+
+A `-` negates a value. A `+` is allowed as well and keeps the value.
+
+```arkoi
+x @s32 = 5
+y @s32 = -x
+z @s32 = -(x + 1) * 2
+```
+
+Unary operators are applied before all other operators, so the last line negates the sum first and multiplies it afterwards.
 
 ## Control flow
 
@@ -91,16 +96,65 @@ while n != 0:
 
 `return` exits the current function.
 
+Every path through a function must reach a `return`.
+
 ## Literals
 
-The language includes integer, floating-point, and boolean literals.
+### Integers
+
+Integers can be written in four bases. An underscore between two digits makes long numbers easier to read.
 
 ```arkoi
-0
-10.5
-true
-false
+decimal @s32 = 1_000_000
+hexadecimal @u32 = 0xFF
+octal @u32 = 0o17
+binary @u32 = 0b1010_0101
+negative @s32 = -42
 ```
+
+A leading zero has no meaning, so `007` is `7`.
+
+### Floating-point numbers
+
+A floating-point number has a fractional part, an exponent or both. There must be a digit on both sides of the point.
+
+```arkoi
+fraction @f64 = 10.5
+exponent @f64 = 1e-3
+both @f64 = 2.5e10
+```
+
+The exponent of a hexadecimal number is a power of two and starts with `p`:
+
+```arkoi
+three @f64 = 0x1.8p1
+```
+
+### Characters
+
+A character is the number of a single ASCII character, which is a `@u8` by default.
+
+```arkoi
+letter @u8 = 'a'
+newline @u8 = '\n'
+```
+
+The escape sequences are `\n`, `\t`, `\r`, `\0`, `\\` and `\'`.
+
+### Booleans
+
+The two values of `@bool` are `true` and `false`.
+
+### Type suffixes
+
+A number gets the type that is expected at its place. Another type can be selected with a suffix:
+
+```arkoi
+wide @u64 = 5@u64
+ratio @f64 = 1@f64 / 3
+```
+
+See [the type of a number](types.md#the-type-of-a-number) for the exact rules.
 
 ## Example shape
 
