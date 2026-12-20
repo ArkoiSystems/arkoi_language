@@ -1,0 +1,110 @@
+fun main() @s32:
+    if constant() != 7.0:
+        return 1
+    if parameter(3.0, 8.0) != 10.0:
+        return 2
+    if single_precision(1.5, 2.5) != 8.0:
+        return 3
+    if call_results(1.0) != 55.0:
+        return 4
+    if nested(2.0) != 17.0:
+        return 5
+    if in_loop(4) != 14.0:
+        return 6
+    if factorial(5.0) != 120.0:
+        return 7
+    if mixed(3, 0.5) != 11.0:
+        return 8
+    if compared(1.0, 2.0) != 1:
+        return 9
+    if converted(2.75) != 5:
+        return 10
+    return 0
+
+# A call can overwrite every register for floats, thus a value that is needed afterwards must be on the stack
+fun constant() @f64:
+    a @f64 = 3.0
+    b @f64 = half(8.0)
+    return a + b
+
+fun parameter(a @f64, b @f64) @f64:
+    result @f64 = half(b)
+    return a + result + a
+
+fun single_precision(a @f32, b @f32) @f32:
+    c @f32 = identity_f32(a)
+    d @f32 = identity_f32(b)
+    return a + b + c + d
+
+fun call_results(p @f64) @f64:
+    a @f64 = identity(p)
+    b @f64 = identity(p + 1.0)
+    c @f64 = identity(p + 2.0)
+    d @f64 = identity(p + 3.0)
+    e @f64 = identity(p + 4.0)
+    f @f64 = identity(p + 5.0)
+    g @f64 = identity(p + 6.0)
+    h @f64 = identity(p + 7.0)
+    i @f64 = identity(p + 8.0)
+    j @f64 = identity(p + 9.0)
+    return a + b + c + d + e + f + g + h + i + j
+
+fun nested(a @f64) @f64:
+    return a + half(a + half(a * 8.0) * a + identity(a)) + identity(a) - half(a) * 0.0 + half(a * 2.0) + half(a)
+
+fun in_loop(count @s32) @f64:
+    sum @f64 = 0.0
+    step @f64 = 0.5
+    index @s32 = 0
+    while index < count:
+        step = step + 0.5
+        sum = sum + identity(step) + step * 0.5 + half(step)
+        index = index + 1
+    return sum
+
+fun factorial(n @f64) @f64:
+    if n <= 1.0:
+        return 1.0
+    return n * factorial(n - 1.0)
+
+fun mixed(a @s32, b @f64) @f64:
+    c @s32 = identity_s32(a)
+    d @f64 = identity(b)
+    e @f64 = identity_s32(c)
+    return b + d + e + a + identity(d) * 2.0 + a
+
+fun compared(a @f64, b @f64) @s32:
+    c @f64 = identity(a)
+    d @f64 = identity(b)
+    e @f64 = identity(0.0)
+    if a != c:
+        return 2
+    if b <= a:
+        return 3
+    if d > b:
+        return 4
+    if c >= d:
+        return 5
+    if e == a:
+        return 6
+    return 1
+
+fun converted(a @f64) @s32:
+    b @f32 = a
+    c @s32 = identity(a)
+    d @s32 = a
+    e @s32 = identity_f32(b)
+    f @s32 = b
+    return c + d + e + f - 3
+
+fun half(x @f64) @f64:
+    return x * 0.5
+
+fun identity(x @f64) @f64:
+    return x
+
+fun identity_f32(x @f32) @f32:
+    return x
+
+fun identity_s32(x @s32) @s32:
+    return x

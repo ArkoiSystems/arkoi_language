@@ -187,7 +187,7 @@ void RegisterAllocator::_simplify() {
 
     auto compute_k = [&](const il::Variable& variable) {
         if (std::holds_alternative<sem::Floating>(variable.type())) {
-            return FLOATING_REGISTERS.size();
+            return FLOATING_CALLER_SAVED.size();
         }
 
         if (_liveness_analysis->live_across_calls().contains(variable)) {
@@ -217,6 +217,17 @@ void RegisterAllocator::_simplify() {
         }
         work_list.erase(node);
     };
+
+    for (const auto& operand : _liveness_analysis->live_across_calls()) {
+        const auto* variable = std::get_if<il::Variable>(&operand);
+        if (!variable || !work_list.contains(*variable)) {
+            continue;
+        }
+
+        if (std::holds_alternative<sem::Floating>(variable->type())) {
+            remove_node(*variable);
+        }
+    }
 
     while (!work_list.empty()) {
         auto candidate =
@@ -257,7 +268,7 @@ void RegisterAllocator::_select() {
         };
 
         if (std::holds_alternative<sem::Floating>(node.type())) {
-            try_assign(FLOATING_REGISTERS);
+            try_assign(FLOATING_CALLER_SAVED);
         } else if (_liveness_analysis->is_live_across_calls(node)) {
             try_assign(INTEGER_CALLEE_SAVED);
         } else {

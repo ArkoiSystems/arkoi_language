@@ -104,7 +104,7 @@ Independent of phases 2 and 3, so it can be moved forward.
   - Problem: one spill clears all register assignments. A function with parameters then crashes the compiler.
   - Fix: keep the other assignments and give only the spilled variables a stack slot. The generator already reads operands from memory, so `_rewrite` and its loop can go.
   - Done when: a function with one parameter and 9 live variables passes.
-- [ ] **5.2 Keep floats on the stack across calls (tried)**
+- [x] **5.2 Keep floats on the stack across calls (tried)**
   - Problem: every XMM register may be overwritten by a call, but floats stay in them.
 - [ ] **5.3 Support parameters that don't fit into registers**
   - Applies from the 7th integer and the 9th float parameter.
