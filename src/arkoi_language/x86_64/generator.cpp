@@ -105,10 +105,8 @@ void Generator::visit(il::BasicBlock& block) {
     _debug_span = { };
 
     if (_function->entry() == &block) {
-        // If we are in a leaf function and the stack fits into the redzone, we can skip the enter instruction.
-        const auto stack_size = _current_resolver().stack_size();
-        if (!_function->is_leaf() || stack_size > Resolver::REDZONE_SIZE) {
-            _enter(stack_size);
+        if (_current_resolver().needs_frame()) {
+            _enter(_current_resolver().stack_size());
         }
 
         const auto& mappings = _current_resolver().mappings();
@@ -179,10 +177,7 @@ void Generator::visit(il::BasicBlock& block) {
             _pop(Register(base, Size::QWORD));
         }
 
-        // If the function is not a leaf or the stack doesn't fit into the redzone, we need to restore the stack using
-        // the leave instruction.
-        const auto stack_size = _current_resolver().stack_size();
-        if (!_function->is_leaf() || stack_size > Resolver::REDZONE_SIZE) {
+        if (_current_resolver().needs_frame()) {
             _leave();
         }
 
@@ -925,17 +920,17 @@ void Generator::_bool_to_int(const Operand& result, Operand source, const sem::B
 }
 
 void Generator::visit(il::Call& instruction) {
-    const auto& [in_registers, on_stack, stack_size] = _current_resolver().call_frames().at(&instruction);
+    const auto& [arguments, stack_size] = _current_resolver().call_frames().at(&instruction);
 
     const auto result = _load(instruction.result());
     const auto type = instruction.result().type();
 
-    for (const auto& current : in_registers) {
-        _generate_argument(*current);
+    if (stack_size != 0) {
+        _sub(RSP, stack_size);
     }
 
-    for (const auto& current : std::views::reverse(on_stack)) {
-        _generate_argument(*current);
+    for (const auto& argument : arguments) {
+        _generate_argument(*argument);
     }
 
     _call(instruction.name());
@@ -957,13 +952,7 @@ void Generator::visit(il::Return& instruction) {
 void Generator::_generate_argument(il::Argument& argument) {
     const auto result = _load(argument.result());
     const auto source = _load(argument.source());
-    const auto type = argument.result().type();
-
-    if (std::holds_alternative<Memory>(result)) {
-        _push(source);
-    } else {
-        _store(source, result, type);
-    }
+    _store(source, result, argument.result().type());
 }
 
 void Generator::visit(il::If& instruction) {

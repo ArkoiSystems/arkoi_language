@@ -110,7 +110,7 @@ Independent of phases 2 and 3, so it can be moved forward.
   - Problem: the registers are global constants, and three places work out which argument goes into which register.
   - Fix: a `CallingConvention` contains the registers, and `ArgumentRegisters` determines the ones of the arguments. For now there's only the one of C.
   - Done when: the assembly of all test programs is identical to the one before, except that mixed arguments are moved in their written order.
-- [ ] **5.4 Support parameters that don't fit into registers**
+- [x] **5.4 Support parameters that don't fit into registers**
   - Applies from the 7th integer and the 9th float parameter.
   - Problem: these arguments get an ordinary register, the callee never reads them from the stack, and `push` can't encode 32-bit or XMM operands.
   - Fix:

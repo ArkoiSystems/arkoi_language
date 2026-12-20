@@ -3,6 +3,7 @@
 #include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/interference_graph.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
@@ -13,7 +14,7 @@ using Mapping = std::unordered_map<il::Variable, Register::Base>;
  * @brief Assigns the registers that the calling convention requires, before all others are allocated.
  *
  * These are the registers of the function's parameters and of the arguments for every call. Values that don't fit into
- * the argument registers are skipped, as they are passed on the stack.
+ * the argument registers are collected instead, as they must not get a register at all.
  */
 class PreColorer final : il::Visitor {
 public:
@@ -28,8 +29,11 @@ public:
     /** @brief Assigns the registers of the function. */
     void run();
 
-    /** @brief Returns a copy of the assigned registers. */
-    [[nodiscard]] auto assigned(this auto& self) { return self._assigned; }
+    /** @brief Returns the parameters and arguments that are passed in registers. */
+    [[nodiscard]] auto& in_registers(this auto& self) { return self._in_registers; }
+
+    /** @brief Returns the parameters and arguments that are passed on the stack. */
+    [[nodiscard]] auto& on_stack(this auto& self) { return self._on_stack; }
 
 private:
     /** @brief Does nothing, as only a single function is processed. */
@@ -77,9 +81,18 @@ private:
     /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Assign& instruction) override { }
 
+    /**
+     * @brief Assigns the register of a variable, or remembers that it's passed on the stack.
+     *
+     * @param variable The parameter or the argument.
+     * @param place The place that the calling convention requires.
+     */
+    void _assign(const il::Variable& variable, const ArgumentPlace& place);
+
 private:
+    std::vector<il::Variable> _on_stack;
     il::Function& _function;
-    Mapping _assigned;
+    Mapping _in_registers;
 };
 
 /**
@@ -125,7 +138,8 @@ private:
     utils::InterferenceGraph<il::Variable> _graph;
     il::Function& _function;
 
-    std::vector<il::Variable> _stack;
+    std::vector<il::Variable> _coloring_order;
+    std::vector<il::Variable> _on_stack;
     Mapping _assigned;
 };
 } // namespace arkoi::x86_64

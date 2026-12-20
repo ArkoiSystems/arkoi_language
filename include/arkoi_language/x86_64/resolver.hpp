@@ -8,22 +8,17 @@
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
-/**
- * @brief The arguments of a call, grouped by how the calling convention passes them.
- *
- * Both groups keep the order of the arguments, and `stack_size` is the number of bytes that the ones on the stack need.
- */
+/** @brief The arguments of a call in their order, and the number of bytes that they need on the stack. */
 struct CallFrame {
-    std::vector<il::Argument*> in_registers;
-    std::vector<il::Argument*> on_stack;
-    size_t stack_size{ 0 };
+    std::vector<il::Argument*> arguments;
+    size_t stack_size{ };
 };
 
 /**
  * @brief Determines for every operand of a function in which register or at which place on the stack it's stored.
  *
- * The operands without a register get a place on the stack. If the function never calls another one and needs at most
- * `REDZONE_SIZE` bytes, it uses the memory below the stack pointer, which doesn't have to be reserved.
+ * The operands without a register get a place on the stack. If the function doesn't need a stack frame, it uses the
+ * memory below the stack pointer, which doesn't have to be reserved.
  */
 class Resolver final : il::Visitor {
 public:
@@ -52,6 +47,14 @@ public:
     /** @brief Returns the number of bytes that the function needs on the stack, rounded up by `align_size()`. */
     [[nodiscard]] size_t stack_size() const;
 
+    /**
+     * @brief Returns whether the function needs its own stack frame.
+     *
+     * That's the case if it calls another function, has parameters on the stack or needs more than `REDZONE_SIZE`
+     * bytes.
+     */
+    [[nodiscard]] bool needs_frame() const { return _needs_frame; }
+
     /** @brief Returns the arguments of every call in the function. */
     [[nodiscard]] auto& call_frames(this auto& self) { return self._call_frames; }
 
@@ -71,7 +74,7 @@ private:
      */
     void visit([[maybe_unused]] il::Module& module) override;
 
-    /** @brief Visits all blocks, then assigns a place on the stack to the operands without a register. */
+    /** @brief Visits the parameters and all blocks, then assigns a place on the stack to the operands without one. */
     void visit(il::Function& function) override;
 
     /** @brief Visits all instructions of the block. */
@@ -120,20 +123,14 @@ private:
      */
     void _add_local(const il::Operand& operand);
 
-    /**
-     * @brief Assigns a place in the memory to a variable, unless it already has one or a register.
-     *
-     * @param variable The variable.
-     * @param memory The place of the variable.
-     */
-    void _add_memory(const il::Variable& variable, const Memory& memory);
-
 private:
     std::unordered_map<il::Operand, Operand> _mappings;
     OrderedSet<il::Operand> _locals;
 
     std::unordered_map<il::Call*, CallFrame> _call_frames;
     std::vector<il::Argument*> _current_arguments;
+
+    bool _needs_frame{ };
 };
 } // namespace arkoi::x86_64
 

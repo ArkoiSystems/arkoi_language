@@ -9,7 +9,8 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
-static constexpr size_t STACK_SLOT_SIZE = 8;
+// The return address and the old value of RBP are between RBP and the parameters on the stack.
+static constexpr int64_t PARAMETERS_OFFSET = 16;
 
 void Resolver::run(il::Function& function, const Mapping& mapping) {
     for (const auto& [variable, reg_base] : mapping) {
@@ -53,41 +54,27 @@ void Resolver::visit(il::Module&) {
 void Resolver::visit(il::Function& function) {
     // --- Phase 1: Create the mappings ---
 
+    ArgumentPlaces places(C_CONVENTION);
+    for (const auto& parameter : function.parameters()) {
+        const auto& type = parameter.type();
+        const auto place = places.next(type);
+
+        if (const auto* offset = std::get_if<StackOffset>(&place)) {
+            const auto displacement = PARAMETERS_OFFSET + static_cast<int64_t>(offset->value);
+            _mappings.insert_or_assign(parameter, Memory(type.size(), RBP, displacement));
+        }
+    }
+
     // Iterate over each block and their corresponding instructions
     // to map operands to their mapped x86_64 equivalent.
     for (auto& block : function) {
         block.accept(*this);
     }
 
-    // --- Phase 2: Use the redzone for the remaining memory operands if applicable ---
+    // --- Phase 2: Transform the remaining locals to be stored on the stack ---
 
-    const auto use_redzone = function.is_leaf() && this->stack_size() <= REDZONE_SIZE;
-    const auto stack_reg = use_redzone ? RSP : RBP;
-
-    if (use_redzone) {
-        // If we can use the redzone, overwrite all the stack-allocated memory operands
-        // to use RSP instead of RBP.
-        for (auto& [source, target] : _mappings) {
-            const auto* variable = std::get_if<il::Variable>(&source);
-            if (!variable) {
-                continue;
-            }
-
-            auto* memory = std::get_if<Memory>(&target);
-            if (!memory) {
-                continue;
-            }
-
-            const auto* reg = std::get_if<Register>(&memory->address());
-            if (!reg || *reg != RBP) {
-                continue;
-            }
-
-            memory->set_address(stack_reg);
-        }
-    }
-
-    // --- Phase 3: Transform the remaining locals to be stored on the stack ---
+    _needs_frame = !function.is_leaf() || places.stack_size() != 0 || this->stack_size() > REDZONE_SIZE;
+    const auto stack_reg = _needs_frame ? RBP : RSP;
 
     int64_t local_offset = 0;
     for (const auto& local : _locals) {
@@ -117,22 +104,21 @@ void Resolver::visit(il::Argument& argument) {
 }
 
 void Resolver::visit(il::Call& instruction) {
-    auto& [in_registers, on_stack, stack_size] = _call_frames[&instruction];
-
-    ArgumentRegisters registers(C_CONVENTION);
-    for (auto* argument : _current_arguments) {
+    ArgumentPlaces places(C_CONVENTION);
+    for (const auto* argument : _current_arguments) {
         const auto& result = argument->result();
+        const auto place = places.next(result.type());
 
-        if (registers.next(result.type())) {
-            in_registers.push_back(argument);
-            continue;
+        if (const auto* offset = std::get_if<StackOffset>(&place)) {
+            const auto displacement = static_cast<int64_t>(offset->value);
+            _mappings.insert_or_assign(result, Memory(result.type().size(), RSP, displacement));
         }
-
-        _add_memory(result, Memory(result.type().size(), RSP));
-        on_stack.push_back(argument);
-        stack_size += STACK_SLOT_SIZE;
     }
 
+    _call_frames[&instruction] = {
+        .arguments = std::move(_current_arguments),
+        .stack_size = places.stack_size(),
+    };
     _current_arguments.clear();
 
     _add_local(instruction.result());
@@ -160,15 +146,6 @@ void Resolver::_add_local(const il::Operand& operand) {
     }
 
     _locals.insert(operand);
-}
-
-void Resolver::_add_memory(const il::Variable& variable, const Memory& memory) {
-    if (_mappings.contains(variable)) {
-        return;
-    }
-
-    _mappings.insert_or_assign(variable, memory);
-    _locals.erase(variable);
 }
 
 //==============================================================================

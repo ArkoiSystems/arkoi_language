@@ -3,8 +3,6 @@
 #include <algorithm>
 #include <ranges>
 
-#include "arkoi_language/x86_64/calling_convention.hpp"
-
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
@@ -13,11 +11,9 @@ void PreColorer::run() {
 }
 
 void PreColorer::visit(il::Function& function) {
-    ArgumentRegisters registers(C_CONVENTION);
+    ArgumentPlaces places(C_CONVENTION);
     for (const auto& parameter : function.parameters()) {
-        if (const auto reg = registers.next(parameter.type())) {
-            _assigned.insert_or_assign(parameter, *reg);
-        }
+        _assign(parameter, places.next(parameter.type()));
     }
 
     for (auto& block : function) {
@@ -32,12 +28,18 @@ void PreColorer::visit(il::BasicBlock& block) {
 }
 
 void PreColorer::visit(il::Call& instruction) {
-    ArgumentRegisters registers(C_CONVENTION);
+    ArgumentPlaces places(C_CONVENTION);
     for (const auto& argument : instruction.arguments()) {
         const auto& variable = std::get<il::Variable>(argument);
-        if (const auto reg = registers.next(variable.type())) {
-            _assigned.insert_or_assign(variable, *reg);
-        }
+        _assign(variable, places.next(variable.type()));
+    }
+}
+
+void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& place) {
+    if (const auto* reg = std::get_if<Register::Base>(&place)) {
+        _in_registers.insert_or_assign(variable, *reg);
+    } else {
+        _on_stack.push_back(variable);
     }
 }
 
@@ -123,9 +125,11 @@ void RegisterAllocator::_build() {
     PreColorer pre_colorer(_function);
     pre_colorer.run();
 
-    for (const auto& [variable, color] : pre_colorer.assigned()) {
+    for (const auto& [variable, color] : pre_colorer.in_registers()) {
         _assigned.insert_or_assign(variable, color);
     }
+
+    _on_stack = pre_colorer.on_stack();
 }
 
 void RegisterAllocator::_simplify() {
@@ -173,6 +177,12 @@ void RegisterAllocator::_simplify() {
         work_list.erase(node);
     };
 
+    for (const auto& variable : _on_stack) {
+        if (work_list.contains(variable)) {
+            remove_node(variable);
+        }
+    }
+
     for (const auto& operand : _liveness_analysis->live_across_calls()) {
         const auto* variable = std::get_if<il::Variable>(&operand);
         if (!variable || !work_list.contains(*variable)) {
@@ -191,15 +201,15 @@ void RegisterAllocator::_simplify() {
             candidate = std::ranges::max_element(work_list, spill_cost);
         }
 
-        _stack.push_back(*candidate);
+        _coloring_order.push_back(*candidate);
         remove_node(*candidate);
     }
 }
 
 void RegisterAllocator::_select() {
-    while (!_stack.empty()) {
-        auto node = _stack.back();
-        _stack.pop_back();
+    while (!_coloring_order.empty()) {
+        auto node = _coloring_order.back();
+        _coloring_order.pop_back();
 
         if (_assigned.contains(node)) {
             continue;

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <optional>
 #include <span>
+#include <variant>
 
 #include "arkoi_language/sem/type.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
@@ -36,28 +36,43 @@ struct CallingConvention {
 /** @brief The calling convention of C on Linux, which is defined by the System V ABI. */
 extern const CallingConvention C_CONVENTION;
 
-/** @brief Determines the registers of a function's arguments one after another. */
-class ArgumentRegisters {
+/** @brief The distance in bytes between the first argument on the stack and the start of another one. */
+struct StackOffset {
+    size_t value;
+
+    /** @brief Checks if two offsets are equal. */
+    bool operator==(const StackOffset& other) const = default;
+};
+
+/** @brief The place that passes an argument, which is either a register or on the stack. */
+using ArgumentPlace = std::variant<Register::Base, StackOffset>;
+
+/** @brief Determines the places of a function's arguments one after another. */
+class ArgumentPlaces {
 public:
     /**
-     * @brief Constructs `ArgumentRegisters`, where all registers are still free.
+     * @brief Constructs `ArgumentPlaces`, where all registers are still free and the stack is empty.
      *
      * @param convention The calling convention of the function.
      */
-    explicit ArgumentRegisters(const CallingConvention& convention) :
+    explicit ArgumentPlaces(const CallingConvention& convention) :
         _convention(convention) { }
 
     /**
-     * @brief Returns the register of the next argument, which is then no longer free.
+     * @brief Returns the place of the next argument, which is then no longer free.
      *
      * @param type The type of the argument.
-     * @return The register, or std::nullopt if the argument is passed on the stack.
+     * @return The next free register, or a place on the stack if there is none left.
      */
-    [[nodiscard]] std::optional<Register::Base> next(const sem::Type& type);
+    [[nodiscard]] ArgumentPlace next(const sem::Type& type);
+
+    /** @brief Returns the number of bytes that the arguments need on the stack so far. */
+    [[nodiscard]] auto stack_size(this auto& self) { return self._stack_size; }
 
 private:
     const CallingConvention& _convention;
 
+    size_t _stack_size{ };
     size_t _floating{ };
     size_t _integer{ };
 };

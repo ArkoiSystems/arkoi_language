@@ -1,4 +1,3 @@
-#include <optional>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -12,19 +11,19 @@ using namespace arkoi;
 
 using Base = Register::Base;
 
-static std::vector<std::optional<Base>> assign_all(const std::vector<sem::Type>& types) {
-    std::vector<std::optional<Base>> assigned;
+static std::vector<ArgumentPlace> assign_all(const std::vector<sem::Type>& types) {
+    std::vector<ArgumentPlace> assigned;
     assigned.reserve(types.size());
 
-    ArgumentRegisters registers(C_CONVENTION);
+    ArgumentPlaces places(C_CONVENTION);
     for (const auto& type : types) {
-        assigned.push_back(registers.next(type));
+        assigned.push_back(places.next(type));
     }
 
     return assigned;
 }
 
-TEST(ArgumentRegisters, CountsIntegersAndFloatsSeparately) {
+TEST(ArgumentPlaces, CountsIntegersAndFloatsSeparately) {
     const std::vector<sem::Type> types{ sem::S32_TYPE, sem::F64_TYPE, sem::BOOL_TYPE, sem::F32_TYPE, sem::U64_TYPE };
 
     const auto assigned = assign_all(types);
@@ -32,17 +31,17 @@ TEST(ArgumentRegisters, CountsIntegersAndFloatsSeparately) {
     EXPECT_THAT(assigned, ElementsAre(Base::DI, Base::XMM0, Base::SI, Base::XMM1, Base::D));
 }
 
-TEST(ArgumentRegisters, PassesTheSeventhIntegerOnTheStack) {
+TEST(ArgumentPlaces, PassesTheSeventhIntegerOnTheStack) {
     std::vector<sem::Type> types(C_CONVENTION.integer_arguments.size() + 1, sem::S64_TYPE);
     types.emplace_back(sem::F64_TYPE);
 
     const auto assigned = assign_all(types);
 
     EXPECT_THAT(assigned,
-                ElementsAre(Base::DI, Base::SI, Base::D, Base::C, Base::R8, Base::R9, std::nullopt, Base::XMM0));
+                ElementsAre(Base::DI, Base::SI, Base::D, Base::C, Base::R8, Base::R9, StackOffset{ 0 }, Base::XMM0));
 }
 
-TEST(ArgumentRegisters, PassesTheNinthFloatOnTheStack) {
+TEST(ArgumentPlaces, PassesTheNinthFloatOnTheStack) {
     std::vector<sem::Type> types(C_CONVENTION.floating_arguments.size() + 1, sem::F64_TYPE);
     types.emplace_back(sem::S64_TYPE);
 
@@ -57,8 +56,21 @@ TEST(ArgumentRegisters, PassesTheNinthFloatOnTheStack) {
                             Base::XMM5,
                             Base::XMM6,
                             Base::XMM7,
-                            std::nullopt,
+                            StackOffset{ 0 },
                             Base::DI));
+}
+
+TEST(ArgumentPlaces, CountsTheBytesOnTheStack) {
+    ArgumentPlaces places(C_CONVENTION);
+    for (size_t index = 0; index < C_CONVENTION.integer_arguments.size(); index++) {
+        EXPECT_TRUE(std::holds_alternative<Base>(places.next(sem::S64_TYPE)));
+    }
+    EXPECT_EQ(places.stack_size(), 0);
+
+    // Every argument uses 8 bytes, independent of its type.
+    EXPECT_EQ(places.next(sem::BOOL_TYPE), ArgumentPlace(StackOffset{ 0 }));
+    EXPECT_EQ(places.next(sem::S32_TYPE), ArgumentPlace(StackOffset{ 8 }));
+    EXPECT_EQ(places.stack_size(), 16);
 }
 
 TEST(CallingConvention, ReturnsTheResultWithTheSizeOfItsType) {

@@ -157,9 +157,6 @@ public:
     /** @brief Returns the offset in bytes. */
     [[nodiscard]] auto displacement(this auto& self) { return self._displacement; }
 
-    /** @brief Sets the start of the address. */
-    void set_address(const Address& address) { _address = address; }
-
     /** @brief Returns the start of the address. */
     [[nodiscard]] auto& address(this auto& self) { return self._address; }
 

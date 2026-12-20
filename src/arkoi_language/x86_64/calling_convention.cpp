@@ -5,6 +5,8 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
+static constexpr size_t STACK_SLOT_SIZE = 8;
+
 static constexpr std::array C_INTEGER_ARGUMENTS{
     Register::Base::DI, Register::Base::SI, Register::Base::D,
     Register::Base::C,  Register::Base::R8, Register::Base::R9,
@@ -44,16 +46,18 @@ Register CallingConvention::result_register(const sem::Type& type) const {
     return { is_floating ? floating_result : integer_result, type.size() };
 }
 
-std::optional<Register::Base> ArgumentRegisters::next(const sem::Type& type) {
+ArgumentPlace ArgumentPlaces::next(const sem::Type& type) {
     const auto is_floating = std::holds_alternative<sem::Floating>(type);
     const auto& registers = is_floating ? _convention.floating_arguments : _convention.integer_arguments;
 
     auto& index = is_floating ? _floating : _integer;
-    if (index >= registers.size()) {
-        return std::nullopt;
+    if (index < registers.size()) {
+        return registers[index++];
     }
 
-    return registers[index++];
+    const StackOffset offset{ _stack_size };
+    _stack_size += STACK_SLOT_SIZE;
+    return offset;
 }
 
 //==============================================================================
