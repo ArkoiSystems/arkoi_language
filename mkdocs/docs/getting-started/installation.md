@@ -36,10 +36,10 @@ Use the release build to install the compiler, as the debug build is slower and 
 ```bash
 cmake --preset release
 cmake --build cmake-build-release
-cmake --install cmake-build-release --component compiler --prefix ~/.local
+cmake --install cmake-build-release --prefix ~/.local
 ```
 
-This copies `arkoi` to `~/.local/bin`, which must be in your `PATH`. To install it for all users, run the last command with `sudo` and the prefix `/usr/local`. Without `--component compiler`, the library and its headers are installed as well.
+This copies `arkoi` to `~/.local/bin`, which must be in your `PATH`. To install it for all users, run the last command with `sudo` and the prefix `/usr/local`.
 
 ## Test
 

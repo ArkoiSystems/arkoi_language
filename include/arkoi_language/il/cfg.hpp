@@ -413,7 +413,7 @@ private:
     Functions _functions;
 };
 
-#include "../../../src/arkoi_language/il/cfg.tpp"
+#include "arkoi_language/il/cfg.tpp"
 } // namespace arkoi::il
 
 //==============================================================================

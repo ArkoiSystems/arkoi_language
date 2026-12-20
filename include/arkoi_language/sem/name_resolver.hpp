@@ -103,7 +103,7 @@ private:
     pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 
-#include "../../../src/arkoi_language/sem/name_resolver.tpp"
+#include "arkoi_language/sem/name_resolver.tpp"
 } // namespace arkoi::sem
 
 //==============================================================================

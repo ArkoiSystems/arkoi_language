@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cassert>
-
 template <DataflowPassConcept Pass>
 void DataflowAnalysis<Pass>::run(Function& function) {
     _out.clear();

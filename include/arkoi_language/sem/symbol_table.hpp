@@ -46,7 +46,7 @@ private:
     std::shared_ptr<SymbolTable> _parent;
 };
 
-#include "../../../src/arkoi_language/sem/symbol_table.tpp"
+#include "arkoi_language/sem/symbol_table.tpp"
 } // namespace arkoi::sem
 
 //==============================================================================

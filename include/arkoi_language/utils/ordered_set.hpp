@@ -78,7 +78,7 @@ private:
     std::vector<T> _vector;
 };
 
-#include "../../../src/arkoi_language/utils/ordered_set.tpp"
+#include "arkoi_language/utils/ordered_set.tpp"
 
 //==============================================================================
 // BSD 3-Clause License

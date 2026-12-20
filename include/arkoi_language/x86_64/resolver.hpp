@@ -3,7 +3,7 @@
 #include <set>
 #include <unordered_map>
 
-#include "allocator.hpp"
+#include "arkoi_language/x86_64/allocator.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/ordered_set.hpp"
 #include "arkoi_language/x86_64/operand.hpp"

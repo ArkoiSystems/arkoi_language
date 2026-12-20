@@ -81,7 +81,7 @@ template <typename Node>
 std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph);
 } // namespace arkoi::utils
 
-#include "../../../src/arkoi_language/utils/interference_graph.tpp"
+#include "arkoi_language/utils/interference_graph.tpp"
 
 //==============================================================================
 // BSD 3-Clause License

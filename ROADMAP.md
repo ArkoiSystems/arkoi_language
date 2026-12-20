@@ -23,10 +23,10 @@ Checklist convention:
   - Files: include/ast/*
 - [x] Symbol table
   - Summary: Scoped symbol storage and lookup for declarations/uses
-  - Files: include/sem/symbol_table.hpp, src/sem/symbol_table.tpp
+  - Files: include/sem/symbol_table.hpp, include/sem/symbol_table.tpp
 - [x] Name resolver
   - Summary: Binds identifiers to declarations across scopes
-  - Files: include/sem/name_resolver.hpp, src/sem/name_resolver.cpp, src/sem/name_resolver.tpp
+  - Files: include/sem/name_resolver.hpp, src/sem/name_resolver.cpp, include/sem/name_resolver.tpp
 - [x] Type resolver
   - Summary: Computes expression and declaration types
   - Files: include/sem/type_resolver.hpp, src/sem/type_resolver.cpp
@@ -51,10 +51,10 @@ Checklist convention:
   - Files: see include/il/* and src/il/*
 - [x] Control Flow Graph (CFG)
   - Summary: Build/traverse CFGs and query edges
-  - Files: include/il/cfg.hpp, src/il/cfg.cpp, src/il/cfg.tpp
+  - Files: include/il/cfg.hpp, src/il/cfg.cpp, include/il/cfg.tpp
 - [x] Dataflow framework
   - Summary: Generic forward/backward analyses with lattices/transfer
-  - Files: include/il/dataflow.hpp, src/il/dataflow.tpp
+  - Files: include/il/dataflow.hpp, include/il/dataflow.tpp
 - [x] Liveness analyses
   - Summary: Computes live-in/live-out for values and registers
   - Files: include/il/analyses.hpp, src/il/analyses.cpp
@@ -94,7 +94,7 @@ Checklist convention:
   - Files: include/x86_64/generator.hpp, src/x86_64/generator.cpp
 - [x] Interference graph utility
   - Summary: Builds and queries interference for allocation decisions
-  - Files: include/utils/interference_graph.hpp, src/utils/interference_graph.tpp
+  - Files: include/utils/interference_graph.hpp, include/utils/interference_graph.tpp
 - [x] Mapping helpers
   - Summary: Helpers for calling conventions and operand mappings
   - Files: include/x86_64/resolver.hpp, src/x86_64/resolver.cpp

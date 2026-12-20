@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <concepts>
 #include <stack>
 #include <vector>
@@ -131,7 +132,7 @@ private:
     std::shared_ptr<Pass> _pass;
 };
 
-#include "../../../src/arkoi_language/il/dataflow.tpp"
+#include "arkoi_language/il/dataflow.tpp"
 } // namespace arkoi::il
 
 //==============================================================================

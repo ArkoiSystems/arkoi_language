@@ -95,7 +95,7 @@ private:
     std::vector<std::unique_ptr<Pass>> _passes;
 };
 
-#include "../../../src/arkoi_language/opt/pass.tpp"
+#include "arkoi_language/opt/pass.tpp"
 } // namespace arkoi::opt
 
 //==============================================================================
