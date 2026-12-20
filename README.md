@@ -94,7 +94,7 @@ Once the Arkoi compiler is built, you can use it to compile Arkoi source files i
 ### CLI Options
 
 ```bash
-Usage: arkoi [--help] [--version] [--output VAR] [--verbose] [--compile-only] [--assemble-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
+Usage: arkoi [--help] [--version] [--output VAR] [--verbose] [--json VAR] [--compile-only] [--assemble-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
 
 The Arkoi Compiler is a lightweight experimental compiler for the Arkoi
 Programming Language, designed to explore a mix of Python and C programming
@@ -113,6 +113,8 @@ Input and output control (detailed usage):
    -o, --output         The name of the executable, which is "a.out" by default.
                         With "--compile-only" or "--assemble-only" it's the name of the generated file instead
    -v, --verbose        Print (on the standard error output) the commands executed to run the stages of compilation
+   --json               Print (on the standard error output) every message as a JSON object.
+                        It's on a single line, unless the number of spaces for an indentation is given (0 to 4)
 
 Compilation modes (detailed usage):
    -c, --compile-only   Only compile but do not assemble.

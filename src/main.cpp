@@ -3,6 +3,7 @@
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -35,6 +36,7 @@ struct Options {
     std::optional<std::filesystem::path> output_path;
     utils::OptimizationLevel opt_level;
     Stage last_stage;
+    std::optional<size_t> json_indent;
 
     bool emit_asm;
     bool emit_cfg;
@@ -81,6 +83,12 @@ static void add_arguments(argparse::ArgumentParser& parser) {
     parser.add_argument("--verbose", "-v")
         .help("Print (on the standard error output) the commands executed to run the stages of compilation")
         .flag();
+    parser.add_argument("--json")
+        .help("Print (on the standard error output) every message as a JSON object.\nIt's on a single line, unless the "
+              "number of spaces for an indentation is given (0 to 4)")
+        .implicit_value(std::string("2"))
+        .nargs(argparse::nargs_pattern::optional)
+        .choices(0, 1, 2, 3, 4);
 
     parser.add_group("Compilation modes");
     parser.add_argument("--compile-only", "-c")
@@ -126,16 +134,18 @@ static Stage select_last_stage(const argparse::ArgumentParser& parser) {
     return Stage::Link;
 }
 
-static std::optional<Options> parse_options(const int argc, const char* const* argv, DiagnosticSink& diagnostics) {
+static void print_argument_error(const std::string_view reason) {
+    std::cerr << "error: " << reason << "\nUse --help to list all options\n";
+}
+
+static std::optional<Options> parse_options(const int argc, const char* const* argv) {
     argparse::ArgumentParser parser(EXECUTABLE_NAME, PROJECT_VERSION, argparse::default_arguments::none);
     add_arguments(parser);
 
     try {
         parser.parse_args(argc, argv);
     } catch (const std::exception& error) {
-        diagnostics.report(reports::InvalidArguments{
-            .reason = error.what(),
-        });
+        print_argument_error(error.what());
         return std::nullopt;
     }
 
@@ -144,11 +154,12 @@ static std::optional<Options> parse_options(const int argc, const char* const* a
     const auto output_path = parser.present("--output");
 
     if (output_path && last_stage < Stage::Link && input_paths.size() > 1) {
-        diagnostics.report(reports::InvalidArguments{
-            .reason = "--output can only name a single file, but every input generates its own",
-        });
+        print_argument_error("--output can only name a single file, but every input generates its own");
         return std::nullopt;
     }
+
+    const auto json_indent =
+        parser.present("--json").transform([](const std::string& indent) -> size_t { return std::stoul(indent); });
 
     const auto optimize = parser.get<bool>("-O1") && !parser.get<bool>("-O0");
 
@@ -157,6 +168,7 @@ static std::optional<Options> parse_options(const int argc, const char* const* a
         .output_path = output_path,
         .opt_level = optimize ? utils::OptimizationLevel::Common : utils::OptimizationLevel::None,
         .last_stage = last_stage,
+        .json_indent = json_indent,
         .emit_asm = parser.get<bool>("--emit-asm"),
         .emit_cfg = parser.get<bool>("--emit-cfg"),
         .emit_il = parser.get<bool>("--emit-il"),
@@ -318,14 +330,22 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
     return utils::run_binary(executable_path, diagnostics);
 }
 
-int main(const int argc, const char* argv[]) {
-    TextRenderer renderer;
-    DiagnosticSink diagnostics(renderer);
+static std::unique_ptr<IReportRenderer> create_renderer(const Options& options) {
+    if (options.json_indent) {
+        return std::make_unique<JsonRenderer>(*options.json_indent);
+    } else {
+        return std::make_unique<TextRenderer>();
+    }
+}
 
-    const auto options = parse_options(argc, argv, diagnostics);
+int main(const int argc, const char* argv[]) {
+    const auto options = parse_options(argc, argv);
     if (!options) {
         return EXIT_FAILURE;
     }
+
+    const auto renderer = create_renderer(*options);
+    DiagnosticSink diagnostics(*renderer);
 
     if (!options->verbose) {
         diagnostics.set_filter(utils::hide_progress);

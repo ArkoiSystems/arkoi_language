@@ -49,8 +49,8 @@ TEST_F(Diagnostics, OnlyProgressIsNeverWrapped) {
     EXPECT_EQ(_output.str(), std::format("info[linking]: {}\n", command));
 
     _output.str("");
-    _diagnostics.report(reports::InvalidArguments{
-        .reason = command,
+    _diagnostics.report(reports::MissingFile{
+        .path = command,
     });
     EXPECT_FALSE(_output.str().contains(command));
 }

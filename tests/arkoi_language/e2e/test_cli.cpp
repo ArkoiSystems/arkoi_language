@@ -16,6 +16,7 @@
 using testing::ElementsAre;
 using testing::HasSubstr;
 using testing::IsEmpty;
+using testing::StartsWith;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
 static const std::string EMPTY_PROGRAM = "fun main() @s32:\n    return 0\n";
@@ -91,7 +92,7 @@ TEST_F(CommandLine, OutputCantNameSeveralFiles) {
 
     for (const std::string mode : { "--compile-only", "--assemble-only" }) {
         EXPECT_EQ(compile(std::format("{} other.ark --output hello {}", EXAMPLE, mode)), 1);
-        EXPECT_THAT(read("output"), HasSubstr("E0000"));
+        EXPECT_THAT(read("output"), HasSubstr("--output can only name a single file"));
         EXPECT_THAT(created_files(), IsEmpty());
     }
 }
@@ -214,6 +215,42 @@ TEST_F(CommandLine, ReportsMissingAndUnwritableFiles) {
 
     EXPECT_EQ(compile(EXAMPLE + " --output example"), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
+}
+
+TEST_F(CommandLine, JsonDescribesAnError) {
+    write("program.ark", "fun main() @s32:\n    return missing\n");
+
+    EXPECT_EQ(compile("program.ark --json"), 1);
+    EXPECT_EQ(read("output"),
+              R"({"severity":"error","code":"E3002","message":"The variable 'missing' was not found","labels":[)"
+              R"({"text":"No variable with this name is visible here","path":"program.ark",)"
+              R"("start":{"line":1,"column":11,"index":28},"end":{"line":1,"column":18,"index":35}}],)"
+              R"("notes":[],"helps":[]})"
+              "\n");
+}
+
+TEST_F(CommandLine, ReportsWrongArgumentsAsText) {
+    for (const std::string arguments : { "--unknown", "--json --unknown" }) {
+        EXPECT_EQ(compile(arguments), 1) << arguments;
+        EXPECT_EQ(read("output"), "error: Unknown argument: --unknown\nUse --help to list all options\n") << arguments;
+    }
+}
+
+TEST_F(CommandLine, JsonCanBeIndented) {
+    for (const std::string arguments : { "--json missing.ark", "missing.ark --json", "--json 0 missing.ark" }) {
+        EXPECT_EQ(compile(arguments), 1) << arguments;
+        EXPECT_THAT(read("output"), StartsWith(R"({"severity":"error","code":"E0001",)")) << arguments;
+    }
+
+    for (const std::string arguments : { "--json 2 missing.ark", "missing.ark --json 2", "missing.ark --json=2" }) {
+        EXPECT_EQ(compile(arguments), 1) << arguments;
+        EXPECT_THAT(read("output"), StartsWith("{\n  \"severity\": \"error\",\n  \"code\": \"E0001\",\n")) << arguments;
+    }
+}
+
+TEST_F(CommandLine, JsonPrintsNothingOnSuccess) {
+    EXPECT_EQ(compile(EXAMPLE + " --json"), 0);
+    EXPECT_THAT(read("output"), IsEmpty());
 }
 
 TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {

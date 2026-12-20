@@ -11,7 +11,7 @@
  * @brief Every message of the compiler, where the annotations contain the texts and the members their values.
  *
  * The first digit of an error code tells where the mistake is:
- * - `E0xxx`: The command line, files or other programs
+ * - `E0xxx`: Files or other programs
  * - `E1xxx`: Characters, which are found by the scanner
  * - `E2xxx`: Syntax, which is found by the parser
  * - `E3xxx`: Names and types, which are found by the semantic analysis
@@ -43,14 +43,6 @@ struct [[
 ]] CompilerBug {
     std::string message;                   ///< What went wrong.
     std::optional<std::string> details{ }; ///< More about the bug (e.g. the output of the assembler).
-};
-
-/** @brief The command line is wrong. */
-struct [[
-    =pretty_diagnostics::error("E0000", "{reason}"),
-    =pretty_diagnostics::help("Use --help to list all options")
-]] InvalidArguments {
-    std::string reason; ///< What is wrong with the arguments.
 };
 
 /** @brief An input file doesn't exist. */
