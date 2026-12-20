@@ -112,15 +112,18 @@ std::vector<ast::Parameter> Parser::_parse_parameters() {
 
     _consume(Token::Type::LParent);
 
+    // An invalid parameter is left out, thus the parameters don't tell whether a comma must follow
+    auto is_first = true;
     while (true) {
         const auto& current = _current();
         if (current.type() == Token::Type::RParent) {
             break;
         }
 
-        if (!parameters.empty()) {
+        if (!is_first) {
             _consume(Token::Type::Comma);
         }
+        is_first = false;
 
         try {
             parameters.push_back(_parse_parameter());
@@ -594,23 +597,19 @@ const Token& Parser::_consume_any() {
 
 const Token& Parser::_consume(const Token::Type type) {
     const auto& current = _current();
-    if (current.type() == type) {
-        _next();
-        return current;
+    if (current.type() != type) {
+        throw utils::Error(reports::UnexpectedToken{
+            .got = current.describe(),
+            .expected = {
+                .value = Token::describe_expected(type),
+                .span = current.span(),
+            },
+        });
     }
 
-    // An unexpected end of a block is kept, as the block around it still needs it
-    if (current.type() != Token::Type::Dedentation) {
-        _next();
-    }
+    _next();
 
-    throw utils::Error(reports::UnexpectedToken{
-        .got = current.describe(),
-        .expected = {
-            .value = Token::describe_expected(type),
-            .span = current.span(),
-        },
-    });
+    return current;
 }
 
 std::optional<Token> Parser::_try_consume(const std::function<bool(const Token&)>& predicate) {

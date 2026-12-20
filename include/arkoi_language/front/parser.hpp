@@ -278,7 +278,7 @@ private:
     /**
      * @brief Consumes the current token, which must have the given type.
      *
-     * The token is also consumed if it has another type, unless it's the end of a block.
+     * A token of another type is kept, so the parser can continue with it after the error.
      *
      * @param type The required type.
      * @return The consumed token.

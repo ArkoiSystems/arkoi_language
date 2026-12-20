@@ -69,6 +69,30 @@ TEST(Parser, ContinuesWithTheNextFunctionAfterAMissingBlock) {
     EXPECT_THAT(first_label_position(reports.back()), Pair(4, 7));
 }
 
+TEST(Parser, ContinuesWithTheNextFunctionAfterAMissingBody) {
+    const auto reports = analyze("fun f() @s32:\n"
+                                 "\n"
+                                 "fun main() @s32:\n"
+                                 "    x @foo = 1\n"
+                                 "    return 0\n");
+    ASSERT_THAT(error_codes(reports), ElementsAre("E2001", "E2001"));
+    EXPECT_THAT(first_label_position(reports.front()), Pair(2, 0));
+    EXPECT_THAT(first_label_position(reports.back()), Pair(3, 7));
+}
+
+TEST(Parser, ContinuesWithTheNextParameterAfterAnError) {
+    const auto reports = analyze("fun main(1, a, , b @foo, c @s32) @s32:\n"
+                                 "    return 0\n");
+    ASSERT_THAT(error_codes(reports), ElementsAre("E2001", "E2001", "E2001", "E2001"));
+
+    std::vector<size_t> columns;
+    columns.reserve(reports.size());
+    for (const auto& report : reports) {
+        columns.push_back(first_label_position(report).second);
+    }
+    EXPECT_THAT(columns, ElementsAre(9, 13, 15, 20));
+}
+
 TEST(Parser, ContinuesAfterAnError) {
     const auto reports = analyze("fun f(1) @s32:\n"
                                  "    x @foo = 1\n"
