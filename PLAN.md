@@ -6,7 +6,7 @@ Based on a review of `main` at 4bae971 on 2026-12-15. Tick off the steps as we g
 
 ## How we work
 
-- All phases share the branch `compiler-stabilization` and its pull request, with one commit per step.
+- All phases except C share the branch `compiler-stabilization` and its pull request, with one commit per step.
 - After each step: stop, review, and only commit and continue when told to.
 - Each bug fix brings a test that fails without it.
 - A step is done when its "Done when" holds and the full test suite passes in Debug with sanitizers.
@@ -106,11 +106,25 @@ Independent of phases 2 and 3, so it can be moved forward.
   - Done when: a function with one parameter and 9 live variables passes.
 - [x] **5.2 Keep floats on the stack across calls (tried)**
   - Problem: every XMM register may be overwritten by a call, but floats stay in them.
-- [ ] **5.3 Support parameters that don't fit into registers**
+- [x] **5.3 Describe the calling convention in one place**
+  - Problem: the registers are global constants, and three places work out which argument goes into which register.
+  - Fix: a `CallingConvention` contains the registers, and `ArgumentRegisters` determines the ones of the arguments. For now there's only the one of C.
+  - Done when: the assembly of all test programs is identical to the one before, except that mixed arguments are moved in their written order.
+- [ ] **5.4 Support parameters that don't fit into registers**
   - Applies from the 7th integer and the 9th float parameter.
   - Problem: these arguments get an ordinary register, the callee never reads them from the stack, and `push` can't encode 32-bit or XMM operands.
-  - Fix: the caller writes 8-byte slots, and the callee reads them relative to `rbp`. Such functions therefore need a stack frame.
+  - Fix:
+    - `ArgumentRegisters` becomes `ArgumentPlaces`, where `next()` returns a register or a stack offset. It also counts the bytes that the arguments need on the stack.
+    - The caller writes 8-byte slots, and the callee reads them relative to `rbp`. Such functions therefore need a stack frame.
   - Done when: tests pass for 7 and 8 integers, 9 floats and a mix of both.
+- [ ] **5.5 Align the stack at every call**
+  - Problem: an odd number of saved registers or stack arguments leaves the stack misaligned. C requires a multiple of 16 bytes, so a C function can crash.
+  - Fix: the alignment, the reserved space and the size of the red zone become part of the `CallingConvention`, instead of being fixed in the `Resolver`.
+  - Done when: the stack is aligned at every call, for even and odd numbers of saved registers and stack arguments. As Arkoi can't call C yet, the test adds a check before every `call` in the generated assembly.
+- [ ] **5.6 Generate the same assembly every time**
+  - Problem: the same source can give different assembly, for example when only the output path is longer. The likely cause is looping over hash sets of pointers, such as the ones in `ssa.cpp`.
+  - Fix: loop in the order of the blocks and instructions instead.
+  - Done when: the assembly of all test programs is identical for different output paths and settings of `malloc`.
 
 ## Phase 6: Correct language behavior
 
@@ -140,12 +154,39 @@ Independent of phases 2 and 3, so it can be moved forward.
 - [ ] **7.5 Roadmap**: add planned features, so that it shows more than finished work.
 - [ ] **7.6 Pull requests**: merge #12, rerun CI for #11 and then merge it. For #10, see decision C.
 
+## Phase C: Calling conventions
+
+A new feature, so it starts after the stabilization is merged and gets its own branch. It can stop after C.2, where `arkoi` and `c` are both complete.
+
+- [ ] **C.1 Select the calling convention per function**
+  - Syntax: for example `fun[c] add(a @s32, b @s32) @s32:`. An unknown name is an error.
+  - `arkoi` is the default. It starts with the rules of `c`, but is documented as unstable, so that it can be optimized later. `main` always uses `c`.
+  - `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function.
+  - Done when: a C program can call a `c` function.
+- [ ] **C.2 Declare external functions and link with libc**
+  - Problem: every function needs a body, and the linked program has its own `_start` without libc.
+  - Done when: an Arkoi program calls `abs` and `sqrt`.
+- [ ] **C.3 Preserve registers per call**
+  - A variable that is needed after several calls must get a register that all of them preserve. This includes floats.
+  - A function must also save the registers that it has to preserve, but that a called function can overwrite.
+  - Done when: random programs that mix conventions with different preserved registers give correct results.
+- [ ] **C.4 Let the allocator provide the temporary registers**
+  - Problem: the generator always uses `r10`, `r11`, `xmm10` and `xmm11`, so no convention can use or preserve them.
+  - Arguments that have to swap their registers also need a temporary place.
+  - Done when: no register is reserved for the generator.
+- [ ] **C.5 Support the calling convention of Windows**
+  - Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`.
+  - Needs C.4, as functions must preserve `xmm10` and `xmm11`.
+  - Done when: calls in both directions work with `ms_abi` functions of GCC.
+- [ ] **C.6 Give `arkoi` its own rules**
+  - Done when: the test programs are measurably faster than with the rules of `c`.
+
 ## Open decisions
 
 | | Question | Needed before | Recommendation |
 |---|---|---|---|
 | A | What happens when a function can end without `return`? | 6.4 | Compile error, as every function declares a return type |
-| B | How do we handle function names that the assembler reserves? | 6.7 | Add a prefix to all generated symbols, so that every name stays allowed |
+| B | How do we handle function names that the assembler reserves? | 6.7 | Add a prefix to all generated symbols, so that every name stays allowed. Functions with the convention of C (C.1) keep their name, as C couldn't find them otherwise |
 | C | How do we continue with the docs rework (#10)? | 7.6 | New branch from `main` with only the `mkdocs/` changes, as the numeric work is already merged |
 
 ## Later

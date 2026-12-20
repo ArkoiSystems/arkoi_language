@@ -11,14 +11,11 @@ namespace arkoi::x86_64 {
 /**
  * @brief The arguments of a call, grouped by how the calling convention passes them.
  *
- * The first arguments use the registers for integers (`RDI`, `RSI`, `RDX`, `RCX`, `R8` and `R9`) or floating-point
- * numbers (`XMM0` to `XMM7`). The others are passed on the stack, where `stack_size` is the number of bytes that they
- * need.
+ * Both groups keep the order of the arguments, and `stack_size` is the number of bytes that the ones on the stack need.
  */
 struct CallFrame {
-    std::vector<il::Argument*> integer;
-    std::vector<il::Argument*> floating;
-    std::vector<il::Argument*> stack;
+    std::vector<il::Argument*> in_registers;
+    std::vector<il::Argument*> on_stack;
     size_t stack_size{ 0 };
 };
 
@@ -89,10 +86,10 @@ private:
     /** @brief Does nothing, as the instruction has no result. */
     void visit([[maybe_unused]] il::Return& instruction) override { }
 
-    /** @brief Adds the argument to the current call, where it uses a register if there is one left. */
+    /** @brief Adds the argument to the next call. */
     void visit(il::Argument& argument) override;
 
-    /** @brief Adds the result to the operands that need a place, and completes the arguments of the call. */
+    /** @brief Adds the result to the operands that need a place, and determines how the arguments are passed. */
     void visit(il::Call& instruction) override;
 
     /** @brief Does nothing, as the instruction has no result. */
@@ -136,7 +133,7 @@ private:
     OrderedSet<il::Operand> _locals;
 
     std::unordered_map<il::Call*, CallFrame> _call_frames;
-    CallFrame _current_call_frame;
+    std::vector<il::Argument*> _current_arguments;
 };
 } // namespace arkoi::x86_64
 

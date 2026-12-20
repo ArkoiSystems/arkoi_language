@@ -1,6 +1,5 @@
 #pragma once
 
-#include <array>
 #include <cstdint>
 #include <variant>
 
@@ -244,30 +243,6 @@ std::ostream& operator<<(std::ostream& os, const Immediate& immediate);
  * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Operand& operand);
-
-static constexpr std::array INTEGER_CALLEE_SAVED{
-    Register::Base::B, Register::Base::R12, Register::Base::R13, Register::Base::R14, Register::Base::R15,
-};
-
-static constexpr std::array INTEGER_CALLER_SAVED{
-    Register::Base::A,  Register::Base::C,  Register::Base::D,  Register::Base::SI,
-    Register::Base::DI, Register::Base::R8, Register::Base::R9,
-};
-
-static constexpr std::array FLOATING_CALLER_SAVED{
-    Register::Base::XMM8,  Register::Base::XMM9,  Register::Base::XMM12,
-    Register::Base::XMM13, Register::Base::XMM14, Register::Base::XMM15,
-};
-
-static constexpr std::array INTEGER_ARGUMENT_REGISTERS{
-    Register::Base::DI, Register::Base::SI, Register::Base::D,
-    Register::Base::C,  Register::Base::R8, Register::Base::R9,
-};
-
-static constexpr std::array SSE_ARGUMENT_REGISTERS{
-    Register::Base::XMM0, Register::Base::XMM1, Register::Base::XMM2, Register::Base::XMM3,
-    Register::Base::XMM4, Register::Base::XMM5, Register::Base::XMM6, Register::Base::XMM7,
-};
 
 static constexpr Register RSP(Register::Base::SP, Size::QWORD);
 static constexpr Register RBP(Register::Base::BP, Size::QWORD);

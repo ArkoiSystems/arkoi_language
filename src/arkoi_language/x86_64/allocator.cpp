@@ -1,9 +1,9 @@
 #include "arkoi_language/x86_64/allocator.hpp"
 
 #include <algorithm>
-#include <array>
+#include <ranges>
 
-#include "arkoi_language/utils/utils.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -12,45 +12,12 @@ void PreColorer::run() {
     _function.accept(*this);
 }
 
-Register PreColorer::return_register(const sem::Type& target) {
-    return target.visit(match{
-        [&](const sem::Integral& type) -> Register { return { Register::Base::A, type.size() }; },
-        [&](const sem::Floating& type) -> Register { return { Register::Base::XMM0, type.size() }; },
-        [&](const sem::Boolean&) -> Register { return { Register::Base::A, Size::BYTE }; },
-    });
-}
-
 void PreColorer::visit(il::Function& function) {
-    size_t integer = 0;
-    size_t floating = 0;
-
-    for (auto& parameter : function.parameters()) {
-        parameter.type().visit(match{
-            [&](const sem::Floating& type) {
-                if (floating >= SSE_ARGUMENT_REGISTERS.size()) {
-                    return;
-                }
-
-                const auto reg = Register(SSE_ARGUMENT_REGISTERS[floating++], type.size());
-                _assigned.insert_or_assign(parameter, reg.base());
-            },
-            [&](const sem::Boolean& type) {
-                if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) {
-                    return;
-                }
-
-                const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
-                _assigned.insert_or_assign(parameter, reg.base());
-            },
-            [&](const sem::Integral& type) {
-                if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) {
-                    return;
-                }
-
-                const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
-                _assigned.insert_or_assign(parameter, reg.base());
-            },
-        });
+    ArgumentRegisters registers(C_CONVENTION);
+    for (const auto& parameter : function.parameters()) {
+        if (const auto reg = registers.next(parameter.type())) {
+            _assigned.insert_or_assign(parameter, *reg);
+        }
     }
 
     for (auto& block : function) {
@@ -64,26 +31,14 @@ void PreColorer::visit(il::BasicBlock& block) {
     }
 }
 
-void PreColorer::visit(il::Argument& argument) {
-    const auto& result = argument.result();
-    const auto& type = result.type();
-
-    const auto is_integer = std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type);
-    const auto is_floating = std::holds_alternative<sem::Floating>(type);
-
-    if (is_integer && _integer < INTEGER_ARGUMENT_REGISTERS.size()) {
-        const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[_integer++], type.size());
-        _assigned.insert_or_assign(result, reg.base());
-    } else if (is_floating && _floating < SSE_ARGUMENT_REGISTERS.size()) {
-        const auto reg = Register(SSE_ARGUMENT_REGISTERS[_floating++], type.size());
-        _assigned.insert_or_assign(result, reg.base());
+void PreColorer::visit(il::Call& instruction) {
+    ArgumentRegisters registers(C_CONVENTION);
+    for (const auto& argument : instruction.arguments()) {
+        const auto& variable = std::get<il::Variable>(argument);
+        if (const auto reg = registers.next(variable.type())) {
+            _assigned.insert_or_assign(variable, *reg);
+        }
     }
-}
-
-void PreColorer::visit(il::Call&) {
-    // Reset the floating and integer counter for the next call.
-    _floating = 0;
-    _integer = 0;
 }
 
 void RegisterAllocator::run() {
@@ -187,14 +142,14 @@ void RegisterAllocator::_simplify() {
 
     auto compute_k = [&](const il::Variable& variable) {
         if (std::holds_alternative<sem::Floating>(variable.type())) {
-            return FLOATING_CALLER_SAVED.size();
+            return C_CONVENTION.floating_caller_saved.size();
         }
 
         if (_liveness_analysis->live_across_calls().contains(variable)) {
-            return INTEGER_CALLEE_SAVED.size();
+            return C_CONVENTION.integer_callee_saved.size();
         }
 
-        return INTEGER_CALLER_SAVED.size();
+        return C_CONVENTION.integer_caller_saved.size();
     };
 
     // For now this spill cost is only calculated on its degree.
@@ -268,11 +223,11 @@ void RegisterAllocator::_select() {
         };
 
         if (std::holds_alternative<sem::Floating>(node.type())) {
-            try_assign(FLOATING_CALLER_SAVED);
+            try_assign(C_CONVENTION.floating_caller_saved);
         } else if (_liveness_analysis->is_live_across_calls(node)) {
-            try_assign(INTEGER_CALLEE_SAVED);
+            try_assign(C_CONVENTION.integer_callee_saved);
         } else {
-            try_assign(INTEGER_CALLER_SAVED);
+            try_assign(C_CONVENTION.integer_caller_saved);
         }
     }
 }

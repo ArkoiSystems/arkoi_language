@@ -99,6 +99,7 @@ add_library(${PROJECT_NAME}
         src/arkoi_language/opt/simplify_cfg.cpp
         src/arkoi_language/x86_64/assembly.cpp
         src/arkoi_language/x86_64/allocator.cpp
+        src/arkoi_language/x86_64/calling_convention.cpp
         src/arkoi_language/x86_64/resolver.cpp
         src/arkoi_language/x86_64/operand.cpp
         src/arkoi_language/x86_64/generator.cpp
@@ -169,6 +170,7 @@ set(PUBLIC_HEADERS
         include/arkoi_language/utils/size.hpp
         include/arkoi_language/utils/utils.hpp
         include/arkoi_language/x86_64/assembly.hpp
+        include/arkoi_language/x86_64/calling_convention.hpp
         include/arkoi_language/x86_64/generator.hpp
         include/arkoi_language/x86_64/resolver.hpp
         include/arkoi_language/x86_64/operand.hpp

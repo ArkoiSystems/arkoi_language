@@ -4,6 +4,7 @@
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/allocator.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -112,33 +113,27 @@ void Resolver::visit(il::Cast& instruction) {
 }
 
 void Resolver::visit(il::Argument& argument) {
-    auto& [integer, floating, stack, stack_size] = _current_call_frame;
-
-    const auto& result = argument.result();
-    const auto& type = result.type();
-
-    const auto is_integer = std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type);
-    const auto is_floating = std::holds_alternative<sem::Floating>(type);
-
-    if (is_integer && integer.size() < INTEGER_ARGUMENT_REGISTERS.size()) {
-        integer.push_back(&argument);
-        return;
-    }
-    if (is_floating && floating.size() < SSE_ARGUMENT_REGISTERS.size()) {
-        floating.push_back(&argument);
-        return;
-    }
-
-    _add_memory(result, Memory(type.size(), RSP));
-    stack.push_back(&argument);
-    stack_size += STACK_SLOT_SIZE;
+    _current_arguments.push_back(&argument);
 }
 
 void Resolver::visit(il::Call& instruction) {
-    // Add the current call frame to the container.
-    _call_frames[&instruction] = _current_call_frame;
-    // Reset the current call frame to be empty.
-    _current_call_frame = { };
+    auto& [in_registers, on_stack, stack_size] = _call_frames[&instruction];
+
+    ArgumentRegisters registers(C_CONVENTION);
+    for (auto* argument : _current_arguments) {
+        const auto& result = argument->result();
+
+        if (registers.next(result.type())) {
+            in_registers.push_back(argument);
+            continue;
+        }
+
+        _add_memory(result, Memory(result.type().size(), RSP));
+        on_stack.push_back(argument);
+        stack_size += STACK_SLOT_SIZE;
+    }
+
+    _current_arguments.clear();
 
     _add_local(instruction.result());
 }

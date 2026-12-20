@@ -31,14 +31,6 @@ public:
     /** @brief Returns a copy of the assigned registers. */
     [[nodiscard]] auto assigned(this auto& self) { return self._assigned; }
 
-    /**
-     * @brief Returns the register that contains the result of a function.
-     *
-     * @param target The return type of the function.
-     * @return `XMM0` for a floating-point type and `RAX` for all others, with the size of the type.
-     */
-    [[nodiscard]] static Register return_register(const sem::Type& target);
-
 private:
     /** @brief Does nothing, as only a single function is processed. */
     void visit([[maybe_unused]] il::Module& module) override { }
@@ -58,10 +50,10 @@ private:
     /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Cast& instruction) override { }
 
-    /** @brief Assigns the next free argument register, or none if the argument is passed on the stack. */
-    void visit(il::Argument& argument) override;
+    /** @brief Does nothing, as the registers are assigned for the whole call. */
+    void visit([[maybe_unused]] il::Argument& argument) override { }
 
-    /** @brief Frees the argument registers for the next call. */
+    /** @brief Assigns the registers of the arguments. */
     void visit(il::Call& instruction) override;
 
     /** @brief Does nothing, as no specific register is required. */
@@ -88,9 +80,6 @@ private:
 private:
     il::Function& _function;
     Mapping _assigned;
-
-    size_t _floating{ };
-    size_t _integer{ };
 };
 
 /**

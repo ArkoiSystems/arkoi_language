@@ -33,6 +33,14 @@ Checklist convention:
 - [ ] Imports
   - Summary: Makes the functions of another file visible, so that several files can share code
   - First version: `import other` loads `other.ark` from the same folder, without packages or renaming
+- [ ] Pointers
+  - Summary: Types for memory addresses, which most functions of C need
+- [ ] Functions without a result
+  - Summary: A return type like `void` in C, as every function has to return a value today
+- [ ] Structs
+  - Summary: Types with several fields, which can also be passed to functions and returned
+- [ ] Several results
+  - Summary: Functions that return more than one value
 
 ## 2. Intermediate Representation
 - [x] IR generator from AST
@@ -90,6 +98,13 @@ Checklist convention:
 - [x] Mapping helpers
   - Summary: Helpers for calling conventions and operand mappings
   - Files: include/x86_64/resolver.hpp, src/x86_64/resolver.cpp
+- [ ] Calling conventions
+  - Summary: Selects for each function how it's called, where `arkoi` is the default and `c` is for sharing code with C
+  - Steps: see phase C in PLAN.md
+- [ ] Variadic functions
+  - Summary: Calls C functions with any number of arguments, such as `printf`
+- [ ] System calls
+  - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
 
 ## 5. Testing
 - [x] GoogleTest integration

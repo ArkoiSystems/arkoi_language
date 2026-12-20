@@ -9,6 +9,7 @@
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/il_printer.hpp"
 #include "arkoi_language/utils/utils.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -120,8 +121,7 @@ void Generator::visit(il::BasicBlock& block) {
             }
 
             const auto base = reg->base();
-            const auto is_callee_saved = std::ranges::find(INTEGER_CALLEE_SAVED, base) != INTEGER_CALLEE_SAVED.end();
-            if (!is_callee_saved) {
+            if (!std::ranges::contains(C_CONVENTION.integer_callee_saved, base)) {
                 continue;
             }
 
@@ -168,8 +168,7 @@ void Generator::visit(il::BasicBlock& block) {
             }
 
             const auto base = reg->base();
-            const auto is_callee_saved = std::ranges::find(INTEGER_CALLEE_SAVED, base) != INTEGER_CALLEE_SAVED.end();
-            if (!is_callee_saved) {
+            if (!std::ranges::contains(C_CONVENTION.integer_callee_saved, base)) {
                 continue;
             }
 
@@ -926,20 +925,16 @@ void Generator::_bool_to_int(const Operand& result, Operand source, const sem::B
 }
 
 void Generator::visit(il::Call& instruction) {
-    const auto& [integer, floating, stack, stack_size] = _current_resolver().call_frames().at(&instruction);
+    const auto& [in_registers, on_stack, stack_size] = _current_resolver().call_frames().at(&instruction);
 
     const auto result = _load(instruction.result());
     const auto type = instruction.result().type();
 
-    for (const auto& current : integer) {
+    for (const auto& current : in_registers) {
         _generate_argument(*current);
     }
 
-    for (const auto& current : floating) {
-        _generate_argument(*current);
-    }
-
-    for (const auto& current : std::views::reverse(stack)) {
+    for (const auto& current : std::views::reverse(on_stack)) {
         _generate_argument(*current);
     }
 
@@ -949,14 +944,14 @@ void Generator::visit(il::Call& instruction) {
         _add(RSP, stack_size);
     }
 
-    const auto return_reg = PreColorer::return_register(type);
+    const auto return_reg = C_CONVENTION.result_register(type);
     _store(return_reg, result, type);
 }
 
 void Generator::visit(il::Return& instruction) {
     const auto value = _load(instruction.value());
     const auto& type = _function->type();
-    _store(value, PreColorer::return_register(type), type);
+    _store(value, C_CONVENTION.result_register(type), type);
 }
 
 void Generator::_generate_argument(il::Argument& argument) {
