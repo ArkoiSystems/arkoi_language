@@ -1,5 +1,6 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
+#include <algorithm>
 #include <format>
 #include <ranges>
 #include <set>
@@ -13,6 +14,7 @@ using namespace arkoi::x86_64;
 using namespace arkoi;
 
 static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
+static constexpr std::string MAIN_FUNCTION = "main";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
 
@@ -61,13 +63,20 @@ void Generator::visit(il::Module& module) {
     _newline(_text);
 
     _directive(".section .text", _text);
-    _directive(".global _start", _text);
-    _label("_start");
-    _call("main");
-    _mov(RDI, RAX);
-    _mov(RAX, SYSCALL_EXIT);
-    _syscall();
-    _newline(_text);
+
+    const auto has_main =
+        std::ranges::any_of(module, [](const il::Function& function) { return function.name() == MAIN_FUNCTION; });
+
+    // Several files can be linked together, but a program only has a single start.
+    if (has_main) {
+        _directive(".global _start", _text);
+        _label("_start");
+        _call(MAIN_FUNCTION);
+        _mov(RDI, RAX);
+        _mov(RAX, SYSCALL_EXIT);
+        _syscall();
+        _newline(_text);
+    }
 
     for (auto& function : module) {
         function.accept(*this);

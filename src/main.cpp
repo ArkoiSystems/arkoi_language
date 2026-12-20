@@ -84,8 +84,8 @@ static void add_arguments(argparse::ArgumentParser& parser) {
         .help("Print (on the standard error output) the commands executed to run the stages of compilation")
         .flag();
     parser.add_argument("--json")
-        .help("Print (on the standard error output) every message as a JSON object.\nIt's on a single line, unless the "
-              "number of spaces for an indentation is given (0 to 4)")
+        .help("Print (on the standard error output) every message as a JSON object.\nIt's indented by 2 spaces, unless "
+              "another number is given (0 to 4), where 0 prints it on a single line")
         .implicit_value(std::string("2"))
         .nargs(argparse::nargs_pattern::optional)
         .choices(0, 1, 2, 3, 4);
@@ -333,9 +333,9 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
 static std::unique_ptr<IReportRenderer> create_renderer(const Options& options) {
     if (options.json_indent) {
         return std::make_unique<JsonRenderer>(*options.json_indent);
-    } else {
-        return std::make_unique<TextRenderer>();
     }
+
+    return std::make_unique<TextRenderer>();
 }
 
 int main(const int argc, const char* argv[]) {

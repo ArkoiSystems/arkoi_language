@@ -14,7 +14,7 @@ arkoi [options] <inputs...>
 - `--version` prints the compiler version
 - `-o`, `--output <file>` sets the name of the executable, which is `a.out` by default. With `-c` or `-a` and a single source, it's the name of the generated file instead
 - `-v`, `--verbose` prints the commands used during compilation
-- `--json [indent]` prints every message as a JSON object, which is on a single line unless an indentation is given
+- `--json [indent]` prints every message as a JSON object, which is indented by 2 spaces unless another number is given
 - `-c`, `--compile-only` only generates a `.s` file for each source
 - `-a`, `--assemble-only` only generates a `.o` file for each source
 - `-r`, `--run` runs the program after linking, and only keeps it if it's named with `--output`
@@ -59,13 +59,13 @@ arkoi example/hello_world/hello_world.ark --output hello
 
 ## JSON messages
 
-With `--json`, every message is a JSON object on its own line of the standard error output, so other programs can read it:
+With `--json`, every message is a JSON object on the standard error output, so other programs can read it:
 
 ```bash
 arkoi program.ark --json
 ```
 
-An indentation from 1 to 4 spaces makes the output easier to read, but a message then has several lines. This is the one for an unknown variable with `--json 2`:
+This is the message for an unknown variable:
 
 ```json
 {
@@ -84,6 +84,8 @@ An indentation from 1 to 4 spaces makes the output easier to read, but a message
   "helps": []
 }
 ```
+
+The number of spaces for the indentation can be set from 0 to 4, where the default is 2. With `--json 0`, every message is on its own line, which is easier to read for programs.
 
 - `severity` is `error`, `info` or `bug`, where `info` is only used with `--verbose`, and `bug` is a mistake in the compiler itself
 - `code` is the error code, the name of the stage for `info`, or `null` for `bug`

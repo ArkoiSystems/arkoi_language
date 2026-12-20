@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-Last updated: 2025-12-02
+Last updated: 2026-12-20
 
 ---
 
@@ -30,6 +30,9 @@ Checklist convention:
 - [x] Type resolver
   - Summary: Computes expression and declaration types
   - Files: include/sem/type_resolver.hpp, src/sem/type_resolver.cpp
+- [ ] Imports
+  - Summary: Makes the functions of another file visible, so that several files can share code
+  - First version: `import other` loads `other.ark` from the same folder, without packages or renaming
 
 ## 2. Intermediate Representation
 - [x] IR generator from AST

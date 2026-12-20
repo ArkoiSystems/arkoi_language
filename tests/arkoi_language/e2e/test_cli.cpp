@@ -16,6 +16,7 @@
 using testing::ElementsAre;
 using testing::HasSubstr;
 using testing::IsEmpty;
+using testing::Not;
 using testing::StartsWith;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
@@ -199,6 +200,36 @@ TEST_F(CommandLine, AcceptsSeveralInputs) {
     EXPECT_THAT(created_files(), ElementsAre("first/program.o", "second/program.o"));
 }
 
+TEST_F(CommandLine, LinksSeveralInputs) {
+    write("main.ark", "fun main() @s32:\n    return 5\n");
+    write("other.ark", "fun other() @s32:\n    return 0\n");
+
+    EXPECT_EQ(compile("main.ark other.ark --run"), 5);
+    EXPECT_EQ(compile("other.ark main.ark --run"), 5);
+}
+
+TEST_F(CommandLine, OnlyMainHasAStart) {
+    write("other.ark", "fun other() @s32:\n    return 0\n");
+
+    EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only"), 0);
+    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("_start:"));
+    EXPECT_THAT(read("other.s"), Not(HasSubstr("_start")));
+}
+
+TEST_F(CommandLine, RequiresExactlyOneMain) {
+    write("first.ark", "fun first() @s32:\n    return 0\n");
+    write("second.ark", "fun second() @s32:\n    return 0\n");
+
+    EXPECT_EQ(compile("first.ark second.ark"), 1);
+    EXPECT_THAT(read("output"), HasSubstr("required symbol `main' not defined"));
+
+    write("first.ark", EMPTY_PROGRAM);
+    write("second.ark", EMPTY_PROGRAM);
+
+    EXPECT_EQ(compile("first.ark second.ark"), 1);
+    EXPECT_THAT(read("output"), HasSubstr("multiple definition of `main'"));
+}
+
 TEST_F(CommandLine, AcceptsSpecialCharactersInPaths) {
     write("a 'b' \"c\" $(touch marker).ark", "fun main() @s32:\n    return 5\n");
 
@@ -220,7 +251,7 @@ TEST_F(CommandLine, ReportsMissingAndUnwritableFiles) {
 TEST_F(CommandLine, JsonDescribesAnError) {
     write("program.ark", "fun main() @s32:\n    return missing\n");
 
-    EXPECT_EQ(compile("program.ark --json"), 1);
+    EXPECT_EQ(compile("program.ark --json 0"), 1);
     EXPECT_EQ(read("output"),
               R"({"severity":"error","code":"E3002","message":"The variable 'missing' was not found","labels":[)"
               R"({"text":"No variable with this name is visible here","path":"program.ark",)"
@@ -237,12 +268,12 @@ TEST_F(CommandLine, ReportsWrongArgumentsAsText) {
 }
 
 TEST_F(CommandLine, JsonCanBeIndented) {
-    for (const std::string arguments : { "--json missing.ark", "missing.ark --json", "--json 0 missing.ark" }) {
+    for (const std::string arguments : { "--json 0 missing.ark", "missing.ark --json 0", "missing.ark --json=0" }) {
         EXPECT_EQ(compile(arguments), 1) << arguments;
         EXPECT_THAT(read("output"), StartsWith(R"({"severity":"error","code":"E0001",)")) << arguments;
     }
 
-    for (const std::string arguments : { "--json 2 missing.ark", "missing.ark --json 2", "missing.ark --json=2" }) {
+    for (const std::string arguments : { "--json missing.ark", "missing.ark --json", "--json 2 missing.ark" }) {
         EXPECT_EQ(compile(arguments), 1) << arguments;
         EXPECT_THAT(read("output"), StartsWith("{\n  \"severity\": \"error\",\n  \"code\": \"E0001\",\n")) << arguments;
     }

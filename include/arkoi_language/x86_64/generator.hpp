@@ -36,7 +36,7 @@ public:
     [[nodiscard]] std::stringstream output() const;
 
 private:
-    /** @brief Generates the start of the program, which exits with the result of `main`, and all functions. */
+    /** @brief Generates all functions, and the start of the program if one of them is `main`. */
     void visit(il::Module& module) override;
 
     /** @brief Generates the label and all blocks of the function that can be reached. */

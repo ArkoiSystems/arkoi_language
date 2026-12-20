@@ -367,7 +367,8 @@ bool utils::link(const std::vector<std::filesystem::path>& object_paths,
         return false;
     }
 
-    auto arguments = std::format("-o {}", quote_argument(output_path));
+    // Without a main function there is no start, which is only a warning for the linker.
+    auto arguments = std::format("--require-defined=main -o {}", quote_argument(output_path));
     for (const auto& object_path : object_paths) {
         arguments += " " + quote_argument(object_path);
     }

@@ -114,7 +114,7 @@ Input and output control (detailed usage):
                         With "--compile-only" or "--assemble-only" it's the name of the generated file instead
    -v, --verbose        Print (on the standard error output) the commands executed to run the stages of compilation
    --json               Print (on the standard error output) every message as a JSON object.
-                        It's on a single line, unless the number of spaces for an indentation is given (0 to 4)
+                        It's indented by 2 spaces, unless another number is given (0 to 4), where 0 prints it on a single line
 
 Compilation modes (detailed usage):
    -c, --compile-only   Only compile but do not assemble.
