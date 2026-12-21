@@ -1,0 +1,168 @@
+# The name resolver and the symbol table, ported from src/arkoi_language/sem/
+#
+# "RULE" marks every place where the rules for references change the code.
+
+import front.reports
+from ast.nodes import Block, Function, Name, Node, Program
+from front.reports import DiagnosticSink
+from sem.type import Type
+from utils.pool import Id, Pool
+from utils.source import Source, Span
+
+# ---- Symbols ----
+
+pub enum SymbolData:
+    function(parameters @List[SymbolId], return_type @?Type)
+    variable(type @?Type)
+
+pub struct Symbol:
+    span @Span
+    data @SymbolData
+
+pub enum SymbolKind:
+    function
+    variable
+
+# RULE: C++ shares symbols and tables with `shared_ptr`. Here the table owns all of them, and the syntax tree only
+#       stores their ids. A pool is a list that notices ids of removed elements.
+type SymbolId = Id[Symbol]
+type ScopeId = Id[Scope]
+
+struct Scope:
+    names @Map[string, SymbolId]
+    parent @?ScopeId
+
+pub struct SymbolTable:
+    pub symbols @Pool[Symbol]
+    scopes @Pool[Scope]
+
+pub fun Symbol.kind(self @&) @SymbolKind:
+    match self.data:
+        function(_, _): return SymbolKind.function
+        variable(_):    return SymbolKind.variable
+
+# Returns the symbol with this name, and whether it's a new one.
+pub fun SymbolTable.insert(self @&mut,
+                           scope @ScopeId,
+                           name @string_view,
+                           symbol @own Symbol) @(SymbolId, bool):
+    # RULE: The id is copied out of the map, so nothing refers to the table when it's changed below.
+    if self.scopes[scope].names.get(name) is some(existing):
+        return (existing, false)
+
+    id @auto = self.symbols.add(move(symbol))
+    self.scopes[scope].names.set(string(name), id)
+    return (id, true)
+
+pub fun SymbolTable.lookup(self @&, scope @ScopeId, name @string_view, kind @SymbolKind) @?SymbolId:
+    current @mut ?ScopeId = scope
+    while current is some(id):
+        entry @auto = &self.scopes[id]
+        if entry.names.get(name) is some(symbol) and self.symbols[symbol].kind() == kind:
+            return symbol
+
+        current = entry.parent
+
+    return none
+
+# ---- Resolver ----
+
+struct NameResolver:
+    symbols @&mut SymbolTable
+    source @&Source
+    diagnostics @&mut DiagnosticSink
+    scope @ScopeId
+
+pub fun resolve_names(program @&mut Program,
+                      symbols @&mut SymbolTable,
+                      source @&Source,
+                      diagnostics @&mut DiagnosticSink):
+    resolver @mut auto = NameResolver(symbols, source, diagnostics, scope = program.scope)
+
+    # At first all function prototypes are name resolved.
+    for function in &mut program.functions:
+        resolver.declare(&mut function.name, SymbolData.function([], none))
+
+    for function in &mut program.functions:
+        resolver.visit_function(function)
+
+fun NameResolver.visit_function(self @&mut, node @&mut Function):
+    outer @auto = self.enter(node.scope)
+
+    parameters @mut List[SymbolId] = []
+    for parameter in &mut node.parameters:
+        self.declare(&mut parameter.name, SymbolData.variable(none))
+        if parameter.name.symbol is some(symbol):
+            parameters.add(symbol)
+
+    if node.name.symbol is some(symbol):
+        # RULE: `data` locks the symbols until the assignment. No other method of self could be called in between.
+        data @auto = &mut self.symbols.symbols[symbol].data
+        if data is SymbolData.function(own_parameters, _):
+            own_parameters = move(parameters)
+
+    self.visit_block(&mut node.block)
+    self.scope = outer
+
+fun NameResolver.visit_block(self @&mut, node @&mut Block):
+    outer @auto = self.enter(node.scope)
+    for statement in &mut node.statements:
+        self.visit(statement)
+    self.scope = outer
+
+# RULE: The tree and the resolver are separate values, so both can be changed at the same time.
+fun NameResolver.visit(self @&mut, node @&mut Node):
+    match node:
+        block(block):
+            self.visit_block(block)
+        variable(name, _, expression):
+            self.visit(expression)
+            self.declare(name, SymbolData.variable(none))
+        assign(name, expression):
+            self.resolve(name, SymbolKind.variable)
+            self.visit(expression)
+        call(name, arguments):
+            self.resolve(name, SymbolKind.function)
+            for argument in arguments:
+                self.visit(argument)
+        if_else(condition, branch, next):
+            self.visit(condition)
+            self.visit(branch)
+            if next is some(other):
+                self.visit(other)
+        while_loop(condition, body):
+            self.visit(condition)
+            self.visit(body)
+        binary(left, _, right):
+            self.visit(left)
+            self.visit(right)
+        unary(_, expression):  self.visit(expression)
+        cast(expression, _):   self.visit(expression)
+        returning(expression): self.visit(expression)
+        identifier(name):      self.resolve(name, SymbolKind.variable)
+        immediate(_):          pass
+
+fun NameResolver.enter(self @&mut, scope @ScopeId) @ScopeId:
+    outer @auto = self.scope
+    self.scope = scope
+    return outer
+
+fun NameResolver.declare(self @&mut, name @&mut Name, data @own SymbolData):
+    text @auto = self.source.text(name.span)
+
+    symbol @auto = Symbol(name.span, move(data))
+    kind @auto = symbol.kind()
+
+    (existing, is_new) @auto = self.symbols.insert(self.scope, text, move(symbol))
+    if not is_new:
+        first @auto = self.symbols.symbols[existing].span
+        self.diagnostics.report(reports.identifier_already_taken(text, first, name.span))
+
+    self.resolve(name, kind)
+
+fun NameResolver.resolve(self @&mut, name @&mut Name, kind @SymbolKind):
+    text @auto = self.source.text(name.span)
+
+    name.symbol = self.symbols.lookup(self.scope, text, kind)
+    if name.symbol == none:
+        self.diagnostics.report(reports.identifier_not_found(kind, text, name.span))

@@ -2,11 +2,155 @@
 
 Last updated: 2026-12-21
 
+The decisions behind the planned features are in [DESIGN.md](design/DESIGN.md), and bug fixes are in [PLAN.md](PLAN.md).
+
 ---
 
 Checklist convention:
 - Implemented/present: [x]
 - Planned: [ ]
+
+# Planned
+
+The steps build on each other. The entries of a step are independent wherever possible, and each one is finished with its tests and its docs, so work can stop after any of them.
+
+## Step 1: C functions
+
+**Goal:** Hello world.
+
+- [ ] Calling convention per function
+  - Summary: Selects the convention with `fun[c] add(a @s32, b @s32) @s32:`, where an unknown name is an error
+  - Default: `arkoi`, which starts with the rules of `c`, but is documented as unstable so that it can be optimized later. `main` always uses `c`
+  - Names: functions with `c` don't get the prefix `arkoi_` in the assembly, as C couldn't find them otherwise
+  - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
+  - Done when: a C program can call a `c` function
+- [ ] External functions
+  - Summary: Declares functions without a body with `extern` and links with libc, as the linked program has its own `_start` without libc today
+  - Design: the assembly also needs `.section .note.GNU-stack,"",@progbits`, as GCC otherwise prints a warning and makes the stack executable
+  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`, and its stack isn't executable
+- [ ] Text for C functions
+  - Summary: Adds the pointer type `*u8` and text literals, which end with a zero byte and can only be passed to C functions at first
+  - Done when: `puts("Hello world")` works
+
+## Step 2: Final syntax of the basics
+
+**Goal:** existing programs look the way they will stay. It comes early, as it breaks existing programs.
+
+- [ ] Words for operators
+  - Summary: `and`, `or` and `not` replace `&&` and `||`
+- [ ] Fixed variables
+  - Summary: Variables can only be changed if they are `@mut`
+- [ ] Inferred types
+  - Summary: `@auto` takes the type of the value
+- [ ] Safe conversions
+  - Summary: Only conversions without loss happen by themselves, and others are written out
+- [ ] Checked calculations
+  - Summary: Stops the program if a result doesn't fit into its type, and adds operators that wrap around on purpose
+- [ ] Functions without a result
+  - Summary: The return type can be left out, also for `main`, which then exits with 0
+- [ ] Endless loops
+  - Summary: Adds `loop`, `break` and `continue`
+- [ ] More operators
+  - Summary: Adds `%`, the bit operations and short assignments such as `+=`
+
+## Step 3: Modules and own types
+
+**Goal:** programs with several files and their own data.
+
+- [ ] Modules
+  - Summary: `import front.token` and `from front.token import Token`, where only `pub` declarations are visible
+- [ ] Structs
+  - Summary: Types with several fields, which can also be passed to functions and returned
+- [ ] Methods
+  - Summary: Functions that belong to a type and are called with a dot
+- [ ] Enums and `match`
+  - Summary: Types with several cases that can carry data, `match` over all of them, and `if value is pattern:`
+- [ ] Optional values
+  - Summary: `?T` with `none`, and `??` for a replacement or for leaving early
+- [ ] Several results
+  - Summary: Functions that return more than one value
+- [ ] Arrays with a fixed size
+  - Summary: `[4]u8` with a check of the index, and `for` loops over them
+
+## Step 4: Ownership
+
+**Goal:** the main idea of Arkoi works, followed by the first release.
+
+- [ ] Owners and cleanup
+  - Summary: `move`, and a function that cleans up a value at the end of its life
+- [ ] References
+  - Summary: `&` and `&mut`, slices and `string_view`, with the three rules of the design
+  - Design: a check on the IL that runs before the optimizations at every level, like the `ReturnChecker`
+- [ ] Values on the heap
+  - Summary: `Box[T]`, which is built into the compiler until generics exist
+- [ ] Failures
+  - Summary: `failure` with data, `!` to pass it on and `handle` to handle it
+- [ ] Unsafe code
+  - Summary: `unsafe` blocks for C functions and for reading and writing through pointers
+- [ ] First release
+  - Summary: A version for other people, with a README that describes Arkoi as a language and not as a toy compiler
+
+## Step 5: Generics and library
+
+**Goal:** useful command line tools.
+
+- [ ] Generics with interfaces
+  - Summary: `List[T]`, where interfaces say what `T` must be able to do
+- [ ] Collections
+  - Summary: `List`, `Map`, `Set` and `Pool`, with `for` loops over them
+- [ ] Text
+  - Summary: `string` that owns its text, and converting values to text
+- [ ] Files and printing
+  - Summary: An own library on top of libc, so that normal programs don't need C
+- [ ] Shared values
+  - Summary: `Shared[T]`, which counts its owners and is read only
+
+## Step 6: Arkoi in Arkoi
+
+**Goal:** the compiler compiles itself.
+
+- [ ] One part at a time
+  - Summary: Starts with the scanner, and compares the output with the one of the C++ version
+- [ ] Other platforms
+  - Summary: For example ARM64, once self-hosting works
+
+## Independent of the steps
+
+- [ ] Preserved registers per call
+  - Summary: Gives a variable that is needed after several calls a register that all of them preserve, which includes floats
+  - Design: a function must also save the registers that it has to preserve, but that a called function can overwrite
+  - Needs: Calling convention per function
+  - Done when: random programs that mix conventions with different preserved registers give correct results
+- [ ] Temporary registers from the allocator
+  - Summary: Frees `r10`, `r11`, `xmm10` and `xmm11`, which the generator always uses, so no convention can use or preserve them
+  - Design: arguments that have to swap their registers also need a temporary place
+  - Done when: no register is reserved for the generator
+- [ ] Calling convention of Windows
+  - Summary: Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`
+  - Design: functions must preserve `xmm10` and `xmm11`, and the caller has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet
+  - Needs: Preserved registers per call, Temporary registers from the allocator
+  - Done when: calls in both directions work with `ms_abi` functions of GCC
+- [ ] Own rules for `arkoi`
+  - Summary: Optimizes the default convention for Arkoi programs
+  - Done when: the test programs are measurably faster than with the rules of `c`
+- [ ] Variadic functions
+  - Summary: Calls C functions with any number of arguments, such as `printf`
+  - Needs: External functions
+- [ ] System calls
+  - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
+- [ ] Folding of arithmetic
+  - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
+- [ ] Inlining
+  - Summary: Replaces calls of small functions with their code
+- [ ] Whole UTF-8 characters
+  - Summary: Reports a character like `ä` once and marks all of it
+  - Steps: see step 5 in PLAN.md
+- [ ] Literals next to a variable
+  - Summary: Relaxes the rule that a literal always gets the type of the other operand, so `a * 1.5` is an error today if `a` is a `@s32`
+- [ ] Character type
+  - Summary: A real `@char`, as a character is only a `@u8` today
+
+# Implemented
 
 ## 1. Language Frontend
 - [x] Scanner (Lexer)
@@ -33,30 +177,6 @@ Checklist convention:
 - [x] Numeric literals
   - Summary: Parses numbers in four bases and checks whether their type can represent them
   - Files: include/sem/numeric_literal.hpp, src/sem/numeric_literal.cpp
-- [ ] Imports
-  - Summary: Makes the functions of another file visible, so that several files can share code
-  - First version: `import other` loads `other.ark` from the same folder, without packages or renaming
-- [ ] Pointers
-  - Summary: Types for memory addresses, which most functions of C need
-- [ ] Functions without a result
-  - Summary: A return type like `void` in C, as every function has to return a value today
-- [ ] Structs
-  - Summary: Types with several fields, which can also be passed to functions and returned
-- [ ] Several results
-  - Summary: Functions that return more than one value
-- [ ] Endless loops
-  - Summary: Adds `loop` with `break` and `continue`, so an endless loop doesn't need `while true`
-- [ ] Explicit conversions
-  - Summary: Converts any value to another type, where `x@u8` is a syntax error today
-- [ ] Literals next to a variable
-  - Summary: Relaxes the rule that a literal always gets the type of the other operand, so `a * 1.5` is an error today if `a` is a `@s32`
-- [ ] More operators
-  - Summary: Adds `%`, `!` and the bit operations
-- [ ] Character type
-  - Summary: A real `@char`, as a character is only a `@u8` today
-- [ ] Arrays and strings
-  - Summary: Types for several values in a row
-  - Needs: Pointers
 
 ## 2. Intermediate Representation
 - [x] IR generator from AST
@@ -109,10 +229,6 @@ Checklist convention:
 - [x] Return check
   - Summary: Reports functions that don't return a value on every path
   - Files: include/opt/return_checker.hpp, src/opt/return_checker.cpp
-- [ ] Folding of arithmetic
-  - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
-- [ ] Inlining
-  - Summary: Replaces calls of small functions with their code
 
 ## 4. Code Generation (x86_64)
 - [x] Instruction selection / code generation
@@ -133,41 +249,6 @@ Checklist convention:
 - [x] Mapping helpers
   - Summary: Helpers for calling conventions and operand mappings
   - Files: include/x86_64/resolver.hpp, src/x86_64/resolver.cpp
-- [ ] Variadic functions
-  - Summary: Calls C functions with any number of arguments, such as `printf`
-  - Needs: External functions
-- [ ] System calls
-  - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
-
-### Calling conventions
-
-Each function selects how it's called, so that code can be shared with C. The entries build on each other in this order, and `arkoi` and `c` are both complete after the second one.
-
-- [ ] Calling convention per function
-  - Summary: Selects the convention with a syntax like `fun[c] add(a @s32, b @s32) @s32:`, where an unknown name is an error
-  - Default: `arkoi`, which starts with the rules of `c`, but is documented as unstable so that it can be optimized later. `main` always uses `c`
-  - Names: functions with `c` don't get the prefix `arkoi_` in the assembly, as C couldn't find them otherwise
-  - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
-  - Done when: a C program can call a `c` function
-- [ ] External functions
-  - Summary: Declares functions without a body and links with libc, as the linked program has its own `_start` without libc today
-  - Design: the assembly also needs `.section .note.GNU-stack,"",@progbits`, as GCC otherwise prints a warning and makes the stack executable
-  - Done when: an Arkoi program calls `abs` and `sqrt`, and its stack isn't executable
-- [ ] Preserved registers per call
-  - Summary: Gives a variable that is needed after several calls a register that all of them preserve, which includes floats
-  - Design: a function must also save the registers that it has to preserve, but that a called function can overwrite
-  - Done when: random programs that mix conventions with different preserved registers give correct results
-- [ ] Temporary registers from the allocator
-  - Summary: Frees `r10`, `r11`, `xmm10` and `xmm11`, which the generator always uses, so no convention can use or preserve them
-  - Design: arguments that have to swap their registers also need a temporary place
-  - Done when: no register is reserved for the generator
-- [ ] Calling convention of Windows
-  - Summary: Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`
-  - Design: functions must preserve `xmm10` and `xmm11`, and the caller has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet
-  - Done when: calls in both directions work with `ms_abi` functions of GCC
-- [ ] Own rules for `arkoi`
-  - Summary: Optimizes the default convention for Arkoi programs
-  - Done when: the test programs are measurably faster than with the rules of `c`
 
 ## 5. Diagnostics
 - [x] Error messages
@@ -176,11 +257,6 @@ Each function selects how it's called, so that code can be shared with C. The en
 - [x] JSON output
   - Summary: Prints every message as a JSON object with `--json`, so that other programs can read it
   - Files: src/main.cpp
-- [ ] Warnings for conversions
-  - Summary: Warns if a conversion can lose a part of the value
-- [ ] Whole UTF-8 characters
-  - Summary: Reports a character like `ä` once and marks all of it
-  - Steps: see step 5 in PLAN.md
 
 ## 6. Testing
 - [x] GoogleTest integration
