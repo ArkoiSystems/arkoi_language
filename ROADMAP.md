@@ -46,6 +46,9 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: `@const` for values that are known while compiling, also outside of functions
 - [ ] Safe conversions
   - Summary: Only conversions without loss happen by themselves. Others are written as `u8(value)`, which replaces the suffix in `5@u8`
+- [ ] Literals next to a variable
+  - Summary: A number with a point becomes an `f64` next to an integer, so `a * 1.5` works if `a` is a `@s32`
+  - Needs: Safe conversions
 - [ ] Checked calculations
   - Summary: Stops the program if a result doesn't fit into its type, and adds `+%`, `-%` and `*%` that wrap around on purpose
 - [ ] Functions without a result
@@ -100,10 +103,13 @@ The steps build on each other. The entries of a step are independent wherever po
 
 - [ ] Generics with interfaces
   - Summary: `List[T]`, where interfaces say what `T` must be able to do
+- [ ] Interfaces as types
+  - Summary: `List[Box[Pass]]` for different types with the same interface
+  - Needs: Generics with interfaces
 - [ ] Collections
   - Summary: `List`, `Map`, `Set` and `Pool`, with `for` loops over them
 - [ ] Text
-  - Summary: `string` that owns its text, and values inside of a text such as `"{count} errors"`
+  - Summary: `string` that owns its text, `bytes()` and `chars()` to look at it, and values inside of a text such as `"{count} errors"`
 - [ ] Files and printing
   - Summary: An own library on top of libc, so that normal programs don't need C
 - [ ] Functions without a name
@@ -151,10 +157,12 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Whole UTF-8 characters
   - Summary: Reports a character like `ä` once and marks all of it
   - Steps: see step 5 in PLAN.md
-- [ ] Literals next to a variable
-  - Summary: Relaxes the rule that a literal always gets the type of the other operand, so `a * 1.5` is an error today if `a` is a `@s32`
 - [ ] Character type
-  - Summary: A real `@char`, as a character is only a `@u8` today
+  - Summary: A real `@char` for whole characters such as `'ä'`, as a character is only a `@u8` today. A byte is written as `b'a'`
+- [ ] Warnings
+  - Summary: Reports correct programs that probably contain a mistake, such as a variable that's never used
+- [ ] Reviews
+  - Summary: Reports with `--review` what could be better, such as `text.chars()[i]` in a loop, which reads the text from the start in every round
 
 # Implemented
 

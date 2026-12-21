@@ -83,6 +83,24 @@ small @?u8 = large.fit(u8)       # none if it doesn't fit
 - Suffixes such as `5@u8` are removed, as `u8(5)` does the same. A literal that doesn't fit is still an error while compiling.
 - A calculation that doesn't fit into its type stops the program with a message, at every optimization level. `+%`, `-%` and `*%` wrap around on purpose.
 
+A literal gets its type from the other operand:
+
+```arkoi
+a @s32 = 3
+b @auto = a * 1.5                # 4.5, an f64
+
+c @u8 = 200
+d @auto = c + 5                  # a u8, stops the program if it doesn't fit
+e @auto = c + 300                # error: 300 doesn't fit into a u8
+
+g @s64 = 3
+h @auto = g * 1.5                # error: an s64 can lose digits as an f64
+h @auto = f64(g) * 1.5           # 4.5
+```
+
+- A whole number gets the type of the other operand, and a number with a point becomes an `f64` next to an integer. The integer is then converted, which must be possible without loss.
+- A literal never makes the type larger, as the type of a calculation would otherwise depend on the size of a number in it.
+
 ## Operators and control flow
 
 ```arkoi
@@ -90,7 +108,7 @@ for i in 0..10:                  # 0 to 9
     if i == 3: continue
     print("{i}")
 
-part @auto = text[2..5]
+part @auto = numbers[2..5]
 line @auto = next_line() ?? return false
 ```
 
@@ -197,11 +215,53 @@ fun largest[T @Comparable](items @List[T]) @ref T:
 - Generics are compiled separately for each type. Interfaces say what `T` must be able to do, so mistakes are reported where the generic code is used.
 - A type names its interfaces itself, thus a type of another module can't get a new one.
 
+The name of an interface is also a type, which stands for any type that implements it:
+
+```arkoi
+passes @mut List[Box[Pass]] = []
+passes.add(Box(SimplifyCFG()))
+
+fun run_pass(pass @mut Pass, function @mut Function) @bool:
+    return pass.run(mut function)
+```
+
+- The actual types have different sizes, so owning such a value needs a `Box`. Borrowing it doesn't.
+- `a @Printable, b @Printable` can have different types, while `a @T, b @T` always have the same.
+- An interface that uses `Self` in a parameter, such as `Comparable`, can only be used for generics, as nobody would know whether both types match.
+- The method is looked up while the program runs, unless the compiler knows the type.
+
 ## Text
 
-- `string` owns its text and can grow. `string_view` points to text that belongs to someone else, and is the type of a normal text literal.
+```arkoi
+text @auto = "Käse"
+
+text.bytes().length()            # 5
+text.chars().length()            # 4
+text.bytes()[1]                  # a u8, only half of the "ä"
+text.chars()[1]                  # 'ä'
+text.bytes()[0..3]               # "Kä", counted in bytes
+text.chars()[0..2]               # "Kä", counted in characters
+text.bytes().get(0..2)           # none, as it would cut the "ä" in half
+
+for letter in text.chars():
+    print("{letter}")
+```
+
+- `string` owns its text and can grow. `string_view` points to text that belongs to someone else, and is the type of a normal text literal. Both are always valid UTF-8.
+- A text has two views, which copy nothing: `bytes()` with `u8` and `chars()` with `char`. The text itself has no index and no length, as it wouldn't be clear which of them is meant.
+- `char` is a whole character, such as `'ä'`. `b'a'` is a single byte.
+- `chars()` has to read the text from the start to find a position or the length. This is allowed, but a review finds it if the index changes in a loop. `to_list()` creates a list with fast access.
+- A part of a text is a text again, and the view only decides how it's counted. `[...]` stops the program if there is no such part, and `get(...)` gives `none`. Positions from `find` are counted in bytes.
 - `"{name} has {count} errors"` puts values into a text and creates a new `string`. `{{` and `}}` are normal braces.
 - `print` writes the parts of such a text directly, without creating it first.
+
+## Messages of the compiler
+
+| Kind | Meaning | Shown |
+|---|---|---|
+| Error | The program is wrong | Always |
+| Warning | The program works, but it's probably a mistake, such as a variable that's never used | Always |
+| Review | The program is right, but could be better, such as slow access in a loop | With `--review` |
 
 ## C and the runtime
 
@@ -258,9 +318,6 @@ fun main():
 
 ## Still open
 
-- The type of a literal next to a variable, as in `a * 1.5` if `a` is an integer
-- Whether a character is its own type, and whether `text[0]` is a byte or a character
-- How a list can contain different types with the same interface, such as the passes of the `PassManager`
 - How a function without a name is written if it needs several lines inside of a call
 - What happens if there is no memory left. Stopping the program is simpler, and the 1.0 draft makes it a failure.
 - How a function can name the owner of its result, in case rule 3 is too strict too often
