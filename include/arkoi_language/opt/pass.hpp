@@ -1,87 +1,92 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "arkoi_language/il/cfg.hpp"
 
 namespace arkoi::opt {
 /**
- * @brief Base class for Intermediate Language (IL) optimization passes.
+ * @brief The base class of all optimizations and checks.
  *
- * A `Pass` provides hooks that are called during the traversal of the IL
- * hierarchy. Passes can modify the IL (e.g., folding constants, removing
- * dead code) and must return true if any changes were made.
- *
- * @see PassManager, il::Module, il::Function, il::BasicBlock
+ * The `PassManager` calls the functions in the order in which it walks through a module. Every one of them returns
+ * whether it has changed something.
  */
 class Pass {
 public:
     virtual ~Pass() = default;
 
+    /** @brief Returns the name of the pass for error messages. */
+    [[nodiscard]] virtual std::string name() const = 0;
+
     /**
-     * @brief Hook called when starting the traversal of a module.
+     * @brief Called before the functions of a module.
      *
-     * @param module The `il::Module` being entered.
-     * @return True if the pass modified the module, false otherwise.
+     * @param module The module to optimize.
+     * @return True if something was changed.
      */
     virtual bool enter_module(il::Module& module) = 0;
 
     /**
-     * @brief Hook called after traversing all functions in a module.
+     * @brief Called after the functions of a module.
      *
-     * @param module The `il::Module` being exited.
-     * @return True if the pass modified the module, false otherwise.
+     * @param module The module to optimize.
+     * @return True if something was changed.
      */
     virtual bool exit_module(il::Module& module) = 0;
 
     /**
-     * @brief Hook called when starting the traversal of a function.
+     * @brief Called before the blocks of a function.
      *
-     * @param function The `il::Function` being entered.
-     * @return True if the pass modified the function, false otherwise.
+     * @param function The function to optimize.
+     * @return True if something was changed.
      */
     virtual bool enter_function(il::Function& function) = 0;
 
     /**
-     * @brief Hook called after traversing all blocks in a function.
+     * @brief Called after the blocks of a function.
      *
-     * @param function The `il::Function` being exited.
-     * @return True if the pass modified the function, false otherwise.
+     * @param function The function to optimize.
+     * @return True if something was changed.
      */
     virtual bool exit_function(il::Function& function) = 0;
 
     /**
-     * @brief Hook called for every basic block in the current function.
+     * @brief Called for every block of a function that can be reached.
      *
-     * @param block The `il::BasicBlock` being processed.
-     * @return True if the pass modified the block, false otherwise.
+     * @param block The block to optimize.
+     * @return True if something was changed.
      */
     virtual bool on_block(il::BasicBlock& block) = 0;
+
+    /**
+     * @brief Called once for the final result, when none of the passes changes anything anymore.
+     *
+     * @param module The module, which can't be changed at this point.
+     */
+    virtual void finish([[maybe_unused]] const il::Module& module) { }
 };
 
-/**
- * @brief Orchestrates the execution of multiple optimization passes.
- *
- * `PassManager` stores a sequence of passes and applies them to an IL module.
- */
+/** @brief Runs several passes on a module. */
 class PassManager {
 public:
     /**
-     * @brief Runs all registered optimization passes on the module.
+     * @brief Runs all passes in the order in which they were added, and repeats this until none of them changes
+     * anything. Every pass can then look at the result once.
      *
-     * Passes are executed in the order they were added to the manager.
+     * The module is verified after each pass.
      *
-     * @param module The `il::Module` to optimize.
+     * @param module The module to optimize.
      */
     void run(il::Module& module) const;
 
     /**
-     * @brief Registers a new optimization pass.
+     * @brief Adds a pass to the end.
      *
-     * @tparam Type The concrete class of the pass (must inherit from `Pass`).
-     * @tparam Args Argument types for the pass constructor.
-     * @param args Arguments to instantiate the pass.
+     * @tparam Type The type of the pass.
+     * @tparam Args The types of the arguments.
+     * @param args The arguments for the constructor of the pass.
      */
     template <typename Type, typename... Args>
     void add(Args&&... args);
@@ -90,7 +95,7 @@ private:
     std::vector<std::unique_ptr<Pass>> _passes;
 };
 
-#include "../../../src/arkoi_language/opt/pass.tpp"
+#include "arkoi_language/opt/pass.tpp"
 } // namespace arkoi::opt
 
 //==============================================================================

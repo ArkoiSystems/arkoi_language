@@ -1,0 +1,94 @@
+fun main() @s32:
+    if saved_0_stack_0() != 21:
+        return 1
+    if saved_0_stack_1() != 28:
+        return 2
+    if saved_0_stack_2() != 36:
+        return 3
+    if saved_0_stack_3() != 45:
+        return 4
+    if saved_1_stack_0(10) != 31:
+        return 5
+    if saved_1_stack_1(10) != 38:
+        return 6
+    if saved_1_stack_2(10) != 46:
+        return 7
+    if saved_1_stack_3(10) != 55:
+        return 8
+    if saved_2_stack_0(10, 20) != 51:
+        return 9
+    if saved_2_stack_1(10, 20) != 58:
+        return 10
+    if saved_2_stack_2(10, 20) != 66:
+        return 11
+    if saved_2_stack_3(10, 20) != 75:
+        return 12
+    if saved_3_stack_0(10, 20, 30) != 81:
+        return 13
+    if saved_3_stack_1(10, 20, 30) != 88:
+        return 14
+    if saved_3_stack_2(10, 20, 30) != 96:
+        return 15
+    if saved_3_stack_3(10, 20, 30) != 105:
+        return 16
+    return 0
+
+fun saved_0_stack_0() @s64:
+    return six(1, 2, 3, 4, 5, 6)
+
+fun saved_0_stack_1() @s64:
+    return seven(1, 2, 3, 4, 5, 6, 7)
+
+fun saved_0_stack_2() @s64:
+    return eight(1, 2, 3, 4, 5, 6, 7, 8)
+
+fun saved_0_stack_3() @s64:
+    return nine(1, 2, 3, 4, 5, 6, 7, 8, 9)
+
+fun saved_1_stack_0(a @s64) @s64:
+    return six(1, 2, 3, 4, 5, 6) + a
+
+fun saved_1_stack_1(a @s64) @s64:
+    return seven(1, 2, 3, 4, 5, 6, 7) + a
+
+fun saved_1_stack_2(a @s64) @s64:
+    return eight(1, 2, 3, 4, 5, 6, 7, 8) + a
+
+fun saved_1_stack_3(a @s64) @s64:
+    return nine(1, 2, 3, 4, 5, 6, 7, 8, 9) + a
+
+fun saved_2_stack_0(a @s64, b @s64) @s64:
+    return six(1, 2, 3, 4, 5, 6) + a + b
+
+fun saved_2_stack_1(a @s64, b @s64) @s64:
+    return seven(1, 2, 3, 4, 5, 6, 7) + a + b
+
+fun saved_2_stack_2(a @s64, b @s64) @s64:
+    return eight(1, 2, 3, 4, 5, 6, 7, 8) + a + b
+
+fun saved_2_stack_3(a @s64, b @s64) @s64:
+    return nine(1, 2, 3, 4, 5, 6, 7, 8, 9) + a + b
+
+fun saved_3_stack_0(a @s64, b @s64, c @s64) @s64:
+    return six(1, 2, 3, 4, 5, 6) + a + b + c
+
+fun saved_3_stack_1(a @s64, b @s64, c @s64) @s64:
+    return seven(1, 2, 3, 4, 5, 6, 7) + a + b + c
+
+fun saved_3_stack_2(a @s64, b @s64, c @s64) @s64:
+    return eight(1, 2, 3, 4, 5, 6, 7, 8) + a + b + c
+
+fun saved_3_stack_3(a @s64, b @s64, c @s64) @s64:
+    return nine(1, 2, 3, 4, 5, 6, 7, 8, 9) + a + b + c
+
+fun six(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64) @s64:
+    return a + b + c + d + e + f
+
+fun seven(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64) @s64:
+    return a + b + c + d + e + f + g
+
+fun eight(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    return a + b + c + d + e + f + g + h
+
+fun nine(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64, i @s64) @s64:
+    return a + b + c + d + e + f + g + h + i

@@ -1,0 +1,65 @@
+fun main() @s32:
+    if several_arguments() != 0:
+        return several_arguments()
+    if nested_calls() != 0:
+        return nested_calls()
+    if other_types() != 0:
+        return other_types()
+    return 0
+
+# Every argument must still hold its own value when the call happens
+fun several_arguments() @s32:
+    if sub(50, 8) != 42:
+        return 1
+    if weighted(1, 2, 3, 4, 5, 6) != 654321:
+        return 2
+    a @s32 = 50
+    b @s32 = 8
+    if sub(a + b, a - b) != 16:
+        return 3
+    return 0
+
+# A call inside of an argument must not take or overwrite the arguments of the outer call
+fun nested_calls() @s32:
+    if sub(50, increment(7)) != 42:
+        return 4
+    if sub(increment(49), 8) != 42:
+        return 5
+    if sub(sub(100, 50), sub(10, 2)) != 42:
+        return 6
+    if weighted(1, sub(5, 3), 3, sub(9, 5), 5, increment(5)) != 654321:
+        return 7
+    return 0
+
+fun other_types() @s32:
+    if sub_float(50.5, 8.5) != 42.0:
+        return 8
+    if mixed(50, 4.0, 2, 4.0) != 42.0:
+        return 9
+    # The logical operators generate additional blocks while the arguments are evaluated
+    a @s32 = 5
+    if select(42, 7, a > 1 && a < 9) != 42:
+        return 10
+    if select(42, 7, a > 9 || a < 1) != 7:
+        return 11
+    return 0
+
+fun sub(a @s32, b @s32) @s32:
+    return a - b
+
+fun increment(a @s32) @s32:
+    return a + 1
+
+fun weighted(a @s32, b @s32, c @s32, d @s32, e @s32, f @s32) @s32:
+    return a + b * 10 + c * 100 + d * 1_000 + e * 10_000 + f * 100_000
+
+fun sub_float(a @f64, b @f64) @f64:
+    return a - b
+
+fun mixed(a @s32, b @f64, c @s32, d @f64) @f64:
+    return (a - b) - (c * d - 4.0)
+
+fun select(a @s32, b @s32, condition @bool) @s32:
+    if condition:
+        return a
+    return b

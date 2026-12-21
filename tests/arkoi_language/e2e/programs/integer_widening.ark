@@ -1,0 +1,36 @@
+fun main() @s32:
+    # The highest bit of an unsigned integer is not a sign
+    if unsigned_to_signed(1) != 1:
+        return 1
+    if unsigned_to_signed(4_294_967_295) != 4_294_967_295:
+        return 2
+    if unsigned_to_signed(4_294_967_295) < 0:
+        return 3
+    if unsigned_to_unsigned(4_294_967_295) != 4_294_967_295:
+        return 4
+
+    # A negative integer is extended with its sign, even if the target is unsigned
+    if signed_to_signed(-1) != -1:
+        return 5
+    if signed_to_unsigned(-1) != 0xFFFF_FFFF_FFFF_FFFF:
+        return 6
+    if signed_to_unsigned(1) != 1:
+        return 7
+
+    return 0
+
+fun unsigned_to_signed(value @u32) @s64:
+    result @s64 = value
+    return result
+
+fun unsigned_to_unsigned(value @u32) @u64:
+    result @u64 = value
+    return result
+
+fun signed_to_signed(value @s32) @s64:
+    result @s64 = value
+    return result
+
+fun signed_to_unsigned(value @s32) @u64:
+    result @u64 = value
+    return result

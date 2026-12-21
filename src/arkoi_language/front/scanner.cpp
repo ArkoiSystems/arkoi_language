@@ -1,13 +1,13 @@
 #include "arkoi_language/front/scanner.hpp"
 
 #include <algorithm>
-#include <iostream>
+#include <format>
 #include <optional>
 #include <sstream>
 #include <string_view>
 #include <tuple>
 
-#include "pretty_diagnostics/report.hpp"
+#include "arkoi_language/utils/reports.hpp"
 
 using namespace pretty_diagnostics;
 using namespace arkoi::front;
@@ -15,47 +15,79 @@ using namespace arkoi;
 
 static constexpr size_t SPACE_INDENTATION = 4;
 
+static constexpr unsigned char LAST_ASCII_CHARACTER = 127;
+
+static std::string describe_char(const char input) {
+    return Scanner::is_ascii(input) ? std::format("character '{}'", input) : "non-ASCII character";
+}
+
 static std::optional<std::string> char_literal_error(const std::string_view content) {
-    if (content.empty()) return "A character literal can't be empty";
+    if (content.empty()) {
+        return "A character literal can't be empty";
+    }
 
     if (Scanner::is_escape_marker(content.front())) {
-        if (content.size() == 2 && Scanner::is_escape(content[1])) return std::nullopt;
-        if (content.size() == 2) return "Unknown escape sequence '" + std::string(content) + "'";
+        if (content.size() == 2 && Scanner::is_escape(content[1])) {
+            return std::nullopt;
+        }
+        if (content.size() == 2) {
+            return std::format("Unknown escape sequence '{}'", content);
+        }
 
         return "Only a single character is allowed";
     }
 
-    if (content.size() == 1 && Scanner::is_char_content(content.front())) return std::nullopt;
-    if (!std::ranges::all_of(content, Scanner::is_ascii)) return "Only ASCII characters are allowed";
+    if (content.size() == 1 && Scanner::is_char_content(content.front())) {
+        return std::nullopt;
+    }
+    if (!std::ranges::all_of(content, Scanner::is_ascii)) {
+        return "Only ASCII characters are allowed";
+    }
 
     return "Only a single character is allowed";
 }
 
 std::vector<Token> Scanner::tokenize() {
     std::vector<Token> tokens;
-    if (_source->contents().empty()) return tokens;
+
+    // The end of a block or the file has no characters, thus it's shown behind the last line with a statement
+    auto last_line_end = Span(_source, 0, 0);
 
     std::istringstream stream(_source->contents());
     while (std::getline(stream, _current_line)) {
         // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
-        if (std::ranges::all_of(_current_line, is_space)) {
+        const auto content = std::ranges::find_if_not(_current_line, is_space);
+        if (content == _current_line.end()) {
+            _row++;
+            continue;
+        }
+
+        // The same applies to lines that only consist of a comment
+        if (*content == '#') {
+            _column = _current_line.find('#');
+            tokens.push_back(_lex_comment());
+
+            _column = _indentation;
             _row++;
             continue;
         }
 
         auto leading_spaces = _leading_spaces(_current_line);
         if (leading_spaces % SPACE_INDENTATION != 0) {
-            const auto error = InvalidSpacingFormat({ _source, _source->from_coords(_row, 0), _source->from_coords(_row, leading_spaces) });
-            _diagnostics.add(error.report());
+            _diagnostics.report(reports::InvalidIndentation{
+                .step = SPACE_INDENTATION,
+                .got = {
+                    .value = std::format("{} space{}", leading_spaces, leading_spaces == 1 ? "" : "s"),
+                    .span = { _source, _row, 0, _row, leading_spaces },
+                },
+            });
             leading_spaces -= leading_spaces % SPACE_INDENTATION;
         }
 
         while (leading_spaces > _indentation) {
-            const auto span = Span(
-                _source,
-                _source->from_coords(_row, _indentation),
-                _source->from_coords(_row, _indentation + SPACE_INDENTATION)
-            );
+            const auto span = Span(_source,
+                                   _source->from_coords(_row, _indentation),
+                                   _source->from_coords(_row, _indentation + SPACE_INDENTATION));
             tokens.emplace_back(Token::Type::Indentation, span);
 
             _indentation += SPACE_INDENTATION;
@@ -63,7 +95,7 @@ std::vector<Token> Scanner::tokenize() {
         }
 
         while (leading_spaces < _indentation) {
-            tokens.emplace_back(Token::Type::Dedentation, Span(_source, 0, 0));
+            tokens.emplace_back(Token::Type::Dedentation, last_line_end);
 
             _indentation -= SPACE_INDENTATION;
             _column -= SPACE_INDENTATION;
@@ -72,37 +104,38 @@ std::vector<Token> Scanner::tokenize() {
         while (true) {
             // Skipping the whitespace here also allows trailing whitespace at the end of the line
             while (_try_consume(is_space)) { }
-            if (_is_eol()) break;
+            if (_is_eol()) {
+                break;
+            }
 
             try {
                 _previous_type = tokens.empty() ? std::nullopt : std::optional(tokens.back().type());
 
-                auto token = _next_token();
+                const auto token = _next_token();
                 tokens.push_back(token);
-            } catch (const UnexpectedEndOfLine& error) {
-                _diagnostics.add(error.report());
+            } catch (const utils::Error<reports::UnexpectedEndOfLine>& error) {
+                _diagnostics.report(error.report());
                 break;
-            } catch (const ScannerError& error) {
-                _diagnostics.add(error.report());
+            } catch (const utils::SourceError& error) {
+                _diagnostics.report(error.report());
                 _next(1);
             }
         }
 
-        const auto start_location = _source->from_coords(_row, _column);
-        const auto end_location = _source->from_coords(_row, _column + 1);
-        tokens.emplace_back(Token::Type::Newline, Span(_source, start_location, end_location));
+        last_line_end = _current_span();
+        tokens.emplace_back(Token::Type::Newline, last_line_end);
 
         _column = _indentation;
         _row++;
     }
 
     while (_indentation) {
-        tokens.emplace_back(Token::Type::Dedentation, Span(_source, 0, 0));
+        tokens.emplace_back(Token::Type::Dedentation, last_line_end);
 
         _indentation -= SPACE_INDENTATION;
     }
 
-    tokens.emplace_back(Token::Type::EndOfFile, Span(_source, 0, 0));
+    tokens.emplace_back(Token::Type::EndOfFile, last_line_end);
 
     return tokens;
 }
@@ -134,7 +167,9 @@ Token Scanner::_lex_comment() {
     const auto start_location = _current_location();
 
     _consume('#');
-    while (!_is_eol()) _next(1);
+    while (!_is_eol()) {
+        _next(1);
+    }
 
     return { Token::Type::Comment, { _source, start_location, _current_location() } };
 }
@@ -142,7 +177,7 @@ Token Scanner::_lex_comment() {
 Token Scanner::_lex_identifier() {
     const auto start_location = _current_location();
 
-    _consume(is_ident_start, "_, a-z or A-Z");
+    _consume(is_ident_start, "a letter or '_'");
     while (_try_consume(is_ident_inner)) { }
 
     const auto span = Span(_source, start_location, _current_location());
@@ -164,7 +199,7 @@ Token Scanner::_lex_numeric() {
         }
     }
 
-    auto consume_digit_tail = [&](const std::function<bool(char)>& predicate, const std::string &expected) {
+    auto consume_digit_tail = [&](const std::function<bool(char)>& predicate, const std::string_view expected) {
         while (!_is_eol()) {
             if (_try_consume(predicate)) {
                 continue;
@@ -181,38 +216,38 @@ Token Scanner::_lex_numeric() {
         }
     };
 
-    auto consume_digits = [&](const std::function<bool(char)>& predicate, const std::string &expected) {
+    const auto consume_digits = [&](const std::function<bool(char)>& predicate, const std::string_view expected) {
         _consume(predicate, expected);
         consume_digit_tail(predicate, expected);
     };
 
-    const auto consumed = _consume(is_dec, "0-9");
+    const auto consumed = _consume(is_dec, "a digit (0-9)");
     if (consumed == '0' && _try_consume(is_hex_marker)) {
-        consume_digits(is_hex, "0-9, a-f or A-F");
+        consume_digits(is_hex, "a hexadecimal digit (0-9, a-f or A-F)");
 
         if (_try_consume('.')) {
-            consume_digits(is_hex, "0-9, a-f or A-F");
+            consume_digits(is_hex, "a hexadecimal digit (0-9, a-f or A-F)");
         }
 
         if (_try_consume(is_hex_expo_marker)) {
             std::ignore = _try_consume(is_sign);
-            consume_digits(is_dec, "0-9");
+            consume_digits(is_dec, "a digit (0-9)");
         }
     } else if (consumed == '0' && _try_consume(is_bin_marker)) {
-        consume_digits(is_bin, "0 or 1");
+        consume_digits(is_bin, "a binary digit (0 or 1)");
     } else if (consumed == '0' && _try_consume(is_oct_marker)) {
-        consume_digits(is_oct, "0-7");
+        consume_digits(is_oct, "an octal digit (0-7)");
     } else {
         // Already consumed one digits, thus only using consume_digit_tail here.
-        consume_digit_tail(is_dec, "0-9");
+        consume_digit_tail(is_dec, "a digit (0-9)");
 
         if (_try_consume('.')) {
-            consume_digits(is_dec, "0-9");
+            consume_digits(is_dec, "a digit (0-9)");
         }
 
         if (_try_consume(is_expo_marker)) {
             std::ignore = _try_consume(is_sign);
-            consume_digits(is_dec, "0-9");
+            consume_digits(is_dec, "a digit (0-9)");
         }
     }
 
@@ -231,13 +266,19 @@ Token Scanner::_lex_char() {
         _next(1);
 
         // An escaped quote doesn't close the literal (e.g. '\'')
-        if (escaped && !_is_eol()) _next(1);
+        if (escaped && !_is_eol()) {
+            _next(1);
+        }
     }
 
     if (_is_eol()) {
         const auto span = Span(_source, start_location, _current_location());
-        const auto error = InvalidCharLiteral("The closing quote is missing", span);
-        _diagnostics.add(error.report());
+        _diagnostics.report(reports::InvalidCharLiteral{
+            .reason = {
+                .value = "The closing quote is missing",
+                .span = span,
+            },
+        });
         return { Token::Type::Numeric, span };
     }
 
@@ -254,8 +295,12 @@ Token Scanner::_lex_char() {
 
     const auto span = Span(_source, start_location, _current_location());
     if (reason.has_value()) {
-        const auto error = InvalidCharLiteral(reason.value(), span);
-        _diagnostics.add(error.report());
+        _diagnostics.report(reports::InvalidCharLiteral{
+            .reason = {
+                .value = reason.value(),
+                .span = span,
+            },
+        });
     }
 
     return { Token::Type::Numeric, span };
@@ -266,22 +311,31 @@ Token Scanner::_lex_special() {
 
     for (size_t length = 2; length > 0; length--) {
         const auto view = _peek(length);
-        if (!view.has_value()) continue;
+        if (!view.has_value()) {
+            continue;
+        }
 
         auto matched = Token::lookup_special(*view);
-        if (!matched.has_value()) continue;
+        if (!matched.has_value()) {
+            continue;
+        }
 
         _next(length);
 
         return { *matched, { _source, start_location, _current_location() } };
     }
 
-    throw UnknownChar(_current_char(), { _source, _source->from_coords(_row, _column), _source->from_coords(_row, _column + 1) });
+    throw utils::Error(reports::UnknownChar{
+        .got = {
+            .value = describe_char(_current_char()),
+            .span = _current_span(),
+        },
+    });
 }
 
 char Scanner::_current_char() const {
     if (_is_eol()) {
-        throw UnexpectedEndOfLine({ _source, _source->from_coords(_row, 0), _source->from_coords(_row, _current_line.size()) });
+        throw utils::InternalError("The scanner read past the end of a line");
     }
 
     return _current_line[_column];
@@ -295,8 +349,14 @@ Location Scanner::_current_location() const {
     return _source->from_coords(_row, _column);
 }
 
+Span Scanner::_current_span() const {
+    return { _source, _current_location(), _source->from_coords(_row, _column + 1) };
+}
+
 std::optional<std::string_view> Scanner::_peek(const size_t count) const {
-    if (_column + count > _current_line.size()) return std::nullopt;
+    if (_column + count > _current_line.size()) {
+        return std::nullopt;
+    }
 
     return std::string_view{ _current_line.data() + _column, count };
 }
@@ -306,47 +366,61 @@ void Scanner::_next(const size_t count) {
 }
 
 void Scanner::_consume(const char expected) {
-    _consume([&](const char input) { return input == expected; }, std::string(1, expected));
+    if (!_try_consume(expected)) {
+        _throw_unexpected(std::format("'{}'", expected));
+    }
 }
 
-char Scanner::_consume(const std::function<bool(char)>& predicate, const std::string& expected) {
-    const auto current = _current_char();
+char Scanner::_consume(const std::function<bool(char)>& predicate, const std::string_view expected) {
+    const auto consumed = _try_consume(predicate);
+    if (!consumed) {
+        _throw_unexpected(std::string(expected));
+    }
+
+    return *consumed;
+}
+
+void Scanner::_throw_unexpected(const std::string& expected) const {
     if (_is_eol()) {
-        throw UnexpectedEndOfLine({ _source, _source->from_coords(_row, 0), _source->from_coords(_row, _current_line.size()) });
+        throw utils::Error(reports::UnexpectedEndOfLine{
+            .expected = {
+                .value = expected,
+                .span = _current_span(),
+            },
+        });
     }
 
-    if (!predicate(current)) {
-        throw UnexpectedChar(expected, { _source, _source->from_coords(_row, _column), _source->from_coords(_row, _column + 1) });
-    }
-
-    _next(1);
-
-    return current;
+    throw utils::Error(reports::UnexpectedChar{
+        .got = describe_char(_current_char()),
+        .expected = {
+            .value = expected,
+            .span = _current_span(),
+        },
+    });
 }
 
 bool Scanner::_try_consume(const char expected) {
-    try {
-        _consume(expected);
-        return true;
-    } catch (const ScannerError&) {
-        return false;
-    }
+    return _try_consume([&](const char input) { return input == expected; }).has_value();
 }
 
 std::optional<char> Scanner::_try_consume(const std::function<bool(char)>& predicate) {
-    try {
-        auto consumed = _consume(predicate, "");
-        return consumed;
-    } catch (const ScannerError&) {
+    if (_is_eol() || !predicate(_current_char())) {
         return std::nullopt;
     }
+
+    const auto consumed = _current_char();
+    _next(1);
+
+    return consumed;
 }
 
 size_t Scanner::_leading_spaces(const std::string& line) {
     size_t count = 0;
 
     for (const auto& current : line) {
-        if (current != ' ') break;
+        if (current != ' ') {
+            break;
+        }
         count++;
     }
 
@@ -354,7 +428,9 @@ size_t Scanner::_leading_spaces(const std::string& line) {
 }
 
 bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
-    if (!type.has_value()) return false;
+    if (!type.has_value()) {
+        return false;
+    }
 
     switch (type.value()) {
         case Token::Type::Identifier:
@@ -375,10 +451,8 @@ bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
         case Token::Type::SSize:
         case Token::Type::F32:
         case Token::Type::F64:
-        case Token::Type::Bool:
-            return true;
-        default:
-            return false;
+        case Token::Type::Bool: return true;
+        default: return false;
     }
 }
 
@@ -395,7 +469,7 @@ bool Scanner::is_ident_inner(const char input) {
 }
 
 bool Scanner::is_ascii(const char input) {
-    return static_cast<unsigned char>(input) <= 127;
+    return static_cast<unsigned char>(input) <= LAST_ASCII_CHARACTER;
 }
 
 bool Scanner::is_space(const char input) {
@@ -403,9 +477,7 @@ bool Scanner::is_space(const char input) {
 }
 
 bool Scanner::is_hex(const char input) {
-    return (input >= '0' && input <= '9') ||
-           (input >= 'a' && input <= 'f') ||
-           (input >= 'A' && input <= 'F');
+    return (input >= '0' && input <= '9') || (input >= 'a' && input <= 'f') || (input >= 'A' && input <= 'F');
 }
 
 bool Scanner::is_hex_marker(const char input) {
@@ -463,58 +535,6 @@ std::optional<char> Scanner::unescape(const char input) {
         default: return std::nullopt;
     }
 }
-
-InvalidSpacingFormat::InvalidSpacingFormat(const Span& span) :
-    ScannerError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Leading spaces are not a multiple of the expected indentation")
-       .code("E1000")
-       .label("Invalid indentation spacing", span)
-       .build()
-    ) { }
-
-UnexpectedEndOfLine::UnexpectedEndOfLine(const Span& span) :
-    ScannerError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Unexpectedly reached the end of the line")
-       .code("E1001")
-       .label("Reached end of the line unexpectedly", span)
-       .build()
-    ) { }
-
-UnexpectedChar::UnexpectedChar(const std::string& expected, const Span& span) :
-    ScannerError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Unexpected character encountered")
-       .code("E1002")
-       .label("Expected '" + expected + "' but got this instead", span)
-       .build()
-    ) { }
-
-InvalidCharLiteral::InvalidCharLiteral(const std::string& reason, const Span& span) :
-    ScannerError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Invalid character literal")
-       .code("E1004")
-       .label(reason, span)
-       .note("A character literal contains a single ASCII character or one of the escape sequences "
-             "\\n, \\t, \\r, \\0, \\\\, \\'")
-       .build()
-    ) { }
-
-UnknownChar::UnknownChar(const char got, const Span& span) :
-    ScannerError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("Unrecognized character '" + std::string(1, got) + "' found in source")
-       .code("E1003")
-       .label("This character was not expected", span)
-       .build()
-    ) { }
 
 //==============================================================================
 // BSD 3-Clause License

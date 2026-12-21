@@ -1,32 +1,30 @@
-#pragma once
+#include "arkoi_language/opt/return_checker.hpp"
 
-template <typename Type, typename... Args>
-std::shared_ptr<Symbol>& SymbolTable::insert(const front::Token& identifier, Args&&... args) {
-    const auto name = identifier.span().substr();
+#include <ranges>
 
-    const auto found = _symbols.find(name);
-    if (found != _symbols.end()) {
-        throw IdentifierAlreadyTaken(found->second->name(), identifier);
+#include "arkoi_language/utils/reports.hpp"
+#include "arkoi_language/utils/utils.hpp"
+
+using namespace arkoi::opt;
+using namespace arkoi;
+
+void ReturnChecker::finish(const il::Module& module) {
+    for (const auto& function : module) {
+        for (const auto& block : function.block_pool() | std::views::values) {
+            const auto& terminator = block->instructions().back();
+            if (!std::holds_alternative<il::Unreachable>(terminator)) {
+                continue;
+            }
+
+            _diagnostics.report(reports::MissingReturn{
+                .name = function.name(),
+                .type = {
+                    .value = "@" + to_string(function.type()),
+                    .span = terminator.span().value(),
+                },
+            });
+        }
     }
-
-    auto symbol = std::make_shared<Symbol>(Type(identifier, std::forward<Args>(args)...));
-    auto result = _symbols.emplace(name, symbol);
-
-    return result.first->second;
-}
-
-template <typename... Types>
-[[nodiscard]] std::shared_ptr<Symbol>& SymbolTable::lookup(const front::Token& identifier) {
-    const auto name = identifier.span().substr();
-
-    const auto found = _symbols.find(name);
-    if (found != _symbols.end() && (std::holds_alternative<Types>(*found->second) || ...)) {
-        return found->second;
-    }
-
-    if (_parent == nullptr) throw IdentifierNotFound(identifier);
-
-    return _parent->lookup<Types...>(identifier);
 }
 
 //==============================================================================

@@ -1,262 +1,381 @@
-#include <fstream>
-#include <iostream>
+#include <algorithm>
+#include <cstdlib>
+#include <exception>
 #include <filesystem>
-#include <ostream>
+#include <iostream>
+#include <memory>
+#include <optional>
 #include <sstream>
+#include <string>
+#include <string_view>
+#include <system_error>
 #include <vector>
 
 #include "argparse/argparse.hpp"
 
-#include "arkoi_language/utils/driver.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
+#include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/driver.hpp"
+#include "arkoi_language/utils/reports.hpp"
+
+using namespace pretty_diagnostics;
 using namespace arkoi;
 
-struct PipelineFileUnit {
+static constexpr std::string_view DEFAULT_EXECUTABLE_NAME = "a.out";
+
+enum class Stage {
+    Compile,
+    Assemble,
+    Link,
+    Run,
+};
+
+struct Options {
+    std::vector<std::string> input_paths;
+    std::optional<std::filesystem::path> output_path;
+    utils::OptimizationLevel opt_level;
+    Stage last_stage;
+    std::optional<size_t> json_indent;
+
+    bool emit_asm;
+    bool emit_cfg;
+    bool emit_il;
+    bool verbose;
+};
+
+struct FileUnit {
     std::filesystem::path input_path;
-    std::filesystem::path cfg_path;
     std::filesystem::path asm_path;
     std::filesystem::path obj_path;
-    std::filesystem::path il_path;
+    std::optional<std::filesystem::path> cfg_path;
+    std::optional<std::filesystem::path> il_path;
 };
 
-struct PipelineContext {
-    std::vector<PipelineFileUnit> file_units;
-    utils::OptimizationLevel opt_level;
-    std::filesystem::path output_path;
+static void add_arguments(argparse::ArgumentParser& parser) {
+    parser.add_description("The Arkoi Compiler is a lightweight experimental compiler for the Arkoi\n"
+                           "Programming Language, designed to explore a mix of Python and C programming\n"
+                           "principles. It is primarily a learning and experimentation tool for testing\n"
+                           "new language features, compiler techniques, and language design concepts.");
 
-    bool emit_cfg = false;
-    bool emit_asm = false;
-    bool emit_il = false;
-    bool verbose = false;
-};
+    parser.add_argument("-h", "--help")
+        .action([&](const auto&) {
+            std::cout << parser.help().str();
+            std::exit(0);
+        })
+        .help("Shows the help message and exits")
+        .flag();
+    parser.add_argument("--version")
+        .action([&](const auto&) {
+            std::cout << PROJECT_VERSION << '\n';
+            std::exit(0);
+        })
+        .help("Prints version information and exits")
+        .flag();
 
-enum class PipelineMode {
-    CompileOnly,
-    AssembleOnly,
-    LinkOnly,
-    Run,
-    Full
-};
+    parser.add_group("Input and output control");
+    parser.add_argument("inputs")
+        .help("All input files that should be compiled\n\b")
+        .nargs(argparse::nargs_pattern::at_least_one);
+    parser.add_argument("--output", "-o")
+        .help("The name of the executable, which is \"a.out\" by default.\nWith \"--compile-only\" or "
+              "\"--assemble-only\" it's the name of the generated file instead");
+    parser.add_argument("--verbose", "-v")
+        .help("Print (on the standard error output) the commands executed to run the stages of compilation")
+        .flag();
+    parser.add_argument("--json")
+        .help("Print (on the standard error output) every message as a JSON object.\nIt's indented by 2 spaces, unless "
+              "another number is given (0 to 4), where 0 prints it on a single line")
+        .implicit_value(std::string("2"))
+        .nargs(argparse::nargs_pattern::optional)
+        .choices(0, 1, 2, 3, 4);
 
-using Stage = std::function<int(PipelineContext&)>;
+    parser.add_group("Compilation modes");
+    parser.add_argument("--compile-only", "-c")
+        .help("Only compile but do not assemble.\nFor each source an assembly file \".s\" is generated")
+        .flag();
+    parser.add_argument("--assemble-only", "-a")
+        .help("Only compile and assemble, but do not link.\nFor each source an object file \".o\" is generated")
+        .flag();
+    parser.add_argument("--run", "-r")
+        .help("Compile, assemble, link and run the program afterwards.\nThe program is only kept if it's named with "
+              "\"--output\"")
+        .flag();
 
-int compile_stage(PipelineContext& context) {
-    for (const auto& file_unit : context.file_units) {
-        const auto source = std::make_shared<pretty_diagnostics::FileSource>(file_unit.input_path);
+    parser.add_group("Output control of compilation stages");
+    parser.add_argument("--emit-asm").help("Emits the assembly code of each source to a file ending in \".s\"").flag();
 
-        std::ofstream il_file, cfg_file, asm_file;
+    parser.add_argument("--emit-cfg")
+        .help("Emits the Control-Flow-Graph of each source to a file ending in \".dot\"")
+        .flag();
 
-        std::ofstream* il_ostream = nullptr;
-        if (context.emit_il) {
-            il_file.open(file_unit.il_path);
-            if (!il_file.is_open()) return 1;
-            il_ostream = &il_file;
+    parser.add_argument("--emit-il")
+        .help("Emits the Intermediate Language of each source to a file ending in \".il\"")
+        .flag();
+
+    parser.add_group("Optimization control");
+    parser.add_argument("-O0").help("No optimizations are performed (default)").flag();
+    parser.add_argument("-O1").help("Most common optimization without compromising speed for size").flag();
+}
+
+static Stage select_last_stage(const argparse::ArgumentParser& parser) {
+    if (parser.get<bool>("--compile-only")) {
+        return Stage::Compile;
+    }
+
+    if (parser.get<bool>("--assemble-only")) {
+        return Stage::Assemble;
+    }
+
+    if (parser.get<bool>("--run")) {
+        return Stage::Run;
+    }
+
+    return Stage::Link;
+}
+
+static void print_argument_error(const std::string_view reason) {
+    std::cerr << "error: " << reason << "\nUse --help to list all options\n";
+}
+
+static std::optional<Options> parse_options(const int argc, const char* const* argv) {
+    argparse::ArgumentParser parser(EXECUTABLE_NAME, PROJECT_VERSION, argparse::default_arguments::none);
+    add_arguments(parser);
+
+    try {
+        parser.parse_args(argc, argv);
+    } catch (const std::exception& error) {
+        print_argument_error(error.what());
+        return std::nullopt;
+    }
+
+    const auto last_stage = select_last_stage(parser);
+    const auto input_paths = parser.get<std::vector<std::string>>("inputs");
+    const auto output_path = parser.present("--output");
+
+    if (output_path && last_stage < Stage::Link && input_paths.size() > 1) {
+        print_argument_error("--output can only name a single file, but every input generates its own");
+        return std::nullopt;
+    }
+
+    const auto json_indent =
+        parser.present("--json").transform([](const std::string& indent) -> size_t { return std::stoul(indent); });
+
+    const auto optimize = parser.get<bool>("-O1") && !parser.get<bool>("-O0");
+
+    return Options{
+        .input_paths = input_paths,
+        .output_path = output_path,
+        .opt_level = optimize ? utils::OptimizationLevel::Common : utils::OptimizationLevel::None,
+        .last_stage = last_stage,
+        .json_indent = json_indent,
+        .emit_asm = parser.get<bool>("--emit-asm"),
+        .emit_cfg = parser.get<bool>("--emit-cfg"),
+        .emit_il = parser.get<bool>("--emit-il"),
+        .verbose = parser.get<bool>("--verbose"),
+    };
+}
+
+static std::vector<FileUnit> create_file_units(const Options& options, const std::filesystem::path& temporary_path) {
+    std::vector<FileUnit> file_units;
+    for (const std::filesystem::path input_path : options.input_paths) {
+        // Different inputs can have the same name, thus the temporary files are numbered.
+        const auto temporary_file = temporary_path / std::to_string(file_units.size());
+
+        const auto select_path = [&](const Stage stage, const bool is_requested, const std::string_view extension) {
+            const auto is_result = options.last_stage == stage;
+            if (is_result && options.output_path) {
+                return *options.output_path;
+            }
+
+            const auto keep = is_result || is_requested;
+            return std::filesystem::path(keep ? input_path : temporary_file).replace_extension(extension);
+        };
+
+        FileUnit file_unit{
+            .input_path = input_path,
+            .asm_path = select_path(Stage::Compile, options.emit_asm, ".s"),
+            .obj_path = select_path(Stage::Assemble, false, ".o"),
+            .cfg_path = std::nullopt,
+            .il_path = std::nullopt,
+        };
+
+        if (options.emit_cfg) {
+            file_unit.cfg_path = std::filesystem::path(input_path).replace_extension(".dot");
         }
 
-        std::ofstream* cfg_ostream = nullptr;
-        if (context.emit_cfg) {
-            cfg_file.open(file_unit.cfg_path);
-            if (!cfg_file.is_open()) return 1;
-            cfg_ostream = &cfg_file;
+        if (options.emit_il) {
+            file_unit.il_path = std::filesystem::path(input_path).replace_extension(".il");
         }
 
-        std::ofstream* asm_ostream = nullptr;
-        if (context.emit_asm) {
-            asm_file.open(file_unit.asm_path);
-            asm_ostream = &asm_file;
+        file_units.push_back(file_unit);
+    }
+
+    return file_units;
+}
+
+static std::vector<std::filesystem::path> collect_output_paths(const Options& options,
+                                                               const std::vector<FileUnit>& file_units,
+                                                               const std::filesystem::path& executable_path) {
+    std::vector<std::filesystem::path> output_paths;
+
+    for (const auto& file_unit : file_units) {
+        output_paths.push_back(file_unit.asm_path);
+        output_paths.push_back(file_unit.obj_path);
+
+        if (file_unit.cfg_path) {
+            output_paths.push_back(*file_unit.cfg_path);
         }
 
-        int compile_exit = utils::compile(source, il_ostream, cfg_ostream, asm_ostream, context.opt_level, context.verbose);
-        if (compile_exit != 0) {
-             return compile_exit;
+        if (file_unit.il_path) {
+            output_paths.push_back(*file_unit.il_path);
         }
     }
 
-    return 0;
+    if (options.last_stage >= Stage::Link) {
+        output_paths.push_back(executable_path);
+    }
+
+    return output_paths;
 }
 
-int assemble_stage(PipelineContext& context) {
-    for (const auto& file_unit : context.file_units) {
-        const auto obj_path = file_unit.obj_path;
-        const auto asm_path = file_unit.asm_path;
-        
-        auto obj_ostream = std::ofstream(obj_path);
+static bool is_input(const std::filesystem::path& path, const Options& options) {
+    return std::ranges::any_of(options.input_paths, [&](const auto& input_path) {
+        // Without the error code, this would throw if one of the files doesn't exist.
+        std::error_code error;
+        return std::filesystem::equivalent(path, input_path, error);
+    });
+}
 
-        int assemble_exit = utils::assemble(asm_path, obj_ostream, context.verbose);
-        if (assemble_exit != 0) {
-             return assemble_exit;
+static std::optional<utils::CompileResult>
+compile_file(const FileUnit& file_unit, const utils::OptimizationLevel opt_level, DiagnosticSink& diagnostics) {
+    const auto source = utils::read_source(file_unit.input_path, diagnostics);
+    if (!source) {
+        return std::nullopt;
+    }
+
+    // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
+    std::ostringstream il_output;
+    std::ostringstream cfg_output;
+    std::ostringstream asm_output;
+
+    const auto result = utils::compile(source,
+                                       file_unit.il_path ? &il_output : nullptr,
+                                       file_unit.cfg_path ? &cfg_output : nullptr,
+                                       &asm_output,
+                                       opt_level,
+                                       diagnostics);
+    if (!result) {
+        return std::nullopt;
+    }
+
+    if (file_unit.il_path && !utils::write_output(*file_unit.il_path, il_output.view(), diagnostics)) {
+        return std::nullopt;
+    }
+
+    if (file_unit.cfg_path && !utils::write_output(*file_unit.cfg_path, cfg_output.view(), diagnostics)) {
+        return std::nullopt;
+    }
+
+    if (!utils::write_output(file_unit.asm_path, asm_output.view(), diagnostics)) {
+        return std::nullopt;
+    }
+
+    return result;
+}
+
+static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
+    const utils::TemporaryDirectory temporary_directory;
+    const auto file_units = create_file_units(options, temporary_directory.path());
+
+    const auto default_directory = options.last_stage == Stage::Run ? temporary_directory.path() : "";
+    const auto executable_path = options.output_path.value_or(default_directory / DEFAULT_EXECUTABLE_NAME);
+
+    for (const auto& output_path : collect_output_paths(options, file_units, executable_path)) {
+        if (is_input(output_path, options)) {
+            diagnostics.report(reports::OverwrittenInput{
+                .path = output_path.string(),
+            });
+            return EXIT_FAILURE;
         }
     }
 
-    return 0;
-}
+    bool has_main = false;
+    for (const auto& file_unit : file_units) {
+        const auto result = compile_file(file_unit, options.opt_level, diagnostics);
+        if (!result) {
+            return EXIT_FAILURE;
+        }
 
-int link_stage(PipelineContext& context) {
-    auto output_ostream = std::ofstream(context.output_path);
+        has_main |= result->has_main;
+    }
 
-    std::vector<std::string> obj_paths;
-    for (const auto& file_unit : context.file_units) {
+    if (options.last_stage == Stage::Compile) {
+        return EXIT_SUCCESS;
+    }
+
+    std::vector<std::filesystem::path> obj_paths;
+    for (const auto& file_unit : file_units) {
+        if (!utils::assemble(file_unit.asm_path, file_unit.obj_path, diagnostics)) {
+            return EXIT_FAILURE;
+        }
+
         obj_paths.push_back(file_unit.obj_path);
     }
 
-    return utils::link(obj_paths, output_ostream, context.verbose);
+    if (options.last_stage == Stage::Assemble) {
+        return EXIT_SUCCESS;
+    }
+
+    if (!has_main) {
+        diagnostics.report(reports::MissingMain{ });
+        return EXIT_FAILURE;
+    }
+
+    if (!utils::link(obj_paths, executable_path, diagnostics)) {
+        return EXIT_FAILURE;
+    }
+
+    if (options.last_stage == Stage::Link) {
+        return EXIT_SUCCESS;
+    }
+
+    return utils::run_binary(executable_path, diagnostics);
 }
 
-int run_stage(PipelineContext& context) {
-    int result = utils::run_binary(context.output_path);
-    std::filesystem::remove(context.output_path);
-    return result; 
+static std::unique_ptr<IReportRenderer> create_renderer(const Options& options) {
+    if (options.json_indent) {
+        return std::make_unique<JsonRenderer>(*options.json_indent);
+    }
+
+    return std::make_unique<TextRenderer>();
 }
 
 int main(const int argc, const char* argv[]) {
-    argparse::ArgumentParser argument_parser(PROJECT_NAME, PROJECT_VERSION, argparse::default_arguments::none);
-
-    argument_parser.add_description(
-        "The Arkoi Compiler is a lightweight experimental compiler for the Arkoi\n"
-        "Programming Language, designed to explore a mix of Python and C programming\n"
-        "principles. It is primarily a learning and experimentation tool for testing\n"
-        "new language features, compiler techniques, and language design concepts."
-    );
-
-    argument_parser.add_argument("-h", "--help")
-                   .action([&](const auto&) {
-                        std::cout << argument_parser.help().str();
-                        std::exit(0);
-                    })
-                   .help("Shows the help message and exits")
-                   .flag();
-    argument_parser.add_argument("--version")
-                   .action([&](const auto&) {
-                        std::cout << PROJECT_VERSION << std::endl;
-                        std::exit(0);
-                    })
-                   .help("Prints version information and exits")
-                   .flag();
-
-    argument_parser.add_group("Input and output control");
-    argument_parser.add_argument("inputs")
-                   .help("All input files that should be compiled\n\b")
-                   .nargs(argparse::nargs_pattern::at_least_one);
-    argument_parser.add_argument("--output", "-o")
-                   .help("The output file name of the compiled files\n\b")
-                   .default_value("a.out");
-    argument_parser.add_argument("--verbose", "-v")
-                   .help("Print (on the standard error output) the commands executed to run the stages of compilation")
-                   .flag();
-
-    argument_parser.add_group("Compilation modes");
-    argument_parser.add_argument("--compile-only", "-c")
-                   .help("Only compile but do not assemble.\nFor each source an assembly file \".s\" is generated")
-                   .flag();
-    argument_parser.add_argument("--assemble-only", "-a")
-                   .help("Only compile and assemble, but do not link.\nFor each source an object file \".o\" is generated")
-                   .flag();
-    argument_parser.add_argument("--link-only", "-l")
-                   .help("Only compile, assemble and link, but do not run the program afterwards")
-                   .flag();
-    argument_parser.add_argument("--run", "-r")
-                   .help("Compile, assemble, link and run the program afterwards")
-                   .flag();
-
-    argument_parser.add_group("Output control of compilation stages");
-    argument_parser.add_argument("--emit-asm")
-                   .help("Emits the assembly code of each source to a file ending in \".s\"")
-                   .flag();
-
-    argument_parser.add_argument("--emit-cfg")
-                   .help("Emits the Control-Flow-Graph of each source to a file ending in \".dot\"")
-                   .flag();
-
-    argument_parser.add_argument("--emit-il")
-                   .help("Emits the Intermediate Language of each source to a file ending in \".il\"")
-                   .flag();
-
-    argument_parser.add_group("Optimiozation control");
-    argument_parser.add_argument("-O0")
-                   .help("No optimizations are performed (default)")
-                   .flag();
-    argument_parser.add_argument("-O1")
-                   .help("Most common optimization without compromising speed for size")
-                   .flag();
-
-    try {
-        argument_parser.parse_args(argc, argv);
-    } catch (const std::exception& error) {
-        std::cerr << error.what() << std::endl;
-        std::cerr << argument_parser;
-        return 1;
+    const auto options = parse_options(argc, argv);
+    if (!options) {
+        return EXIT_FAILURE;
     }
 
-    std::vector<PipelineFileUnit> file_units;    
-    for (const auto& input_path : argument_parser.get<std::vector<std::string>>("inputs")) {
-        const auto base_path = std::filesystem::path(input_path).replace_extension();
+    const auto renderer = create_renderer(*options);
+    DiagnosticSink diagnostics(*renderer);
 
-        file_units.push_back({
-            .input_path = input_path,
-            .cfg_path = std::filesystem::path(base_path).replace_extension(".dot"),
-            .asm_path = std::filesystem::path(base_path).replace_extension(".s"),
-            .obj_path = std::filesystem::path(base_path).replace_extension(".o"),
-            .il_path = std::filesystem::path(base_path).replace_extension(".il"),
+    if (!options->verbose) {
+        diagnostics.set_filter(utils::hide_progress);
+    }
+
+    try {
+        return run_pipeline(*options, diagnostics);
+    } catch (const utils::ReportError& error) {
+        diagnostics.report(error.report());
+    } catch (const std::exception& error) {
+        diagnostics.report(reports::CompilerBug{
+            .message = "An unexpected exception was thrown",
+            .details = error.what(),
         });
     }
 
-    utils::OptimizationLevel opt_level;
-    if (argument_parser.get<bool>("-O0")) {
-        opt_level = utils::OptimizationLevel::None;
-    } else if (argument_parser.get<bool>("-O1")) {
-        opt_level = utils::OptimizationLevel::Common;
-    } else {
-        opt_level = utils::OptimizationLevel::None;
-    }
-
-    PipelineContext context {
-        .file_units = file_units,
-        .opt_level = opt_level,
-        .output_path = argument_parser.get<std::string>("output"),
-        .emit_cfg = argument_parser.get<bool>("--emit-cfg"),
-        .emit_asm = argument_parser.get<bool>("--emit-asm"),
-        .emit_il = argument_parser.get<bool>("--emit-il"),
-        .verbose = argument_parser.get<bool>("--verbose"),
-    };
-
-    PipelineMode mode;
-    if(argument_parser.get<bool>("--compile-only")) {
-        mode = PipelineMode::CompileOnly;
-    } else if (argument_parser.get<bool>("--assemble-only")) {
-        mode = PipelineMode::AssembleOnly;
-    } else if (argument_parser.get<bool>("--link-only")) {
-        mode = PipelineMode::LinkOnly;
-    } else if (argument_parser.get<bool>("--run")) {
-        mode = PipelineMode::Run;
-    } else {
-        mode = PipelineMode::Full;
-    }
-
-    std::vector<Stage> pipeline;
-    switch (mode) {
-        case PipelineMode::CompileOnly:
-            pipeline = {compile_stage};
-            break;
-        case PipelineMode::AssembleOnly:
-            pipeline = {compile_stage, assemble_stage};
-            break;
-        case PipelineMode::Full:
-        case PipelineMode::LinkOnly:
-            pipeline = {compile_stage, assemble_stage, link_stage};
-            break;
-        case PipelineMode::Run:
-            pipeline = {compile_stage, assemble_stage, link_stage, run_stage};
-            break;
-    }
-
-    for (const auto& stage : pipeline) {
-        int stage_exit = stage(context);
-        if (stage_exit != 0) {
-            return stage_exit;
-        }
-    }
-
-    return 0;
+    return EXIT_FAILURE;
 }
 
 //==============================================================================

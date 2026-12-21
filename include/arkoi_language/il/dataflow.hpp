@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <concepts>
 #include <stack>
 #include <vector>
@@ -8,165 +9,130 @@
 #include "arkoi_language/il/instruction.hpp"
 
 namespace arkoi::il {
-/**
- * @brief Specifies the direction of information flow in a dataflow analysis.
- */
+/** @brief The direction in which information is passed through a function. */
 enum class DataflowDirection {
-    Forward, ///< Information flows from entry to exit (e.g., reaching definitions)
-    Backward ///< Information flows from exit to entry (e.g., liveness analysis)
+    Forward,  ///< From the entry to the exit (e.g. which definitions reach a place).
+    Backward, ///< From the exit to the entry (e.g. which values are still needed).
 };
 
-/**
- * @brief Specifies the unit of analysis for a dataflow pass.
- */
+/** @brief What a single state of an analysis belongs to. */
 enum class DataflowGranularity {
-    Block,      ///< Analysis computed once per `BasicBlock`
-    Instruction ///< Analysis computed once per `Instruction`
+    Block,       ///< Each `BasicBlock` has its own state.
+    Instruction, ///< Each `Instruction` has its own state.
 };
 
 /**
- * @brief Abstract base class for defining a dataflow analysis pass.
+ * @brief Describes an analysis that collects information along the control flow of a function.
  *
- * A dataflow pass is defined by its domain (ResultType), its direction,
- * and its granularity. Subclasses must implement the meet (merge),
- * initialization, and transfer functions.
+ * The `DataflowAnalysis` passes the states through the function until they don't change anymore. A pass decides how
+ * they are combined and how a block or an instruction changes them.
  *
- * @tparam ResultType The type of data stored in the dataflow sets (e.g., `Operand`).
- * @tparam DirectionType Whether the analysis is forward or backward.
- * @tparam GranularityType Whether the analysis operates on blocks or instructions.
- *
- * @see DataflowAnalysis, BlockLivenessAnalysis
+ * @tparam ResultType The type of the collected information.
+ * @tparam DirectionType The direction in which the information is passed.
+ * @tparam GranularityType Whether there is a state for each block or for each instruction.
  */
 template <typename ResultType, DataflowDirection DirectionType, DataflowGranularity GranularityType>
 class DataflowPass {
 public:
-    /**
-     * @brief The structural element being analyzed (either `BasicBlock` or `Instruction`).
-     */
+    /** @brief What a state belongs to, which is either a block or an instruction. */
     using Target = std::conditional_t<GranularityType == DataflowGranularity::Block, BasicBlock, Instruction>;
     using Result [[maybe_unused]] = ResultType;
 
-    /**
-     * @brief The representation of the dataflow information at a single program point.
-     */
+    /** @brief The information that is collected for a single place in the function. */
     using State = std::unordered_set<Result>;
 
-    static constexpr auto Granularity = GranularityType;
-    static constexpr auto Direction = DirectionType;
+    static constexpr auto GRANULARITY = GranularityType;
+    static constexpr auto DIRECTION = DirectionType;
 
 public:
     virtual ~DataflowPass() = default;
 
     /**
-     * @brief The meet operator: combines dataflow states from multiple predecessors/successors.
+     * @brief Combines the states of all places that the information comes from.
      *
-     * @param predecessors The collection of states to be merged.
-     * @return The resulting merged state.
+     * @param predecessors The states to combine, which belong to the following places in a backward analysis.
+     * @return The combined state.
      */
     [[nodiscard]] virtual State merge(const std::vector<State>& predecessors) = 0;
 
     /**
-     * @brief Provides the initial state for a target element.
+     * @brief Returns the state that a target has before the analysis starts.
      *
-     * @param function The function containing the target.
-     * @param target The specific block or instruction to initialize.
-     * @return The starting `State`.
+     * @param function The function that contains the target.
+     * @param target The block or the instruction.
+     * @return The first state.
      */
     [[nodiscard]] virtual State initialize(Function& function, Target& target) = 0;
 
     /**
-     * @brief The transfer function: computes the output state based on the input state and target.
+     * @brief Calculates how a target changes the state.
      *
-     * @param target The block or instruction being processed.
-     * @param state The input dataflow state (from `merge` or previous iteration).
-     * @return The new output state.
+     * @param target The block or the instruction.
+     * @param state The state in front of the target, or the one behind it in a backward analysis.
+     * @return The state on the other side of the target.
      */
     [[nodiscard]] virtual State transfer(Target& target, const State& state) = 0;
 };
 
-/**
- * @brief Concept that validates if a type is a valid `DataflowPass`.
- */
+/** @brief Anything that derives from a `DataflowPass`. */
 template <typename T>
 concept DataflowPassConcept = requires {
     typename T::Result;
-    { T::Direction } -> std::convertible_to<DataflowDirection>;
-    { T::Granularity } -> std::convertible_to<DataflowGranularity>;
-} && std::is_base_of_v<DataflowPass<typename T::Result, T::Direction, T::Granularity>, T>;
+    { T::DIRECTION } -> std::convertible_to<DataflowDirection>;
+    { T::GRANULARITY } -> std::convertible_to<DataflowGranularity>;
+} && std::is_base_of_v<DataflowPass<typename T::Result, T::DIRECTION, T::GRANULARITY>, T>;
 
 /**
- * @brief The execution engine for dataflow analysis.
+ * @brief Runs a `DataflowPass` until the states don't change anymore.
  *
- * `DataflowAnalysis` implements the worklist algorithm to compute the fixed-point
- * solution for a given `DataflowPass`. It stores the computed `in` and `out` states
- * for every target in the CFG.
- *
- * @tparam Pass A type satisfying the `DataflowPassConcept`.
+ * @tparam Pass The analysis to run.
  */
 template <DataflowPassConcept Pass>
 class DataflowAnalysis {
 public:
-    /**
-     * @brief The key used to look up states (pointer to `BasicBlock` or `Instruction`).
-     */
-    using Key = std::conditional_t<Pass::Granularity == DataflowGranularity::Block, BasicBlock*, Instruction*>;
+    /** @brief What a state belongs to, which is either a block or an instruction. */
+    using Key = std::conditional_t<Pass::GRANULARITY == DataflowGranularity::Block, BasicBlock*, Instruction*>;
     using State = std::unordered_set<typename Pass::Result>;
 
 public:
     /**
-     * @brief Constructs an analysis instance, passing arguments to the `Pass` constructor.
+     * @brief Constructs a `DataflowAnalysis` with a new pass.
      *
-     * @tparam Args Argument types for the pass.
-     * @param args Arguments to instantiate the concrete `Pass`.
+     * @tparam Args The types of the arguments.
+     * @param args The arguments for the constructor of the pass.
      */
     template <typename... Args>
     explicit DataflowAnalysis(Args&&... args) :
         _pass(std::make_shared<Pass>(std::forward<Args>(args)...)) { }
 
     /**
-     * @brief Constructs an analysis instance using a `Pass` instance.
+     * @brief Constructs a `DataflowAnalysis` with an existing pass, which allows to access it afterwards.
      *
-     * @param pass The being used by the dataflow framework.
+     * @param pass The pass to run.
      */
     explicit DataflowAnalysis(std::shared_ptr<Pass> pass) :
         _pass(std::move(pass)) { }
 
     /**
-     * @brief Executes the worklist algorithm on the provided function.
+     * @brief Analyzes a function, where the results of the previous one are discarded.
      *
-     * This method iterates until the dataflow states reach a fixed point.
-     *
-     * @param function The function whose CFG will be analyzed.
+     * @param function The function to analyze, where every block must have at least one instruction.
      */
     void run(Function& function);
 
-    /**
-     * @brief Returns the computed 'out' states for all program points.
-     *
-     * In a forward analysis, this is the state *after* the target.
-     * In a backward analysis, this is the state *before* the target.
-     *
-     * @return A reference to the target-to-state map, const-qualified when this object is const.
-     */
+    /** @brief Returns the states behind each block or instruction, independent of the direction. */
     [[nodiscard]] auto& out(this auto& self) { return self._out; }
 
-    /**
-     * @brief Returns the computed 'in' states for all program points.
-     *
-     * In a forward analysis, this is the state *before* the target.
-     * In a backward analysis, this is the state *after* the target.
-     *
-     * @return A reference to the target-to-state map, const-qualified when this object is const.
-     */
+    /** @brief Returns the states in front of each block or instruction, independent of the direction. */
     [[nodiscard]] auto& in(this auto& self) { return self._in; }
 
 private:
-    std::unordered_map<Key, State> _out{ };
-    std::unordered_map<Key, State> _in{ };
+    std::unordered_map<Key, State> _out;
+    std::unordered_map<Key, State> _in;
     std::shared_ptr<Pass> _pass;
 };
 
-#include "../../../src/arkoi_language/il/dataflow.tpp"
+#include "arkoi_language/il/dataflow.tpp"
 } // namespace arkoi::il
 
 //==============================================================================

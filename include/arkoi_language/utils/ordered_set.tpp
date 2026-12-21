@@ -1,47 +1,57 @@
-#include "snapshot.hpp"
+#pragma once
 
-#include <fstream>
-#include <sstream>
-
-void expect_snapshot_eq(const std::string& name, const std::filesystem::path& path, const std::string& actual) {
-    const auto snapshot = Snapshot(name, path);
-
-#ifdef UPDATE_SNAPSHOTS
-    snapshot.save(actual);
-    SUCCEED() << "Snapshot \"" << snapshot.name() << "\" updated: " << snapshot.path();
-#else
-    const auto expected = snapshot.load();
-    EXPECT_EQ(expected, actual) << "Snapshot \"" << snapshot.name() << "\" mismatch: " << snapshot.path();
-    SUCCEED() << "Snapshot \"" << snapshot.name() << "\" matched: " << snapshot.path();
-#endif
+template <typename T>
+OrderedSet<T>::OrderedSet(const std::initializer_list<T> values) {
+    for (const auto& value : values) {
+        insert(value);
+    }
 }
 
-void Snapshot::save(const std::string& data) const {
-    const auto directory = _path.parent_path();
-    if (!std::filesystem::exists(directory)) {
-        std::filesystem::create_directories(directory);
+template <typename T>
+bool OrderedSet<T>::insert(const T& value) {
+    if (this->contains(value)) {
+        return false;
     }
 
-    std::ofstream file(_path);
-    if (!file.is_open()) {
-        throw std::runtime_error("Snapshot::save(): failed to open file: " + _path.string());
-    }
+    _indices[value] = _vector.size();
+    _vector.push_back(value);
 
-    file << data;
+    return true;
 }
 
-std::string Snapshot::load() const {
-    std::ifstream file(_path);
-    if (!file.is_open()) {
-        throw std::runtime_error("Snapshot::load(): failed to open file: " + _path.string());
+template <typename T>
+bool OrderedSet<T>::erase(const T& value) {
+    const auto it = _indices.find(value);
+    if (it == _indices.end()) {
+        return false;
     }
 
-    std::stringstream buffer;
-    buffer << file.rdbuf();
+    const size_t index = it->second;
 
-    return buffer.str();
+    // Swap with the last element to avoid shifting all elements
+    if (index != _vector.size() - 1) {
+        _vector[index] = std::move(_vector.back());
+        _indices[_vector[index]] = index; // Update the swapped element's index
+    }
+
+    _vector.pop_back();
+    _indices.erase(it);
+
+    return true;
 }
 
+template <typename T>
+bool OrderedSet<T>::contains(const T& value) const {
+    return _indices.contains(value);
+}
+
+template <typename T>
+void OrderedSet<T>::clear() {
+    _vector.clear();
+    _indices.clear();
+}
+
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -70,3 +80,4 @@ std::string Snapshot::load() const {
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

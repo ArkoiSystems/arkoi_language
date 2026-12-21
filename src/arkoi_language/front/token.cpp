@@ -1,5 +1,6 @@
 #include "arkoi_language/front/token.hpp"
 
+#include <format>
 #include <unordered_map>
 
 #include "arkoi_language/utils/utils.hpp"
@@ -7,28 +8,96 @@
 using namespace arkoi::front;
 using namespace arkoi;
 
+std::string Token::describe() const {
+    switch (_type) {
+        case Type::Indentation: return "indentation";
+        case Type::Dedentation: return "end of the block";
+        case Type::Newline: return "end of the line";
+        case Type::EndOfFile: return "end of the file";
+        default: break;
+    }
+
+    const auto text = _span.substr();
+    if (_type == Type::Identifier) {
+        return std::format("identifier '{}'", text);
+    }
+
+    if (_type != Type::Numeric) {
+        return std::format("'{}'", text);
+    }
+
+    if (text.starts_with('\'')) {
+        return "character literal " + text;
+    }
+
+    return std::format("number '{}'", text);
+}
+
+std::string Token::describe_expected(const Type type) {
+    switch (type) {
+        case Type::Indentation: return "an indented block";
+        case Type::Dedentation: return "the end of the block";
+        case Type::Newline: return "the end of the line";
+
+        case Type::Numeric: return "a number";
+        case Type::Identifier: return "an identifier";
+        case Type::Comment: return "a comment";
+
+        case Type::If:
+        case Type::Else:
+        case Type::Fun:
+        case Type::Return:
+        case Type::U8:
+        case Type::S8:
+        case Type::U16:
+        case Type::S16:
+        case Type::U32:
+        case Type::S32:
+        case Type::U64:
+        case Type::S64:
+        case Type::USize:
+        case Type::SSize:
+        case Type::F32:
+        case Type::F64:
+        case Type::Bool:
+        case Type::True:
+        case Type::False:
+        case Type::While: return std::format("'{}'", to_string(type));
+
+        case Type::LParent: return "'('";
+        case Type::RParent: return "')'";
+        case Type::At: return "'@'";
+        case Type::Comma: return "','";
+        case Type::Plus: return "'+'";
+        case Type::Minus: return "'-'";
+        case Type::Slash: return "'/'";
+        case Type::Asterisk: return "'*'";
+        case Type::GreaterThan: return "'>'";
+        case Type::LessThan: return "'<'";
+        case Type::EqualSign: return "'='";
+        case Type::GreaterEqual: return "'>='";
+        case Type::LessEqual: return "'<='";
+        case Type::Equal: return "'=='";
+        case Type::NotEqual: return "'!='";
+        case Type::And: return "'&&'";
+        case Type::Or: return "'||'";
+        case Type::Colon: return "':'";
+
+        case Type::EndOfFile: return "the end of the file";
+        case Type::Unknown: return "an unknown token";
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
+}
+
 std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> KEYWORDS = {
-        { "if", Type::If },
-        { "else", Type::Else },
-        { "fun", Type::Fun },
-        { "return", Type::Return },
-        { "u8", Type::U8 },
-        { "s8", Type::S8 },
-        { "u16", Type::U16 },
-        { "s16", Type::S16 },
-        { "u32", Type::U32 },
-        { "s32", Type::S32 },
-        { "u64", Type::U64 },
-        { "s64", Type::S64 },
-        { "usize", Type::USize },
-        { "ssize", Type::SSize },
-        { "f64", Type::F64 },
-        { "f32", Type::F32 },
-        { "bool", Type::Bool },
-        { "true", Type::True },
-        { "false", Type::False },
-        { "while", Type::While },
+        { "if", Type::If },       { "else", Type::Else },   { "fun", Type::Fun },     { "return", Type::Return },
+        { "u8", Type::U8 },       { "s8", Type::S8 },       { "u16", Type::U16 },     { "s16", Type::S16 },
+        { "u32", Type::U32 },     { "s32", Type::S32 },     { "u64", Type::U64 },     { "s64", Type::S64 },
+        { "usize", Type::USize }, { "ssize", Type::SSize }, { "f64", Type::F64 },     { "f32", Type::F32 },
+        { "bool", Type::Bool },   { "true", Type::True },   { "false", Type::False }, { "while", Type::While },
     };
 
     const auto keyword = KEYWORDS.find(value);
@@ -41,24 +110,12 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
 
 std::optional<Token::Type> Token::lookup_special(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> SPECIAL = {
-        { "&&", Type::And },
-        { "||", Type::Or },
-        { "!=", Type::NotEqual },
-        { "==", Type::Equal },
-        { ">=", Type::GreaterEqual },
-        { "<=", Type::LessEqual },
-        { "(", Type::LParent },
-        { ")", Type::RParent },
-        { "@", Type::At },
-        { ",", Type::Comma },
-        { "+", Type::Plus },
-        { "-", Type::Minus },
-        { "/", Type::Slash },
-        { "*", Type::Asterisk },
-        { ">", Type::GreaterThan },
-        { "<", Type::LessThan },
-        { "=", Type::EqualSign },
-        { ":", Type::Colon }
+        { "&&", Type::And },     { "||", Type::Or },           { "!=", Type::NotEqual },
+        { "==", Type::Equal },   { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual },
+        { "(", Type::LParent },  { ")", Type::RParent },       { "@", Type::At },
+        { ",", Type::Comma },    { "+", Type::Plus },          { "-", Type::Minus },
+        { "/", Type::Slash },    { "*", Type::Asterisk },      { ">", Type::GreaterThan },
+        { "<", Type::LessThan }, { "=", Type::EqualSign },     { ":", Type::Colon },
     };
 
     const auto special = SPECIAL.find(value);
@@ -110,7 +167,7 @@ std::ostream& front::operator<<(std::ostream& os, const Token::Type& type) {
         case Token::Type::Asterisk: return os << "Asterisk";
         case Token::Type::GreaterThan: return os << "GreaterThan";
         case Token::Type::LessThan: return os << "LessThan";
-        case Token::Type::EqualSign: return os << "Equal";
+        case Token::Type::EqualSign: return os << "EqualSign";
         case Token::Type::GreaterEqual: return os << "GreaterEqual";
         case Token::Type::LessEqual: return os << "LessEqual";
         case Token::Type::Equal: return os << "Equal";

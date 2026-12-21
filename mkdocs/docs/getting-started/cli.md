@@ -5,22 +5,26 @@ Arkoi builds a single compiler executable. The CLI is centered around compiling 
 ## Basic usage
 
 ```bash
-arkoi_language [options] <inputs...>
+arkoi [options] <inputs...>
 ```
 
 ## Common options
 
 - `-h`, `--help` shows the help text
 - `--version` prints the compiler version
-- `-o`, `--output <file>` sets the output file name
+- `-o`, `--output <file>` sets the name of the executable, which is `a.out` by default. With `-c` or `-a` and a single source, it's the name of the generated file instead
 - `-v`, `--verbose` prints the commands used during compilation
-- `-c`, `--compile-only` stops after generating assembly
-- `-a`, `--assemble-only` stops after assembling object files
-- `-l`, `--link-only` stops after linking
-- `-r`, `--run` links and runs the output binary
+- `--json [indent]` prints every message as a JSON object, which is indented by 2 spaces unless another number is given
+- `-c`, `--compile-only` only generates a `.s` file for each source
+- `-a`, `--assemble-only` only generates a `.o` file for each source
+- `-r`, `--run` runs the program after linking, and only keeps it if it's named with `--output`
 - `--emit-asm` writes `.s` files
 - `--emit-cfg` writes `.dot` control-flow graph files
 - `--emit-il` writes `.il` files
+- `-O0` performs no optimizations, which is the default
+- `-O1` performs the most common optimizations
+
+Without `--output`, all of these files are written next to their source, except for the executable. Other files are only temporary. An output never overwrites one of the inputs, and nothing is written for a source with errors.
 
 ## Typical workflow
 
@@ -34,27 +38,63 @@ arkoi_language [options] <inputs...>
 Compile and run a program:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --run
+arkoi example/hello_world/hello_world.ark --run
 ```
 
 Generate assembly without linking:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --compile-only --emit-asm
+arkoi example/hello_world/hello_world.ark --compile-only
 ```
 
 Emit intermediate language and a CFG:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --emit-il --emit-cfg
+arkoi example/hello_world/hello_world.ark --emit-il --emit-cfg
 ```
 
 Use a custom output name:
 
 ```bash
-arkoi_language example/hello_world/hello_world.ark --output hello
+arkoi example/hello_world/hello_world.ark --output hello
 ```
+
+## JSON messages
+
+With `--json`, every message is a JSON object on the standard error output, so other programs can read it:
+
+```bash
+arkoi program.ark --json
+```
+
+This is the message for an unknown variable:
+
+```json
+{
+  "severity": "error",
+  "code": "E3002",
+  "message": "The variable 'missing' was not found",
+  "labels": [
+    {
+      "text": "No variable with this name is visible here",
+      "path": "program.ark",
+      "start": { "line": 1, "column": 11, "index": 28 },
+      "end": { "line": 1, "column": 18, "index": 35 }
+    }
+  ],
+  "notes": [],
+  "helps": []
+}
+```
+
+The number of spaces for the indentation can be set from 0 to 4, where the default is 2. With `--json 0`, every message is on its own line, which is easier to read for programs.
+
+- `severity` is `error`, `info` or `bug`, where `info` is only used with `--verbose`, and `bug` is a mistake in the compiler itself
+- `code` is the error code, the name of the stage for `info`, or `null` for `bug`
+- `line`, `column` and `index` start at 0, and `end` is the first position behind the marked text
+
+Nothing is printed if there are no messages. Wrong arguments are always reported as plain text. With `--run`, the program can also write to the standard error output.
 
 ## Notes
 
-Examples use the executable produced in `build/bin/arkoi_language`, while the command-line help text shown by the binary uses the same options described above.
+The compiler is built as `build/arkoi`. Assembling and linking requires `as` and `ld` from the GNU binutils.

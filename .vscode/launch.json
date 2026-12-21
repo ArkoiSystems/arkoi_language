@@ -23,7 +23,7 @@
       "name": "Run Current File",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/arkoi_language_app",
+      "program": "${workspaceFolder}/build/arkoi",
       "args": [
         "${relativeFile}",
         "--emit-il",
@@ -50,7 +50,7 @@
       "name": "Run Picked Example",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/arkoi_language_app",
+      "program": "${workspaceFolder}/build/arkoi",
       "args": [
         "${input:ark_file}",
         "--emit-il",

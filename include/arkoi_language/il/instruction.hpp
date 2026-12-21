@@ -8,67 +8,38 @@
 #include "arkoi_language/il/visitor.hpp"
 
 namespace arkoi::il {
-/**
- * @brief Represents an unconditional jump to a target label.
- */
+/** @brief Jumps to another block. */
 class Goto final {
 public:
     /**
-     * @brief Constructs a `Goto` instruction.
+     * @brief Constructs a `Goto`.
      *
-     * @param label The name of the target basic block label.
-     * @param span The source location of this instruction.
+     * @param label The label of the block to jump to.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     explicit Goto(std::string label, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _label(std::move(label)) { }
+        _span(std::move(span)),
+        _label(std::move(label)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Goto` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by the call.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] std::vector<Operand> defs() const { return { }; }
 
-    /**
-     * @brief Returns the argument operands used by the call.
-     *
-     * @return A vector of `_arguments`.
-     */
+    /** @brief Returns nothing, as the instruction doesn't read a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] std::vector<Operand> uses() const { return { }; }
 
-    /**
-     * @brief Returns whether this instruction is constant.
-     *
-     * @return Always false for `Goto`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the target label of the jump.
-     *
-     * @return A reference to the label string, const-qualified when this object is const.
-     */
+    /** @brief Returns the label of the block to jump to. */
     [[nodiscard]] auto& label(this auto& self) { return self._label; }
 
 private:
@@ -77,173 +48,138 @@ private:
 };
 
 /**
- * @brief Represents a conditional jump (if-then-else) in the IL.
+ * @brief Marks the end of a function that doesn't return a value there.
  *
- * If the condition evaluates to true, control transfers to `branch`.
- * Otherwise, it transfers to `next`.
+ * In a valid program it can never be executed, which is checked by the `opt::ReturnChecker`.
  */
-class If final {
+class Unreachable final {
 public:
     /**
-     * @brief Constructs an `If` instruction.
+     * @brief Constructs an `Unreachable`.
      *
-     * @param condition The operand to evaluate as a boolean.
-     * @param next The label to jump to if the condition is false.
-     * @param branch The label to jump to if the condition is true.
-     * @param span The source location of this instruction.
+     * @param span The place of the return type, as this is why a value is needed.
      */
-    If(Operand condition, std::string next, std::string branch, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _next(std::move(next)), _branch(std::move(branch)),
-        _condition(std::move(condition)) { }
+    explicit Unreachable(pretty_diagnostics::Span span) :
+        _span(std::move(span)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `If` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by this instruction.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] std::vector<Operand> defs() const { return { }; }
 
-    /**
-     * @brief Returns the operands used by this conditional jump.
-     *
-     * @return A vector containing the `_condition` operand.
-     */
-    [[nodiscard]] std::vector<Operand> uses() const { return { _condition }; }
+    /** @brief Returns nothing, as the instruction doesn't read a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> uses() const { return { }; }
 
-    /**
-     * @brief Checks if the condition is an immediate constant.
-     *
-     * @return True if `_condition` is an `Immediate`.
-     */
-    [[nodiscard]] bool is_constant() const { return std::holds_alternative<Immediate>(_condition); }
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place of the return type, which is always known. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
+private:
+    pretty_diagnostics::Span _span;
+};
+
+/** @brief Jumps to one of two blocks, depending on a condition. */
+class If final {
+public:
     /**
-     * @brief Returns the condition operand.
+     * @brief Constructs an `If`.
      *
-     * @return A reference to the `Operand`, const-qualified when this object is const.
+     * @param condition The condition to check.
+     * @param next The label of the block to jump to if the condition is false.
+     * @param branch The label of the block to jump to if the condition is true.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
+    If(Operand condition, std::string next, std::string branch, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _branch(std::move(branch)),
+        _next(std::move(next)),
+        _condition(std::move(condition)) { }
+
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
+    void accept(Visitor& visitor) { visitor.visit(*this); }
+
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> defs() const { return { }; }
+
+    /** @brief Returns the condition. */
+    [[nodiscard]] std::vector<Operand> uses() const { return { _condition }; }
+
+    /** @brief Returns whether the condition is a constant. */
+    [[nodiscard]] bool is_constant() const { return std::holds_alternative<Immediate>(_condition); }
+
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+    /** @brief Returns the condition. */
     [[nodiscard]] auto& condition(this auto& self) { return self._condition; }
 
-    /**
-     * @brief Returns the label for the true branch.
-     *
-     * @return A reference to the `branch` label, const-qualified when this object is const.
-     */
+    /** @brief Returns the label of the block to jump to if the condition is true. */
     [[nodiscard]] auto& branch(this auto& self) { return self._branch; }
 
-    /**
-     * @brief Returns the label for the false branch (fallthrough).
-     *
-     * @return A reference to the `next` label, const-qualified when this object is const.
-     */
+    /** @brief Returns the label of the block to jump to if the condition is false. */
     [[nodiscard]] auto& next(this auto& self) { return self._next; }
 
 private:
     std::optional<pretty_diagnostics::Span> _span;
-    std::string _next, _branch;
+    std::string _branch;
+    std::string _next;
     Operand _condition;
 };
 
 /**
- * @brief Represents a function call in the IL.
+ * @brief Calls a function and stores its result.
  *
- * A `Call` defines a result variable and uses a list of argument operands.
+ * The values of the arguments are assigned by an `Argument` for each of them, which come before the call.
  */
 class Call final {
 public:
     /**
-     * @brief Constructs a `Call` instruction.
+     * @brief Constructs a `Call`.
      *
-     * @param result The variable where the function's return value will be stored.
-     * @param name The name of the function to be called.
-     * @param arguments The list of operands passed as arguments.
-     * @param span The source location of this instruction.
+     * @param result The variable that gets the returned value.
+     * @param name The name of the called function.
+     * @param arguments The results of the `Argument` instructions, in the order of the parameters.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
-    Call(
-        Variable result, std::string name, std::vector<Operand>&& arguments,
-        std::optional<pretty_diagnostics::Span> span
-    ) :
-        _span(std::move(span)), _arguments(std::move(arguments)), _name(std::move(name)),
+    Call(Variable result,
+         std::string name,
+         std::vector<Operand>&& arguments,
+         std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _arguments(std::move(arguments)),
+        _name(std::move(name)),
         _result(std::move(result)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Call` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by the call.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the argument operands used by the call.
-     *
-     * @return A vector of `_arguments`.
-     */
+    /** @brief Returns the arguments. */
     [[nodiscard]] std::vector<Operand> uses() const { return _arguments; }
 
-    /**
-     * @brief Checks if the call is constant.
-     *
-     * @return Always false for `Call`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the list of argument operands.
-     *
-     * @return A reference to the argument vector, const-qualified when this object is const.
-     */
+    /** @brief Returns the arguments in the order of the parameters. */
     [[nodiscard]] auto& arguments(this auto& self) { return self._arguments; }
 
-    /**
-     * @brief Returns the result variable.
-     *
-     * @return A reference to the `_result` variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that gets the returned value. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the name of the function being called.
-     *
-     * @return A reference to the function name string, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the called function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
@@ -253,68 +189,37 @@ private:
     Variable _result;
 };
 
-/**
- * @brief Represents a return instruction.
- *
- * Transfers control back to the caller and optionally returns a value.
- */
+/** @brief Leaves the function with a value, which is always the last instruction of the exit block. */
 class Return final {
 public:
     /**
-     * @brief Constructs a `Return` instruction.
+     * @brief Constructs a `Return`.
      *
-     * @param value The operand containing the value to return.
-     * @param span The source location of this instruction.
+     * @param value The value to return.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     explicit Return(Operand value, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _value(std::move(value)) { }
+        _span(std::move(span)),
+        _value(std::move(value)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Return` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by the call.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] std::vector<Operand> defs() const { return { }; }
 
-    /**
-     * @brief Returns the operand used for the return value.
-     *
-     * @return A vector containing the `_value` operand.
-     */
+    /** @brief Returns the value to return. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _value }; }
 
-    /**
-     * @brief Checks if the return is constant.
-     *
-     * @return Always false for `Return`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the operand being returned.
-     *
-     * @return A reference to the `_value` operand, const-qualified when this object is const.
-     */
+    /** @brief Returns the value to return. */
     [[nodiscard]] auto& value(this auto& self) { return self._value; }
 
 private:
@@ -322,212 +227,138 @@ private:
     Operand _value;
 };
 
-/**
- * @brief Represents a binary operation between two operands.
- */
+/** @brief Calculates a value from two operands. */
 class Binary final {
 public:
-    /**
-     * @brief Supported binary operators in the IL.
-     */
+    /** @brief The operators that have two operands, where the logical ones are generated as jumps instead. */
     enum class Operator {
-        Add,          ///< '+'
-        Sub,          ///< '-'
-        Mul,          ///< '*'
-        Div,          ///< '/'
-        GreaterThan,  ///< '>'
-        LessThan,     ///< '<'
-        GreaterEqual, ///< '>='
-        LessEqual,    ///< '<='
-        Equal,        ///< '=='
-        NotEqual,     ///< '!='
+        Add,          ///< `+`
+        Sub,          ///< `-`
+        Mul,          ///< `*`
+        Div,          ///< `/`
+        GreaterThan,  ///< `>`
+        LessThan,     ///< `<`
+        GreaterEqual, ///< `>=`
+        LessEqual,    ///< `<=`
+        Equal,        ///< `==`
+        NotEqual,     ///< `!=`
     };
 
 public:
     /**
-     * @brief Constructs a `Binary` operation instruction.
+     * @brief Constructs a `Binary`.
      *
-     * @param result The variable to store the result of the operation.
+     * @param result The variable that gets the result.
      * @param left The left operand.
-     * @param op The binary operator to apply.
+     * @param op The operator.
      * @param right The right operand.
-     * @param op_type The semantic type of the operands.
-     * @param span The source location of this instruction.
+     * @param op_type The type of both operands.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
-    Binary(
-        Variable result, Operand left, const Operator op, Operand right, sem::Type op_type,
-        std::optional<pretty_diagnostics::Span> span
-    ) :
-        _span(std::move(span)), _left(std::move(left)), _right(std::move(right)),
-        _op_type(std::move(op_type)), _result(std::move(result)), _op(op) { }
+    Binary(Variable result,
+           Operand left,
+           const Operator op,
+           Operand right,
+           sem::Type op_type,
+           std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _op_type(op_type),
+        _result(std::move(result)),
+        _left(std::move(left)),
+        _right(std::move(right)),
+        _op(op) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Binary` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by this operation.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the operands used by this operation.
-     *
-     * @return A vector containing the `_left` and `_right` operands.
-     */
+    /** @brief Returns both operands. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _left, _right }; }
 
-    /**
-     * @brief Checks if both operands are immediate constants.
-     *
-     * @return True if both `_left` and `_right` are `Immediate`.
-     */
+    /** @brief Returns whether both operands are constants. */
     [[nodiscard]] bool is_constant() const {
         return std::holds_alternative<Immediate>(_left) && std::holds_alternative<Immediate>(_right);
     }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the result variable.
-     *
-     * @return A reference to the `_result` variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that gets the result. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the right operand.
-     *
-     * @return A reference to the `_right` operand, const-qualified when this object is const.
-     */
+    /** @brief Returns the right operand. */
     [[nodiscard]] auto& right(this auto& self) { return self._right; }
 
-    /**
-     * @brief Returns the left operand.
-     *
-     * @return A reference to the `_left` operand, const-qualified when this object is const.
-     */
+    /** @brief Returns the left operand. */
     [[nodiscard]] auto& left(this auto& self) { return self._left; }
 
     /**
-     * @brief Returns the type of the operands.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
+     * @brief Returns the type of both operands, which differs from the one of the result if the operator is a
+     * comparison.
      */
     [[nodiscard]] auto& op_type(this auto& self) { return self._op_type; }
 
-    /**
-     * @brief Returns the operator.
-     *
-     * @return A reference to the `Operator`, const-qualified when this object is const.
-     */
+    /** @brief Returns the operator. */
     [[nodiscard]] auto& op(this auto& self) { return self._op; }
 
     /**
-     * @brief Converts an AST binary operator to its IL equivalent.
+     * @brief Converts an operator of the AST.
      *
-     * @param op The `ast::Binary::Operator` from the AST.
-     * @return The corresponding `il::Binary::Operator`.
+     * @param op The operator, which must not be logical.
+     * @return The same operator for an instruction.
      */
     [[nodiscard]] static Operator node_to_instruction(ast::Binary::Operator op);
 
 private:
     std::optional<pretty_diagnostics::Span> _span;
-    Operand _left, _right;
     sem::Type _op_type;
     Variable _result;
+    Operand _left;
+    Operand _right;
     Operator _op;
 };
 
-/**
- * @brief Represents a type conversion (cast) instruction.
- */
+/** @brief Converts a value to another type. */
 class Cast final {
 public:
     /**
-     * @brief Constructs a `Cast` instruction.
+     * @brief Constructs a `Cast`.
      *
-     * @param result The target variable for the casted value.
-     * @param source The operand to be converted.
-     * @param from The original semantic type of the operand.
-     * @param span The source location of this instruction.
+     * @param result The variable that gets the converted value, where its type is the one to convert to.
+     * @param source The value to convert.
+     * @param from The type of the value.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     Cast(Variable result, Operand source, sem::Type from, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)), _source(std::move(source)),
-        _from(std::move(from)) { }
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _source(std::move(source)),
+        _from(from) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Cast` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by the cast.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the source operand used for the cast.
-     *
-     * @return A vector containing the `_source` operand.
-     */
+    /** @brief Returns the value to convert. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _source }; }
 
-    /**
-     * @brief Checks if the source operand is an immediate constant.
-     *
-     * @return True if `_source` is an `Immediate`.
-     */
+    /** @brief Returns whether the value to convert is a constant. */
     [[nodiscard]] bool is_constant() const { return std::holds_alternative<Immediate>(_source); }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the source operand.
-     *
-     * @return A reference to the `_source` operand, const-qualified when this object is const.
-     */
+    /** @brief Returns the value to convert. */
     [[nodiscard]] auto& source(this auto& self) { return self._source; }
 
-    /**
-     * @brief Returns the target result variable.
-     *
-     * @return A reference to the `_result` variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that gets the converted value. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the original type of the source operand.
-     *
-     * @return A reference to the `_from` type, const-qualified when this object is const.
-     */
+    /** @brief Returns the type of the value before the conversion. */
     [[nodiscard]] auto& from(this auto& self) { return self._from; }
 
 private:
@@ -537,68 +368,37 @@ private:
     sem::Type _from;
 };
 
-/**
- * @brief Represents a stack memory allocation (`alloca`).
- *
- * Allocates space on the stack for a local variable or structure.
- */
+/** @brief Reserves memory on the stack for a single value. */
 class Alloca final {
 public:
     /**
-     * @brief Constructs an `Alloca` instruction.
+     * @brief Constructs an `Alloca`.
      *
-     * @param result The memory location representing the stack allocation.
-     * @param span The source location of this instruction.
+     * @param result The reserved memory, where its type determines the size.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     Alloca(Memory result, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)) { }
+        _span(std::move(span)),
+        _result(std::move(result)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Alloca` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the memory location defined by the allocation.
-     *
-     * @return A vector containing the `_result` memory operand.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the argument operands used by the call.
-     *
-     * @return A vector of `_arguments`.
-     */
+    /** @brief Returns nothing, as the instruction doesn't read a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] std::vector<Operand> uses() const { return { }; }
 
-    /**
-     * @brief Checks if the allocation is constant.
-     *
-     * @return Always false for `Alloca`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the allocated memory location.
-     *
-     * @return A reference to the `_result` memory location, const-qualified when this object is const.
-     */
+    /** @brief Returns the reserved memory. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
 private:
@@ -606,75 +406,41 @@ private:
     Memory _result;
 };
 
-/**
- * @brief Represents a memory load instruction.
- *
- * Reads a value from a memory location into a variable.
- */
+/** @brief Reads a value from the memory. */
 class Load final {
 public:
     /**
-     * @brief Constructs a `Load` instruction.
+     * @brief Constructs a `Load`.
      *
-     * @param result The variable to store the loaded value.
-     * @param source The memory location to read from.
-     * @param span The source location of this instruction.
+     * @param result The variable that gets the value.
+     * @param source The memory to read from.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     Load(Variable result, Memory source, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)), _source(std::move(source)) { }
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _source(std::move(source)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Load` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by the load.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the memory location used by the load.
-     *
-     * @return A vector containing the `_source` memory operand.
-     */
+    /** @brief Returns the memory to read from. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _source }; }
 
-    /**
-     * @brief Checks if the load is constant.
-     *
-     * @return Always false for `Load`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the target variable.
-     *
-     * @return A reference to the `_result` variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that gets the value. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the source memory location.
-     *
-     * @return A reference to the `_source` memory location, const-qualified when this object is const.
-     */
+    /** @brief Returns the memory to read from. */
     [[nodiscard]] auto& source(this auto& self) { return self._source; }
 
 private:
@@ -683,77 +449,41 @@ private:
     Memory _source;
 };
 
-/**
- * @brief Represents a memory store instruction.
- *
- * Writes an operand's value into a target memory location.
- */
+/** @brief Writes a value to the memory. */
 class Store final {
 public:
     /**
-     * @brief Constructs a `Store` instruction.
+     * @brief Constructs a `Store`.
      *
-     * @param result The target memory location to write to.
-     * @param source The operand whose value will be stored.
-     * @param span The source location of this instruction.
+     * @param result The memory to write to.
+     * @param source The value to write.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     Store(Memory result, Operand source, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _source(std::move(source)), _result(std::move(result)) { }
+        _span(std::move(span)),
+        _source(std::move(source)),
+        _result(std::move(result)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Store` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Returns the result variable defined by the call.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the operands used for the store.
-     *
-     * Note: the target memory location is often considered a 'use' of the address.
-     *
-     * @return A vector containing the `_source` operand.
-     */
+    /** @brief Returns the value to write, but not the memory, as that is only overwritten. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _source }; }
 
-    /**
-     * @brief Checks if the store is constant.
-     *
-     * @return Always false for `Store`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the target memory location.
-     *
-     * @return A reference to the `_result` memory location, const-qualified when this object is const.
-     */
+    /** @brief Returns the memory to write to. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the source operand.
-     *
-     * @return A reference to the `_source` operand, const-qualified when this object is const.
-     */
+    /** @brief Returns the value to write. */
     [[nodiscard]] auto& source(this auto& self) { return self._source; }
 
 private:
@@ -762,63 +492,46 @@ private:
     Memory _result;
 };
 
+/**
+ * @brief Assigns a value to an argument of the following `Call`.
+ *
+ * Every argument has its own instruction, so its result can be assigned to the register or the place on the stack that
+ * the calling convention requires.
+ */
 class Argument final {
 public:
-    Argument(Variable result, Operand source, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _result(std::move(result)), _source(std::move(source)) { }
-
     /**
-     * @brief Accepts a visitor to process this `Parameter` instruction.
+     * @brief Constructs an `Argument`.
      *
-     * @param visitor The visitor to accept.
+     * @param result The variable that is passed to the function.
+     * @param source The value of the argument.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
+    Argument(Variable result, Operand source, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _source(std::move(source)) { }
+
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Checks if the instruction is constant.
-     *
-     * @return Always false for `Parameter`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * The span includes the starting and ending positions in the source file.
-     * There may be no span attached to this instruction, so this could also be
-     * std::nullopt.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the result variable defined by this instruction.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the source operand used by this instruction.
-     *
-     * @return A vector containing the `_source` operand.
-     */
+    /** @brief Returns the value of the argument. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _source }; }
 
-    /**
-     * @brief Returns the result operand.
-     *
-     * @return A reference to the `_result` variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that is passed to the function. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the source operand.
-     *
-     * @return A reference to the `_source` operand, const-qualified when this object is const.
-     */
+    /** @brief Returns the value of the argument. */
     [[nodiscard]] auto& source(this auto& self) { return self._source; }
 
 private:
@@ -827,83 +540,48 @@ private:
     Operand _source;
 };
 
-/**
- * @brief Represents a Phi node in Static Single Assignment (SSA) form.
- *
- * A Phi instruction selects one of several values depending on the
- * predecessor block from which control flow reached the current block.
- *
- * @see BasicBlock
- */
+/** @brief Selects one of several values, depending on the block that was executed before this one. */
 class Phi final {
 public:
-    /**
-     * @brief Maps each predecessor basic block label to its corresponding incoming operand.
-     */
+    /** @brief The label of every predecessor with the value that is selected if the predecessor was executed. */
     using Incoming = std::unordered_map<std::string, Variable>;
 
 public:
     /**
-     * @brief Constructs a `Phi` instruction.
+     * @brief Constructs a `Phi`.
      *
-     * @param result The variable where the selected value will be stored.
-     * @param incoming A map from basic block labels to operands.
-     * @param span An optional source span for diagnostic purposes.
+     * @param result The variable that gets the selected value.
+     * @param incoming The value for each predecessor.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
     Phi(Variable result, Incoming incoming, std::optional<pretty_diagnostics::Span> span) :
-        _span(std::move(span)), _incoming(std::move(incoming)), _result(std::move(result)) { }
+        _span(std::move(span)),
+        _incoming(std::move(incoming)),
+        _result(std::move(result)) { }
 
-    /**
-     * @brief Accepts a visitor to process this `Phi` instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Checks if the instruction is constant.
-     *
-     * @return Always false for `Phi`.
-     */
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] bool is_constant() const { return false; }
 
-    /**
-     * @brief Returns the optional source code span associated with this instruction.
-     *
-     * @return The optional `pretty_diagnostics::Span` of the node.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the result variable defined by this instruction.
-     *
-     * @return A vector containing the `_result` variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the set of operands used as incoming values.
-     *
-     * @return A vector containing all operands from the `_incoming` map.
-     */
+    /** @brief Returns the values of all predecessors. */
     [[nodiscard]] std::vector<Operand> uses() const {
-        auto values = _incoming | std::views::values;
+        const auto values = _incoming | std::views::values;
         return { values.begin(), values.end() };
     }
 
-    /**
-     * @brief Returns the result variable.
-     *
-     * @return A reference to the `_result` variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that gets the selected value. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Returns the map of incoming values.
-     *
-     * @return A reference to the `_incoming` map, const-qualified when this object is const.
-     */
+    /** @brief Returns the value for each predecessor. */
     [[nodiscard]] auto& incoming(this auto& self) { return self._incoming; }
 
 private:
@@ -912,73 +590,43 @@ private:
     Variable _result;
 };
 
-/**
- * @brief Represents an SSA assignment instruction.
- */
+/** @brief Assigns a value to a variable. */
 class Assign final {
 public:
     /**
-     * @brief Constructs an Assign instruction.
+     * @brief Constructs an `Assign`.
      *
-     * @param result The SSA variable being defined.
-     * @param value The operand assigned to the result.
-     * @param span Optional source span for diagnostics.
+     * @param result The variable that gets the value.
+     * @param value The value to assign.
+     * @param span The place in the source, or std::nullopt if there is none.
      */
-    Assign(Variable result, Operand value, std::optional<pretty_diagnostics::Span> span)
-        : _span(std::move(span)), _result(std::move(result)), _value(std::move(value)) { }
+    Assign(Variable result, Operand value, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _value(std::move(value)) { }
 
-    /**
-     * @brief Accepts a visitor to process this instruction.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
-    /**
-     * @brief Checks whether the instruction is constant.
-     *
-     * @return True if the assigned value is constant.
-     */
+    /** @brief Returns whether the value is a constant. */
     [[nodiscard]] bool is_constant() const { return std::holds_alternative<Immediate>(_value); }
 
-    /**
-     * @brief Returns the optional source span.
-     */
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
-    /**
-     * @brief Returns the SSA variable defined by this instruction.
-     *
-     * @return A vector containing the result variable.
-     */
+    /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
 
-    /**
-     * @brief Returns the operand used by this instruction.
-     *
-     * @return A vector containing the assigned value.
-     */
+    /** @brief Returns the value to assign. */
     [[nodiscard]] std::vector<Operand> uses() const { return { _value }; }
 
-    /**
-     * @brief Returns the result variable.
-     *
-     * @return A reference to the result variable, const-qualified when this object is const.
-     */
+    /** @brief Returns the variable that gets the value. */
     [[nodiscard]] auto& result(this auto& self) { return self._result; }
 
-    /**
-     * @brief Sets the given operand as current value.
-     *
-     * @param value The operand to set.
-     */
+    /** @brief Sets the value to assign. */
     void set_value(Operand value) { _value = std::move(value); }
 
-    /**
-     * @brief Returns the assigned value.
-     *
-     * @return A reference to the assigned value, const-qualified when this object is const.
-     */
+    /** @brief Returns the value to assign. */
     [[nodiscard]] auto& value(this auto& self) { return self._value; }
 
 private:
@@ -987,52 +635,36 @@ private:
     Operand _value;
 };
 
-/**
- * @brief A container for any IL instruction, implemented as a `std::variant`.
- *
- * This allows for type-safe polymorphic handling of instructions without
- * the overhead of virtual calls for every operation, while still supporting
- * the `Visitor` pattern.
- */
-struct Instruction final : std::variant<
-        Goto, If, Cast, Call, Return,
-        Binary, Alloca, Store, Load,
-        Argument, Phi, Assign
-    > {
+/** @brief Any instruction of the intermediate language. */
+struct Instruction final :
+    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Unreachable> {
     using variant::variant;
 
-    /**
-     * @brief Dispatches the visitor to the underlying instruction type.
-     */
+    /** @brief Calls the `visit()` of the visitor that belongs to the actual instruction. */
     void accept(Visitor& visitor);
 
-    /**
-     * @brief Forwards the `defs` call to the underlying instruction.
-     */
+    /** @brief Returns the operands that get a new value. */
     [[nodiscard]] std::vector<Operand> defs() const;
 
-    /**
-     * @brief Forwards the `uses` call to the underlying instruction.
-     */
+    /** @brief Returns the operands that are read. */
     [[nodiscard]] std::vector<Operand> uses() const;
 
-    /**
-     * @brief Forwards the `is_constant` call to the underlying instruction.
-     */
+    /** @brief Returns whether the instruction only depends on constants, so the compiler can evaluate it. */
     [[nodiscard]] bool is_constant() const;
 
-    /**
-     * @brief Forwards the `span` call to the underlying instruction.
-     */
+    /** @brief Returns whether the instruction ends a block, like `Goto`, `If`, `Return` and `Unreachable`. */
+    [[nodiscard]] bool is_terminator() const;
+
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const;
 };
 
 /**
- * @brief Streams a detailed description of a `Binary::Operator`.
+ * @brief Prints the short name of an operator (e.g. `add`).
  *
- * @param os The output stream.
- * @param op The binary operator to describe.
- * @return A reference to the output stream @p os
+ * @param os The stream to print to.
+ * @param op The operator to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Binary::Operator& op);
 } // namespace arkoi::il

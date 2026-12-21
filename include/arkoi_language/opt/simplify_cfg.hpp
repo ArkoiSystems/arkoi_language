@@ -4,81 +4,89 @@
 
 namespace arkoi::opt {
 /**
- * @brief Optimization pass that cleans up and simplifies the Control Flow Graph.
+ * @brief Reduces the number of blocks in a function.
  *
- * `SimplifyCFG` performs several structural optimizations on the CFG:
- * 1. Removes "proxy" blocks (blocks that only contain an unconditional jump).
- * 2. Merges blocks that are sequentially connected without branches.
- * 3. Removes unreachable basic blocks.
- *
- * @see Pass, il::BasicBlock, il::Function
+ * - A conditional jump with a constant condition becomes an unconditional one.
+ * - A block that can't be reached is removed, except for the exit of the function.
+ * - A block that only consists of a jump is skipped, if only other jumps lead to it.
+ * - A block with a single predecessor is merged into it, if the predecessor has no other block to continue with.
  */
 class SimplifyCFG final : public Pass {
 public:
-    /**
-     * @brief No-op for module entry.
-     */
+    /** @brief Returns the name of the pass. */
+    [[nodiscard]] std::string name() const override { return "SimplifyCFG"; }
+
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for module exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for function entry.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
 
     /**
-     * @brief Identifies and modifies the control flow to simplify common basic block structures.
+     * @brief Removes the unreachable blocks, or otherwise the first block that isn't needed. The next one follows when
+     * the `PassManager` runs the pass again.
      *
-     * @param function The `il::Function` being optimized.
-     * @return True if the function structure was modified.
+     * @param function The function to optimize.
+     * @return True if a block was removed.
      */
-    bool exit_function([[maybe_unused]] il::Function& function)  override;
+    bool exit_function([[maybe_unused]] il::Function& function) override;
 
     /**
-     * @brief No-op for basic blocks.
+     * @brief Replaces the conditional jump of a block if its condition is constant.
+     *
+     * @param block The block to optimize.
+     * @return True if the jump was replaced.
      */
-    bool on_block([[maybe_unused]] il::BasicBlock& block) override { return false; }
+    bool on_block(il::BasicBlock& block) override;
 
 private:
     /**
-     * @brief Bypasses a proxy block, connecting its predecessors directly to its successor.
+     * @brief Removes all blocks that can't be reached from the entry.
      *
-     * @param block The proxy block to remove.
-     * @return True if the block was removed.
+     * The exit is kept, as the function always needs it, even if an endless loop never gets there.
+     *
+     * @param function The function to optimize.
+     * @return True if a block was removed.
+     */
+    [[nodiscard]] static bool _remove_unreachable_blocks(il::Function& function);
+
+    /**
+     * @brief Connects the predecessors of a block with its target if it only consists of a jump.
+     *
+     * @param block The block, which must be removed from the function afterwards.
+     * @return True if the block isn't needed anymore.
      */
     [[nodiscard]] static bool _remove_proxy_block(il::BasicBlock& block);
 
     /**
-     * @brief Determines if a block is a "proxy" (empty or jump-only).
+     * @brief Checks if a block only consists of a jump, and if every predecessor ends with one as well.
      *
      * @param block The block to check.
-     * @return True if the block is a proxy.
+     * @return True if the block can be skipped.
      */
     [[nodiscard]] static bool _is_proxy_block(il::BasicBlock& block);
 
     /**
-     * @brief Merges a block into its unique predecessor.
+     * @brief Moves the instructions of a block into its predecessor if it's the only one.
      *
-     * @param function The containing function.
-     * @param block The block to be merged and deleted.
-     * @return True if the block was merged.
+     * @param function The function that contains the block.
+     * @param block The block, which must be removed from the function afterwards.
+     * @return True if the block isn't needed anymore.
      */
     [[nodiscard]] static bool _merge_block(il::Function& function, il::BasicBlock& block);
 
     /**
-     * @brief Determines if a block can be merged into its predecessor.
+     * @brief Checks if a block can be merged into its predecessor.
      *
-     * A block is mergeable if it has exactly one predecessor and that
-     * predecessor has exactly one successor (this block).
+     * The predecessor must be the only one and end with an `il::Goto`. The block itself must not end with an `il::If`.
      *
      * @param block The block to check.
-     * @return True if the block is mergeable.
+     * @return True if the block can be merged.
      */
-    [[nodiscard]] static bool is_simple_block(const il::BasicBlock& block);
+    [[nodiscard]] static bool _is_simple_block(const il::BasicBlock& block);
 };
 } // namespace arkoi::opt
 

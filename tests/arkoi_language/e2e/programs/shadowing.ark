@@ -1,0 +1,46 @@
+fun main() @s32:
+    if shadow_parameter(5) != 6:
+        return 1
+    if shadow_in_branch(5) != 115:
+        return 2
+    if shadow_in_loop(3) != 33:
+        return 3
+    if shadow_with_other_type(2) != 2.5:
+        return 4
+    if shadow_twice(1) != 111:
+        return 5
+    return 0
+
+# The value of a variable can use an outer one with the same name
+fun shadow_parameter(n @s32) @s32:
+    n @s32 = n + 1
+    return n
+
+# The outer variable keeps its value
+fun shadow_in_branch(n @s32) @s32:
+    result @s32 = 0
+    if n > 0:
+        n @s32 = n * 2
+        n = n + 100
+        result = n
+    return result + n
+
+# Every iteration starts with the value of the outer variable
+fun shadow_in_loop(n @s32) @s32:
+    start @s32 = 10
+    sum @s32 = 0
+    while n > 0:
+        start @s32 = start + 1
+        sum = sum + start
+        n = n - 1
+    return sum
+
+fun shadow_with_other_type(n @s32) @f64:
+    n @f64 = n
+    return n + 0.5
+
+fun shadow_twice(n @s32) @s32:
+    n @s32 = n + 10
+    if true:
+        n @s32 = n + 100
+        return n

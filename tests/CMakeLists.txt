@@ -22,15 +22,33 @@ file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS *.cpp)
 # or use this for only specific sources:
 # set(TEST_SOURCES ...)
 
+# The tests of the command line run the real compiler
+if(NOT BUILD_EXECUTABLE)
+    list(FILTER TEST_SOURCES EXCLUDE REGEX "test_cli\\.cpp$")
+endif()
+
 # Define test executable
 add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
 # Link the test binary with the main library and GoogleTest
 target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME} gtest_main gtest gmock)
+# The tests use the same warnings as the compiler
+target_compile_options(${PROJECT_NAME}_tests PRIVATE ${PROJECT_WARNINGS})
 # Add the path as a definition
 target_compile_definitions(${PROJECT_NAME}_tests PRIVATE TEST_PATH="${PROJECT_SOURCE_DIR}/tests")
+# The tests of the command line need the path of the compiler, which must be built before they run
+if(BUILD_EXECUTABLE)
+    add_dependencies(${PROJECT_NAME}_tests ${PROJECT_NAME}_app)
+    target_compile_definitions(${PROJECT_NAME}_tests PRIVATE COMPILER_PATH="$<TARGET_FILE:${PROJECT_NAME}_app>")
+endif()
 # When snapshots should get updated, pass it as a definition
 if(UPDATE_SNAPSHOTS)
     target_compile_definitions(${PROJECT_NAME}_tests PRIVATE UPDATE_SNAPSHOTS)
 endif()
-# Automatically discover and register tests with CTest
-gtest_discover_tests(${PROJECT_NAME}_tests)
+# The end-to-end programs are registered as tests when linking, thus relink whenever one is added or removed. The list is
+# only rewritten when it changes, so editing a program doesn't relink, as it is read when the test runs.
+set(E2E_PROGRAM_LIST ${CMAKE_CURRENT_BINARY_DIR}/e2e_programs.txt)
+file(GLOB E2E_PROGRAMS CONFIGURE_DEPENDS arkoi_language/e2e/programs/*.ark)
+file(CONFIGURE OUTPUT ${E2E_PROGRAM_LIST} CONTENT "${E2E_PROGRAMS}" @ONLY)
+set_property(TARGET ${PROJECT_NAME}_tests APPEND PROPERTY LINK_DEPENDS ${E2E_PROGRAM_LIST})
+# Automatically discover and register tests with CTest, where parameterized tests keep their own name (e.g. simple_O1)
+gtest_discover_tests(${PROJECT_NAME}_tests NO_PRETTY_VALUES)

@@ -1,8 +1,7 @@
 #include "arkoi_language/x86_64/allocator.hpp"
 
-#include <array>
-
-#include "arkoi_language/utils/utils.hpp"
+#include <algorithm>
+#include <ranges>
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -11,50 +10,10 @@ void PreColorer::run() {
     _function.accept(*this);
 }
 
-Register PreColorer::return_register(const sem::Type& target) {
-    return std::visit(
-        match{
-            [&](const sem::Integral& type) -> Register {
-                return { Register::Base::A, type.size() };
-            },
-            [&](const sem::Floating& type) -> Register {
-                return { Register::Base::XMM0, type.size() };
-            },
-            [&](const sem::Boolean&) -> Register {
-                return { Register::Base::A, Size::BYTE };
-            }
-        },
-        target
-    );
-}
-
 void PreColorer::visit(il::Function& function) {
-    size_t integer = 0, floating = 0;
-
-    for (auto& parameter : function.parameters()) {
-        std::visit(
-            match{
-                [&](const sem::Floating& type) {
-                    if (floating >= SSE_ARGUMENT_REGISTERS.size()) return;
-
-                    const auto reg = Register(SSE_ARGUMENT_REGISTERS[floating++], type.size());
-                    _assigned.insert_or_assign(parameter, reg.base());
-                },
-                [&](const sem::Boolean& type) {
-                    if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) return;
-
-                    const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
-                    _assigned.insert_or_assign(parameter, reg.base());
-                },
-                [&](const sem::Integral& type) {
-                    if (integer >= INTEGER_ARGUMENT_REGISTERS.size()) return;
-
-                    const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[integer++], type.size());
-                    _assigned.insert_or_assign(parameter, reg.base());
-                }
-            },
-            parameter.type()
-        );
+    ArgumentPlaces places(C_CONVENTION);
+    for (const auto& parameter : function.parameters()) {
+        _assign(parameter, places.next(parameter.type()));
     }
 
     for (auto& block : function) {
@@ -68,56 +27,27 @@ void PreColorer::visit(il::BasicBlock& block) {
     }
 }
 
-void PreColorer::visit(il::Return& instruction) {
-    const auto* variable = std::get_if<il::Variable>(&instruction.value());
-    if (!variable) return;
-
-    const auto reg = return_register(instruction.value().type());
-    _assigned.insert_or_assign(*variable, reg.base());
-}
-
-void PreColorer::visit(il::Argument& argument) {
-    const auto& result = argument.result();
-    const auto& type = result.type();
-
-    if (std::holds_alternative<sem::Integral>(type) || std::holds_alternative<sem::Boolean>(type)) {
-        if (_integer < INTEGER_ARGUMENT_REGISTERS.size()) {
-            const auto reg = Register(INTEGER_ARGUMENT_REGISTERS[_integer++], type.size());
-            _assigned.insert_or_assign(result, reg.base());
-        }
-    } else if (std::holds_alternative<sem::Floating>(type)) {
-        if (_floating < SSE_ARGUMENT_REGISTERS.size()) {
-            const auto reg = Register(SSE_ARGUMENT_REGISTERS[_floating++], type.size());
-            _assigned.insert_or_assign(result, reg.base());
-        }
+void PreColorer::visit(il::Call& instruction) {
+    ArgumentPlaces places(C_CONVENTION);
+    for (const auto& argument : instruction.arguments()) {
+        const auto& variable = std::get<il::Variable>(argument);
+        _assign(variable, places.next(variable.type()));
     }
 }
 
-void PreColorer::visit(il::Call&) {
-    // Reset the floating and integer counter for the next call.
-    _floating = 0;
-    _integer = 0;
+void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& place) {
+    if (const auto* reg = std::get_if<Register::Base>(&place)) {
+        _in_registers.insert_or_assign(variable, *reg);
+    } else {
+        _on_stack.push_back(variable);
+    }
 }
 
 void RegisterAllocator::run() {
-    do {
-        _renumber();
-        _build();
-        _simplify();
-        _select();
-
-        if (!_spilled.empty()) {
-            _rewrite();
-            _cleanup();
-        }
-    } while (!_spilled.empty());
-}
-
-void RegisterAllocator::_cleanup() {
-    _graph = utils::InterferenceGraph<il::Variable>();
-    _assigned.clear();
-    _spilled.clear();
-    _stack.clear();
+    _renumber();
+    _build();
+    _simplify();
+    _select();
 }
 
 void RegisterAllocator::_renumber() {
@@ -127,30 +57,38 @@ void RegisterAllocator::_renumber() {
 }
 
 void RegisterAllocator::_build() {
-    for (auto& block : _function) {
-        for (auto& instruction : block) {
+    for (const auto& block : _function) {
+        for (const auto& instruction : block) {
             for (const auto& def : instruction.defs()) {
-                auto* def_variable = std::get_if<il::Variable>(&def);
-                if (!def_variable) continue;
+                const auto* def_variable = std::get_if<il::Variable>(&def);
+                if (!def_variable) {
+                    continue;
+                }
                 _graph.add_node(*def_variable);
             }
 
             for (const auto& use : instruction.uses()) {
-                auto* use_variable = std::get_if<il::Variable>(&use);
-                if (!use_variable) continue;
+                const auto* use_variable = std::get_if<il::Variable>(&use);
+                if (!use_variable) {
+                    continue;
+                }
                 _graph.add_node(*use_variable);
             }
         }
     }
 
-    auto add_clique = [&](auto const& operands) {
-        for (size_t i = 0; i < operands.size(); ++i) {
+    const auto add_clique = [&](const auto& operands) {
+        for (size_t i = 0; i < operands.size(); i++) {
             auto* i_op = std::get_if<il::Variable>(&operands[i]);
-            if (!i_op) continue;
+            if (!i_op) {
+                continue;
+            }
 
-            for (size_t j = i + 1; j < operands.size(); ++j) {
+            for (size_t j = i + 1; j < operands.size(); j++) {
                 auto* j_op = std::get_if<il::Variable>(&operands[j]);
-                if (!j_op) continue;
+                if (!j_op) {
+                    continue;
+                }
 
                 _graph.add_edge(*i_op, *j_op);
             }
@@ -162,13 +100,19 @@ void RegisterAllocator::_build() {
         const auto& uses = instruction->uses();
 
         for (const auto& def : defs) {
-            auto* def_variable = std::get_if<il::Variable>(&def);
-            if (!def_variable) continue;
+            const auto* def_variable = std::get_if<il::Variable>(&def);
+            if (!def_variable) {
+                continue;
+            }
 
             for (const auto& out : outs) {
-                auto* out_variable = std::get_if<il::Variable>(&out);
-                if (!out_variable) continue;
-                if (*def_variable == *out_variable) continue;
+                const auto* out_variable = std::get_if<il::Variable>(&out);
+                if (!out_variable) {
+                    continue;
+                }
+                if (*def_variable == *out_variable) {
+                    continue;
+                }
 
                 _graph.add_edge(*def_variable, *out_variable);
             }
@@ -181,9 +125,11 @@ void RegisterAllocator::_build() {
     PreColorer pre_colorer(_function);
     pre_colorer.run();
 
-    for (const auto& [variable, color] : pre_colorer.assigned()) {
+    for (const auto& [variable, color] : pre_colorer.in_registers()) {
         _assigned.insert_or_assign(variable, color);
     }
+
+    _on_stack = pre_colorer.on_stack();
 }
 
 void RegisterAllocator::_simplify() {
@@ -200,18 +146,18 @@ void RegisterAllocator::_simplify() {
 
     auto compute_k = [&](const il::Variable& variable) {
         if (std::holds_alternative<sem::Floating>(variable.type())) {
-            return FLOATING_REGISTERS.size();
+            return C_CONVENTION.floating_caller_saved.size();
         }
 
         if (_liveness_analysis->live_across_calls().contains(variable)) {
-            return INTEGER_CALLEE_SAVED.size();
+            return C_CONVENTION.integer_callee_saved.size();
         }
 
-        return INTEGER_CALLER_SAVED.size();
+        return C_CONVENTION.integer_caller_saved.size();
     };
 
     // For now this spill cost is only calculated on its degree.
-    auto spill_cost = [&](const il::Variable& first, const il::Variable& second) {
+    const auto spill_cost = [&](const il::Variable& first, const il::Variable& second) {
         const auto first_size = current_degree[first];
         const auto first_k = compute_k(first);
 
@@ -221,38 +167,49 @@ void RegisterAllocator::_simplify() {
         return (first_size * first_k) < (second_size * second_k);
     };
 
-    auto remove_node = [&](const il::Variable& node) {
+    const auto remove_node = [&](const il::Variable& node) {
         for (const auto& neighbor : _graph.interferences(node)) {
-            if (!current_degree.contains(neighbor)) continue;
+            if (!current_degree.contains(neighbor)) {
+                continue;
+            }
             current_degree[neighbor]--;
         }
         work_list.erase(node);
     };
 
-    while (!work_list.empty()) {
-        auto result = std::ranges::find_if(
-            work_list,
-            [&](const auto& node) {
-                return current_degree[node] < compute_k(node);
-            }
-        );
+    for (const auto& variable : _on_stack) {
+        if (work_list.contains(variable)) {
+            remove_node(variable);
+        }
+    }
 
-        if (result != work_list.end()) {
-            _stack.push_back(*result);
-            remove_node(*result);
+    for (const auto& operand : _liveness_analysis->live_across_calls()) {
+        const auto* variable = std::get_if<il::Variable>(&operand);
+        if (!variable || !work_list.contains(*variable)) {
             continue;
         }
 
-        const auto& candidate = *std::max_element(work_list.begin(), work_list.end(), spill_cost);
-        _stack.push_back(candidate);
-        remove_node(candidate);
+        if (std::holds_alternative<sem::Floating>(variable->type())) {
+            remove_node(*variable);
+        }
+    }
+
+    while (!work_list.empty()) {
+        auto candidate =
+            std::ranges::find_if(work_list, [&](const auto& node) { return current_degree[node] < compute_k(node); });
+        if (candidate == work_list.end()) {
+            candidate = std::ranges::max_element(work_list, spill_cost);
+        }
+
+        _coloring_order.push_back(*candidate);
+        remove_node(*candidate);
     }
 }
 
 void RegisterAllocator::_select() {
-    while (!_stack.empty()) {
-        auto node = _stack.back();
-        _stack.pop_back();
+    while (!_coloring_order.empty()) {
+        auto node = _coloring_order.back();
+        _coloring_order.pop_back();
 
         if (_assigned.contains(node)) {
             continue;
@@ -261,41 +218,31 @@ void RegisterAllocator::_select() {
         std::unordered_set<Register::Base> taken;
         for (const auto& interference : _graph.interferences(node)) {
             const auto found = _assigned.find(interference);
-            if (found == _assigned.end()) continue;
+            if (found == _assigned.end()) {
+                continue;
+            }
 
             taken.insert(found->second);
         }
 
-        auto try_assign = [&](const auto& regs) -> bool {
-            for (const auto base : regs) {
-                if (taken.contains(base)) continue;
-                _assigned[node] = base;
-                return true;
+        const auto try_assign = [&](const auto& regs) {
+            const auto found = std::ranges::find_if(regs, [&](const auto base) { return !taken.contains(base); });
+            if (found != regs.end()) {
+                _assigned[node] = *found;
             }
-
-            return false;
         };
 
-        auto succeeded = false;
         if (std::holds_alternative<sem::Floating>(node.type())) {
-            succeeded = try_assign(FLOATING_REGISTERS);
+            try_assign(C_CONVENTION.floating_caller_saved);
         } else if (_liveness_analysis->is_live_across_calls(node)) {
-            succeeded = try_assign(INTEGER_CALLEE_SAVED);
+            try_assign(C_CONVENTION.integer_callee_saved);
         } else {
-            succeeded = try_assign(INTEGER_CALLER_SAVED);
-        }
-
-        if (!succeeded) {
-            _spilled.insert(node);
+            try_assign(C_CONVENTION.integer_caller_saved);
         }
     }
 }
 
-// ReSharper disable once CppMemberFunctionMayBeStatic
-void RegisterAllocator::_rewrite() {
-    // TODO: Add spilled variables to the IL.
-}
-
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -324,3 +271,4 @@ void RegisterAllocator::_rewrite() {
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

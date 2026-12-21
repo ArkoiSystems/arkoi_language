@@ -3,153 +3,151 @@
 #include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/interference_graph.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
-/**
- * @brief Mapping from virtual IL variables to physical register bases.
- */
+/** @brief The register of each variable, independent of the size that is accessed. */
 using Mapping = std::unordered_map<il::Variable, Register::Base>;
 
+/**
+ * @brief Assigns the registers that the calling convention requires, before all others are allocated.
+ *
+ * These are the registers of the function's parameters and of the arguments for every call. Values that don't fit into
+ * the argument registers are collected instead, as they must not get a register at all.
+ */
 class PreColorer final : il::Visitor {
 public:
+    /**
+     * @brief Constructs a `PreColorer`.
+     *
+     * @param function The function whose parameters and arguments get their registers.
+     */
     explicit PreColorer(il::Function& function) :
         _function(function) { }
 
-    /**
-     * @brief Runs the precoloring pass on all the nodes of the AST
-     */
+    /** @brief Assigns the registers of the function. */
     void run();
 
-    /**
-     * @brief Returns the all the variables to their assigned register bases.
-     *
-     * @return A `Mapping` of all variables, const-qualified when this object is const..
-     */
-    [[nodiscard]] auto assigned(this auto& self) { return self._assigned; }
+    /** @brief Returns the parameters and arguments that are passed in registers. */
+    [[nodiscard]] auto& in_registers(this auto& self) { return self._in_registers; }
 
-    /**
-     * @brief Determines the physical register used for returning a specific type.
-     *
-     * For example, integers are typically returned in `RAX`.
-     *
-     * @param target The semantic type being returned.
-     * @return The corresponding `Register`.
-     */
-    [[nodiscard]] static Register return_register(const sem::Type& target);
+    /** @brief Returns the parameters and arguments that are passed on the stack. */
+    [[nodiscard]] auto& on_stack(this auto& self) { return self._on_stack; }
 
 private:
+    /** @brief Does nothing, as only a single function is processed. */
     void visit([[maybe_unused]] il::Module& module) override { }
 
+    /** @brief Assigns the registers of the parameters, then visits all blocks that can be reached. */
     void visit(il::Function& function) override;
 
+    /** @brief Visits all instructions of the block. */
     void visit([[maybe_unused]] il::BasicBlock& block) override;
 
-    void visit(il::Return& instruction) override;
+    /** @brief Does nothing, as the generator moves the value to the required register. */
+    void visit([[maybe_unused]] il::Return& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Binary& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Cast& instruction) override { }
 
-    void visit(il::Argument& argument) override;
+    /** @brief Does nothing, as the registers are assigned for the whole call. */
+    void visit([[maybe_unused]] il::Argument& argument) override { }
 
+    /** @brief Assigns the registers of the arguments. */
     void visit(il::Call& instruction) override;
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::If& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Goto& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
+    void visit([[maybe_unused]] il::Unreachable& instruction) override { }
+
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Alloca& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Store& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Load& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Phi& instruction) override { }
 
+    /** @brief Does nothing, as no specific register is required. */
     void visit([[maybe_unused]] il::Assign& instruction) override { }
 
+    /**
+     * @brief Assigns the register of a variable, or remembers that it's passed on the stack.
+     *
+     * @param variable The parameter or the argument.
+     * @param place The place that the calling convention requires.
+     */
+    void _assign(const il::Variable& variable, const ArgumentPlace& place);
+
 private:
-    size_t _floating{ }, _integer{ };
+    std::vector<il::Variable> _on_stack;
     il::Function& _function;
-    Mapping _assigned{ };
+    Mapping _in_registers;
 };
 
 /**
- * @brief Performs register allocation for an x86-64 function using graph coloring.
+ * @brief Assigns a register to every variable of a function by coloring a graph.
  *
- * `RegisterAllocator` maps virtual IL variables to physical machine registers.
- * It uses an `InterferenceGraph` built from liveness analysis to determine
- * which variables can share registers. If the graph cannot be colored with the
- * available registers, some variables are marked as "spilled" to memory.
- *
- * @see InterferenceGraph, il::InstructionLivenessAnalysis, Register
+ * Two variables are connected in the graph if they are needed at the same time, so they must get different registers.
+ * Variables that don't get a register are stored on the stack by the `Resolver`.
  */
 class RegisterAllocator {
 public:
     /**
      * @brief Constructs a `RegisterAllocator`.
      *
-     * @param function The `il::Function` whose variables need allocation.
+     * @param function The function whose variables get a register.
      */
     explicit RegisterAllocator(il::Function& function) :
         _function(function) { }
 
-    /**
-     * @brief Executing the entire register allocation.
-     */
+    /** @brief Assigns the registers of the function. */
     void run();
 
-    /**
-     * @brief Returns the successful virtual-to-physical register assignments.
-     *
-     * @return A reference to the `Mapping`, const-qualified when this object is const.
-     */
+    /** @brief Returns the assigned registers, which don't include the variables that didn't get one. */
     [[nodiscard]] auto& assigned(this auto& self) { return self._assigned; }
 
-    /**
-     * @brief Returns the variables that could not be assigned a register.
-     *
-     * Spilled variables must be handled by the code generator by using
-     * stack slots instead of registers.
-     *
-     * @return A reference to the vector of spilled `il::Variable` objects, const-qualified when this object is const.
-     */
-    [[nodiscard]] auto& spilled(this auto& self) { return self._spilled; }
-
 private:
-    void _cleanup();
-
-    /**
-     * @brief Re-indexes variables to ensure unique identification during allocation.
-     */
+    /** @brief Determines which variables are live at each instruction. */
     void _renumber();
 
-    /**
-     * @brief Constructs the interference graph using liveness analysis results.
-     */
+    /** @brief Connects all variables that are live at the same time, and assigns the registers of the `PreColorer`. */
     void _build();
 
     /**
-     * @brief Attempts to color the interference graph using available registers.
+     * @brief Determines the order in which the variables get their registers, where the most difficult ones come first.
      */
     void _simplify();
 
+    /** @brief Assigns a free register to each variable, where the ones without one are skipped. */
     void _select();
 
-    void _rewrite();
-
 private:
-    std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis{ };
-    il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis{ };
-    utils::InterferenceGraph<il::Variable> _graph{ };
-    std::vector<il::Variable> _stack{ };
-    std::set<il::Variable> _spilled{ };
+    std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis;
+    il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis;
+    utils::InterferenceGraph<il::Variable> _graph;
     il::Function& _function;
-    Mapping _assigned{ };
+
+    std::vector<il::Variable> _coloring_order;
+    std::vector<il::Variable> _on_stack;
+    Mapping _assigned;
 };
 } // namespace arkoi::x86_64
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -178,3 +176,4 @@ private:
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

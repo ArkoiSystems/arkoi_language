@@ -4,67 +4,50 @@
 
 namespace arkoi::opt {
 /**
- * @brief Optimization pass that propagates constant values through the CFG.
+ * @brief Replaces variables that contain a constant with the constant itself.
  *
- * `ConstantPropagation` tracks variables that are assigned constant values and
- * replaces later uses of those variables with the constants themselves.
- * This is a local optimization performed within basic blocks.
- *
- * Example:
- * `x = 5`
- * `y = x + 1`
- * becomes:
- * `x = 5`
- * `y = 5 + 1` (which `ConstantFolding` can then turn into `y = 6`)
- *
- * @see Pass, ConstantFolding
+ * For example, `$02.0 = $01.0` becomes `$02.0 = 5` after `$01.0 = 5`. This only applies to usages in the same block as
+ * the assignment.
  */
 class ConstantPropagation final : public Pass {
 public:
-    /**
-     * @brief No-op for module entry.
-     */
+    /** @brief Returns the name of the pass. */
+    [[nodiscard]] std::string name() const override { return "ConstantPropagation"; }
+
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for module exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for function entry.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
 
-    /**
-     * @brief No-op for function exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_function([[maybe_unused]] il::Function& function) override { return false; }
 
     /**
-     * @brief Performs constant propagation on the instructions within a basic block.
+     * @brief Replaces all variables of a block whose value is a known constant.
      *
-     * Maintains a local map of variables to their known constant values.
-     *
-     * @param block The `il::BasicBlock` to optimize.
-     * @return True if any operands were replaced with constants, false otherwise.
+     * @param block The block to optimize.
+     * @return True if the block was changed.
      */
     bool on_block(il::BasicBlock& block) override;
 
 private:
     /**
-     * @brief Attempts to propagate constants into the operands of an instruction.
+     * @brief Replaces the operands of an instruction that are known constants.
      *
-     * @param target The instruction to modify.
-     * @return True if the instruction was modified.
+     * @param target The instruction to change.
+     * @return True if an operand was replaced.
      */
     [[nodiscard]] bool _propagate(il::Instruction& target);
 
     /**
-     * @brief Replaces an operand with its known constant value if possible.
+     * @brief Replaces an operand if it's a known constant.
      *
-     * @param operand The operand to potentially replace.
-     * @return True if the operand was replaced with an `il::Immediate`.
+     * @param operand The operand to change.
+     * @return True if the operand was replaced.
      */
     [[nodiscard]] bool _propagate(il::Operand& operand);
 

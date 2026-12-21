@@ -1,57 +1,92 @@
 #pragma once
 
-#include <iostream>
-#include <vector>
+#include <exception>
+#include <optional>
+#include <string>
 
-#include "pretty_diagnostics/report.hpp"
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 namespace arkoi::utils {
 /**
- * @brief Collects and manages diagnostic reports during the compilation process.
+ * @brief Filters the progress of the compiler out of a `pretty_diagnostics::DiagnosticSink`.
  *
- * The `Diagnostics` class provides a centralized way to gather errors, warnings,
- * and notes from different stages of the compiler (scanning, parsing, semantic analysis).
- * It can then render these diagnostics using the `pretty_diagnostics` library.
+ * @param report The report to check.
+ * @return The severity of the report, or std::nullopt to ignore it.
  */
-class Diagnostics {
+[[nodiscard]] std::optional<pretty_diagnostics::Severity> hide_progress(const pretty_diagnostics::Report& report);
+
+/**
+ * @brief The base class of all errors that are thrown by the compiler.
+ *
+ * It stores the report that describes the error, so it can be passed to the `DiagnosticSink` wherever it's caught.
+ */
+class ReportError : public std::exception {
 public:
     /**
-     * @brief Adds a pre-built report to the diagnostics collection.
+     * @brief Constructs a `ReportError`.
      *
-     * @param report The `pretty_diagnostics::Report` to add.
+     * @param report The report that describes the error.
      */
-    void add(pretty_diagnostics::Report report);
+    explicit ReportError(pretty_diagnostics::Report report);
 
-    /**
-     * @brief Checks if any errors have been reported.
-     *
-     * @return `true` if there's at least one report with `Severity::Error`, `false` otherwise.
-     */
-    [[nodiscard]] bool has_errors() const;
+    /** @brief Returns the report that describes the error. */
+    [[nodiscard]] auto& report(this auto& self) { return self._report; }
 
-    /**
-     * @brief Renders all collected reports to the given output stream.
-     * @param os The output stream to render to (defaults to `std::cerr`).
-     */
-    void render(std::ostream& os = std::cerr) const;
-
-    /**
-     * @brief Clears all collected reports.
-     */
-    void clear();
-
-    /**
-     * @brief Returns the collection of reports.
-     *
-     * @return A reference to the vector of reports, const-qualified when this object is const.
-     */
-    [[nodiscard]] auto& reports(this auto& self) { return self._reports; }
+    /** @brief Returns the message and the notes of the report, which are valid as long as the error exists. */
+    [[nodiscard]] const char* what() const noexcept override { return _what.c_str(); }
 
 private:
-    std::vector<pretty_diagnostics::Report> _reports;
+    pretty_diagnostics::Report _report;
+    std::string _what;
+};
+
+/**
+ * @brief The base class of all mistakes in the compiled program.
+ *
+ * It's thrown to leave a stage, which catches it to continue at the next place that makes sense.
+ */
+class SourceError : public ReportError {
+public:
+    using ReportError::ReportError;
+};
+
+/**
+ * @brief A mistake in the compiled program that is described by an annotated struct.
+ *
+ * @tparam Type The struct from `arkoi::reports`, which also allows to catch only this mistake.
+ */
+template <pretty_diagnostics::AnnotatedReport Type>
+class Error final : public SourceError {
+public:
+    /**
+     * @brief Constructs an `Error`.
+     *
+     * It isn't explicit, so a function that returns an `Error` can return the struct itself.
+     *
+     * @param values The struct with the values of the report.
+     */
+    Error(const Type& values) :
+        SourceError(pretty_diagnostics::create_report(values)) { }
+};
+
+/**
+ * @brief A bug in the compiler, which no input should ever be able to cause.
+ *
+ * Mistakes in the compiled program or the command line must be reported as normal errors instead.
+ */
+class InternalError final : public ReportError {
+public:
+    /**
+     * @brief Constructs an `InternalError`.
+     *
+     * @param message What went wrong.
+     * @param note More about the bug, or std::nullopt if there is nothing to add.
+     */
+    explicit InternalError(const std::string& message, const std::optional<std::string>& note = std::nullopt);
 };
 } // namespace arkoi::utils
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -80,3 +115,4 @@ private:
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

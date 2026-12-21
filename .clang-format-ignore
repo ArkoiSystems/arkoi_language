@@ -1,0 +1,6 @@
+# The annotations ("struct [[", one per line, "]] Name {") aren't understood by clang-format
+include/arkoi_language/utils/reports.hpp
+
+# Third-party code
+include/argparse/*
+include/pretty_diagnostics/*

@@ -6,14 +6,12 @@
 
 namespace arkoi::utils {
 /**
- * @brief A generic interference graph implementation.
+ * @brief An undirected graph, where an edge connects two nodes that interfere with each other.
  *
- * This class represents an undirected graph where nodes represent variables (or other entities)
- * and edges represent interferences between them. In the context of register allocation,
- * an edge between two variables means they are live at the same time and thus cannot
- * be assigned to the same register.
+ * The register allocator uses it for variables. Two of them interfere if they are needed at the same time, so they
+ * can't share a register.
  *
- * @tparam Node The type of the nodes in the graph. Must be hashable and comparable.
+ * @tparam Node The type of the nodes, which must be hashable and comparable.
  */
 template <typename Node>
 class InterferenceGraph {
@@ -21,94 +19,71 @@ public:
     InterferenceGraph() = default;
 
     /**
-     * @brief Adds a node to the interference graph.
+     * @brief Adds a node without any edges, unless it already exists.
      *
-     * If the node does not already exist in the graph, it is added
-     * with no adjacent (connected) nodes. If the node already exists,
-     * this function has no effect.
-     *
-     * @param node The node to be added to the interference graph.
-     * @see remove_node
+     * @param node The node to add.
      */
     void add_node(const Node& node);
 
     /**
-     * @brief Removes a node and all associated edges from the interference graph.
+     * @brief Removes a node with all of its edges if it exists.
      *
-     * If the specified node exists in the graph, this method will remove
-     * the node and update the adjacency sets of all other nodes that were
-     * connected to it. If the node does not exist, the method does nothing.
-     *
-     * @param node The node to remove from the interference graph.
-     * @see add_node
+     * @param node The node to remove.
      */
     void remove_node(const Node& node);
 
     /**
-     * @brief Adds an undirected edge between two nodes in the graph.
+     * @brief Connects two nodes, which are added if they don't exist yet.
      *
-     * If the nodes do not already exist in the graph, they will be added automatically
-     * using @ref add_node. If the two nodes are the same, no action is taken.
+     * Nothing happens if both nodes are the same, as a node can't interfere with itself.
      *
-     * The method ensures that the two nodes become adjacent to each other,
-     * meaning an undirected edge is created between the provided nodes.
-     *
-     * @param first The first node of the edge.
-     * @param second The second node of the edge.
-     * @see is_interfering
+     * @param first The first node.
+     * @param second The second node.
      */
     void add_edge(const Node& first, const Node& second);
 
     /**
-     * @brief Checks if two nodes in the interference graph are interfering with each other.
+     * @brief Checks if two nodes are connected.
      *
-     * This method determines whether there is an interference (edge) between the
-     * given nodes `first` and `second` in the graph. Interference is defined as
-     * the presence of a direct connection between these nodes within the adjacency
-     * structure of the graph.
-     *
-     * @param first The first node to check for interference.
-     * @param second The second node to check for interference.
-     * @return True if `first` and `second` are interfering (connected by an edge),
-     *         false otherwise.
-     * @see add_edge
+     * @param first The first node.
+     * @param second The second node.
+     * @return True if there is an edge between the nodes.
      */
     [[nodiscard]] bool is_interfering(const Node& first, const Node& second) const;
 
     /**
-     * @brief Retrieves the set of nodes that interfere with the given node in the graph.
+     * @brief Returns all nodes that are connected with a node.
      *
-     * @param node The node for which to retrieve the interferences.
-     * @return An unordered_set containing the nodes that are adjacent (interfere)
-     *         with the specified node. If the node is not found in the graph,
-     *         returns an empty unordered_set.
+     * @param node The node to look for.
+     * @return A copy of the connected nodes, which is empty if the node doesn't exist.
      */
     [[nodiscard]] std::unordered_set<Node> interferences(const Node& node) const;
 
-    /**
-     * @brief Retrieves all nodes within the interference graph.
-     *
-     * @return An unordered_set containing all nodes currently stored in the graph.
-     */
+    /** @brief Returns a copy of all nodes. */
     [[nodiscard]] std::unordered_set<Node> nodes() const;
 
-    /**
-     * @brief Provides access to the underlying adjacency map.
-     *
-     * @return A reference to the internal adjacency map, const-qualified when this object is const.
-     */
+    /** @brief Returns every node with the nodes that it's connected with. */
     [[nodiscard]] auto& adjacent(this auto& self) { return self._adjacent; }
 
 private:
     std::unordered_map<Node, std::unordered_set<Node>> _adjacent;
 };
 
+/**
+ * @brief Prints a graph in the DOT language of Graphviz.
+ *
+ * @tparam Node The type of the nodes, which must be printable.
+ * @param os The stream to print to.
+ * @param graph The graph to print.
+ * @return The given stream.
+ */
 template <typename Node>
 std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph);
 } // namespace arkoi::utils
 
-#include "../../../src/arkoi_language/utils/interference_graph.tpp"
+#include "arkoi_language/utils/interference_graph.tpp"
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -137,3 +112,4 @@ std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph)
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

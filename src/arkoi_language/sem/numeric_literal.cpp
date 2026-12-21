@@ -5,18 +5,16 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
-#include <limits>
-#include <sstream>
-#include <stdexcept>
+#include <format>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <variant>
 
 #include "arkoi_language/front/scanner.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
-using namespace pretty_diagnostics;
 using namespace arkoi::sem;
 using namespace arkoi;
 
@@ -41,7 +39,7 @@ static bool is_char(const std::string_view text) {
 }
 
 static bool is_hex(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
@@ -49,7 +47,7 @@ static bool is_hex(std::string_view text) {
 }
 
 static bool is_bin(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
@@ -57,7 +55,7 @@ static bool is_bin(std::string_view text) {
 }
 
 static bool is_oct(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
@@ -65,19 +63,15 @@ static bool is_oct(std::string_view text) {
 }
 
 static bool is_floating(std::string_view text) {
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
     }
 
     if (is_hex(text)) {
-        return text.find('.') != std::string_view::npos ||
-               text.find('p') != std::string_view::npos ||
-               text.find('P') != std::string_view::npos;
+        return text.contains('.') || text.contains('p') || text.contains('P');
     }
 
-    return text.find('.') != std::string_view::npos ||
-           text.find('e') != std::string_view::npos ||
-           text.find('E') != std::string_view::npos;
+    return text.contains('.') || text.contains('e') || text.contains('E');
 }
 
 static bool fits_integral(const ResolvedInteger& value, const Integral& target) {
@@ -89,7 +83,7 @@ static bool fits_integral(const ResolvedInteger& value, const Integral& target) 
         return false;
     }
 
-    // Signed ranges for e.g. u8 go from -128 to 127 (thus max + 1)
+    // Signed ranges for e.g. s8 go from -128 to 127 (thus max + 1)
     return value.magnitude <= (target.max() + 1);
 }
 
@@ -99,9 +93,8 @@ static bool fits_integral(const ResolvedFloating&, const Integral&) {
 }
 
 static bool fits_floating(const ResolvedInteger& value, const Floating& target) {
-    const auto signed_value = value.negative 
-        ? -static_cast<long double>(value.magnitude) 
-        :  static_cast<long double>(value.magnitude);
+    const auto signed_value =
+        value.negative ? -static_cast<long double>(value.magnitude) : static_cast<long double>(value.magnitude);
 
     switch (target.size()) {
         case Size::DWORD: {
@@ -113,7 +106,7 @@ static bool fits_floating(const ResolvedInteger& value, const Floating& target) 
             return std::isfinite(converted);
         }
         default: {
-            throw std::logic_error("invalid floating-point size");
+            throw utils::InternalError("Invalid size of a floating-point type");
         }
     }
 }
@@ -129,7 +122,7 @@ static bool fits_floating(const ResolvedFloating& value, const Floating& target)
             return std::isfinite(converted) && (value.value == 0.0L || converted != 0.0);
         }
         default: {
-            throw std::logic_error("invalid floating-point size");
+            throw utils::InternalError("Invalid size of a floating-point type");
         }
     }
 }
@@ -142,12 +135,14 @@ static ResolvedInteger parse_char(std::string_view text) {
     auto value = text.front();
     if (front::Scanner::is_escape_marker(value)) {
         const auto escaped = front::Scanner::unescape(text[1]);
-        if (!escaped) throw std::logic_error("invalid escape sequence");
+        if (!escaped) {
+            throw utils::InternalError("The scanner accepted an invalid escape sequence");
+        }
 
         value = *escaped;
     }
 
-    return ResolvedInteger {
+    return ResolvedInteger{
         .magnitude = static_cast<unsigned char>(value),
         .base = NumericBase::Decimal,
         .negative = false,
@@ -157,7 +152,7 @@ static ResolvedInteger parse_char(std::string_view text) {
 
 static ResolvedInteger parse_integer(const front::Token& literal, std::string_view text) {
     auto negative = false;
-    if (text.starts_with("+") || text.starts_with("-")) {
+    if (text.starts_with('+') || text.starts_with('-')) {
         negative = text.front() == '-';
         text.remove_prefix(1);
     }
@@ -175,24 +170,30 @@ static ResolvedInteger parse_integer(const front::Token& literal, std::string_vi
     }
 
     const auto digits = remove_digit_separators(text);
-    const auto digits_end = digits.data() + digits.size();
+    const auto* const digits_end = digits.data() + digits.size();
 
     if (digits.empty()) {
-        throw std::runtime_error("numeric literal contains no digits");
+        throw utils::InternalError("The scanner accepted a numeric literal without digits");
     }
 
     uint64_t magnitude = 0;
 
     const auto [end, error] = std::from_chars(digits.data(), digits_end, magnitude, static_cast<uint8_t>(base));
     if (error == std::errc::result_out_of_range) {
-        throw NumericLiteralOutOfRange(literal, "Integer literals are limited to 64 bits");
+        throw utils::Error(reports::NumericLiteralOutOfRange{
+            .literal = literal.span().substr(),
+            .reason = {
+                .value = "Integer literals are limited to 64 bits",
+                .span = literal.span(),
+            },
+        });
     }
 
-    if (error != std::errc{} || end != digits_end) {
-        throw std::runtime_error("invalid integer literal");
+    if (error != std::errc{ } || end != digits_end) {
+        throw utils::InternalError("The scanner accepted an invalid integer literal");
     }
 
-    return ResolvedInteger {
+    return ResolvedInteger{
         .magnitude = magnitude,
         .base = base,
         // -0 is the same value as 0, normalizing it lets unsigned types represent it
@@ -203,10 +204,10 @@ static ResolvedInteger parse_integer(const front::Token& literal, std::string_vi
 
 static ResolvedFloating parse_floating(const front::Token& literal, const std::string_view text) {
     const auto digits = remove_digit_separators(text);
-    const auto digits_end = digits.c_str() + digits.size();
+    const auto* const digits_end = digits.c_str() + digits.size();
 
     if (digits.empty()) {
-        throw std::runtime_error("numeric literal contains no digits");
+        throw utils::InternalError("The scanner accepted a numeric literal without digits");
     }
 
     char* end = nullptr;
@@ -215,14 +216,20 @@ static ResolvedFloating parse_floating(const front::Token& literal, const std::s
     const auto value = std::strtold(digits.c_str(), &end);
 
     if (errno == ERANGE || !std::isfinite(value)) {
-        throw NumericLiteralOutOfRange(literal, "Floating-point literal is outside the supported range");
+        throw utils::Error(reports::NumericLiteralOutOfRange{
+            .literal = literal.span().substr(),
+            .reason = {
+                .value = "This value is too large or too small for a floating-point literal",
+                .span = literal.span(),
+            },
+        });
     }
 
     if (end != digits_end) {
-        throw std::runtime_error("invalid floating-point literal");
+        throw utils::InternalError("The scanner accepted an invalid floating-point literal");
     }
 
-    return ResolvedFloating {
+    return ResolvedFloating{
         .value = value,
     };
 }
@@ -244,126 +251,69 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
 }
 
 static Integral smallest_integer_type(const ResolvedInteger& literal) {
-    if (literal.negative) {
-        if (literal.magnitude <= (std::uint64_t{1} << 7)) {
-            return S8_TYPE;
+    for (const auto& type : { S8_TYPE, S16_TYPE, S32_TYPE, S64_TYPE }) {
+        if (fits_integral(literal, type)) {
+            return type;
         }
-
-        if (literal.magnitude <= (std::uint64_t{1} << 15)) {
-            return S16_TYPE;
-        }
-
-        if (literal.magnitude <= (std::uint64_t{1} << 31)) {
-            return S32_TYPE;
-        }
-
-        // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
-        return S64_TYPE;
-    } else {
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int8_t>::max())) {
-            return S8_TYPE;
-        }
-
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int16_t>::max())) {
-            return S16_TYPE;
-        }
-
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
-            return S32_TYPE;
-        }
-
-        if (literal.magnitude <= static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
-            return S64_TYPE;
-        }
-
-        return U64_TYPE;
     }
+
+    // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
+    return literal.negative ? S64_TYPE : U64_TYPE;
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
-    return std::visit(
-        match{
-            [](const ResolvedInteger& value) -> Type {
-                if (value.character) return CHARACTER_TYPE;
-                return smallest_integer_type(value);
-            },
-            [](const ResolvedFloating&) -> Type {
-                return F64_TYPE;
-            },
+    return resolved.visit(match{
+        [](const ResolvedInteger& value) -> Type {
+            if (value.character) {
+                return CHARACTER_TYPE;
+            }
+            return smallest_integer_type(value);
         },
-        resolved
-    );
+        [](const ResolvedFloating&) -> Type { return F64_TYPE; },
+    });
 }
 
 bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
-    return std::visit(
-        match{
-            [](const ResolvedInteger& value, const Integral& target) {
-                return fits_integral(value, target);
-            },
-            [](const ResolvedInteger& value, const Floating& target) {
-                return fits_floating(value, target);
-            },
-            [](const ResolvedFloating& value, const Integral& target) {
-                return fits_integral(value, target);
-            },
-            [](const ResolvedFloating& value, const Floating& target) {
-                return fits_floating(value, target);
-            },
-            [](const auto&, const Boolean&) {
-                return false;
-            }
+    const auto fits = match{
+        [](const ResolvedInteger& literal, const Integral& type) { return fits_integral(literal, type); },
+        [](const ResolvedInteger& literal, const Floating& type) { return fits_floating(literal, type); },
+        [](const ResolvedFloating& literal, const Integral& type) { return fits_integral(literal, type); },
+        [](const ResolvedFloating& literal, const Floating& type) { return fits_floating(literal, type); },
+        [](const auto&, const Boolean&) { return false; },
+    };
+
+    return std::visit(fits, value, target);
+}
+
+reports::NumericLiteralNotRepresentable
+sem::describe_not_representable(const front::Token& literal, const ResolvedNumeric& value, const Type& target) {
+    const auto type = "@" + to_string(target);
+
+    reports::NumericLiteralNotRepresentable report{
+        .literal = literal.span().substr(),
+        .type = type,
+        .reason = {
+            .value = "This value is outside the range of " + type,
+            .span = literal.span(),
         },
-        value,
-        target
-    );
-}
+    };
 
-static std::string type_name(const Type& type) {
-    std::ostringstream stream;
-    stream << "@" << type;
-    return stream.str();
-}
-
-static Report not_representable_report(const front::Token& literal, const ResolvedNumeric& value, const Type& target) {
-    const auto name = type_name(target);
-
-    const auto is_floating_to_integral = std::holds_alternative<ResolvedFloating>(value)
-                                      && std::holds_alternative<Integral>(target);
-    const auto label = is_floating_to_integral
-        ? "Floating-point literals cannot be used as integral values"
-        : "This value is outside the range of " + name;
-
-    auto builder = Report::Builder();
-    builder.severity(Severity::Error)
-           .message("The numeric literal '" + literal.span().substr() + "' cannot be represented as " + name)
-           .code("E3004")
-           .label(label, literal.span());
-
-    if (const auto* integral = std::get_if<Integral>(&target); integral && !is_floating_to_integral) {
-        // Signed ranges for e.g. s8 go from -128 to 127 (thus max + 1)
-        const auto min = integral->sign() ? "-" + std::to_string(integral->max() + 1) : "0";
-        builder.note(name + " ranges from " + min + " to " + std::to_string(integral->max()));
+    const auto* integral = std::get_if<Integral>(&target);
+    if (!integral) {
+        return report;
     }
 
-    return builder.build();
+    if (std::holds_alternative<ResolvedFloating>(value)) {
+        report.reason.value = "Floating-point literals can't be used as integers";
+        return report;
+    }
+
+    const auto min = integral->sign() ? "-" + std::to_string(integral->max() + 1) : "0";
+    const auto max = std::to_string(integral->max());
+    report.range = std::format("{} to {}", min, max);
+
+    return report;
 }
-
-NumericLiteralOutOfRange::NumericLiteralOutOfRange(const front::Token& literal, const std::string& reason) :
-    SemanticError(
-        Report::Builder()
-       .severity(Severity::Error)
-       .message("The numeric literal '" + literal.span().substr() + "' is out of range")
-       .code("E3003")
-       .label(reason, literal.span())
-       .build()
-    ) { }
-
-NumericLiteralNotRepresentable::NumericLiteralNotRepresentable(
-    const front::Token& literal,
-    const ResolvedNumeric& value,
-    const Type& target
-) : SemanticError(not_representable_report(literal, value, target)) { }
 
 //==============================================================================
 // BSD 3-Clause License

@@ -1,99 +1,162 @@
 #pragma once
 
-#include "pretty_diagnostics/source.hpp"
-
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
+#include <memory>
+#include <optional>
+#include <ostream>
 #include <string>
+#include <string_view>
 #include <vector>
+
+#include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
+
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 namespace arkoi::utils {
 
-/**
- * @brief Enum representing the available optimization levels
- *
- * This enum is getting used to decide which optimizations are getting used for 
- * the compilation. 
- */
+/** @brief The optimizations that are performed when compiling a source. */
 enum class OptimizationLevel {
     None,
-    Common
+    Common,
+};
+
+/** @brief What the following stages have to know about a compiled source. */
+struct CompileResult {
+    bool has_main;
+};
+
+/** @brief A directory for files that are only needed for a short time, which is removed with the object. */
+class TemporaryDirectory {
+public:
+    /**
+     * @brief Creates an empty directory with a random name in the temporary directory of the system.
+     *
+     * @throws Error If the directory can't be created.
+     */
+    TemporaryDirectory();
+
+    /** @brief Removes the directory with all files inside. */
+    ~TemporaryDirectory();
+
+    TemporaryDirectory(const TemporaryDirectory&) = delete;
+    TemporaryDirectory& operator=(const TemporaryDirectory&) = delete;
+
+    TemporaryDirectory(TemporaryDirectory&&) = delete;
+    TemporaryDirectory& operator=(TemporaryDirectory&&) = delete;
+
+    /** @brief Returns the path of the directory. */
+    [[nodiscard]] auto& path(this auto& self) { return self._path; }
+
+private:
+    std::filesystem::path _path;
 };
 
 /**
- * @brief Generate a unique temporary filesystem path.
+ * @brief Reads a source file.
  *
- * This function creates a path in the system's temporary directory, suitable
- * for storing intermediate compilation artifacts like object files or assembly.
- *
- * @return A `std::filesystem::path` to a unique temporary location.
+ * @param path The path of the file.
+ * @param diagnostics Receives an error if the file can't be read.
+ * @return The source, or nullptr if the file can't be read.
  */
-std::filesystem::path generate_temp_path();
+[[nodiscard]] std::shared_ptr<pretty_diagnostics::Source> read_source(const std::filesystem::path& path,
+                                                                      pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
- * @brief Compile a source unit through the entire compilation pipeline.
+ * @brief Opens a file for writing.
  *
- * This function coordinates the front-end (parsing, semantic analysis),
- * intermediate representation generation, optimizations, and back-end (code generation).
- *
- * @param source The source input with diagnostic support from `pretty_diagnostics`.
- * @param il_ostream Optional output stream for the intermediate language (IL).
- *                   If provided, the IL will be printed to this stream after generation.
- * @param cfg_ostream Optional output stream for the control-flow graph (CFG).
- *                    If provided, the CFG will be printed in DOT format.
- * @param asm_ostream Optional output stream for the generated x86-64 assembly.
- * @param verbose     If true, enables verbose output during compilation stages (e.g., 
- *                    command execution).
- *
- * @return The compilation status code (0 on success, non-zero on failure).
- * @see assemble, link
+ * @param path The path of the file, which is created or overwritten.
+ * @param diagnostics Receives an error if the file can't be written.
+ * @return The stream, which isn't open if the file can't be written.
  */
-int32_t compile(
-    const std::shared_ptr<pretty_diagnostics::Source>& source,
-    std::ofstream* il_ostream,
-    std::ofstream* cfg_ostream,
-    std::ofstream* asm_ostream,
-    OptimizationLevel opt_level,
-    bool verbose = false
-);
+[[nodiscard]] std::ofstream open_output(const std::filesystem::path& path,
+                                        pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
- * @brief Execute a compiled binary and capture its result.
+ * @brief Writes a file.
  *
- * @param path The filesystem path to the executable binary.
- *
- * @return The exit code returned by the executed program.
+ * @param path The path of the file, which is created or overwritten.
+ * @param contents The new contents of the file.
+ * @param diagnostics Receives an error if the file can't be written.
+ * @return True if the file was written.
  */
-int32_t run_binary(const std::string& path);
+[[nodiscard]] bool write_output(const std::filesystem::path& path,
+                                std::string_view contents,
+                                pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
- * @brief Link object files into a final executable output.
+ * @brief Runs the stages from the scanner up to the type resolver.
  *
- * This typically invokes the system linker (e.g., `ld` or `gcc`).
+ * The parser also runs if the scanner has reported an error. After that, the first stage that reports one is the last
+ * to run.
  *
- * @param object_files A list of paths to object files to be linked.
- * @param output Output stream for capturing linker messages (stdout/stderr).
- * @param verbose If true, enables verbose output from the linker.
- *
- * @return The linker exit code (0 on success, non-zero on failure).
- * @see assemble
+ * @param source The source to analyze.
+ * @param diagnostics Receives the progress and everything that is wrong with the source.
+ * @return The program with all names and types resolved, or std::nullopt if an error was reported.
  */
-int32_t link(const std::vector<std::string>& object_files, std::ofstream& output, bool verbose = false);
+[[nodiscard]] std::optional<ast::Program> analyze(const std::shared_ptr<pretty_diagnostics::Source>& source,
+                                                  pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
- * @brief Assemble an assembly file into a relocatable object file.
+ * @brief Compiles a source to assembly.
  *
- * This typically invokes a system assembler (e.g., `nasm` or `as`).
- *
- * @param input_file Path to the assembly source file (.s or .asm).
- * @param output Output stream for capturing assembler messages (stdout/stderr).
- * @param verbose If true, enables verbose output from the assembler.
- *
- * @return The assembler exit code (0 on success, non-zero on failure).
- * @see compile, link
+ * @param source The source to compile.
+ * @param il_ostream The stream for the intermediate language, or nullptr if it isn't needed.
+ * @param cfg_ostream The stream for the control flow graph, or nullptr if it isn't needed.
+ * @param asm_ostream The stream for the assembly, or nullptr if it isn't needed.
+ * @param opt_level The optimizations to perform.
+ * @param diagnostics Receives the progress and everything that is wrong with the source.
+ * @return The result, or std::nullopt if an error was reported.
  */
-int32_t assemble(const std::string& input_file, std::ofstream& output, bool verbose = false);
+[[nodiscard]] std::optional<CompileResult> compile(const std::shared_ptr<pretty_diagnostics::Source>& source,
+                                                   std::ostream* il_ostream,
+                                                   std::ostream* cfg_ostream,
+                                                   std::ostream* asm_ostream,
+                                                   OptimizationLevel opt_level,
+                                                   pretty_diagnostics::DiagnosticSink& diagnostics);
+
+/**
+ * @brief Assembles a file that was generated by the compiler.
+ *
+ * @param input_path The path of the assembly file.
+ * @param output_path The path of the object file, which is created or overwritten.
+ * @param diagnostics Receives an error if the assembler is missing or the output can't be written.
+ * @return True if the file was assembled.
+ * @throws InternalError If the assembler rejects the file, as the compiler must only generate valid assembly.
+ */
+[[nodiscard]] bool assemble(const std::filesystem::path& input_path,
+                            const std::filesystem::path& output_path,
+                            pretty_diagnostics::DiagnosticSink& diagnostics);
+
+/**
+ * @brief Links object files to an executable.
+ *
+ * @param object_paths The paths of the object files.
+ * @param output_path The path of the executable, which is created or overwritten.
+ * @param diagnostics Receives an error if the linker fails or is missing, or if the output can't be written.
+ * @return True if the files were linked.
+ */
+[[nodiscard]] bool link(const std::vector<std::filesystem::path>& object_paths,
+                        const std::filesystem::path& output_path,
+                        pretty_diagnostics::DiagnosticSink& diagnostics);
+
+/**
+ * @brief Runs a program and waits until it has exited.
+ *
+ * Like in a shell, the result is 127 if the program can't be started, and 128 plus the signal if it was terminated by
+ * one.
+ *
+ * @param path The path of the program, which must be executable.
+ * @param diagnostics Receives an error if the program can't be started or is terminated by a signal.
+ * @return The exit code of the program.
+ * @throws InternalError If the program can't be waited for.
+ */
+[[nodiscard]] int32_t run_binary(const std::filesystem::path& path, pretty_diagnostics::DiagnosticSink& diagnostics);
 } // namespace arkoi::utils
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -122,3 +185,4 @@ int32_t assemble(const std::string& input_file, std::ofstream& output, bool verb
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

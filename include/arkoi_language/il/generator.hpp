@@ -6,162 +6,151 @@
 
 namespace arkoi::il {
 /**
- * @brief Visitor for generating the Intermediate Language (IL) from an AST.
+ * @brief Translates the AST into the intermediate language.
  *
- * `Generator` traverses the Abstract Syntax Tree and emits a linear Three-Address
- * Code representation organized into a Control Flow Graph. It manages the
- * creation of basic blocks, temporary variables, and stack allocations.
+ * Every variable, parameter and return value gets a place on the stack, which is accessed by `Load` and `Store`. The
+ * `SSAPromoter` replaces these places with variables afterwards.
  *
- * @see ast::Visitor, Module, Function, BasicBlock
+ * The types must already be resolved by the `sem::TypeResolver`.
  */
 class Generator final : ast::Visitor {
 public:
-    /**
-     * @brief Processes the global program structure.
-     */
+    /** @brief Generates all functions. */
     void visit(ast::Program& node) override;
 
-    /**
-     * @brief Returns the compilation module being populated.
-     *
-     * @return A reference to the internal `Module`, const-qualified when this object is const.
-     */
+    /** @brief Returns the generated module. */
     [[nodiscard]] auto& module(this auto& self) { return self._module; }
 
 private:
     /**
-     * @brief Processes a function definition and its body.
+     * @brief Reserves memory for the return value and the parameters, then generates the block and the exit.
+     *
+     * If the block doesn't end with a return statement, its end is marked by an `Unreachable`.
      */
     void visit(ast::Function& node) override;
 
-    /**
-     * @brief Processes a block of statements, creating a new lexical scope in the IL.
-     */
+    /** @brief Generates the statements up to the first one that ends the block, as the others can't be reached. */
     void visit(ast::Block& node) override;
 
-    /**
-     * @brief Function parameters are handled by `visit(ast::Function)`.
-     */
+    /** @brief Does nothing, as the function already generates its parameters. */
     void visit(ast::Parameter&) override { }
 
-    /**
-     * @brief Processes a literal value and stores it in `_current_operand`.
-     */
+    /** @brief Assigns the literal to a temporary variable. */
     void visit(ast::Immediate& node) override;
 
     /**
-     * @brief Specialized handler for numeric literals.
+     * @brief Assigns a numeric literal to a temporary variable.
+     *
+     * @param node The literal to generate.
+     * @throws utils::InternalError If the literal can't have its type.
      */
-    void visit_numeric(const ast::Immediate& node);
+    void _visit_numeric(const ast::Immediate& node);
 
     /**
-     * @brief Specialized handler for boolean literals.
+     * @brief Assigns a boolean literal to a temporary variable.
+     *
+     * @param node The literal to generate.
      */
-    void visit_boolean(const ast::Immediate& node);
+    void _visit_boolean(const ast::Immediate& node);
 
-    /**
-     * @brief Processes a variable declaration, emitting `Alloca` if needed.
-     */
+    /** @brief Reserves memory for the variable and stores its initial value. */
     void visit(ast::Variable& node) override;
 
-    /**
-     * @brief Processes a return statement, emitting an `il::Return` instruction.
-     */
+    /** @brief Stores the returned value and jumps to the exit of the function. */
     void visit(ast::Return& node) override;
 
-    /**
-     * @brief Processes an identifier, resolving it to a variable or memory location.
-     */
+    /** @brief Loads the value of the variable. */
     void visit(ast::Identifier& node) override;
 
-    /**
-     * @brief Processes a binary operation, emitting an `il::Binary` instruction.
-     */
+    /** @brief Generates both operands and the operation, or jumps if the operator is logical. */
     void visit(ast::Binary& node) override;
 
-    /**
-     * @brief Processes a unary operation, emitting an `il::Binary` instruction for a negation (e.g. `0 - x`).
-     */
+    /** @brief Generates a negation as a subtraction from zero, and nothing but the operand for a plus. */
     void visit(ast::Unary& node) override;
 
     /**
-     * @brief Processes a logical and, emitting control flow instructions.
+     * @brief Generates a logical and, where the right operand is only evaluated if the left one is true.
+     *
+     * @param node The operation to generate.
      */
-    void visit_and(ast::Binary& node);
+    void _visit_and(ast::Binary& node);
 
     /**
-     * @brief Processes a logical or, emitting short-circuiting instructions.
+     * @brief Generates a logical or, where the right operand is only evaluated if the left one is false.
+     *
+     * @param node The operation to generate.
      */
-    void visit_or(ast::Binary& node);
+    void _visit_or(ast::Binary& node);
 
-    /**
-     * @brief Processes a type cast, emitting an `il::Cast` instruction.
-     */
+    /** @brief Generates the value and its conversion. */
     void visit(ast::Cast& node) override;
 
-    /**
-     * @brief Processes an assignment, emitting a `Store` or `Constant` assignment.
-     */
+    /** @brief Generates the new value and stores it in the memory of the variable. */
     void visit(ast::Assign& node) override;
 
-    /**
-     * @brief Processes a function call, emitting an `il::Call` instruction.
-     */
+    /** @brief Generates all arguments before the call, so the calls inside of them are already finished. */
     void visit(ast::Call& node) override;
 
-    /**
-     * @brief Processes an if-else statement, creating labels and branches in the CFG.
-     */
+    /** @brief Generates a block for each branch, and one behind the statement if it can be reached. */
     void visit(ast::If& node) override;
 
-    /**
-     * @brief Processes a while statement, creating labels and branches in the CFG.
-     */
+    /** @brief Generates a block for the condition, one for the body and one behind the loop. */
     void visit(ast::While& node) override;
 
     /**
-     * @brief Generates an operand for an expression in an isolated result scope.
+     * @brief Generates an expression and returns its result.
      *
-     * The current operand is cleared before visiting the expression and restored
-     * afterwards. An expression visitor that fails to produce a result therefore
-     * raises an error instead of leaking a previous operand into the IL.
-     *
-     * @param node The expression node to generate.
-     * @return The operand produced by the expression.
+     * @param node The expression to generate.
+     * @return The operand that contains the result.
+     * @throws utils::InternalError If the node has no result, as it isn't an expression.
      */
     [[nodiscard]] Operand _generate_operand(ast::Node& node);
-    
+
+    /** @brief Returns whether the current block already ends with a `Goto`, so nothing may be added to it. */
+    [[nodiscard]] bool _is_terminated() const;
+
     /**
-     * @brief Generates a unique symbolic label name (e.g., "L1").
+     * @brief Ends the current block with a jump, unless it has already ended (e.g. with a return statement).
      *
-     * @return A new unique label string.
+     * @param target The block to jump to.
+     * @param span The place in the source, or std::nullopt if there is none.
+     */
+    void _connect(BasicBlock* target, const std::optional<pretty_diagnostics::Span>& span = std::nullopt);
+
+    /**
+     * @brief Creates the label for a new block.
+     *
+     * @return The label, which is unique in the module (e.g. `L1`).
      */
     [[nodiscard]] std::string _make_label_symbol();
 
     /**
-     * @brief Creates a unique temporary variable (prefixed with "$").
+     * @brief Creates a temporary variable.
      *
-     * @param type The semantic type of the temporary.
-     * @return A new `Variable` instance.
+     * @param type The type of the variable.
+     * @return The variable, whose name is unique in the function.
      */
     [[nodiscard]] Variable _make_temporary(const sem::Type& type);
 
     /**
-     * @brief Allocates a new unique memory location.
+     * @brief Creates a place on the stack, which still has to be reserved by an `Alloca`.
      *
-     * @param type The semantic type of the value to be stored.
-     * @return A new `Memory` instance.
+     * @param type The type of the stored value.
+     * @return The place, whose name is unique in the function.
      */
     [[nodiscard]] Memory _make_memory(const sem::Type& type);
 
 private:
-    std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas{ };
-    std::optional<Memory> _return_temp{ };
-    size_t _temp_index{ }, _label_index{ };
-    Function* _current_function{ };
-    BasicBlock* _current_block{ };
-    std::optional<Operand> _current_operand{ };
+    std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas;
+    std::optional<Memory> _return_temp;
     Module _module;
+
+    std::optional<Operand> _current_operand;
+    Function* _current_function{ nullptr };
+    BasicBlock* _current_block{ nullptr };
+
+    size_t _label_index{ };
+    size_t _temp_index{ };
 };
 } // namespace arkoi::il
 

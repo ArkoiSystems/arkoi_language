@@ -13,12 +13,20 @@ This page records the rules that define Arkoi’s behavior.
 - Function parameters carry explicit type annotations.
 - Variable declarations carry explicit type annotations.
 - Function return types carry explicit type annotations.
-- The primitive type set includes `@s32`, `@u32`, `@u64`, `@f32`, `@f64`, and `@bool`.
+- A number gets its type from its place in the program, or from a suffix such as `5@u8`.
+- The page about [types](types.md) lists all types.
+
+## Functions
+
+- A program needs the function `main`, which has no parameters and returns an integer.
+- Functions can be called before they are defined.
+- A call needs exactly as many arguments as the function has parameters.
 
 ## Scope
 
 - Each function introduces a new scope.
 - Variables live within the block where they are declared.
+- A variable can have the same name as one of an outer scope. Its initial value can still use the outer one, but never the variable itself.
 - Parameters are available throughout the function body.
 
 ## Control flow
@@ -28,12 +36,14 @@ This page records the rules that define Arkoi’s behavior.
 - `else` provides the fallback branch.
 - `while` repeats its body while the condition remains true.
 - `return` ends execution of the current function.
+- Every path through a function must reach a `return`.
 
 ## Expressions and operators
 
 - Arithmetic uses `+`, `-`, `*`, and `/`.
 - Comparisons use `<`, `<=`, `>`, `>=`, `==`, and `!=`.
-- Boolean logic uses `&&` and `||`.
+- Boolean logic uses `&&` and `||`. The right side is only evaluated if the left side doesn't decide the result.
+- `-` and `+` can also be used in front of a single value.
 - Parentheses group expressions and control evaluation order.
 
 ## Precedence
@@ -41,18 +51,21 @@ This page records the rules that define Arkoi’s behavior.
 From highest to lowest, operator precedence follows this order:
 
 1. Parentheses
-2. Multiplication and division
-3. Addition and subtraction
-4. Comparison
-5. Equality
-6. Boolean `&&`
-7. Boolean `||`
+2. Unary `-` and `+`
+3. Multiplication and division
+4. Addition and subtraction
+5. Comparison
+6. Equality
+7. Boolean `&&`
+8. Boolean `||`
+
+Operators with the same precedence are evaluated from left to right.
 
 ## Conversion
 
-Type conversion uses explicit casts when a value changes representation.
+Values are converted automatically if another type is expected. Numbers in the source code must be representable as their type instead. See [type conversion](types.md#type-conversion) for the details.
 
 ## Style rules
 
-- Use indentation to define blocks.
+- Use four spaces per level to define blocks.
 - Keep function bodies direct and readable.

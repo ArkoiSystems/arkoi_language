@@ -25,6 +25,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::ENTER: return os << "enter";
         case Instruction::Opcode::LEAVE: return os << "leave";
         case Instruction::Opcode::RET: return os << "ret";
+        case Instruction::Opcode::UD2: return os << "ud2";
         case Instruction::Opcode::ADDSD: return os << "addsd";
         case Instruction::Opcode::ADDSS: return os << "addss";
         case Instruction::Opcode::SUBSD: return os << "subsd";
@@ -60,6 +61,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& op
         case Instruction::Opcode::XORPS: return os << "xorps";
         case Instruction::Opcode::SETE: return os << "sete";
         case Instruction::Opcode::SETNE: return os << "setne";
+        case Instruction::Opcode::SETNP: return os << "setnp";
         case Instruction::Opcode::SETP: return os << "setp";
         case Instruction::Opcode::OR: return os << "or";
         case Instruction::Opcode::XOR: return os << "xor";
@@ -100,6 +102,7 @@ std::ostream& x86_64::operator<<(std::ostream& os, const AssemblyItem& item) {
     return os;
 }
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -128,3 +131,4 @@ std::ostream& x86_64::operator<<(std::ostream& os, const AssemblyItem& item) {
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

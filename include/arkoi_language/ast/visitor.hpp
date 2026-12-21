@@ -18,123 +18,58 @@ class Call;
 class If;
 
 /**
- * @brief Base class for the Abstract Syntax Tree (AST) visitors.
+ * @brief The base class of everything that processes the AST.
  *
- * This class implements the Visitor pattern, allowing for operations to be
- * performed on the AST without modifying the node classes themselves.
- * Common implementations include semantic analysis, code generation, and pretty-printing.
- *
- * Each `visit` method corresponds to a specific `Node` subclass.
- *
- * @see Node
+ * A node calls the `visit()` of its own type from `Node::accept()`. The visitor decides whether and in which order it
+ * visits the children of a node.
  */
 class Visitor {
 public:
     virtual ~Visitor() = default;
 
-    /**
-     * @brief Visits a `Program` node.
-     *
-     * @param node The `Program` node representing the top-level unit.
-     */
+    /** @brief Visits the root of the AST. */
     virtual void visit(Program& node) = 0;
 
-    /**
-     * @brief Visits a `Function` node.
-     *
-     * @param node The `Function` node representing a function definition.
-     */
+    /** @brief Visits the definition of a function. */
     virtual void visit(Function& node) = 0;
 
-    /**
-     * @brief Visits a `Block` node.
-     *
-     * @param node The `Block` node representing a sequence of statements.
-     */
+    /** @brief Visits a block. */
     virtual void visit(Block& node) = 0;
 
-    /**
-     * @brief Visits a `Parameter` node.
-     *
-     * @param node The `Parameter` node representing a function parameter.
-     */
+    /** @brief Visits a parameter of a function. */
     virtual void visit(Parameter& node) = 0;
 
-    /**
-     * @brief Visits an `Immediate` node.
-     *
-     * @param node The `Immediate` node representing a literal value (e.g., integer).
-     */
+    /** @brief Visits a literal. */
     virtual void visit(Immediate& node) = 0;
 
-    /**
-     * @brief Visits a `Variable` node.
-     *
-     * @param node The `Variable` node representing a variable declaration.
-     */
+    /** @brief Visits the declaration of a variable. */
     virtual void visit(Variable& node) = 0;
 
-    /**
-     * @brief Visits a `Return` node.
-     *
-     * @param node The `Return` node representing a return statement.
-     */
+    /** @brief Visits a return statement. */
     virtual void visit(Return& node) = 0;
 
-    /**
-     * @brief Visits an `Identifier` node.
-     *
-     * @param node The `Identifier` node representing a name reference.
-     */
+    /** @brief Visits the name of a function or a variable. */
     virtual void visit(Identifier& node) = 0;
 
-    /**
-     * @brief Visits a `Binary` node.
-     *
-     * @param node The `Binary` node representing a binary operation (e.g., addition).
-     */
+    /** @brief Visits an operation with two operands. */
     virtual void visit(Binary& node) = 0;
 
-    /**
-     * @brief Visits a `Unary` node.
-     *
-     * @param node The `Unary` node representing a unary operation (e.g., negation).
-     */
+    /** @brief Visits an operation with a single operand. */
     virtual void visit(Unary& node) = 0;
 
-    /**
-     * @brief Visits a `Cast` node.
-     *
-     * @param node The `Cast` node representing a type conversion.
-     */
+    /** @brief Visits a conversion to another type. */
     virtual void visit(Cast& node) = 0;
 
-    /**
-     * @brief Visits an `Assign` node.
-     *
-     * @param node The `Assign` node representing an assignment statement.
-     */
+    /** @brief Visits an assignment. */
     virtual void visit(Assign& node) = 0;
 
-    /**
-     * @brief Visits a `Call` node.
-     *
-     * @param node The `Call` node representing a function call.
-     */
+    /** @brief Visits a function call. */
     virtual void visit(Call& node) = 0;
 
-    /**
-     * @brief Visits an `If` node.
-     *
-     * @param node The `If` node representing an if-else statement.
-     */
+    /** @brief Visits an if statement. */
     virtual void visit(If& node) = 0;
 
-    /**
-     * @brief Visits an `While` node.
-     *
-     * @param node The `While` node representing a while statement.
-     */
+    /** @brief Visits a while statement. */
     virtual void visit(While& node) = 0;
 };
 } // namespace arkoi::ast

@@ -9,7 +9,9 @@ using State = BlockLivenessAnalysis::State;
 
 State BlockLivenessAnalysis::merge(const std::vector<State>& predecessors) {
     State result;
-    for (const auto& state : predecessors) result.insert(state.begin(), state.end());
+    for (const auto& state : predecessors) {
+        result.insert(state.begin(), state.end());
+    }
     return result;
 }
 
@@ -20,14 +22,18 @@ State BlockLivenessAnalysis::initialize(Function&, BasicBlock&) {
 State BlockLivenessAnalysis::transfer(BasicBlock& current, const State& state) {
     State in = state;
 
-    for (auto& instruction : std::ranges::reverse_view(current.instructions())) {
+    for (const auto& instruction : std::ranges::reverse_view(current.instructions())) {
         for (const auto& definition : instruction.defs()) {
-            if (std::holds_alternative<Immediate>(definition)) continue;
+            if (std::holds_alternative<Immediate>(definition)) {
+                continue;
+            }
             in.erase(definition);
         }
 
         for (const auto& use : instruction.uses()) {
-            if (std::holds_alternative<Immediate>(use)) continue;
+            if (std::holds_alternative<Immediate>(use)) {
+                continue;
+            }
             in.insert(use);
         }
     }
@@ -37,7 +43,9 @@ State BlockLivenessAnalysis::transfer(BasicBlock& current, const State& state) {
 
 State InstructionLivenessAnalysis::merge(const std::vector<State>& predecessors) {
     State result;
-    for (const auto& state : predecessors) result.insert(state.begin(), state.end());
+    for (const auto& state : predecessors) {
+        result.insert(state.begin(), state.end());
+    }
     return result;
 }
 
@@ -51,7 +59,7 @@ State InstructionLivenessAnalysis::transfer(Instruction& current, const State& s
     if (std::holds_alternative<Call>(current)) {
         State in = state;
 
-        for (auto& definition : current.defs()) {
+        for (const auto& definition : current.defs()) {
             in.erase(definition);
         }
 
@@ -60,12 +68,16 @@ State InstructionLivenessAnalysis::transfer(Instruction& current, const State& s
 
     State in = state;
     for (const auto& definition : current.defs()) {
-        if (std::holds_alternative<Immediate>(definition)) continue;
+        if (std::holds_alternative<Immediate>(definition)) {
+            continue;
+        }
         in.erase(definition);
     }
 
     for (const auto& use : current.uses()) {
-        if (std::holds_alternative<Immediate>(use)) continue;
+        if (std::holds_alternative<Immediate>(use)) {
+            continue;
+        }
         in.insert(use);
     }
 

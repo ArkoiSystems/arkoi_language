@@ -2,19 +2,22 @@
 
 #include <format>
 #include <ranges>
-#include <set>
 #include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/il_printer.hpp"
 #include "arkoi_language/utils/utils.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
 static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
+static constexpr std::string FUNCTION_PREFIX = "arkoi_";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
+
+static constexpr int32_t SYSCALL_EXIT = 60;
 
 // 2^63 is the first value that doesn't fit into a signed 64-bit integer anymore.
 static constexpr il::Immediate S64_LIMIT_F64(0x1p63);
@@ -22,17 +25,26 @@ static constexpr il::Immediate S64_LIMIT_F32(0x1p63f);
 
 static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
     const auto* immediate = std::get_if<Immediate>(&operand);
-    if (!immediate || type.size() != Size::QWORD) return false;
+    if (!immediate || type.size() != Size::QWORD) {
+        return false;
+    }
 
     // The immediate is sign-extended to 64 bits, thus e.g. 2^64 - 1 is still encodable as -1.
-    return std::visit(
-        match{
-            [](const int64_t value) { return !std::in_range<int32_t>(value); },
-            [](const uint64_t value) { return !std::in_range<int32_t>(static_cast<int64_t>(value)); },
-            [](const auto&) { return false; },
-        },
-        *immediate
-    );
+    return immediate->visit(match{
+        [](const int64_t value) { return !std::in_range<int32_t>(value); },
+        [](const uint64_t value) { return !std::in_range<int32_t>(static_cast<int64_t>(value)); },
+        [](const auto&) { return false; },
+    });
+}
+
+// The prefix allows names that the assembler reserves (e.g. "rax") or that the generator uses itself (e.g. "_start").
+static std::string symbol_name(const std::string& function_name) {
+    return function_name == sem::MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
+}
+
+static bool is_signed(const sem::Type& type) {
+    const auto* integral = std::get_if<sem::Integral>(&type);
+    return integral && integral->sign();
 }
 
 void Generator::run() {
@@ -42,8 +54,12 @@ void Generator::run() {
 std::stringstream Generator::output() const {
     std::stringstream output;
 
-    for (const auto& item : this->_text) output << item << "\n";
-    for (const auto& item : this->_data) output << item << "\n";
+    for (const auto& item : this->_text) {
+        output << item << "\n";
+    }
+    for (const auto& item : this->_data) {
+        output << item << "\n";
+    }
 
     return output;
 }
@@ -52,17 +68,21 @@ void Generator::visit(il::Module& module) {
     _directive(".section .data", _data);
 
     _directive(".intel_syntax noprefix", _text);
-    _directive(".file 1 \"" + _source->path() + "\"", _text);
+    _directive(std::format(".file 1 {:?}", _source->path()), _text);
     _newline(_text);
 
     _directive(".section .text", _text);
-    _directive(".global _start", _text);
-    _label("_start");
-    _call("main");
-    _mov(RDI, RAX);
-    _mov(RAX, 60);
-    _syscall();
-    _newline(_text);
+
+    // Several files can be linked together, but a program only has a single start.
+    if (module.has_main()) {
+        _directive(".global _start", _text);
+        _label("_start");
+        _call(symbol_name(sem::MAIN_FUNCTION));
+        _mov(RDI, RAX);
+        _mov(RAX, SYSCALL_EXIT);
+        _syscall();
+        _newline(_text);
+    }
 
     for (auto& function : module) {
         function.accept(*this);
@@ -73,16 +93,18 @@ void Generator::visit(il::Module& module) {
 void Generator::visit(il::Function& function) {
     _function = &function;
 
-    _directive(".global " + function.name(), _text);
-    _directive(".type " + function.name() + ", @function", _text);
+    const auto symbol = symbol_name(function.name());
 
-    _label(function.name());
+    _directive(".global " + symbol, _text);
+    _directive(std::format(".type {}, @function", symbol), _text);
+
+    _label(symbol);
     for (auto& block : function) {
         block.accept(*this);
     }
 
 
-    _directive(".size " + function.name() + ", .-" + function.name(), _text);
+    _directive(std::format(".size {0}, .-{0}", symbol), _text);
 }
 
 void Generator::visit(il::BasicBlock& block) {
@@ -90,26 +112,11 @@ void Generator::visit(il::BasicBlock& block) {
     _debug_span = { };
 
     if (_function->entry() == &block) {
-        // If we are in a leaf function and the stack size in less or equal to 128 bytes (redzone), we can skip the enter
-        // instruction.
-        const auto stack_size = current_resolver().stack_size();
-        if (!_function->is_leaf() || stack_size > 128) _enter(stack_size);
-
-        const auto& mappings = current_resolver().mappings();
-        std::set<Register::Base> saved_registers;
-
-        for (const auto& operand : mappings | std::views::values) {
-            auto* reg = std::get_if<Register>(&operand);
-            if (!reg) continue;
-
-            const auto base = reg->base();
-            const auto is_callee_saved = std::ranges::find(INTEGER_CALLEE_SAVED, base) != INTEGER_CALLEE_SAVED.end();
-            if (!is_callee_saved) continue;
-
-            saved_registers.insert(base);
+        if (_current_resolver().needs_frame()) {
+            _enter(_current_resolver().stack_size());
         }
 
-        for (const auto& base : saved_registers) {
+        for (const auto& base : _current_resolver().saved_registers()) {
             _push(Register(base, Size::QWORD));
         }
     } else {
@@ -139,28 +146,13 @@ void Generator::visit(il::BasicBlock& block) {
     }
 
     if (_function->exit() == &block) {
-        const auto& mappings = current_resolver().mappings();
-        std::set<Register::Base> saved_registers;
-
-        for (const auto& operand : mappings | std::views::values) {
-            auto* reg = std::get_if<Register>(&operand);
-            if (!reg) continue;
-
-            const auto base = reg->base();
-            const auto is_callee_saved = std::ranges::find(INTEGER_CALLEE_SAVED, base) != INTEGER_CALLEE_SAVED.end();
-            if (!is_callee_saved) continue;
-
-            saved_registers.insert(base);
-        }
-
-        for (const auto& base : std::views::reverse(saved_registers)) {
+        for (const auto& base : std::views::reverse(_current_resolver().saved_registers())) {
             _pop(Register(base, Size::QWORD));
         }
 
-        // If the function is not a leaf or the stack size exceeds 128 bytes, we need to restore the stack using the
-        // leave instruction.
-        const auto stack_size = current_resolver().stack_size();
-        if (!_function->is_leaf() || stack_size > 128) _leave();
+        if (_current_resolver().needs_frame()) {
+            _leave();
+        }
 
         _ret();
     }
@@ -211,7 +203,9 @@ void Generator::_add(const Operand& result, Operand left, Operand right, const s
         }
 
         // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+        if (is_wide_immediate(right, type)) {
+            right = _store_temp_2(right, type);
+        }
 
         _add(left, right);
 
@@ -243,7 +237,9 @@ void Generator::_sub(const Operand& result, Operand left, Operand right, const s
         }
 
         // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+        if (is_wide_immediate(right, type)) {
+            right = _store_temp_2(right, type);
+        }
 
         _sub(left, right);
 
@@ -275,7 +271,9 @@ void Generator::_mul(const Operand& result, Operand left, Operand right, const s
         }
 
         // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+        if (is_wide_immediate(right, type)) {
+            right = _store_temp_2(right, type);
+        }
 
         // When discarding the upper part of the multiplication result, imul and mul are indistinguishable. Thus, just
         // imul is used as it also is easier to handle.
@@ -310,18 +308,19 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
 
         // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or D, as both are
         // overwritten before the division, thus their saved copies are used instead.
-        right = std::visit(
-            match{
-                [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
-                [&](const Register& reg) -> Operand {
-                    if (reg.base() == Register::Base::A) return Register(saved_a.base(), reg.size());
-                    if (reg.base() == Register::Base::D) return Register(saved_d.base(), reg.size());
-                    return reg;
-                },
-                [&](const Memory& memory) -> Operand { return memory; },
+        right = right.visit(match{
+            [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
+            [&](const Register& reg) -> Operand {
+                if (reg.base() == Register::Base::A) {
+                    return Register(saved_a.base(), reg.size());
+                }
+                if (reg.base() == Register::Base::D) {
+                    return Register(saved_d.base(), reg.size());
+                }
+                return reg;
             },
-            right
-        );
+            [&](const Memory& memory) -> Operand { return memory; },
+        });
 
         // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
         const auto a_reg = Register(Register::Base::A, type.size());
@@ -329,11 +328,14 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
 
         // Extend the dividend into D:A, either by sign-extending it with cdq/cqo or by zeroing D. Other sizes aren't
         // needed, as integral operands are always promoted to at least 32 bits (see _arithmetic_conversion).
-        auto* integral = std::get_if<sem::Integral>(&type);
+        const auto* integral = std::get_if<sem::Integral>(&type);
         const auto is_signed = integral && integral->sign();
         if (is_signed) {
-            if (type.size() == Size::QWORD) _cqo();
-            else _cdq();
+            if (type.size() == Size::QWORD) {
+                _cqo();
+            } else {
+                _cdq();
+            }
         } else {
             const auto d_reg = Register(Register::Base::D, type.size());
             _xor(d_reg, d_reg);
@@ -348,194 +350,98 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         const auto result_is = [&](const Register::Base base) { return result_reg && result_reg->base() == base; };
 
         _store(a_reg, result, type);
-        if (!result_is(Register::Base::A)) _store(saved_a, RAX, sem::U64_TYPE);
-        if (!result_is(Register::Base::D)) _store(saved_d, RDX, sem::U64_TYPE);
+        if (!result_is(Register::Base::A)) {
+            _store(saved_a, RAX, sem::U64_TYPE);
+        }
+        if (!result_is(Register::Base::D)) {
+            _store(saved_d, RDX, sem::U64_TYPE);
+        }
     }
 }
 
-void Generator::_gth(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+void Generator::_compare(Operand first, Operand second, const sem::Type& type) {
+    // "ucomisd" and "ucomiss" don't accept a memory operand at first, and "cmp" doesn't accept an immediate there or
+    // two memory operands. If the first one is a register, the second one can be anything.
+    if (!std::holds_alternative<Register>(first)) {
+        first = _store_temp_1(first, type);
+    }
+
+    // As there are no direct floating immediates (they will always be replaced with memory operands, see _load), the
+    // second operand is always a register or in the memory here.
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
         const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
+        return (this->*instruction)(first, second);
+    }
 
-        _seta(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
+    // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+    if (is_wide_immediate(second, type)) {
+        second = _store_temp_2(second, type);
+    }
 
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
+    _cmp(first, second);
+}
 
-        _cmp(left, right);
+void Generator::_gth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
 
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setg : &Generator::_seta;
-        (this->*instruction)(result);
+    const auto& instruction = is_signed(type) ? &Generator::_setg : &Generator::_seta;
+    (this->*instruction)(result);
+}
+
+void Generator::_lth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    // A comparison with NaN also sets the flag for "less", so only "greater" can be used.
+    if (std::holds_alternative<sem::Floating>(type)) {
+        _compare(right, left, type);
+        return _seta(result);
+    }
+
+    _compare(left, right, type);
+
+    const auto& instruction = is_signed(type) ? &Generator::_setl : &Generator::_setb;
+    (this->*instruction)(result);
+}
+
+void Generator::_goe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
+
+    const auto& instruction = is_signed(type) ? &Generator::_setge : &Generator::_setae;
+    (this->*instruction)(result);
+}
+
+void Generator::_loe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    // A comparison with NaN also sets the flag for "less", so only "greater" can be used.
+    if (std::holds_alternative<sem::Floating>(type)) {
+        _compare(right, left, type);
+        return _setae(result);
+    }
+
+    _compare(left, right, type);
+
+    const auto& instruction = is_signed(type) ? &Generator::_setle : &Generator::_setbe;
+    (this->*instruction)(result);
+}
+
+void Generator::_equ(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
+    _sete(result);
+
+    // A comparison with NaN also sets the flag for "equal".
+    if (std::holds_alternative<sem::Floating>(type)) {
+        const auto is_number = _temp_1_register(sem::BOOL_TYPE);
+        _setnp(is_number);
+        _and(result, is_number);
     }
 }
 
-void Generator::_lth(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+void Generator::_neq(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    _compare(left, right, type);
+    _setne(result);
+
+    // A comparison with NaN also sets the flag for "equal".
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setb(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
-
-        _cmp(left, right);
-
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setl : &Generator::_setb;
-        (this->*instruction)(result);
-    }
-}
-
-void Generator::_goe(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setae(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
-
-        _cmp(left, right);
-
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setge : &Generator::_setae;
-        (this->*instruction)(result);
-    }
-}
-
-void Generator::_loe(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose ucomisd or ucomiss.
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setbe(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
-
-        _cmp(left, right);
-
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto& instruction = (integral && integral->sign()) ? &Generator::_setle : &Generator::_setbe;
-        (this->*instruction)(result);
-    }
-}
-
-void Generator::_equ(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _sete(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
-
-        _cmp(left, right);
-
-        _sete(result);
-    }
-}
-
-void Generator::_neq(const Operand& result, Operand left, Operand right, const sem::Type& type) {
-    if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-        (this->*instruction)(left, right);
-
-        _setne(result);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (!std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) right = _store_temp_2(right, type);
-
-        _cmp(left, right);
-
-        _setne(result);
+        const auto is_nan = _temp_1_register(sem::BOOL_TYPE);
+        _setp(is_nan);
+        _or(result, is_nan);
     }
 }
 
@@ -556,16 +462,17 @@ void Generator::visit(il::Cast& instruction) {
             [&](const sem::Boolean&, const sem::Boolean& to) { _store(source, result, to); },
         },
         instruction.from(),
-        instruction.result().type()
-    );
+        instruction.result().type());
 }
 
-void Generator::_float_to_float(
-    const Operand& result, Operand source, const sem::Floating& from,
-    const sem::Floating& to
-) {
+void Generator::_float_to_float(const Operand& result,
+                                Operand source,
+                                const sem::Floating& from,
+                                const sem::Floating& to) {
     // If both are the same, a simple move will fulfill
-    if (from == to) return _store(source, result, to);
+    if (from == to) {
+        return _store(source, result, to);
+    }
 
     const auto* source_reg = std::get_if<Register>(&source);
     const auto* result_reg = std::get_if<Register>(&result);
@@ -582,15 +489,15 @@ void Generator::_float_to_float(
     _store(converted_source, result, to);
 }
 
-void Generator::_int_to_int(
-    const Operand& result, Operand source, const sem::Integral& from,
-    const sem::Integral& to
-) {
+void Generator::_int_to_int(const Operand& result, Operand source, const sem::Integral& from, const sem::Integral& to) {
     // If both are the same exact type, store the source in the result.
-    if (from == to) return _store(source, result, to);
+    if (from == to) {
+        return _store(source, result, to);
+    }
 
-    if (from.sign() == to.sign() && !from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
-        // This catches the case when you want to transform a 32bit unsigned integer to a 64bit unsigned integer.
+    if (!from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
+        // This catches the case when you want to transform a 32bit unsigned integer to a 64bit integer. Only the
+        // signess of the from-type decides how the value is extended, thus the one of the to-type doesn't matter.
         // There is no zero extension of such operand types, as all 32bit operations implicitly zero-extend 32bit to
         // 64bit.
         auto temp_1_32 = _temp_1_register(from);
@@ -598,9 +505,9 @@ void Generator::_int_to_int(
 
         auto temp_1_64 = _temp_1_register(to);
         _store(temp_1_64, result, to);
-    } else if (from.sign() == to.sign() && from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
-        // This is another case where a 32bit signed integer is converted to a 64bit signed integer. The standard movsx
-        // is not applicable to this case, thus there is the movsxd instruction that covers this case.
+    } else if (from.sign() && from.size() == Size::DWORD && to.size() == Size::QWORD) {
+        // This is another case where a 32bit signed integer is converted to a 64bit integer. The standard movsx is
+        // not applicable to this case, thus there is the movsxd instruction that covers this case.
 
         // movsxd only works with reg:mem or reg:reg, thus convert imm to reg.
         if (std::holds_alternative<Immediate>(source)) {
@@ -648,16 +555,20 @@ void Generator::_int_to_int(
     }
 }
 
-void Generator::_float_to_int(
-    const Operand& result, const Operand& source, const sem::Floating& from,
-    const sem::Integral& to
-) {
-    if (!to.sign() && to.size() == Size::QWORD) return _float_to_u64(result, source, from);
+void Generator::_float_to_int(const Operand& result,
+                              const Operand& source,
+                              const sem::Floating& from,
+                              const sem::Integral& to) {
+    if (!to.sign() && to.size() == Size::QWORD) {
+        return _float_to_u64(result, source, from);
+    }
 
     // Get an int register that can hold every value of the to-type as a signed integer of at least 32 bits, as
     // cvttsd2si/cvttss2si only produce those (e.g. a u32 needs the 64-bit form).
     auto temp_size = Size::DWORD;
-    if (to.size() == Size::QWORD || (!to.sign() && to.size() == Size::DWORD)) temp_size = Size::QWORD;
+    if (to.size() == Size::QWORD || (!to.sign() && to.size() == Size::DWORD)) {
+        temp_size = Size::QWORD;
+    }
     const auto temp_1_int = _temp_1_register(sem::Integral(temp_size, to.sign()));
 
     // Either use the cvttsd2si/cvttss2si instruction based on the from-size.
@@ -700,10 +611,10 @@ void Generator::_float_to_u64(const Operand& result, const Operand& source, cons
     _store(converted, result, sem::U64_TYPE);
 }
 
-void Generator::_float_to_bool(
-    const Operand& result, const Operand& source, const sem::Floating& from,
-    const sem::Boolean& to
-) {
+void Generator::_float_to_bool(const Operand& result,
+                               const Operand& source,
+                               const sem::Floating& from,
+                               const sem::Boolean& to) {
     // We need temp registers to evaluate if it's a bool or not.
     const auto temp_2_sse = _temp_2_register(from);
     const auto temp_1_int = _temp_1_register(to);
@@ -727,11 +638,13 @@ void Generator::_float_to_bool(
     _store(temp_1_int, result, to);
 }
 
-void Generator::_int_to_float(
-    const Operand& result, Operand source, const sem::Integral& from,
-    const sem::Floating& to
-) {
-    if (!from.sign() && from.size() == Size::QWORD) return _u64_to_float(result, source, to);
+void Generator::_int_to_float(const Operand& result,
+                              Operand source,
+                              const sem::Integral& from,
+                              const sem::Floating& to) {
+    if (!from.sign() && from.size() == Size::QWORD) {
+        return _u64_to_float(result, source, to);
+    }
 
     // All used instructions only support reg:mem or reg:reg, thus we need to transform imm to reg.
     if (std::holds_alternative<Immediate>(source)) {
@@ -800,10 +713,7 @@ void Generator::_u64_to_float(const Operand& result, const Operand& source, cons
     _store(converted, result, to);
 }
 
-void Generator::_int_to_bool(
-    const Operand& result, Operand source, const sem::Integral& from,
-    const sem::Boolean& to
-) {
+void Generator::_int_to_bool(const Operand& result, Operand source, const sem::Integral& from, const sem::Boolean& to) {
     // If the source holds an immediate, instead turn it into a register.
     if (std::holds_alternative<Immediate>(source)) {
         source = _store_temp_1(source, from);
@@ -820,10 +730,10 @@ void Generator::_int_to_bool(
     _store(temp_1_int, result, to);
 }
 
-void Generator::_bool_to_float(
-    const Operand& result, Operand source, const sem::Boolean& from,
-    const sem::Floating& to
-) {
+void Generator::_bool_to_float(const Operand& result,
+                               Operand source,
+                               const sem::Boolean& from,
+                               const sem::Floating& to) {
     // If the source holds an immediate, instead turn it into a register.
     if (std::holds_alternative<Immediate>(source)) {
         source = _store_temp_1(source, from);
@@ -844,10 +754,7 @@ void Generator::_bool_to_float(
     _store(temp_1_sse, result, to);
 }
 
-void Generator::_bool_to_int(
-    const Operand& result, Operand source, const sem::Boolean& from,
-    const sem::Integral& to
-) {
+void Generator::_bool_to_int(const Operand& result, Operand source, const sem::Boolean& from, const sem::Integral& to) {
     if (to.size() == Size::BYTE) {
         // If we want to store a boolean in a 8bit integer we do not need to change anything.
 
@@ -874,46 +781,39 @@ void Generator::_bool_to_int(
 }
 
 void Generator::visit(il::Call& instruction) {
-    auto& [
-        integer,
-        floating,
-        stack,
-        stack_size
-    ] = current_resolver().call_frames().at(&instruction);
+    const auto& [arguments, stack_size] = _current_resolver().call_frames().at(&instruction);
 
     const auto result = _load(instruction.result());
     const auto type = instruction.result().type();
 
-    for (const auto& current : integer) {
-        _generate_argument(*current);
+    if (stack_size != 0) {
+        _sub(RSP, stack_size);
     }
 
-    for (const auto& current : floating) {
-        _generate_argument(*current);
+    for (const auto& argument : arguments) {
+        _generate_argument(*argument);
     }
 
-    for (const auto& current : std::views::reverse(stack)) {
-        _generate_argument(*current);
+    _call(symbol_name(instruction.name()));
+
+    if (stack_size != 0) {
+        _add(RSP, stack_size);
     }
 
-    _call(instruction.name());
-
-    if (stack_size != 0) _add(RSP, stack_size);
-
-    const auto return_reg = PreColorer::return_register(type);
+    const auto return_reg = C_CONVENTION.result_register(type);
     _store(return_reg, result, type);
+}
+
+void Generator::visit(il::Return& instruction) {
+    const auto value = _load(instruction.value());
+    const auto& type = _function->type();
+    _store(value, C_CONVENTION.result_register(type), type);
 }
 
 void Generator::_generate_argument(il::Argument& argument) {
     const auto result = _load(argument.result());
     const auto source = _load(argument.source());
-    const auto type = argument.result().type();
-
-    if (std::holds_alternative<Memory>(result)) {
-        _push(source);
-    } else {
-        _store(source, result, type);
-    }
+    _store(source, result, argument.result().type());
 }
 
 void Generator::visit(il::If& instruction) {
@@ -932,6 +832,10 @@ void Generator::visit(il::If& instruction) {
 
 void Generator::visit(il::Goto& instruction) {
     _jmp(instruction.label());
+}
+
+void Generator::visit([[maybe_unused]] il::Unreachable& instruction) {
+    _ud2();
 }
 
 void Generator::visit(il::Store& instruction) {
@@ -958,13 +862,10 @@ void Generator::visit(il::Assign& instruction) {
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
     const auto name = "int" + std::to_string(_constants++);
 
-    std::stringstream value;
-    value << immediate;
+    const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
+    _directive(std::format("\t{}: {}\t{}", name, directive, to_string(immediate)), _data);
 
-    const auto directive = (size == Size::QWORD) ? ".quad" : ".long";
-    _directive("\t" + name + ": " + directive + "\t" + value.str(), _data);
-
-    return Memory(size, name);
+    return { size, name };
 }
 
 std::string Generator::_local_label() {
@@ -972,41 +873,34 @@ std::string Generator::_local_label() {
 }
 
 Operand Generator::_load(const il::Operand& operand) {
-    return std::visit(
-        match{
-            [&](const il::Immediate& immediate) -> Operand {
-                // The floating-point values are written in their shortest form that is still read back exactly (e.g.
-                // 1e-07), as std::to_string would only keep six decimal places.
-                if (std::holds_alternative<double>(immediate)) {
-                    const auto name = "float" + std::to_string(_constants++);
-                    const auto value = std::format("{}", std::get<double>(immediate));
-                    _directive("\t" + name + ": .double\t" + value, _data);
-                    return Memory(Size::QWORD, name);
-                }
+    return operand.visit(match{
+        [&](const il::Immediate& immediate) -> Operand {
+            // The floating-point values are written in their shortest form that is still read back
+            // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
+            if (std::holds_alternative<double>(immediate)) {
+                const auto name = "float" + std::to_string(_constants++);
+                _directive(std::format("\t{}: .double\t{}", name, std::get<double>(immediate)), _data);
+                return Memory(Size::QWORD, name);
+            }
 
-                if (std::holds_alternative<float>(immediate)) {
-                    auto name = "float" + std::to_string(_constants++);
-                    const auto value = std::format("{}", std::get<float>(immediate));
-                    _directive("\t" + name + ": .float\t" + value, _data);
-                    return Memory(Size::DWORD, name);
-                }
+            if (std::holds_alternative<float>(immediate)) {
+                auto name = "float" + std::to_string(_constants++);
+                _directive(std::format("\t{}: .float\t{}", name, std::get<float>(immediate)), _data);
+                return Memory(Size::DWORD, name);
+            }
 
-                return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
-            },
-            [&](const il::Memory& memory) -> Operand {
-                return current_resolver()[memory];
-            },
-            [&](const il::Variable& variable) -> Operand {
-                return current_resolver()[variable];
-            },
+            return std::visit([](const auto& value) -> Immediate { return value; }, immediate);
         },
-        operand
-    );
+        [&](const il::Memory& memory) -> Operand { return _current_resolver()[memory]; },
+        [&](const il::Variable& variable) -> Operand { return _current_resolver()[variable]; },
+    });
 }
 
 void Generator::_store(Operand source, const Operand& destination, const sem::Type& type) {
     // If the source and destination is the same, the mov instruction is not needed.
-    if (source == destination) return;
+    if (source == destination) {
+        return;
+    }
 
     // Since mov instructions only accept operands in the forms (src:dest) reg:mem, mem:reg, imm:reg, or imm:mem,
     // a mem:mem operation must be split into two mov instructions. The same applies to imm:mem with a 64-bit
@@ -1031,7 +925,7 @@ Register Generator::_store_temp_1(const Operand& source, const sem::Type& type) 
 }
 
 Register Generator::_temp_1_register(const sem::Type& type) {
-    auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM10 : Register::Base::R10);
+    const auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM10 : Register::Base::R10);
     return { reg_base, type.size() };
 }
 
@@ -1042,7 +936,7 @@ Register Generator::_store_temp_2(const Operand& source, const sem::Type& type) 
 }
 
 Register Generator::_temp_2_register(const sem::Type& type) {
-    auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM11 : Register::Base::R11);
+    const auto reg_base = (std::holds_alternative<sem::Floating>(type) ? Register::Base::XMM11 : Register::Base::R11);
     return { reg_base, type.size() };
 }
 
@@ -1051,14 +945,16 @@ void Generator::_directive(const std::string& directive, std::vector<AssemblyIte
 }
 
 void Generator::_debug_line(const il::Instruction& instruction) {
-    if (!instruction.span().has_value()) return;
-
-    const auto span = instruction.span().value();
-    if (_debug_span.has_value()) {
-        if (_debug_span->start().row() == span.start().row()) return;
+    if (!instruction.span().has_value()) {
+        return;
     }
 
-    _directive("\t.loc 1 " + std::to_string(span.start().row() + 1) + " 0", _text);
+    const auto span = instruction.span().value();
+    if (_debug_span.has_value() && _debug_span->start().row() == span.start().row()) {
+        return;
+    }
+
+    _directive(std::format("\t.loc 1 {} 0", span.start().row() + 1), _text);
     _debug_span = span;
 }
 
@@ -1282,11 +1178,23 @@ void Generator::_setle(const Operand& destination) {
     _text.emplace_back(Instruction(Instruction::Opcode::SETLE, { destination }));
 }
 
+void Generator::_setnp(const Operand& destination) {
+    _text.emplace_back(Instruction(Instruction::Opcode::SETNP, { destination }));
+}
+
 void Generator::_setp(const Operand& destination) {
     _text.emplace_back(Instruction(Instruction::Opcode::SETP, { destination }));
 }
 
-void Generator::_enter(uint16_t size) {
+void Generator::_enter(const size_t size) {
+    // The instruction only has 16 bits for the size, thus a larger frame is created by its separate steps.
+    if (!std::in_range<uint16_t>(size)) {
+        _push(RBP);
+        _mov(RBP, RSP);
+        _sub(RSP, size);
+        return;
+    }
+
     _text.emplace_back(Instruction(Instruction::Opcode::ENTER, { size, 0 }));
 }
 
@@ -1302,11 +1210,15 @@ void Generator::_ret() {
     _text.emplace_back(Instruction(Instruction::Opcode::RET, { }));
 }
 
+void Generator::_ud2() {
+    _text.emplace_back(Instruction(Instruction::Opcode::UD2, { }));
+}
+
 void Generator::_newline(std::vector<AssemblyItem>& output) {
     _directive("", output);
 }
 
-const Resolver& Generator::current_resolver() const {
+const Resolver& Generator::_current_resolver() const {
     return _mappings.at(_function);
 }
 

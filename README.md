@@ -1,6 +1,6 @@
 <h1 align="center" id="title">Arkoi Language</h1>
 
-![State](https://img.shields.io/github/actions/workflow/status/ArkoiSystems/arkoi_language/cmake-single-platform.yml?style=flat&label=Build%2FTest)
+![State](https://img.shields.io/github/actions/workflow/status/ArkoiSystems/arkoi_language/ci.yml?style=flat&label=Build%2FTest)
 ![Last Commit](https://img.shields.io/github/last-commit/ArkoiSystems/arkoi_language?style=flat&label=Last%20Commit)
 ![Contributors](https://img.shields.io/github/contributors/ArkoiSystems/arkoi_language?style=flat&label=Contributors)
 ![Visitors](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FArkoiSystems%2Farkoi_language&label=Repository%20Visits&countColor=%232ccce4&style=flat&labelStyle=none)
@@ -53,20 +53,21 @@ To build and run the Arkoi compiler, follow the steps below:
 
 ### Prerequisites
 
-- A C++23 compatible compiler (e.g., GCC, Clang, or MSVC).
-- CMake 3.29.6 or higher.
-- A supported build system (e.g., make, Ninja).
+- GCC 16 or newer, as C++26 with reflection is used.
+- CMake 4.2 or newer.
+- Ninja, which the CMake presets use.
+- GNU binutils, as the compiler runs `as` and `ld`.
 
 ### Steps
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Excse/arkoi_language.git
+   git clone https://github.com/ArkoiSystems/arkoi_language.git
    cd arkoi_language
    ```
-2. Create a build directory and run CMake:
+2. Configure the project, which creates the `build` directory:
    ```bash
-   cmake -S . -B build
+   cmake --preset debug
    ```
 3. Build the project:
 
@@ -77,7 +78,7 @@ To build and run the Arkoi compiler, follow the steps below:
 4. Run the compiler:
 
    ```bash
-   ./arkoi_language <input_file>
+   ./build/arkoi <input_file>
    ```
 
 5. Run the tests:
@@ -93,8 +94,8 @@ Once the Arkoi compiler is built, you can use it to compile Arkoi source files i
 
 ### CLI Options
 
-```bash
-Usage: arkoi_language [--help] [--version] [--output VAR] [--verbose] [--compile-only] [--assemble-only] [--link-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] inputs...
+```
+Usage: arkoi [--help] [--version] [--output VAR] [--verbose] [--json VAR] [--compile-only] [--assemble-only] [--run] [--emit-asm] [--emit-cfg] [--emit-il] [-O0] [-O1] inputs...
 
 The Arkoi Compiler is a lightweight experimental compiler for the Arkoi
 Programming Language, designed to explore a mix of Python and C programming
@@ -102,30 +103,36 @@ principles. It is primarily a learning and experimentation tool for testing
 new language features, compiler techniques, and language design concepts.
 
 Positional arguments:
-  inputs        All input files that should be compiled
-                [nargs: 1 or more]
+  inputs               All input files that should be compiled
+                        [nargs: 1 or more]
 
 Optional arguments:
-   -h, --help           Shows the help message and exits
-   --version            Prints version information and exits
+  -h, --help           Shows the help message and exits
+  --version            Prints version information and exits
 
 Input and output control (detailed usage):
-   -o, --output         The output file name of the compiled files
-                                  [nargs=0..1] [default: "a.out"]
-   -v, --verbose        Print (on the standard error output) the commands executed to run the stages of compilation
+  -o, --output         The name of the executable, which is "a.out" by default.
+                       With "--compile-only" or "--assemble-only" it's the name of the generated file instead
+  -v, --verbose        Print (on the standard error output) the commands executed to run the stages of compilation
+  --json               Print (on the standard error output) every message as a JSON object.
+                       It's indented by 2 spaces, unless another number is given (0 to 4), where 0 prints it on a single line [nargs=0..1]
 
 Compilation modes (detailed usage):
-   -c, --compile-only   Only compile but do not assemble.
-                        For each source an assembly file ".s" is generated
-   -a, --assemble-only  Only compile and assemble, but do not link.
-                        For each source an object file ".o" is generated
-   -l, --link-only      Only compile, assemble and link, but do not run the program afterwards
-   -r, --run            Compile, assemble, link and run the program afterwards
+  -c, --compile-only   Only compile but do not assemble.
+                       For each source an assembly file ".s" is generated
+  -a, --assemble-only  Only compile and assemble, but do not link.
+                       For each source an object file ".o" is generated
+  -r, --run            Compile, assemble, link and run the program afterwards.
+                       The program is only kept if it's named with "--output"
 
 Output control of compilation stages (detailed usage):
-   --emit-asm           Emits the assembly code of each source to a file ending in ".s"
-   --emit-cfg           Emits the Control-Flow-Graph of each source to a file ending in ".dot"
-   --emit-il            Emits the Intermediate Language of each source to a file ending in ".il"
+  --emit-asm           Emits the assembly code of each source to a file ending in ".s"
+  --emit-cfg           Emits the Control-Flow-Graph of each source to a file ending in ".dot"
+  --emit-il            Emits the Intermediate Language of each source to a file ending in ".il"
+
+Optimization control (detailed usage):
+  -O0                  No optimizations are performed (default)
+  -O1                  Most common optimization without compromising speed for size
 ```
 
 ---
@@ -136,28 +143,35 @@ Here is an overview of the repository structure:
 
 ```
 arkoi_language/
-├── CMakeLists.txt      # CMake configuration for the project
-├── src/                # The source directory of the repository
-│   ├── main.cpp        # Main entry of the compiler
-│   └── ...             # Other source files (same structure as the include directory)
-├── include/            # Same structure as the source directory
-│   ├── ast/            # Abstract Syntax Tree (nodes, visitor)
-│   ├── front/          # Frontend (parser, scanner, tokens)
-│   ├── sem/            # Semantic Analysis (name and type resolution)
-│   ├── il/             # Intermediate Language (dataflow, control flow graph, generator, printer, instructions, operands, visitor)
-│   ├── opt/            # Optimization Passes
-│   ├── x86_64/         # x86_64 Code Generation (generator, resolver, allocator, operands)
-│   └── utils/          # Some useful utility functions
-│── test/               # Unit tests for specific code parts
-│   ├── e2e/            # End to end tests (lexer, parser, semantic analysis, optimization, code generation)
-│   ├── il/             # Intermediate Language tests (dataflow, control flow graph, generator)
-│   ├── utils/          # Some utility functions that are tested
-│   ├── snapshot/       # A suit for snapshot testing (lexer, parser, etc.)
-│   └── CMakeLists.txt  # CMake configuration for the tests
-└── example/            # Some examples to showcase the Arkoi Language
-    ├── hello_world/    # The main hello world program
-    ├── test/           # An example that demonstrates every Arkoi feature
-    └── ...             # Some other examples (test for calling convention etc.)
+├── CMakeLists.txt          # CMake configuration for the project
+├── CMakePresets.json       # The debug and release configuration
+├── include/
+│   ├── arkoi_language/     # The headers of the compiler
+│   │   ├── ast/            # Abstract Syntax Tree (nodes, visitor, printer)
+│   │   ├── front/          # Frontend (scanner, parser, tokens)
+│   │   ├── sem/            # Semantic Analysis (name and type resolution)
+│   │   ├── il/             # Intermediate Language (generator, control flow graph, dataflow, verifier)
+│   │   ├── opt/            # Optimization Passes
+│   │   ├── x86_64/         # x86_64 Code Generation (generator, resolver, register allocator, calling convention)
+│   │   └── utils/          # Driver, diagnostics and some useful utility functions
+│   ├── argparse/           # Library for the command line
+│   └── pretty_diagnostics/ # Library for the error messages
+├── src/
+│   ├── main.cpp            # Main entry of the compiler
+│   └── ...                 # Same structure as the include directory
+├── tests/
+│   ├── arkoi_language/     # Unit tests, with the same structure as the include directory
+│   │   ├── e2e/            # End to end tests, which compile and run programs
+│   │   ├── snapshot/       # Snapshot tests of the scanner and the parser
+│   │   └── ...
+│   ├── support/            # Code that is shared by the tests
+│   └── CMakeLists.txt      # CMake configuration for the tests
+├── example/                # Some examples to showcase the Arkoi Language
+│   ├── hello_world/        # The main hello world program
+│   ├── test/               # An example that demonstrates most of the features
+│   └── ...                 # Some other examples (calling convention, factorial, etc.)
+├── mkdocs/                 # The documentation of the language and the compiler
+└── scripts/                # Scripts for the development
 ```
 
 ---
@@ -176,6 +190,20 @@ We welcome contributions to improve the Arkoi Language project! Here’s how you
 2. Write clear and concise commit messages explaining your changes.
 3. Submit a pull request to the `main` branch.
 
+The C++ code is formatted with clang-format, and unformatted code is rejected. Install the pinned version with
+[uv](https://docs.astral.sh/uv/) and enable the hook, which checks the staged files before every commit:
+
+```bash
+uv venv && uv pip install -r requirements-dev.txt
+git config core.hooksPath .githooks
+```
+
+It's also checked with clang-tidy, which needs a configured build directory:
+
+```bash
+scripts/lint.py
+```
+
 Please make sure to follow the [contribution guidelines](CODE_OF_CONDUCT.md).
 
 ---
@@ -186,6 +214,7 @@ This repository uses the following open-source projects:
 
 - [Google Test](https://github.com/google/googletest)
 - [argparse](https://github.com/p-ranav/argparse/)
+- [pretty_diagnostics](https://github.com/Excse/pretty_diagnostics)
 
 ---
 

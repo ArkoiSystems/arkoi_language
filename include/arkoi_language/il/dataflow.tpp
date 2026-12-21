@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cassert>
-
 template <DataflowPassConcept Pass>
 void DataflowAnalysis<Pass>::run(Function& function) {
     _out.clear();
@@ -10,15 +8,15 @@ void DataflowAnalysis<Pass>::run(Function& function) {
     std::stack<BasicBlock*> worklist;
 
     for (auto& block : function) {
-        if constexpr (Pass::Granularity == DataflowGranularity::Block) {
-            if constexpr (Pass::Direction == DataflowDirection::Forward) {
+        if constexpr (Pass::GRANULARITY == DataflowGranularity::Block) {
+            if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                 _out[&block] = _pass->initialize(function, block);
             } else {
                 _in[&block] = _pass->initialize(function, block);
             }
         } else {
             for (auto& instruction : block) {
-                if constexpr (Pass::Direction == DataflowDirection::Forward) {
+                if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                     _out[&instruction] = _pass->initialize(function, instruction);
                 } else {
                     _in[&instruction] = _pass->initialize(function, instruction);
@@ -36,11 +34,11 @@ void DataflowAnalysis<Pass>::run(Function& function) {
         // A requirement for every basic block.
         assert(!block->instructions().empty());
 
-        if constexpr (Pass::Granularity == DataflowGranularity::Block) {
+        if constexpr (Pass::GRANULARITY == DataflowGranularity::Block) {
             auto& old_out = _out[block];
             auto& old_in = _in[block];
 
-            if constexpr (Pass::Direction == DataflowDirection::Forward) {
+            if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                 std::vector<State> states;
                 for (auto* predecessor : block->predecessors()) {
                     states.push_back(_out[predecessor]);
@@ -50,21 +48,33 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                 auto new_out = _pass->transfer(*block, new_in);
                 old_in = std::move(new_in);
 
-                if (new_out == old_out) continue;
+                if (new_out == old_out) {
+                    continue;
+                }
                 old_out = std::move(new_out);
 
-                if (block->next()) worklist.push(block->next());
-                if (block->branch()) worklist.push(block->branch());
+                if (block->next()) {
+                    worklist.push(block->next());
+                }
+                if (block->branch()) {
+                    worklist.push(block->branch());
+                }
             } else {
                 std::vector<State> states;
-                if (block->next()) states.push_back(_in[block->next()]);
-                if (block->branch()) states.push_back(_in[block->branch()]);
+                if (block->next()) {
+                    states.push_back(_in[block->next()]);
+                }
+                if (block->branch()) {
+                    states.push_back(_in[block->branch()]);
+                }
 
                 auto new_out = _pass->merge(states);
                 auto new_in = _pass->transfer(*block, new_out);
                 old_out = std::move(new_out);
 
-                if (new_in == old_in) continue;
+                if (new_in == old_in) {
+                    continue;
+                }
                 old_in = std::move(new_in);
 
                 for (auto* predecessor : block->predecessors()) {
@@ -72,31 +82,30 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                 }
             }
         } else {
-            if constexpr (Pass::Direction == DataflowDirection::Forward) {
+            if constexpr (Pass::DIRECTION == DataflowDirection::Forward) {
                 std::vector<State> states;
                 for (auto* predecessor : block->predecessors()) {
-                    if (predecessor->instructions().empty()) continue;
+                    if (predecessor->instructions().empty()) {
+                        continue;
+                    }
 
                     const auto& last_instruction = predecessor->instructions().back();
                     states.push_back(_out[&last_instruction]);
                 }
 
                 auto& first_instruction = block->instructions().front();
-                auto new_in = _pass->merge(states);
-                auto new_out = _pass->transfer(first_instruction, new_in);
-                _in[&first_instruction] = std::move(new_in);
+                auto first_in = _pass->merge(states);
+                auto first_out = _pass->transfer(first_instruction, first_in);
+                _in[&first_instruction] = std::move(first_in);
 
-                auto changed = new_out != _out[&first_instruction];
-                _out[&first_instruction] = std::move(new_out);
+                auto changed = first_out != _out[&first_instruction];
+                _out[&first_instruction] = std::move(first_out);
 
                 for (auto it = block->instructions().begin() + 1; it != block->instructions().end(); ++it) {
                     auto& previous_instruction = *(it - 1);
                     auto& instruction = *it;
 
-                    std::vector<State> states;
-                    states.push_back(_out[&previous_instruction]);
-
-                    auto new_in = _pass->merge(states);
+                    auto new_in = _pass->merge({ _out[&previous_instruction] });
                     auto new_out = _pass->transfer(instruction, new_in);
                     _in[&instruction] = std::move(new_in);
 
@@ -104,7 +113,9 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                     _out[&instruction] = std::move(new_out);
                 }
 
-                if (!changed) continue;
+                if (!changed) {
+                    continue;
+                }
 
                 for (auto* predecessor : block->predecessors()) {
                     worklist.push(predecessor);
@@ -125,21 +136,18 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                 }
 
                 auto& last_instruction = block->instructions().back();
-                auto new_out = _pass->merge(states);
-                auto new_in = _pass->transfer(last_instruction, new_out);
-                _out[&last_instruction] = std::move(new_out);
+                auto last_out = _pass->merge(states);
+                auto last_in = _pass->transfer(last_instruction, last_out);
+                _out[&last_instruction] = std::move(last_out);
 
-                auto changed = new_in != _in[&last_instruction];
-                _in[&last_instruction] = std::move(new_in);
+                auto changed = last_in != _in[&last_instruction];
+                _in[&last_instruction] = std::move(last_in);
 
                 for (auto it = block->instructions().rbegin() + 1; it != block->instructions().rend(); ++it) {
                     auto& previous_instruction = *(it - 1);
                     auto& instruction = *it;
 
-                    std::vector<State> states;
-                    states.push_back(_in[&previous_instruction]);
-
-                    auto new_out = _pass->merge(states);
+                    auto new_out = _pass->merge({ _in[&previous_instruction] });
                     auto new_in = _pass->transfer(instruction, new_out);
                     _out[&instruction] = std::move(new_out);
 
@@ -147,7 +155,9 @@ void DataflowAnalysis<Pass>::run(Function& function) {
                     _in[&instruction] = std::move(new_in);
                 }
 
-                if (!changed) continue;
+                if (!changed) {
+                    continue;
+                }
 
                 for (auto* predecessor : block->predecessors()) {
                     worklist.push(predecessor);

@@ -15,6 +15,8 @@ else:
     foo1 = 21.0
 ```
 
+A condition of another type is converted to `@bool`, where every number except for zero is `true`.
+
 Short single-line branches are also supported.
 
 ```arkoi
@@ -37,4 +39,25 @@ while n != 0:
 
 ```arkoi
 return result
+```
+
+Every path through a function must reach a `return`, otherwise it's an error:
+
+```arkoi
+fun sign(n @s32) @s32:
+    if n > 0:
+        return 1
+    else if n < 0:
+        return -1
+    # Error: nothing is returned if n is 0
+```
+
+The code after `while true` is never reached, so no `return` is needed there:
+
+```arkoi
+fun next_power(n @u32) @u32:
+    power @u32 = 1
+    while true:
+        if power >= n: return power
+        power = power * 2
 ```

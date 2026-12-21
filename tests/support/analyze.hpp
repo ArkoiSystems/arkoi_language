@@ -1,24 +1,42 @@
 #pragma once
 
-template <typename Type, typename... Args>
-std::shared_ptr<Symbol> NameResolver::_check_non_existence(const front::Token& token, Args&&... args) {
-    try {
-        return _scopes.top()->insert<Type>(token, std::forward<Args>(args)...);
-    } catch (const SemanticError& error) {
-        _diagnostics.add(error.report());
-        return nullptr;
-    }
-}
+#include <string>
+#include <vector>
 
-template <typename... Types>
-std::shared_ptr<Symbol> NameResolver::_check_existence(const front::Token& token) {
-    try {
-        return _scopes.top()->lookup<Types...>(token);
-    } catch (const SemanticError& error) {
-        _diagnostics.add(error.report());
-        return nullptr;
-    }
-}
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
+/** @brief Collects the reports of a `pretty_diagnostics::DiagnosticSink` instead of writing them. */
+class ReportCollector final : public pretty_diagnostics::IReportRenderer {
+public:
+    /**
+     * @brief Adds a report to the collection.
+     *
+     * @param report The report to add.
+     */
+    void render(const pretty_diagnostics::Report& report, std::ostream&) override { _reports.push_back(report); }
+
+    /** @brief Returns the reports in the order in which they were reported. */
+    [[nodiscard]] const std::vector<pretty_diagnostics::Report>& reports() const { return _reports; }
+
+private:
+    std::vector<pretty_diagnostics::Report> _reports;
+};
+
+/**
+ * @brief Compiles a source without writing any output and collects the reports.
+ *
+ * @param contents The source code to compile.
+ * @return Everything that was reported, except for the progress.
+ */
+[[nodiscard]] std::vector<pretty_diagnostics::Report> analyze(const std::string& contents);
+
+/**
+ * @brief Returns the codes of all errors, where other reports like the progress are skipped.
+ *
+ * @param reports The reports to read from.
+ * @return The codes in the order of the reports, with "<none>" for an error without a code.
+ */
+[[nodiscard]] std::vector<std::string> error_codes(const std::vector<pretty_diagnostics::Report>& reports);
 
 //==============================================================================
 // BSD 3-Clause License

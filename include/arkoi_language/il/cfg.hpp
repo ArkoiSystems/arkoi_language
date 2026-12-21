@@ -7,261 +7,197 @@
 #include <vector>
 
 #include "arkoi_language/il/instruction.hpp"
+#include "arkoi_language/utils/ordered_set.hpp"
 
 namespace arkoi::il {
 /**
- * @brief Represents a Basic Block in the Control Flow Graph (CFG).
+ * @brief A list of instructions that are always executed from the first to the last one.
  *
- * A basic block is a linear sequence of instructions with a single entry point
- * (the first instruction) and a single exit point (the last instruction).
- * In Arkoi IL, basic blocks are linked together to form the CFG of a function.
+ * The last instruction determines which blocks can follow. These are the edges of the Control Flow Graph (CFG).
  */
 class BasicBlock {
 public:
-    using Predecessors = std::unordered_set<BasicBlock*>;
+    using Predecessors = OrderedSet<BasicBlock*>;
     using Instructions = std::vector<Instruction>;
 
 public:
     /**
-     * @brief Constructs a `BasicBlock` with a unique label.
+     * @brief Constructs an empty `BasicBlock`.
      *
-     * @param label The symbolic name of the block (e.g., "L1", "entry").
+     * @param label The label of the block, which must be unique in the function.
      */
     explicit BasicBlock(std::string label) :
         _label(std::move(label)) { }
 
-    /**
-     * @brief Dispatches the visitor to this basic block.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor for a block. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
-     * @brief Creates and appends a new instruction to the block.
+     * @brief Adds an instruction to the end of the block.
      *
-     * @tparam Type The concrete instruction type (e.g., `Binary`, `Goto`).
-     * @tparam Args The constructor argument types for @p Type.
-     * @param args The arguments to pass to the instruction constructor.
-     * @return A reference to the newly appended `Instruction`.
+     * @tparam Type The type of the instruction.
+     * @tparam Args The types of the arguments.
+     * @param args The arguments for the constructor of the instruction.
+     * @return The new instruction, which is only valid until another one is added.
      */
     template <typename Type, typename... Args>
     Instruction& emplace_back(Args&&... args);
 
-    /**
-     * @brief Returns the symbolic label of the block.
-     *
-     * @return A reference to the label string, const-qualified when this object is const.
-     */
+    /** @brief Returns the label of the block. */
     [[nodiscard]] auto& label(this auto& self) { return self._label; }
 
-    /**
-     * @brief Returns the non-sequential branch target (if any).
-     *
-     * For example, in an `If` instruction, this points to the "then" block.
-     *
-     * @return A pointer to the branch target `BasicBlock`, const-qualified when this object is const.
-     */
+    /** @brief Returns the block that follows if the condition of an `If` is true, or nullptr if there is none. */
     [[nodiscard]] auto* branch(this auto& self) { return self._branch; }
 
-    /**
-     * @brief Sets the non-sequential branch target.
-     *
-     * @param target Pointer to the destination `BasicBlock`.
-     */
+    /** @brief Sets the block that follows if the condition of an `If` is true, and updates the predecessors. */
     void set_branch(BasicBlock* target);
 
     /**
-     * @brief Returns the sequential fallthrough target.
-     *
-     * This is the block that executes if no conditional jump is taken.
-     *
-     * @return A pointer to the next `BasicBlock`, const-qualified when this object is const.
+     * @brief Returns the block that follows a `Goto` or an `If` with a false condition, or nullptr if there is none.
      */
-    [[nodiscard]] auto* next(this auto& self) { return self. _next; }
+    [[nodiscard]] auto* next(this auto& self) { return self._next; }
 
-    /**
-     * @brief Sets the sequential fallthrough target.
-     *
-     * @param target Pointer to the destination `BasicBlock`.
-     */
+    /** @brief Sets the block that follows a `Goto` or an `If` with a false condition, and updates the predecessors. */
     void set_next(BasicBlock* target);
 
     /**
-     * @brief Adds a predecessor to the basic block.
+     * @brief Adds a block that can be executed before this one.
      *
-     * @param predecessor The predecessor to be added.
+     * `set_next()` and `set_branch()` already do this for their target.
+     *
+     * @param predecessor The block to add.
      */
     void add_predecessor(BasicBlock* predecessor) { _predecessors.insert(predecessor); }
 
     /**
-     * @brief Removes a predecessor from the basic block.
+     * @brief Removes a block that can't be executed before this one anymore.
      *
-     * @param predecessor The predecessor to be removed.
+     * `set_next()` and `set_branch()` already do this for their old target.
+     *
+     * @param predecessor The block to remove.
      */
     void remove_predecessor(BasicBlock* predecessor) { _predecessors.erase(predecessor); }
 
-    /**
-     * @brief Returns the set of all blocks that can jump to this one.
-     *
-     * @return A reference to the set of predecessor `BasicBlock` pointers, const-qualified when this object is const.
-     */
+    /** @brief Returns all blocks that can be executed before this one. */
     [[nodiscard]] auto& predecessors(this auto& self) { return self._predecessors; }
 
-    /**
-     * @brief Returns the sequence of instructions within this block.
-     *
-     * @return A reference to the vector of `Instruction` objects, const-qualified when this object is const.
-     */
+    /** @brief Returns the instructions of the block. */
     [[nodiscard]] auto& instructions(this auto& self) { return self._instructions; }
 
-    /**
-     * @brief Returns an iterator to the first instruction.
-     */
-    Instructions::iterator begin() { return _instructions.begin(); }
+    /** @brief Returns an iterator to the first instruction. */
+    [[nodiscard]] auto begin(this auto& self) { return self._instructions.begin(); }
 
-    /**
-     * @brief Returns an iterator to the end of the instructions.
-     */
-    Instructions::iterator end() { return _instructions.end(); }
+    /** @brief Returns the iterator behind the last instruction. */
+    [[nodiscard]] auto end(this auto& self) { return self._instructions.end(); }
 
 private:
-    Instructions _instructions{ };
-    Predecessors _predecessors{ };
+    Instructions _instructions;
+    std::string _label;
+
     BasicBlock* _branch{ nullptr };
     BasicBlock* _next{ nullptr };
-    std::string _label;
+    Predecessors _predecessors;
 };
 
-/**
- * @brief Provides depth-first traversal utilities for a control flow graph (CFG).
- *
- * `BlockTraversal` can precompute DFS orders of basic blocks starting from
- * a given entry block. It supports PreOrder, PostOrder, and their reverse
- * variants. The resulting traversal order is stored in a `BlockOrder` structure
- * with both vector and index-based access for fast lookups.
- */
+/** @brief Determines the order in which a depth-first search visits the blocks of a function. */
 class BlockTraversal {
 public:
-    /**
-     * @brief Enum specifying the desired DFS traversal order.
-     */
+    /** @brief The orders of a depth-first search. */
     enum class DFSOrder {
-        PreOrder,         ///< Visit each block before its successors.
-        ReversePreOrder,  ///< PreOrder traversal, but result vector reversed.
-        PostOrder,        ///< Visit each block after its successors.
-        ReversePostOrder, ///< PostOrder traversal, but result vector reversed.
+        PreOrder,         ///< A block comes before the ones that follow it.
+        ReversePreOrder,  ///< The reversed `PreOrder`.
+        PostOrder,        ///< A block comes after the ones that follow it.
+        ReversePostOrder, ///< The reversed `PostOrder`.
     };
 
-    /**
-     * @brief Stores the result of a block traversal.
-     *
-     * Contains a vector of blocks in the computed order, and a map from
-     * block pointer to its index in that vector for O(1) access.
-     */
+    /** @brief The visited blocks in their order, and the index of each block in it. */
     struct BlockOrder {
-        using Indices = std::unordered_map<BasicBlock*, std::size_t>;
-        Indices indices{ };
+        using Indices = std::unordered_map<BasicBlock*, size_t>;
+        Indices indices;
 
         using Blocks = std::vector<BasicBlock*>;
-        Blocks blocks{ };
+        Blocks blocks;
     };
 
 public:
     /**
-     * @brief Computes a DFS traversal starting at a given block.
+     * @brief Visits all blocks that can be reached from another one.
      *
-     * @param start Pointer to the starting basic block of the traversal.
-     * @param order The DFS traversal order to use (default: PreOrder).
-     * @return A BlockOrder containing the blocks in the requested order and their indices.
+     * @param start The block to start at.
+     * @param order The order of the result.
+     * @return The reachable blocks, which are empty if there is no block to start at.
      */
     static BlockOrder build(BasicBlock* start, DFSOrder order = DFSOrder::PreOrder);
 
 private:
     /**
-     * @brief Recursive DFS helper function.
+     * @brief Visits a block and everything that can be reached from it, where `next()` comes before `branch()`.
      *
-     * Traverses the CFG starting from `current` and appends blocks to the output vector
-     * according to the specified DFS order.
-     *
-     * @param current The block currently being visited.
-     * @param order The traversal order (PreOrder / PostOrder / Reverse variants).
-     * @param visited Set of blocks that have already been visited (prevents cycles).
-     * @param blocks Vector to append blocks to, in the order dictated by `order`.
+     * @param current The block to visit.
+     * @param order The order of the search. A reverse order is handled like the normal one, as `build()` reverses the
+     * result.
+     * @param visited The blocks that are already visited.
+     * @param blocks Receives the blocks in their order.
      */
-    static void _dfs(
-        BasicBlock* current,
-        DFSOrder order,
-        std::unordered_set<BasicBlock*>& visited,
-        std::vector<BasicBlock*>& blocks
-    );
+    static void _dfs(BasicBlock* current,
+                     DFSOrder order,
+                     std::unordered_set<BasicBlock*>& visited,
+                     std::vector<BasicBlock*>& blocks);
 };
 
 /**
- * @brief Utility class for computing dominator information in a control flow graph (CFG).
+ * @brief Calculates which blocks dominate others, using the algorithm of Cooper, Harvey and Kennedy.
  *
- * This class provides static methods to compute the immediate dominators
- * and dominance frontiers for all basic blocks in a function. It uses
- * standard algorithms based on the Cooper–Harvey–Kennedy iterative approach.
+ * A block dominates another one if every path from the entry to the other block leads through it.
  */
 class DominatorTree {
 public:
-    /// Maps each basic block to the set of basic blocks in its dominance frontier.
+    /** @brief Every block with its dominance frontier. */
     using Frontiers = std::unordered_map<BasicBlock*, std::unordered_set<BasicBlock*>>;
 
-    /// Maps each basic block to its immediate dominator.
+    /** @brief Every block with its immediate dominator. */
     using Immediates = std::unordered_map<BasicBlock*, BasicBlock*>;
 
 public:
     /**
-     * @brief Computes the immediate dominator of each block in the function.
+     * @brief Searches the immediate dominator of every reachable block, which is the closest of its dominators.
      *
-     * The immediate dominator of a block B is the unique block that strictly dominates B
-     * and is closest to B in the dominator tree.
-     *
-     * @param function The function whose CFG will be analyzed.
-     * @return A map from each basic block to its immediate dominator.
+     * @param function The function to analyze.
+     * @return The immediate dominators, where the one of the entry is nullptr.
      */
     static Immediates compute_immediates(const Function& function);
 
     /**
-     * @brief Computes the dominance frontier for each block in the function.
+     * @brief Searches the dominance frontier of every reachable block.
      *
-     * The dominance frontier of a block B is the set of all blocks where B's dominance
-     * stops, i.e., blocks that are not strictly dominated by B but have a predecessor
-     * dominated by B.
+     * These are the first blocks on all paths that the block doesn't dominate anymore, thus where a value of it can
+     * meet another one.
      *
-     * @param function The function whose CFG will be analyzed.
-     * @return A map from each basic block to the set of blocks in its dominance frontier.
+     * @param function The function to analyze.
+     * @return The dominance frontiers.
      */
     static Frontiers compute_frontiers(const Function& function);
 
 private:
     /**
-     * @brief Helper function to compute the intersection of two dominator paths.
+     * @brief Searches the closest block that dominates two others.
      *
-     * This is used internally by the immediate dominator computation. It walks
-     * up the dominator tree of two blocks until a common ancestor is found.
-     *
-     * @param u The first basic block.
-     * @param v The second basic block.
-     * @param immediates Map of already computed immediate dominators.
-     * @param rpo_indices Reverse postorder indices for the blocks, used to guide traversal.
-     * @return The nearest common dominator of u and v.
+     * @param u The first block.
+     * @param v The second block.
+     * @param immediates The immediate dominators that are known so far.
+     * @param rpo_indices The indices of the blocks in the reverse post-order.
+     * @return The closest common dominator.
      */
-    static BasicBlock* _intersect(
-        BasicBlock* u,
-        BasicBlock* v,
-        const Immediates& immediates,
-        const BlockTraversal::BlockOrder::Indices& rpo_indices
-    );
+    static BasicBlock* _intersect(BasicBlock* u,
+                                  BasicBlock* v,
+                                  const Immediates& immediates,
+                                  const BlockTraversal::BlockOrder::Indices& rpo_indices);
 };
 
 /**
- * @brief An iterator for traversing basic blocks in a `Function`.
+ * @brief Iterates over the reachable blocks of a function in pre-order.
  *
- * This iterator performs a traversal (typically DFS or BFS depending on the internal queue)
- * of the CFG starting from the entry block.
+ * The order is determined once at the start, so later changes of the edges have no effect on it.
  */
 class BlockIterator {
 public:
@@ -272,250 +208,178 @@ public:
 
 public:
     /**
-     * @brief Constructs an iterator starting at the entry block of a function.
+     * @brief Constructs an iterator to the entry of a function.
      *
-     * @param function The function to traverse.
+     * @param function The function to iterate over, or nullptr for the end iterator.
      */
     explicit BlockIterator(Function* function);
 
-    /**
-     * @brief Dereferences the iterator to access the current BasicBlock.
-     *
-     * @return Reference to the BasicBlock the iterator currently points to.
-     *
-     * @note Calling this on an end iterator (where _current == nullptr) is undefined
-     *       behavior. Use `operator!=` to check against the end iterator first.
-     */
+    /** @brief Returns the current block, which doesn't exist at the end. */
     [[nodiscard]] reference operator*() const { return *_current; }
 
-    /**
-     * @brief Provides pointer-like access to the current BasicBlock.
-     *
-     * Allows access to members of the BasicBlock via `it->member`.
-     *
-     * @return Pointer to the current BasicBlock.
-     *
-     * @note Calling this on an end iterator (_current == nullptr) is undefined behavior.
-     */
+    /** @brief Returns a pointer to the current block, which is nullptr at the end. */
     [[nodiscard]] pointer operator->() const { return _current; }
 
     /**
-     * @brief Advances the iterator to the next block in the traversal.
+     * @brief Moves to the next block, or does nothing at the end.
      *
-     * @return Reference to the incremented iterator (*this).
-     *
-     * @note If the iterator is already at the end, calling this has no effect.
-     * @note Supports range-based for loops and STL-style algorithms.
+     * @return This iterator.
      */
     BlockIterator& operator++();
 
     /**
-     * @brief Post-increment: advances the iterator but returns its previous value.
+     * @brief Moves to the next block, or does nothing at the end.
      *
-     * @return A copy of the iterator before it was incremented.
-     *
-     * @note Uses the pre-increment operator internally.
+     * @return A copy of the iterator before the move.
      */
     BlockIterator operator++(int);
 
     /**
-     * @brief Moves the iterator to the previous block in the traversal.
+     * @brief Moves to the previous block, or does nothing at the first one.
      *
-     * @return Reference to the decremented iterator (*this).
-     *
-     * @note Only valid if the iterator supports bidirectional traversal and
-     *       is not at the beginning of the range.
+     * @return This iterator.
      */
     BlockIterator& operator--();
 
     /**
-     * @brief Post-decrement: moves the iterator backward but returns its previous value.
+     * @brief Moves to the previous block, or does nothing at the first one.
      *
-     * @return A copy of the iterator before it was decremented.
-     *
-     * @note Uses the pre-decrement operator internally.
+     * @return A copy of the iterator before the move.
      */
     BlockIterator operator--(int);
 
     /**
-     * @brief Random-access: returns a reference to the block at an offset from the current iterator.
+     * @brief Returns a block behind the current one.
      *
-     * @param index The number of positions forward from the current iterator.
-     * @return Reference to the BasicBlock at the specified offset.
-     *
-     * @note The caller must ensure that `_index + index < _order.blocks.size()`.
-     * @note This makes the iterator compatible with STL random-access algorithms.
+     * @param index The distance to the current block, which must not lead behind the last one.
+     * @return The block.
      */
     reference operator[](size_t index) const;
 
     /**
-     * @brief Computes the distance between two iterators over the same traversal.
+     * @brief Calculates the distance between two iterators of the same function.
      *
-     * @param other Another BlockIterator pointing into the same block order.
-     * @return The signed difference in positions between this iterator and `other`.
-     *
-     * @note Both iterators must refer to the same traversal (same `_order`).
+     * @param other The iterator to subtract.
+     * @return The number of blocks between them, which is negative if the other iterator is further.
      */
     ptrdiff_t operator-(const BlockIterator& other) const;
 
     /**
-     * @brief Equality comparison for iterators.
+     * @brief Checks if two iterators are at the same block, where all end iterators are equal.
+     *
+     * @param left The first iterator.
+     * @param right The second iterator.
+     * @return True if the iterators are equal.
      */
     friend bool operator==(const BlockIterator& left, const BlockIterator& right) {
         return left._current == right._current;
     }
 
     /**
-     * @brief Inequality comparison for iterators.
+     * @brief Checks if two iterators are at different blocks.
+     *
+     * @param left The first iterator.
+     * @param right The second iterator.
+     * @return True if the iterators differ.
      */
-    friend bool operator!=(const BlockIterator& left, const BlockIterator& right) {
-        return !(left == right);
-    }
+    friend bool operator!=(const BlockIterator& left, const BlockIterator& right) { return !(left == right); }
 
 private:
     BlockTraversal::BlockOrder _order;
     Function* _function;
-    pointer _current;
-    size_t _index;
+
+    pointer _current{ nullptr };
+    size_t _index{ };
 };
 
-/**
- * @brief Represents a single function in the IL representation.
- *
- * A `Function` holds a collection of `BasicBlock` objects that form its CFG.
- * It also manages the pool of blocks and provides access to entry/exit points.
- */
+/** @brief A function, which consists of blocks with a single entry and a single exit. */
 class Function {
 public:
     /**
-     * @brief Constructs a `Function` with auto-generated labels.
+     * @brief Constructs a `Function`, where the labels of the entry and the exit are derived from its name.
      *
      * @param name The name of the function.
-     * @param parameters The list of input variables.
-     * @param type The semantic return type.
+     * @param parameters The parameters of the function.
+     * @param type The return type of the function.
      */
     Function(const std::string& name, std::vector<Variable> parameters, const sem::Type& type);
 
     /**
-     * @brief Constructs a `Function` with custom entry and exit labels.
+     * @brief Constructs a `Function` with an empty entry and an empty exit, which aren't connected yet.
      *
      * @param name The name of the function.
-     * @param parameters The list of input variables.
-     * @param type The semantic return type.
-     * @param entry_label The label for the start of the function.
-     * @param exit_label The label for the return point.
+     * @param parameters The parameters of the function.
+     * @param type The return type of the function.
+     * @param entry_label The label of the entry.
+     * @param exit_label The label of the exit.
      */
-    Function(
-        std::string name, std::vector<Variable> parameters, const sem::Type& type,
-        std::string entry_label, std::string exit_label
-    );
+    Function(std::string name,
+             std::vector<Variable> parameters,
+             const sem::Type& type,
+             const std::string& entry_label,
+             const std::string& exit_label);
 
-    /**
-     * @brief Dispatches the visitor to this function and all its blocks.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor for a function. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
-     * @brief Creates and appends a new basic block to the function.
+     * @brief Adds an empty block to the function.
      *
-     * @param label The label for the constructed `BasicBlock`.
-     * @return A pointer to the newly created `BasicBlock`.
+     * @param label The label of the block, which must not be used by another one.
+     * @return The new block.
      */
     BasicBlock* emplace_back(const std::string& label);
 
-    /**
-     * @brief Determines if this function contains any `Call` instructions.
-     *
-     * @return True if no function calls are present, false otherwise.
-     */
+    /** @brief Returns whether the function never calls another one, where only reachable blocks count. */
     [[nodiscard]] bool is_leaf();
 
     /**
-     * @brief Removes a basic block from the function's CFG.
+     * @brief Removes a block with its outgoing edges and deletes it.
      *
-     * @param target Pointer to the block to be removed.
-     * @return True if the block was found and removed, false otherwise.
+     * @param target The block to remove, which must not have any predecessors left.
+     * @return True if the block was a part of the function.
      */
     [[nodiscard]] bool remove(BasicBlock* target);
 
-    /**
-     * @brief Returns the name of the function.
-     *
-     * @return A reference to the name string, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
-    /**
-     * @brief Returns the return type of the function.
-     *
-     * @return A reference to the `sem::Type`, const-qualified when this object is const.
-     */
+    /** @brief Returns the return type of the function. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
-    /**
-     * @brief Returns the initial entry block of the function.
-     *
-     * @return Pointer to the entry `BasicBlock`, const-qualified when this object is const.
-     */
+    /** @brief Returns the block that is executed first. */
     [[nodiscard]] auto* entry(this auto& self) { return self._entry; }
 
-    /**
-     * @brief Returns the final exit block of the function.
-     *
-     * @return A pointer to the exit `BasicBlock`, const-qualified when this object is const.
-     */
+    /** @brief Returns the block that is executed last. */
     [[nodiscard]] auto* exit(this auto& self) { return self._exit; }
 
-    /**
-     * @brief Overrides the current exit block.
-     *
-     * @param exit Pointer to the new exit `BasicBlock`.
-     */
+    /** @brief Sets the block that is executed last. */
     void set_exit(BasicBlock* exit) { _exit = exit; }
 
-    /**
-     * @brief Returns all the blocks of this function mapped by their label.
-     *
-     * @return A reference to the unordered map of blocks used by this function, const-qualified when this object is const.
-     */
+    /** @brief Returns all blocks by their label, including the ones that can't be reached. */
     [[nodiscard]] auto& block_pool(this auto& self) { return self._block_pool; }
 
-    /**
-     * @brief Returns the formal parameters of the function.
-     *
-     * @return A reference to the vector of parameter `Variable` objects, const-qualified when this object is const.
-     */
+    /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
-    /**
-     * @brief Returns a CFG traversal iterator starting at the entry block.
-     *
-     * @return A `BlockIterator` representing the start state.
-     */
+    /** @brief Returns an iterator to the entry, which only visits the reachable blocks. */
     [[nodiscard]] BlockIterator begin() { return BlockIterator(this); }
 
-    /**
-     * @brief Returns an end-of-traversal iterator.
-     *
-     * @return A `BlockIterator` representing the end state.
-     */
+    /** @brief Returns the iterator behind the last block. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
     [[nodiscard]] BlockIterator end() { return BlockIterator(nullptr); }
 
 private:
-    std::unordered_map<std::string, std::shared_ptr<BasicBlock>> _block_pool{ };
     std::vector<Variable> _parameters;
-    BasicBlock* _entry;
-    BasicBlock* _exit;
     std::string _name;
     sem::Type _type;
+
+    std::unordered_map<std::string, std::shared_ptr<BasicBlock>> _block_pool;
+    BasicBlock* _entry;
+    BasicBlock* _exit;
 };
 
-/**
- * @brief Represents a compilation unit (module) containing multiple functions.
- */
+/** @brief All functions of a source. */
 class Module {
 public:
     using Functions = std::vector<Function>;
@@ -523,42 +387,33 @@ public:
 public:
     Module() = default;
 
-    /**
-     * @brief Dispatches the visitor to the module and all its functions.
-     *
-     * @param visitor The visitor to accept.
-     */
+    /** @brief Calls the `visit()` of the visitor for a module. */
     void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
-     * @brief Creates and appends a new function to the module.
+     * @brief Adds a function to the module.
      *
-     * @tparam Args The constructor argument types for `Function`.
-     * @param args The arguments to pass to the `Function` constructor.
-     * @return A reference to the newly created `Function`.
+     * @tparam Args The types of the arguments.
+     * @param args The arguments for the constructor of the function.
+     * @return The new function, which is only valid until another one is added.
      */
     template <typename... Args>
     Function& emplace_back(Args&&... args);
 
-    /**
-     * @brief Returns an iterator to the first function in the module.
-     *
-     * @return A `std::vector<Function>::iterator` representing the start state.
-     */
-    Functions::iterator begin() { return _functions.begin(); }
+    /** @brief Returns whether the module contains the function that starts the program. */
+    [[nodiscard]] bool has_main() const;
 
-    /**
-     * @brief Returns an iterator to the end of the function list.
-     *
-     * @return A `std::vector<Function>::iterator` representing the end state.
-     */
-    Functions::iterator end() { return _functions.end(); }
+    /** @brief Returns an iterator to the first function. */
+    [[nodiscard]] auto begin(this auto& self) { return self._functions.begin(); }
+
+    /** @brief Returns the iterator behind the last function. */
+    [[nodiscard]] auto end(this auto& self) { return self._functions.end(); }
 
 private:
-    Functions _functions{ };
+    Functions _functions;
 };
 
-#include "../../../src/arkoi_language/il/cfg.tpp"
+#include "arkoi_language/il/cfg.tpp"
 } // namespace arkoi::il
 
 //==============================================================================

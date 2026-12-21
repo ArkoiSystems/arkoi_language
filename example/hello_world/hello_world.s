@@ -12,7 +12,15 @@ _start:
 .global main
 .type main, @function
 main:
+	# $02.0 @s32 = 0
+	.loc 1 2 0
+	mov eax, 0
+	# $01.0 @s32 = 0
+	mov eax, 0
+	# $03.0 @s32 = 0
+	mov eax, 0
 	# ret 0
+	mov eax, 0
 	ret
 .size main, .-main
 

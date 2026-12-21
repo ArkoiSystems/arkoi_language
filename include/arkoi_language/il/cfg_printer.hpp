@@ -8,103 +8,73 @@
 
 namespace arkoi::il {
 /**
- * @brief Visitor for generating a visual representation of the Control Flow Graph (CFG).
+ * @brief Prints the control flow graph in the DOT language of Graphviz.
  *
- * `CFGPrinter` outputs the graph in Graphviz DOT format. It includes instruction
- * listings within each block and labels edges to show control flow (jumps and falls).
- * It also optionally displays liveness information if `BlockLivenessAnalysis` is run.
- *
- * @see Visitor, Module, Function, BasicBlock, DataflowAnalysis
+ * Every block is a node with its instructions and the operands that are live at its start and its end.
  */
 class CFGPrinter final : Visitor {
 public:
     /**
-     * @brief Constructs a `CFGPrinter` that writes to the provided output stream.
+     * @brief Constructs a `CFGPrinter`.
      *
-     * @param output The string stream where the DOT representation will be accumulated.
+     * @param output The stream to print to.
      */
     explicit CFGPrinter(std::ostream& output) :
-        _current_function(nullptr), _output(output), _printer(output) { }
+        _output(output),
+        _printer(output) { }
 
-    /**
-     * @brief Starts the DOT graph and visits all functions.
-     */
+    /** @brief Prints a single graph that contains all functions. */
     void visit(Module& module) override;
 
 private:
-    /**
-     * @brief Generates a subgraph for a single function.
-     */
+    /** @brief Analyzes the live operands of the function and prints its reachable blocks. */
     void visit(Function& function) override;
 
-    /**
-     * @brief Generates a node in the DOT graph for a basic block.
-     */
+    /** @brief Prints the block as a node, followed by its outgoing edges. */
     void visit(BasicBlock& block) override;
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Return& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Binary& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Cast& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Argument& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Call& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Goto& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
+    void visit(Unreachable& instruction) override { _printer.visit(instruction); }
+
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(If& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Alloca& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Store& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Load& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Phi& instruction) override { _printer.visit(instruction); }
 
-    /**
-     * @brief Delegates instruction printing to the internal `ILPrinter`.
-     */
+    /** @brief Prints the instruction with the `ILPrinter`. */
     void visit(Assign& instruction) override { _printer.visit(instruction); }
 
 private:
-    DataflowAnalysis<BlockLivenessAnalysis> _liveness{ };
-    Function* _current_function;
+    DataflowAnalysis<BlockLivenessAnalysis> _liveness;
+    Function* _current_function{ nullptr };
     std::ostream& _output;
     ILPrinter _printer;
 };

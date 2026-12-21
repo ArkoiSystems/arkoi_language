@@ -6,96 +6,125 @@
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
-/**
- * @brief Represents a symbolic label in x86-64 assembly code.
- *
- * Labels are used as jump targets or to identify function entry points.
- */
+/** @brief A name for a place in the assembly, which can be the target of a jump or a call. */
 class Label {
 public:
     /**
      * @brief Constructs a `Label`.
      *
-     * @param name The string identifier for the label (e.g., "main", ".L1").
+     * @param name The name of the label.
      */
     explicit Label(std::string name) :
         _name(std::move(name)) { }
 
-    /**
-     * @brief Returns the name of the label.
-     *
-     * @return A reference to the name string, const-qualified when this object is const.
-     */
+    /** @brief Returns the name of the label. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
     std::string _name;
 };
 
-/**
- * @brief Represents an assembly directive (e.g., `.text`, `.global`).
- */
+/** @brief A line that is written to the assembly as it is, like a directive for the assembler or a comment. */
 class Directive {
 public:
     /**
      * @brief Constructs a `Directive`.
      *
-     * @param text The full text of the directive.
+     * @param text The text of the line.
      */
     explicit Directive(std::string text) :
         _text(std::move(text)) { }
 
-    /**
-     * @brief Returns the directive text.
-     *
-     * @return A reference to the text string, const-qualified when this object is const.
-     */
+    /** @brief Returns the text of the line. */
     [[nodiscard]] auto& text(this auto& self) { return self._text; }
 
 private:
     std::string _text;
 };
 
-/**
- * @brief Represents a single x86-64 machine instruction.
- *
- * An instruction consists of an opcode and zero or more operands.
- *
- * @see Opcode, Operand
- */
+/** @brief A single instruction of the processor. */
 class Instruction {
 public:
-    /**
-     * @brief Supported x86-64 opcodes in the assembly generation.
-     */
+    /** @brief The supported instructions. */
     enum class Opcode {
-        CALL, MOV, SYSCALL, ENTER, LEAVE, RET, ADDSD, ADDSS, ADD, SUBSD, SUBSS, SUB, MULSD, MULSS, IMUL, DIVSD, DIVSS,
-        IDIV, DIV, CDQ, CQO, UCOMISD, UCOMISS, SETA, SETAE, CMP, SETG, SETGE, SETB, SETBE, SETL, SETLE, CVTSS2SD, CVTSD2SS, MOVSXD, MOVSX, MOVZX, CVTTSD2SI,
-        CVTTSS2SI, XORPS, SETE, SETNE, SETP, OR, XOR, AND, SHR, BTC, CVTSI2SD, CVTSI2SS, TEST, JNZ, JS, JAE, JMP, MOVSD, MOVSS, PUSH, POP
+        CALL,
+        MOV,
+        SYSCALL,
+        ENTER,
+        LEAVE,
+        RET,
+        UD2,
+        ADDSD,
+        ADDSS,
+        ADD,
+        SUBSD,
+        SUBSS,
+        SUB,
+        MULSD,
+        MULSS,
+        IMUL,
+        DIVSD,
+        DIVSS,
+        IDIV,
+        DIV,
+        CDQ,
+        CQO,
+        UCOMISD,
+        UCOMISS,
+        SETA,
+        SETAE,
+        CMP,
+        SETG,
+        SETGE,
+        SETB,
+        SETBE,
+        SETL,
+        SETLE,
+        CVTSS2SD,
+        CVTSD2SS,
+        MOVSXD,
+        MOVSX,
+        MOVZX,
+        CVTTSD2SI,
+        CVTTSS2SI,
+        XORPS,
+        SETE,
+        SETNE,
+        SETNP,
+        SETP,
+        OR,
+        XOR,
+        AND,
+        SHR,
+        BTC,
+        CVTSI2SD,
+        CVTSI2SS,
+        TEST,
+        JNZ,
+        JS,
+        JAE,
+        JMP,
+        MOVSD,
+        MOVSS,
+        PUSH,
+        POP,
     };
 
 public:
     /**
      * @brief Constructs an `Instruction`.
      *
-     * @param opcode The machine operation code.
-     * @param operands The list of machine operands (registers, immediates, or memory).
+     * @param opcode What the instruction does.
+     * @param operands The operands in the order of the Intel syntax, where the destination comes first.
      */
     Instruction(const Opcode opcode, std::vector<Operand> operands) :
-        _operands(std::move(operands)), _opcode(opcode) { }
+        _operands(std::move(operands)),
+        _opcode(opcode) { }
 
-    /**
-     * @brief Returns the instruction's operands.
-     *
-     * @return A reference to the operand vector, const-qualified when this object is const.
-     */
+    /** @brief Returns the operands of the instruction. */
     [[nodiscard]] auto& operands(this auto& self) { return self._operands; }
 
-    /**
-     * @brief Returns the instruction's opcode.
-     *
-     * @return A reference to the `Opcode`, const-qualified when this object is const.
-     */
+    /** @brief Returns what the instruction does. */
     [[nodiscard]] auto& opcode(this auto& self) { return self._opcode; }
 
 private:
@@ -103,61 +132,58 @@ private:
     Opcode _opcode;
 };
 
-/**
- * @brief A generic container for any item in an assembly source listing.
- *
- * `AssemblyItem` is a `std::variant` of `Label`, `Directive`, and `Instruction`.
- */
+/** @brief A single line of the assembly. */
 struct AssemblyItem final : std::variant<Label, Directive, Instruction> {
     using variant::variant;
 };
 
 /**
- * @brief Streams a detailed description of a `Label`.
+ * @brief Prints a label with a colon.
  *
- * @param os The output stream.
- * @param label The label to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param label The label to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Label& label);
 
 /**
- * @brief Streams a detailed description of a `Directive`.
+ * @brief Prints the text of a directive.
  *
- * @param os The output stream.
- * @param directive The directive to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param directive The directive to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Directive& directive);
 
 /**
- * @brief Streams a detailed description of a `Instruction::Opcode`.
+ * @brief Prints the name of an instruction.
  *
- * @param os The output stream.
- * @param opcode The instruction opcode to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param opcode The name to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Instruction::Opcode& opcode);
 
 /**
- * @brief Streams a detailed description of a `Instruction`.
+ * @brief Prints an instruction with its operands in the Intel syntax.
  *
- * @param os The output stream.
- * @param instruction The instruction to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param instruction The instruction to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const Instruction& instruction);
 
 /**
- * @brief Streams a detailed description of a `AssemblyItem`.
+ * @brief Prints a line of the assembly.
  *
- * @param os The output stream.
- * @param item The assembly item to describe.
- * @return A reference to the output stream @p os.
+ * @param os The stream to print to.
+ * @param item The line to print.
+ * @return The given stream.
  */
 std::ostream& operator<<(std::ostream& os, const AssemblyItem& item);
 } // namespace arkoi::x86_64
 
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -186,3 +212,4 @@ std::ostream& operator<<(std::ostream& os, const AssemblyItem& item);
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

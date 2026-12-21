@@ -1,19 +1,16 @@
 #pragma once
 
+#include <initializer_list>
 #include <unordered_map>
 #include <vector>
 
 /**
- * @brief A set that maintains the insertion order of its elements.
+ * @brief A set that can be iterated in the order in which the values were inserted.
  *
- * OrderedSet combines the properties of `std::unordered_map` (for fast lookup)
- * and `std::vector` (to preserve insertion order). This is particularly useful
- * in compiler passes where deterministic iteration order is required.
+ * This makes the output of the compiler deterministic. The order only changes when a value is erased, as the last value
+ * takes its place.
  *
- * Note: erase() uses swap-and-pop, which changes the relative order of elements
- * when an element is removed (the last element takes its place).
- *
- * @tparam T The type of elements in the set. Must be hashable and comparable.
+ * @tparam T The type of the values, which must be hashable and comparable.
  */
 template <typename T>
 class OrderedSet {
@@ -22,94 +19,58 @@ public:
     using iterator = std::vector<T>::iterator;
 
 public:
+    OrderedSet() = default;
+
     /**
-     * @brief Inserts a value into the set if it doesn't already exist.
+     * @brief Constructs an `OrderedSet` with the given values.
      *
-     * Complexity: O(1) average.
+     * @param values The values in their order, where duplicates are skipped.
+     */
+    OrderedSet(std::initializer_list<T> values);
+
+    /**
+     * @brief Adds a value to the end, unless it already exists.
      *
      * @param value The value to insert.
-     * @return True if the value was inserted, false if it already existed.
-     * @see contains, erase
+     * @return True if the value was inserted.
      */
     bool insert(const T& value);
 
     /**
-     * @brief Erases a value from the set.
-     *
-     * Uses swap-and-pop strategy for O(1) amortized complexity.
-     * The element is swapped with the last element and then removed.
-     * This changes the relative order of elements when removing non-last elements.
-     *
-     * Complexity: O(1) average.
+     * @brief Removes a value and moves the last one to its place, so no other values have to be moved.
      *
      * @param value The value to erase.
-     * @return True if the value was erased, false if it didn't exist.
-     * @see insert
+     * @return True if the value existed.
      */
     bool erase(const T& value);
 
     /**
-     * @brief Checks if the set contains a value.
+     * @brief Checks if a value exists.
      *
-     * Complexity: O(1) average.
-     *
-     * @param value The value to check.
-     * @return True if the value exists, false otherwise.
-     * @see insert
+     * @param value The value to look for.
+     * @return True if the value exists.
      */
     [[nodiscard]] bool contains(const T& value) const;
 
-    /**
-     * @brief Clears all elements from the set.
-     */
+    /** @brief Removes all values. */
     void clear();
 
-    /**
-     * @brief Returns the number of elements in the set.
-     *
-     * @return The size of the set.
-     * @see empty
-     */
+    /** @brief Returns the number of values. */
     [[nodiscard]] size_t size() const { return _vector.size(); }
 
-    /**
-     * @brief Checks if the set is empty.
-     *
-     * @return True if empty, false otherwise.
-     * @see size
-     */
+    /** @brief Returns whether there are no values. */
     [[nodiscard]] bool empty() const { return _vector.empty(); }
 
-    /**
-     * @brief Returns a const iterator to the first element.
-     *
-     * The iteration order follows the insertion order.
-     *
-     * @return A const iterator to the beginning of the set.
-     */
+    /** @brief Returns a read-only iterator to the first value. */
     const_iterator begin() const { return _vector.begin(); }
 
-    /**
-     * @brief Returns a const iterator to the end.
-     *
-     * @return A const iterator to the end of the set.
-     */
+    /** @brief Returns the read-only iterator behind the last value. */
     const_iterator end() const { return _vector.end(); }
 
-    /**
-     * @brief Returns an iterator to the first element.
-     *
-     * The iteration order follows the insertion order.
-     *
-     * @return An iterator to the beginning of the set.
-     */
+    /** @brief Returns an iterator to the first value, which must not be changed through it. */
     iterator begin() { return _vector.begin(); }
 
-    /**
-     * @brief Returns an iterator to the end.
-     *
-     * @return An iterator to the end of the set.
-     */
+    /** @brief Returns the iterator behind the last value. */
     iterator end() { return _vector.end(); }
 
 private:
@@ -117,7 +78,7 @@ private:
     std::vector<T> _vector;
 };
 
-#include "../../../src/arkoi_language/utils/ordered_set.tpp"
+#include "arkoi_language/utils/ordered_set.tpp"
 
 //==============================================================================
 // BSD 3-Clause License

@@ -1,0 +1,5 @@
+# Commits that only change the layout. Used by GitHub, and locally after:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Formatting the code with clang-format
+dbc176352b5d7506ceb955a897d4809d52d9f3de

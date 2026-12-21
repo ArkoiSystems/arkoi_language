@@ -1,82 +1,78 @@
 #pragma once
 
+#include <unordered_map>
+#include <unordered_set>
+
 #include "arkoi_language/opt/pass.hpp"
 
 namespace arkoi::opt {
 /**
- * @brief Optimization pass that performs copy propagation within basic blocks.
+ * @brief Replaces copies of a variable with the variable itself.
  *
- * `CopyPropagation` tracks variables that are assigned directly from other variables
- * and replaces later uses with the original source variable.
+ * For example, `$03.0 = $02.0` becomes `$03.0 = $01.0` after `$02.0 = $01.0`. This only applies to usages in the same
+ * block as the copy.
  *
- * Example:
- * `$17.0 = $03.1`
- * `$01.0 = $17.0`
- * `$18.0 = $01.0`
- * becomes:
- * `$18.0 = $03.1`
- *
- * @see Pass, DeadCodeElimination
+ * Copies of parameters are kept, as a parameter is bound to its argument register, which is overwritten by the next
+ * call.
  */
 class CopyPropagation final : public Pass {
 public:
-    /**
-     * @brief No-op for module entry.
-     */
+    /** @brief Returns the name of the pass. */
+    [[nodiscard]] std::string name() const override { return "CopyPropagation"; }
+
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for module exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
     /**
-     * @brief No-op for function entry.
+     * @brief Collects the parameters of the function, as their copies must be kept.
+     *
+     * @param function The function to optimize.
+     * @return Always false, as nothing is changed.
      */
-    bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
+    bool enter_function(il::Function& function) override;
 
-    /**
-     * @brief No-op for function exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_function([[maybe_unused]] il::Function& function) override { return false; }
 
     /**
-     * @brief Performs copy propagation on the instructions within a basic block.
+     * @brief Replaces all variables of a block that are copies of others.
      *
-     * Replaces variables that are copies of others with the original source.
-     *
-     * @param block The `il::BasicBlock` to optimize.
-     * @return True if any operands were replaced, false otherwise.
+     * @param block The block to optimize.
+     * @return True if the block was changed.
      */
     bool on_block(il::BasicBlock& block) override;
 
 private:
     /**
-     * @brief Attempts to propagate copies into the operands of an instruction.
+     * @brief Replaces the operands of an instruction that are copies.
      *
-     * @param target The instruction to modify.
-     * @return True if the instruction was modified.
+     * @param target The instruction to change.
+     * @return True if an operand was replaced.
      */
     [[nodiscard]] bool _propagate(il::Instruction& target);
 
     /**
-     * @brief Replaces an operand with its original source if it was a copy.
+     * @brief Replaces an operand if it's a copy.
      *
-     * @param operand The operand to potentially replace.
+     * @param operand The operand to change.
      * @return True if the operand was replaced.
      */
     [[nodiscard]] bool _propagate(il::Operand& operand);
 
     /**
-     * @brief Replaces a variable with its original source if it was a copy.
+     * @brief Replaces a variable if it's a copy.
      *
-     * @param variable The variable to potentially replace.
+     * @param variable The variable to change.
      * @return True if the variable was replaced.
      */
     [[nodiscard]] bool _propagate(il::Variable& variable);
 
 private:
     std::unordered_map<il::Variable, il::Variable> _copy_map;
+    std::unordered_set<il::Variable> _parameters;
 };
 } // namespace arkoi::opt
 

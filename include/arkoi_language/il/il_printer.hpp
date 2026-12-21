@@ -5,97 +5,63 @@
 #include "arkoi_language/il/visitor.hpp"
 
 namespace arkoi::il {
-/**
- * @brief Visitor for printing the Intermediate Language (IL) in a human-readable text format.
- *
- * `ILPrinter` traverses the IL structures and instructions to generate a
- * textual representation suitable for debugging or analysis.
- *
- * @see Visitor, Module, Function, BasicBlock
- */
+/** @brief Prints the intermediate language as text. */
 class ILPrinter final : public Visitor {
 public:
     /**
-     * @brief Constructs an `ILPrinter` that writes to the provided output stream.
+     * @brief Constructs an `ILPrinter`.
      *
-     * @param output The string stream where the IL text will be accumulated.
+     * @param output The stream to print to.
      */
     explicit ILPrinter(std::ostream& output) :
         _output(output) { }
 
-    /**
-     * @brief Prints a representation of the entire module.
-     */
+    /** @brief Prints all functions of the module. */
     void visit(Module& module) override;
 
-    /**
-     * @brief Prints a representation of a function, including signature and blocks.
-     */
+    /** @brief Prints the signature and all blocks that can be reached. */
     void visit(Function& function) override;
 
-    /**
-     * @brief Prints a representation of a basic block and its instructions.
-     */
+    /** @brief Prints the label and all instructions of the block. */
     void visit(BasicBlock& block) override;
 
-    /**
-     * @brief Prints a `Return` instruction.
-     */
+    /** @brief Prints a return (e.g. `ret $01.0`). */
     void visit(Return& instruction) override;
 
-    /**
-     * @brief Prints a `Binary` operation instruction.
-     */
+    /** @brief Prints an operation (e.g. `$03.0 @s32 = add @s32 $01.0, $02.0`). */
     void visit(Binary& instruction) override;
 
-    /**
-     * @brief Prints a `Cast` instruction.
-     */
+    /** @brief Prints a conversion (e.g. `$02.0 @s64 = cast @s32 $01.0`). */
     void visit(Cast& instruction) override;
 
-    /**
-     * @brief Prints a representation of a call argument.
-     */
+    /** @brief Prints an argument (e.g. `arg @s32 $01.0`). */
     void visit(Argument& argument) override;
 
-    /**
-     * @brief Prints a `Call` instruction.
-     */
+    /** @brief Prints a call with the number of its arguments (e.g. `$02.0 @s32 = call foo, 1`). */
     void visit(Call& instruction) override;
 
-    /**
-     * @brief Prints a `Goto` instruction.
-     */
+    /** @brief Prints an unconditional jump (e.g. `goto L1`). */
     void visit(Goto& instruction) override;
 
-    /**
-     * @brief Prints an `If` instruction.
-     */
+    /** @brief Prints `unreachable`. */
+    void visit(Unreachable& instruction) override;
+
+    /** @brief Prints a conditional jump (e.g. `if $01.0 then L1 else L2`). */
     void visit(If& instruction) override;
 
-    /**
-     * @brief Prints an `Alloca` instruction.
-     */
+    /** @brief Prints a reservation of memory (e.g. `%01 @s32 = alloca`). */
     void visit(Alloca& instruction) override;
 
-    /**
-     * @brief Prints a `Store` instruction.
-     */
+    /** @brief Prints a write to the memory (e.g. `%01 @s32 = store $02.0`). */
     void visit(Store& instruction) override;
 
-    /**
-     * @brief Prints a `Load` instruction.
-     */
+    /** @brief Prints a read from the memory (e.g. `$02.0 @s32 = load %01`). */
     void visit(Load& instruction) override;
 
-    /**
-     * @brief Prints a `Phi` instruction.
-     */
+    /** @brief Prints a selection (e.g. `$01.2 @s32 = phi [ L1: $01.0, L2: $01.1 ]`). */
     void visit(Phi& instruction) override;
 
-    /**
-     * @brief Prints a `Assign` instruction.
-     */
+    /** @brief Prints an assignment (e.g. `$01.0 @s32 = 1`). */
     void visit(Assign& instruction) override;
 
 private:

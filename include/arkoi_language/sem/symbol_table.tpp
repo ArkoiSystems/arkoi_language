@@ -1,39 +1,28 @@
 #pragma once
 
-#include <gtest/gtest.h>
+template <typename Type, typename... Args>
+std::pair<std::shared_ptr<Symbol>, bool> SymbolTable::insert(const front::Token& identifier, Args&&... args) {
+    const auto [entry, is_inserted] = _symbols.try_emplace(identifier.span().substr());
+    if (is_inserted) {
+        entry->second = std::make_shared<Symbol>(Type(identifier, std::forward<Args>(args)...));
+    }
 
-#include <filesystem>
-#include <string>
+    return { entry->second, is_inserted };
+}
 
-#define EXPECT_SNAPSHOT_EQ(name, path, actual) \
-    expect_snapshot_eq(name, path, actual);
+template <typename Type>
+std::shared_ptr<Symbol> SymbolTable::lookup(const front::Token& identifier) {
+    const auto name = identifier.span().substr();
 
-void expect_snapshot_eq(const std::string& name, const std::filesystem::path& path, const std::string& actual);
+    const auto found = _symbols.find(name);
+    if (found != _symbols.end() && std::holds_alternative<Type>(*found->second)) {
+        return found->second;
+    }
 
-class Snapshot {
-public:
-    Snapshot(std::string name, std::filesystem::path path) :
-        _path(std::move(path)), _name(std::move(name)) { }
+    return _parent ? _parent->lookup<Type>(identifier) : nullptr;
+}
 
-    void save(const std::string& data) const;
-
-    [[nodiscard]] std::string load() const;
-
-    /**
-     * @return A reference to the snapshot path, const-qualified when this object is const.
-     */
-    [[nodiscard]] auto& path(this auto& self) { return self._path; }
-
-    /**
-     * @return A reference to the snapshot name, const-qualified when this object is const.
-     */
-    [[nodiscard]] auto& name(this auto& self) { return self._name; }
-
-private:
-    std::filesystem::path _path;
-    std::string _name;
-};
-
+//==============================================================================
 // BSD 3-Clause License
 //
 // Copyright (c) 2025, Timo Behrend
@@ -62,3 +51,4 @@ private:
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//==============================================================================

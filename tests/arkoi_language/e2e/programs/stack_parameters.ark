@@ -1,0 +1,82 @@
+fun main() @s32:
+    if seven_integers(1, 2, 3, 4, 5, 6, 7) != 7:
+        return 1
+    if eight_integers(1, 2, 3, 4, 5, 6, 70, 8) != 62:
+        return 2
+    if nine_floats(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.5) != 10.5:
+        return 3
+    if mixed(1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 70, 7.5, 8, 8.5, 90.5) != 252.5:
+        return 4
+    if small_types(1, 2, 3, 4, 5, 6, -7, 300, true, -70000) != -69707:
+        return 5
+    if single_precision(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.5, 0.5) != 9.0:
+        return 6
+    if wide_constant(1, 2, 3, 4, 5, 6, 9223372036854775807) != 9223372036854775807:
+        return 7
+    if unused(1, 2, 3, 4, 5, 6, 7, 8) != 1:
+        return 8
+    if nested(5) != 47:
+        return 9
+    if reversed(1, 2, 3, 4, 5, 6, 7, 8) != 87654321:
+        return 10
+    if countdown(5, 0, 0, 0, 0, 0, 1, 10) != 60:
+        return 11
+    if across_calls(1, 2, 3, 4, 5, 6, 100, 200) != 307:
+        return 12
+    if overwritten(1, 2, 3, 4, 5, 6, 7) != 21:
+        return 13
+    return 0
+
+fun seven_integers(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64) @s64:
+    return g
+
+fun eight_integers(a @s32, b @s32, c @s32, d @s32, e @s32, f @s32, g @s32, h @s32) @s32:
+    return g - h
+
+fun nine_floats(a @f64, b @f64, c @f64, d @f64, e @f64, f @f64, g @f64, h @f64, i @f64) @f64:
+    return a + i
+
+fun mixed(a @s64, b @f64, c @s64, d @f64, e @s64, f @f64, g @s64, h @f64, i @s64, j @f64, k @s64, l @f64, m @s64, n @f64, o @s64, p @f64, q @f64) @f64:
+    integers @s64 = a + c + e + g + i + k + m * 1 + o
+    floats @f64 = b + d + f + h + j + l + n + p
+    if integers != 99:
+        return 0.0
+    return floats + q + 99.0 + 23.0
+
+fun small_types(a @s32, b @s32, c @s32, d @s32, e @s32, f @s32, g @s8, h @u16, i @bool, j @s32) @s32:
+    first @s32 = g
+    second @s32 = h
+    if i:
+        return first + second + j
+    return 0
+
+fun single_precision(a @f32, b @f32, c @f32, d @f32, e @f32, f @f32, g @f32, h @f32, i @f32, j @f32) @f32:
+    return i - j
+
+fun wide_constant(a @u64, b @u64, c @u64, d @u64, e @u64, f @u64, g @u64) @u64:
+    return g
+
+fun unused(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    return a
+
+fun nested(a @s64) @s64:
+    return a + seven_integers(1, 2, 3, 4, 5, 6, seven_integers(1, 2, 3, 4, 5, 6, a + 37))
+
+fun reversed(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    return in_order(h, g, f, e, d, c, b, a)
+
+fun in_order(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    return a * 10000000 + b * 1000000 + c * 100000 + d * 10000 + e * 1000 + f * 100 + g * 10 + h
+
+fun countdown(n @s64, b @s64, c @s64, d @s64, e @s64, f @s64, step @s64, sum @s64) @s64:
+    if n == 0:
+        return sum
+    return countdown(n - step, b, c, d, e, f, step, sum + 10)
+
+fun across_calls(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    first @s64 = seven_integers(a, b, c, d, e, f, 7)
+    return first + g + h
+
+fun overwritten(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64) @s64:
+    g = g * 2
+    return g + seven_integers(a, b, c, d, e, f, 7)

@@ -1,11 +1,16 @@
 #include "arkoi_language/il/ssa.hpp"
 
+#include <format>
+
+#include "arkoi_language/utils/diagnostics.hpp"
+
 using namespace arkoi::il;
 using namespace arkoi;
 
 SSAPromoter::SSAPromoter(Function& function) :
     _function(function) {
     _frontiers = DominatorTree::compute_frontiers(_function);
+    _liveness.run(_function);
 
     _candidates = _collect_candidates();
     for (const auto& candidate : _candidates) {
@@ -13,15 +18,19 @@ SSAPromoter::SSAPromoter(Function& function) :
         _counters[candidate] = 0;
     }
 
-    auto immediates = DominatorTree::compute_immediates(_function);
-    for (auto& [block, immediate] : immediates) {
-        if (!immediate) continue;
-        _children[immediate].push_back(block);
+    // The order of the children determines the versions of the variables, so it must not depend on the addresses.
+    const auto immediates = DominatorTree::compute_immediates(_function);
+    for (auto& block : _function) {
+        if (auto* immediate = immediates.at(&block)) {
+            _children[immediate].push_back(&block);
+        }
     }
 }
 
 void SSAPromoter::promote() {
-    if (_candidates.empty()) return;
+    if (_candidates.empty()) {
+        return;
+    }
 
     for (const auto& candidate : _candidates) {
         _place_phi_nodes(candidate);
@@ -36,11 +45,14 @@ std::set<std::string> SSAPromoter::_collect_candidates() const {
     for (auto& block : _function) {
         for (auto& instruction : block) {
             const auto* alloca = std::get_if<Alloca>(&instruction);
-            if (!alloca) continue;
+            if (!alloca) {
+                continue;
+            }
 
             const auto& name = alloca->result().name();
             if (candidates.contains(name)) {
-                throw std::runtime_error("SSA conversion failed: multiple definitions of variable.");
+                throw utils::InternalError("A variable is allocated more than once",
+                                           std::format("The variable is '{}'", name));
             }
 
             candidates.insert(name);
@@ -52,26 +64,30 @@ std::set<std::string> SSAPromoter::_collect_candidates() const {
 void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
     std::unordered_set<BasicBlock*> definition_blocks{ };
 
-    std::optional<sem::Type> type{ };
+    std::optional<Memory> memory{ };
     for (auto& block : _function) {
         for (auto& instruction : block) {
             if (const auto* alloca = std::get_if<Alloca>(&instruction)) {
-                if (alloca->result().name() != candidate) continue;
+                if (alloca->result().name() != candidate) {
+                    continue;
+                }
                 definition_blocks.insert(&block);
 
                 // This will only be set once, because `_collect_candidates` makes sure
                 // that a name only has one alloca.
-                type = alloca->result().type();
+                memory = alloca->result();
             }
 
             if (const auto* store = std::get_if<Store>(&instruction)) {
-                if (store->result().name() != candidate) continue;
+                if (store->result().name() != candidate) {
+                    continue;
+                }
                 definition_blocks.insert(&block);
             }
         }
     }
 
-    const Variable variable{ candidate, *type };
+    const Variable variable{ candidate, memory->type() };
 
     std::deque worklist(definition_blocks.begin(), definition_blocks.end());
     std::unordered_set<BasicBlock*> inserted_blocks{ };
@@ -80,16 +96,17 @@ void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
         auto* block = worklist.front();
         worklist.pop_front();
 
-        if (!_frontiers.contains(block)) continue;
+        if (!_frontiers.contains(block)) {
+            continue;
+        }
 
         for (auto* frontier : _frontiers.at(block)) {
-            if (inserted_blocks.contains(frontier)) continue;
+            if (inserted_blocks.contains(frontier) || !_liveness.in().at(frontier).contains(memory.value())) {
+                continue;
+            }
             inserted_blocks.insert(frontier);
 
-            frontier->instructions().insert(
-                frontier->instructions().begin(),
-                Phi(variable, { }, std::nullopt)
-            );
+            frontier->instructions().insert(frontier->instructions().begin(), Phi(variable, { }, std::nullopt));
 
             if (!definition_blocks.contains(frontier)) {
                 worklist.push_back(frontier);
@@ -99,7 +116,9 @@ void SSAPromoter::_place_phi_nodes(const std::string& candidate) const {
 }
 
 void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& visited) {
-    if (visited.contains(block)) return;
+    if (visited.contains(block)) {
+        return;
+    }
     visited.insert(block);
 
     std::unordered_map<std::string, size_t> pushed_count;
@@ -108,7 +127,9 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
 
         if (auto* phi = std::get_if<Phi>(&instruction)) {
             const auto& name = phi->result().name();
-            if (!_candidates.contains(name)) continue;
+            if (!_candidates.contains(name)) {
+                continue;
+            }
 
             const auto new_version = _counters[name]++;
             phi->result().set_version(new_version);
@@ -117,7 +138,9 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
             pushed_count[name]++;
         } else if (auto* store = std::get_if<Store>(&instruction)) {
             const auto& name = store->result().name();
-            if (!_candidates.contains(name)) continue;
+            if (!_candidates.contains(name)) {
+                continue;
+            }
 
             const auto new_version = _counters[name]++;
             const auto result = Variable{ name, store->result().type(), new_version };
@@ -128,7 +151,9 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
             instruction = Assign(result, store->source(), store->span());
         } else if (const auto* load = std::get_if<Load>(&instruction)) {
             const auto& name = load->source().name();
-            if (!_candidates.contains(name)) continue;
+            if (!_candidates.contains(name)) {
+                continue;
+            }
 
             const auto version = _stacks[name].top();
             const auto source = Variable{ name, load->source().type(), version };
@@ -136,19 +161,25 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
             instruction = Assign(load->result(), source, load->span());
         } else if (const auto* alloca = std::get_if<Alloca>(&*it)) {
             const auto& name = alloca->result().name();
-            if (!_candidates.contains(name)) continue;
+            if (!_candidates.contains(name)) {
+                continue;
+            }
 
             it = --block->instructions().erase(it);
         }
     }
 
-    auto handle_successor = [&](BasicBlock* successor) {
-        if (!successor) return;
+    const auto handle_successor = [&](BasicBlock* successor) {
+        if (!successor) {
+            return;
+        }
 
         for (auto& instruction : successor->instructions()) {
             if (auto* phi = std::get_if<Phi>(&instruction)) {
                 const auto& name = phi->result().name();
-                if (!_candidates.contains(name)) continue;
+                if (!_candidates.contains(name)) {
+                    continue;
+                }
 
                 const auto version = _stacks[name].top();
                 const auto source = Variable{ name, phi->result().type(), version };
@@ -168,7 +199,7 @@ void SSAPromoter::_rename(BasicBlock* block, std::unordered_set<BasicBlock*>& vi
     }
 
     for (auto& [name, count] : pushed_count) {
-        for (size_t index = 0; index < count; ++index) {
+        for (size_t index = 0; index < count; index++) {
             _stacks[name].pop();
         }
     }
@@ -179,49 +210,39 @@ PhiLowerer::PhiLowerer(Function& function) :
 
 void PhiLowerer::lower() const {
     for (auto& block : _function) {
-        std::vector<Phi*> phis;
+        // They are removed first, as a loop can be its own predecessor and thus changes the instructions below.
+        std::vector<Phi> phis;
+        std::erase_if(block.instructions(), [&](const auto& instruction) {
+            const auto* phi = std::get_if<Phi>(&instruction);
+            if (!phi) {
+                return false;
+            }
 
-        for (auto& instruction : block.instructions()) {
-            auto* phi = std::get_if<Phi>(&instruction);
-            if (!phi) continue;
-
-            phis.push_back(phi);
-        }
-
-        if (phis.empty()) continue;
+            phis.push_back(*phi);
+            return true;
+        });
 
         for (auto* predecessor : block.predecessors()) {
             for (const auto& phi : phis) {
-                const auto& result = phi->result();
+                const auto& result = phi.result();
 
-                auto source_result = phi->incoming().find(predecessor->label());
-                if (source_result == phi->incoming().end()) continue;
+                const auto source_result = phi.incoming().find(predecessor->label());
+                if (source_result == phi.incoming().end()) {
+                    continue;
+                }
 
                 const auto& source = source_result->second;
 
                 auto rit = predecessor->instructions().rbegin();
                 for (; rit != predecessor->instructions().rend(); ++rit) {
-                    const auto& instruction = *rit;
-                    if (!(std::get_if<Goto>(&instruction) || std::get_if<If>(&instruction)
-                          || std::get_if<Return>(&instruction))) {
+                    if (!rit->is_terminator()) {
                         break;
                     }
                 }
 
-                predecessor->instructions().insert(
-                    rit.base(),
-                    Assign(result, source, std::nullopt)
-                );
+                predecessor->instructions().insert(rit.base(), Assign(result, source, std::nullopt));
             }
         }
-
-        auto& instructions = block.instructions();
-        std::erase_if(
-            instructions,
-            [](auto& instruction) {
-                return std::holds_alternative<Phi>(instruction);
-            }
-        );
     }
 }
 

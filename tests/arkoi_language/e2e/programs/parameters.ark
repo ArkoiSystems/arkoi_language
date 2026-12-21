@@ -1,0 +1,46 @@
+fun main() @s32:
+    if used_after_call(40) != 42:
+        return 1
+    if used_after_several_calls(30, 10) != 42:
+        return 2
+    if reversed(8, 50) != 42:
+        return 3
+    if rotated(1, 2, 3) != 231:
+        return 4
+    if shifted(2, 3) != 123:
+        return 5
+    if reversed_float(8.5, 50.5) != 42.0:
+        return 6
+    return 0
+
+# A call overwrites the argument registers, so a parameter that is used afterwards can't stay in its own one
+fun used_after_call(a @s32) @s32:
+    return identity(2) + a
+
+fun used_after_several_calls(a @s32, b @s32) @s32:
+    return identity(1) + a + identity(1) + b
+
+# Passing an argument must not overwrite a parameter that is still needed for another argument
+fun reversed(a @s32, b @s32) @s32:
+    return sub(b, a)
+
+fun rotated(a @s32, b @s32, c @s32) @s32:
+    return digits(b, c, a)
+
+fun shifted(a @s32, b @s32) @s32:
+    return digits(1, a, b)
+
+fun reversed_float(a @f64, b @f64) @f64:
+    return sub_float(b, a)
+
+fun identity(a @s32) @s32:
+    return a
+
+fun sub(a @s32, b @s32) @s32:
+    return a - b
+
+fun digits(a @s32, b @s32, c @s32) @s32:
+    return a * 100 + b * 10 + c
+
+fun sub_float(a @f64, b @f64) @f64:
+    return a - b

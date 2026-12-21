@@ -6,167 +6,104 @@
 #include "arkoi_language/front/token.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/reports.hpp"
 
 namespace arkoi::sem {
 /**
- * @brief Visitor that performs name resolution on the Abstract Syntax Tree (AST).
+ * @brief Connects every name in the AST with the symbol that it refers to.
  *
- * `NameResolver` traverses the AST to associate every `Identifier` node with a
- * specific `Symbol` from the hierarchical `SymbolTable`. It identifies errors
- * such as duplicate definitions in the same scope or references to undefined
- * variables/functions.
- *
- * @see ast::Visitor, SymbolTable, Symbol, TypeResolver
+ * An error is reported if a name is defined twice in the same scope, or if it isn't defined in any accessible scope.
  */
 class NameResolver final : ast::Visitor {
 public:
     /**
      * @brief Constructs a `NameResolver`.
+     *
+     * @param diagnostics The sink that receives all errors.
      */
-    explicit NameResolver(utils::Diagnostics& diagnostics) :
+    explicit NameResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
         _diagnostics(diagnostics) { }
 
-    /**
-    * @brief Resolves names in the global program scope.
-     *
-     * @param node The `ast::Program` node to visit.
-     */
+    /** @brief Declares all functions before resolving them, so they can be called before their definition. */
     void visit(ast::Program& node) override;
 
 private:
     /**
-     * @brief First-pass visitor for function prototypes to allow forward references.
-
-     * @param node The `ast::Function` node to register.
-     */
-    void visit_as_prototype(ast::Function& node);
-
-    /**
-     * @brief Resolves names within a function definition.
+     * @brief Declares a function without resolving its parameters and its block.
      *
-     * @param node The `ast::Function` node to visit.
+     * @param node The function to declare.
      */
+    void _visit_as_prototype(ast::Function& node);
+
+    /** @brief Declares the parameters in the scope of the function, then resolves its block. */
     void visit(ast::Function& node) override;
 
-    /**
-     * @brief Resolves names within a nested scope block.
-     *
-     * @param node The `ast::Block` node to visit.
-     */
+    /** @brief Resolves the statements in the scope of the block. */
     void visit(ast::Block& node) override;
 
-    /**
-     * @brief Resolves names for function parameters.
-     *
-     * @param node The `ast::Parameter` node to visit.
-     */
+    /** @brief Declares the parameter in the current scope. */
     void visit(ast::Parameter& node) override;
 
-    /**
-     * @brief Associates an identifier node with its corresponding symbol.
-     *
-     * @param node The `ast::Identifier` node to visit.
-     */
+    /** @brief Connects the name with its symbol, or reports an error if there is none. */
     void visit(ast::Identifier& node) override;
 
-    /**
-     * @brief Literals do not contain names to resolve.
-     *
-     * @param node The `ast::Immediate` node to visit.
-     */
+    /** @brief Does nothing, as a literal doesn't contain any names. */
     void visit([[maybe_unused]] ast::Immediate& node) override { }
 
-    /**
-     * @brief Resolves names within a variable declaration.
-     *
-     * @param node The `ast::Variable` node to visit.
-     */
+    /** @brief Resolves the initial value, then declares the variable in the current scope. */
     void visit(ast::Variable& node) override;
 
-    /**
-     * @brief Resolves names within a return statement.
-     *
-     * @param node The `ast::Return` node to visit.
-     */
+    /** @brief Resolves the returned expression. */
     void visit(ast::Return& node) override;
 
-    /**
-     * @brief Resolves names within a binary operation.
-     *
-     * @param node The `ast::Binary` node to visit.
-     */
+    /** @brief Resolves both operands. */
     void visit(ast::Binary& node) override;
 
-    /**
-     * @brief Resolves names within a unary operation.
-     *
-     * @param node The `ast::Unary` node to visit.
-     */
+    /** @brief Resolves the operand. */
     void visit(ast::Unary& node) override;
 
-    /**
-     * @brief Resolves names within a type cast.
-     *
-     * @param node The `ast::Cast` node to visit.
-     */
+    /** @brief Resolves the expression that gets converted. */
     void visit(ast::Cast& node) override;
 
-    /**
-     * @brief Resolves names within an assignment.
-     *
-     * @param node The `ast::Assign` node to visit.
-     */
+    /** @brief Resolves the variable and its new value. */
     void visit(ast::Assign& node) override;
 
-    /**
-     * @brief Resolves names within a function call.
-     *
-     * @param node The `ast::Call` node to visit.
-     */
+    /** @brief Resolves the function and the arguments. */
     void visit(ast::Call& node) override;
 
-    /**
-     * @brief Resolves names within an if-else statement.
-     *
-     * @param node The `ast::If` node to visit.
-     */
+    /** @brief Resolves the condition and all branches. */
     void visit(ast::If& node) override;
 
-    /**
-     * @brief Resolves names within a while statement.
-     *
-     * @param node The `ast::While` node to visit.
-     */
+    /** @brief Resolves the condition and the body. */
     void visit(ast::While& node) override;
 
     /**
-     * @brief Validates that a name is NOT yet defined in the current scope.
+     * @brief Adds a new symbol to the current scope, or reports an error if its name is already taken there.
      *
-     * @tparam Type The symbol kind to create.
-     * @tparam Args Argument types for the symbol constructor.
-     * @param token The identifier token.
-     * @param args Arguments for the symbol.
-     * @return The created `Symbol` shared pointer, or nullptr on failure.
+     * @tparam Type The kind of the symbol.
+     * @tparam Args The types of the additional arguments.
+     * @param token The name of the symbol.
+     * @param args The additional arguments for the constructor of the symbol.
      */
     template <typename Type, typename... Args>
-    [[nodiscard]] std::shared_ptr<Symbol> _check_non_existence(const front::Token& token, Args&&... args);
+    void _check_non_existence(const front::Token& token, Args&&... args);
 
     /**
-     * @brief Validates that a name IS defined in an accessible scope.
+     * @brief Searches a symbol in all accessible scopes, and reports an error if there is none.
      *
-     * @tparam Types Allowed symbol kinds.
-     * @param token The identifier token.
-     * @return The found `Symbol` shared pointer, or nullptr on failure.
+     * @tparam Type The kind of the symbol.
+     * @param token The name of the symbol.
+     * @return The symbol, or nullptr if it doesn't exist.
      */
-    template <typename... Types>
+    template <typename Type>
     [[nodiscard]] std::shared_ptr<Symbol> _check_existence(const front::Token& token);
 
 private:
-    std::stack<std::shared_ptr<SymbolTable>> _scopes{ };
-    utils::Diagnostics& _diagnostics;
+    std::stack<std::shared_ptr<SymbolTable>> _scopes;
+    pretty_diagnostics::DiagnosticSink& _diagnostics;
 };
 
-#include "../../../src/arkoi_language/sem/name_resolver.tpp"
+#include "arkoi_language/sem/name_resolver.tpp"
 } // namespace arkoi::sem
 
 //==============================================================================

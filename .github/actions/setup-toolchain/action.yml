@@ -1,0 +1,18 @@
+name: Setup the toolchain
+description: Installs everything that is needed to build the compiler with the CMake presets
+
+runs:
+  using: composite
+
+  steps:
+    - name: Install GCC 16 and Ninja
+      shell: bash
+      run: |
+        sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
+        sudo apt-get update
+        sudo apt-get install --yes gcc-16 g++-16 ninja-build
+
+    - name: Install CMake
+      uses: jwlawson/actions-setup-cmake@v2
+      with:
+        cmake-version: '4.2.x'

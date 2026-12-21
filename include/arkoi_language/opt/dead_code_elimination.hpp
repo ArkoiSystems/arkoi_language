@@ -6,53 +6,37 @@
 
 namespace arkoi::opt {
 /**
- * @brief Optimization pass that removes instructions whose results are never used.
+ * @brief Removes instructions whose result is never used in the function.
  *
- * `DeadCodeElimination` (DCE) identifies 'dead' assignments—variables that are
- * written to but never subsequently read before the end of their lifetime.
- * It also removes instructions with no side effects that do not contribute
- * to the program's output.
- *
- * This implementation uses a simple usage-tracking mechanism across the function.
- *
- * @see Pass, il::InstructionBase::defs, il::InstructionBase::uses
+ * Calls, their arguments, jumps and `il::Phi` instructions are always kept.
  */
 class DeadCodeElimination final : public Pass {
 public:
-    /**
-     * @brief No-op for module entry.
-     */
+    /** @brief Returns the name of the pass. */
+    [[nodiscard]] std::string name() const override { return "DeadCodeElimination"; }
+
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool enter_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /**
-     * @brief No-op for module exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
     /**
-     * @brief Pre-calculates the set of used operands for the entire function.
+     * @brief Collects all operands that are read anywhere in the function.
      *
-     * Traverses all instructions in the function to determine which variables
-     * are read at least once.
-     *
-     * @param function The `il::Function` being optimized.
-     * @return False (this step only gathers information).
+     * @param function The function to optimize.
+     * @return Always false, as nothing is changed.
      */
     bool enter_function(il::Function& function) override;
 
-    /**
-     * @brief No-op for function exit.
-     */
+    /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_function([[maybe_unused]] il::Function& function) override { return false; }
 
     /**
-     * @brief Removes dead instructions from a basic block.
+     * @brief Removes the instructions of a block whose result is never read.
      *
-     * An instruction is removed if it defines a variable not in the
-     * pre-calculated `_used` set, and the instruction has no side effects.
-     *
-     * @param block The `il::BasicBlock` to optimize.
-     * @return True if any instructions were removed, false otherwise.
+     * @param block The block to optimize.
+     * @return True if an instruction was removed.
      */
     bool on_block(il::BasicBlock& block) override;
 

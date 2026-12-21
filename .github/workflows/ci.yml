@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install clang-format
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+
+      - name: Check the formatting
+        run: git ls-files -z '*.cpp' '*.hpp' '*.tpp' | xargs -0 .venv/bin/clang-format --dry-run -Werror
+
+  lint:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Install clang-tidy
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+
+      - name: Configure
+        run: cmake --preset debug
+
+      - name: Lint
+        run: scripts/lint.py
+
+  # Tests the compiler with the sanitizers and the IL verifier
+  debug:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Configure
+        run: cmake --preset debug
+
+      - name: Build
+        run: cmake --build --preset debug
+
+      - name: Test
+        run: ctest --preset debug
+
+  # Tests the version that gets installed, where GCC also shows more warnings as it optimizes
+  release:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Configure
+        run: cmake --preset release
+
+      - name: Build
+        run: cmake --build --preset release
+
+      - name: Test
+        run: ctest --preset release
+
+      - name: Install
+        run: cmake --install cmake-build-release --prefix install
+
+  # The branch protection of main requires a check with this name. It must never be skipped, as this counts as passed.
+  build-and-test:
+    if: always()
+    needs: [ format, lint, debug, release ]
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check that all jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
