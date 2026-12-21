@@ -40,9 +40,3 @@ Small findings and bug fixes that are left after the stabilization. Remove a ste
     - Skip the whole character after an error, instead of one byte.
   - A label for the whole character is drawn too wide (`╰┴─▶` for `ä`), so `pretty_diagnostics` must be fixed before the span can cover all bytes.
   - Done when: `ä`, `€` and an invalid byte each give a single error, and the message is always valid UTF-8.
-
-## Pull requests
-
-- [ ] **6. Continue with the docs rework (#10)**
-  - It also contains changes to the compiler, and overlaps with the pages about numbers, types and operators that were written during the stabilization.
-  - Recommendation: once the stabilization is merged, start a new branch from `main` that only takes over the changes in `mkdocs/`.
