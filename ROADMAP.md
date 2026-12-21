@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ---
 
@@ -48,6 +48,8 @@ Checklist convention:
   - Summary: Adds `loop` with `break` and `continue`, so an endless loop doesn't need `while true`
 - [ ] Explicit conversions
   - Summary: Converts any value to another type, where `x@u8` is a syntax error today
+- [ ] Literals next to a variable
+  - Summary: Relaxes the rule that a literal always gets the type of the other operand, so `a * 1.5` is an error today if `a` is a `@s32`
 - [ ] More operators
   - Summary: Adds `%`, `!` and the bit operations
 - [ ] Character type
@@ -131,13 +133,41 @@ Checklist convention:
 - [x] Mapping helpers
   - Summary: Helpers for calling conventions and operand mappings
   - Files: include/x86_64/resolver.hpp, src/x86_64/resolver.cpp
-- [ ] Calling conventions
-  - Summary: Selects for each function how it's called, where `arkoi` is the default and `c` is for sharing code with C
-  - Steps: see phase C in PLAN.md
 - [ ] Variadic functions
   - Summary: Calls C functions with any number of arguments, such as `printf`
+  - Needs: External functions
 - [ ] System calls
   - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
+
+### Calling conventions
+
+Each function selects how it's called, so that code can be shared with C. The entries build on each other in this order, and `arkoi` and `c` are both complete after the second one.
+
+- [ ] Calling convention per function
+  - Summary: Selects the convention with a syntax like `fun[c] add(a @s32, b @s32) @s32:`, where an unknown name is an error
+  - Default: `arkoi`, which starts with the rules of `c`, but is documented as unstable so that it can be optimized later. `main` always uses `c`
+  - Names: functions with `c` don't get the prefix `arkoi_` in the assembly, as C couldn't find them otherwise
+  - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
+  - Done when: a C program can call a `c` function
+- [ ] External functions
+  - Summary: Declares functions without a body and links with libc, as the linked program has its own `_start` without libc today
+  - Design: the assembly also needs `.section .note.GNU-stack,"",@progbits`, as GCC otherwise prints a warning and makes the stack executable
+  - Done when: an Arkoi program calls `abs` and `sqrt`, and its stack isn't executable
+- [ ] Preserved registers per call
+  - Summary: Gives a variable that is needed after several calls a register that all of them preserve, which includes floats
+  - Design: a function must also save the registers that it has to preserve, but that a called function can overwrite
+  - Done when: random programs that mix conventions with different preserved registers give correct results
+- [ ] Temporary registers from the allocator
+  - Summary: Frees `r10`, `r11`, `xmm10` and `xmm11`, which the generator always uses, so no convention can use or preserve them
+  - Design: arguments that have to swap their registers also need a temporary place
+  - Done when: no register is reserved for the generator
+- [ ] Calling convention of Windows
+  - Summary: Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`
+  - Design: functions must preserve `xmm10` and `xmm11`, and the caller has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet
+  - Done when: calls in both directions work with `ms_abi` functions of GCC
+- [ ] Own rules for `arkoi`
+  - Summary: Optimizes the default convention for Arkoi programs
+  - Done when: the test programs are measurably faster than with the rules of `c`
 
 ## 5. Diagnostics
 - [x] Error messages
@@ -150,7 +180,7 @@ Checklist convention:
   - Summary: Warns if a conversion can lose a part of the value
 - [ ] Whole UTF-8 characters
   - Summary: Reports a character like `ä` once and marks all of it
-  - Steps: see 6.9 in PLAN.md
+  - Steps: see step 5 in PLAN.md
 
 ## 6. Testing
 - [x] GoogleTest integration
