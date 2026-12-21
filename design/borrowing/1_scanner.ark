@@ -20,7 +20,7 @@ struct Scanner:
     source @ref Source
     diagnostics @mut ref DiagnosticSink
 
-    line @string_view = ""      # Points into the source. C++ copies every line instead.
+    line @ref string = ""       # Points into the source. C++ copies every line instead.
     previous @?TokenKind = none
     indentation @usize = 0
     row @usize = 0
@@ -38,7 +38,7 @@ pub fun Scanner.tokenize(self @mut) @List[Token]:
         self.line = line
 
         # Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
-        content @usize = line.find(is_not_space) ?? continue
+        content @usize = line.bytes().position(is_not_space) ?? continue
 
         # The same applies to lines that only consist of a comment
         if line.bytes()[content] == b'#':
@@ -123,7 +123,7 @@ fun Scanner.lex_identifier(self @mut) @Token fails ScanFail:
     while self.try_consume(is_ident_inner) != none:
         pass
 
-    text @string_view = self.line.bytes()[start..self.column]
+    text @auto = self.line.bytes()[start..self.column].to_text().value()
     return self.token_from(start, lookup_keyword(text) ?? .identifier)
 
 fun Scanner.lex_numeric(self @mut) @Token fails ScanFail:
@@ -162,11 +162,11 @@ fun Scanner.lex_numeric(self @mut) @Token fails ScanFail:
 
 # RULE: These two are lambdas in C++, which keep a reference to the scanner while the scanner is used as well. That
 #       isn't possible here, so they are normal methods.
-fun Scanner.consume_digits(self @mut, predicate @fun(u8) @bool, expected @string_view) fails ScanFail:
+fun Scanner.consume_digits(self @mut, predicate @fun(u8) @bool, expected @string) fails ScanFail:
     self.consume(predicate, expected)!
     self.consume_digit_tail(predicate, expected)!
 
-fun Scanner.consume_digit_tail(self @mut, predicate @fun(u8) @bool, expected @string_view) fails ScanFail:
+fun Scanner.consume_digit_tail(self @mut, predicate @fun(u8) @bool, expected @string) fails ScanFail:
     loop:
         if self.try_consume(predicate) != none:
             continue
@@ -198,7 +198,7 @@ fun Scanner.lex_char(self @mut) @Token fails ScanFail:
 
     # RULE: This works because `line` points into the source. If the scanner owned a copy of the line as in C++,
     #       `content` would point into the scanner, and the next line would be an error.
-    content @string_view = self.line.bytes()[content_start..self.column]
+    content @auto = self.line.bytes()[content_start..self.column].to_text().value()
     self.consume(is_quote, "'''")!
 
     # An unescaped quote (''') would otherwise be an empty literal followed by an unterminated one
@@ -238,14 +238,14 @@ fun Scanner.current_span(self) @Span:
 fun Scanner.token_from(self, start @usize, kind @TokenKind) @Token:
     return Token(kind, self.source.span_in_row(self.row, start, self.column))
 
-fun Scanner.peek(self, count @usize) @?string_view:
+fun Scanner.peek(self, count @usize) @?ref string:
     # There is no such text at the end of the line, or if it would cut a character in half (e.g. `(ä`)
-    return self.line.bytes().get(self.column..self.column + count)
+    return self.line.bytes().get(self.column..self.column + count)?.to_text()
 
 fun Scanner.next(self @mut, count @usize):
     self.column += count
 
-fun Scanner.consume(self @mut, predicate @fun(u8) @bool, expected @string_view) @u8 fails ScanFail:
+fun Scanner.consume(self @mut, predicate @fun(u8) @bool, expected @string) @u8 fails ScanFail:
     if self.try_consume(predicate) is some(consumed):
         return consumed
 

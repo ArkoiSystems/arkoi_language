@@ -44,7 +44,7 @@ pub fun Symbol.kind(self) @SymbolKind:
 # Returns the symbol with this name, and whether it's a new one.
 pub fun SymbolTable.insert(self @mut,
                            scope @ScopeId,
-                           name @string_view,
+                           name @string,
                            symbol @own Symbol) @(symbol @SymbolId, is_new @bool):
     # RULE: The id is copied out of the map, so nothing refers to the table when it's changed below.
     if self.scopes[scope].names.get(name) is some(existing):
@@ -54,7 +54,7 @@ pub fun SymbolTable.insert(self @mut,
     self.scopes[scope].names.set(string(name), id)
     return id, true
 
-pub fun SymbolTable.lookup(self, scope @ScopeId, name @string_view, kind @SymbolKind) @?SymbolId:
+pub fun SymbolTable.lookup(self, scope @ScopeId, name @string, kind @SymbolKind) @?SymbolId:
     current @mut ?ScopeId = scope
     while current is some(id):
         entry @auto = ref self.scopes[id]

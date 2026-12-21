@@ -57,6 +57,8 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Adds `loop`, `break` and `continue`
 - [ ] Named arguments
   - Summary: `open(path, create = true)`, and default values for parameters
+- [ ] Strict conditions
+  - Summary: Only a `bool` is a condition, and it's no number anymore, so `if count:` and `true + 1` are errors
 - [ ] Value of a condition
   - Summary: `a if condition else b` chooses between two values
 - [ ] More operators
@@ -85,12 +87,12 @@ The steps build on each other. The entries of a step are independent wherever po
 
 ## Step 4: Ownership
 
-**Goal:** the main idea of Arkoi works, followed by the first release.
+**Goal:** the main idea of Arkoi works.
 
 - [ ] Owners and cleanup
   - Summary: `move`, `copy` and `own`, and the interface `Cleanup` for the end of a value's life, which the compiler knows until interfaces exist
 - [ ] References
-  - Summary: `mut` parameters, `ref`, slices and `string_view`, with the three rules of the design
+  - Summary: `mut` parameters, `ref`, `Slice[T]` and `ref string`, with the three rules of the design
   - Design: a check on the IL that runs before the optimizations at every level, like the `ReturnChecker`
 - [ ] Values on the heap
   - Summary: `Box[T]`, which is built into the compiler until generics exist
@@ -98,12 +100,10 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: `fails` with a `failure` that can carry data, `!` to pass it on, `handle` with cases like `match`, and `??` for a replacement
 - [ ] Unsafe code
   - Summary: `unsafe` blocks and functions, for calling C and for reading and writing through pointers
-- [ ] First release
-  - Summary: A version for other people, with a README that describes Arkoi as a language and not as a toy compiler
 
 ## Step 5: Generics and library
 
-**Goal:** useful command line tools.
+**Goal:** the first release, followed by useful command line tools.
 
 - [ ] Generics with interfaces
   - Summary: `List[T]`, where interfaces say what `T` must be able to do
@@ -116,7 +116,10 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Collections
   - Summary: `List`, `Map`, `Set` and `Pool`, with `for` loops over them
 - [ ] Text
-  - Summary: `string` that owns its text, `bytes()` and `chars()` to look at it, and values inside of a text such as `"{count} errors"`, with `Show` and `:?` for own types
+  - Summary: `string` that owns its text, `bytes()` and `chars()` with the type `Chars` to look at it, and values inside of a text such as `"{count} errors"`, with `Show` and `:?` for own types
+- [ ] First release
+  - Summary: A version for other people, with a README that describes Arkoi as a language and not as a toy compiler
+  - Needs: Collections, Text
 - [ ] Files and printing
   - Summary: An own library on top of libc, so that normal programs don't need C
 - [ ] Functions without a name
