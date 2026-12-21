@@ -17,8 +17,8 @@ INDENTATION_STEP @const usize = 4
 
 # RULE: The scanner contains references, so it follows the rules of a reference. It can't outlive the source.
 struct Scanner:
-    source @&Source
-    diagnostics @&mut DiagnosticSink
+    source @ref Source
+    diagnostics @mut ref DiagnosticSink
 
     line @string_view = ""      # Points into the source. C++ copies every line instead.
     previous @?TokenKind = none
@@ -27,7 +27,7 @@ struct Scanner:
     column @usize = 0
 
 # RULE: A token stores numbers (source, start and end) and no reference to the source. See the README, finding 1.
-pub fun Scanner.tokenize(self @&mut) @List[Token]:
+pub fun Scanner.tokenize(self @mut) @List[Token]:
     tokens @mut List[Token] = []
 
     # The end of a block or the file has no characters, thus it's shown behind the last line with a statement
@@ -54,27 +54,27 @@ pub fun Scanner.tokenize(self @&mut) @List[Token]:
 
         while spaces > self.indentation:
             span @auto = self.source.span_in_row(row, self.indentation, self.indentation + INDENTATION_STEP)
-            tokens.add(Token(TokenKind.indentation, span))
+            tokens.add(Token(.indentation, span))
             self.indentation += INDENTATION_STEP
 
         while spaces < self.indentation:
-            tokens.add(Token(TokenKind.dedentation, last_line_end))
+            tokens.add(Token(.dedentation, last_line_end))
             self.indentation -= INDENTATION_STEP
 
         self.column = self.indentation
-        self.scan_line(&mut tokens)
+        self.scan_line(mut tokens)
 
         last_line_end = self.current_span()
-        tokens.add(Token(TokenKind.newline, last_line_end))
+        tokens.add(Token(.newline, last_line_end))
 
     while self.indentation > 0:
-        tokens.add(Token(TokenKind.dedentation, last_line_end))
+        tokens.add(Token(.dedentation, last_line_end))
         self.indentation -= INDENTATION_STEP
 
-    tokens.add(Token(TokenKind.end_of_file, last_line_end))
+    tokens.add(Token(.end_of_file, last_line_end))
     return tokens
 
-fun Scanner.scan_line(self @&mut, tokens @&mut List[Token]):
+fun Scanner.scan_line(self @mut, tokens @mut List[Token]):
     loop:
         # Skipping the whitespace here also allows trailing whitespace at the end of the line
         while self.try_consume(is_space) != none:
@@ -86,8 +86,8 @@ fun Scanner.scan_line(self @&mut, tokens @&mut List[Token]):
 
         # RULE: The failure owns its texts, so self can be changed while it's handled.
         token @auto = self.next_token() handle failure:
-            self.diagnostics.report(reports.scan_failure(&failure))
-            if failure is ScanFail.end_of_line:
+            self.diagnostics.report(reports.scan_failure(failure))
+            if failure is .end_of_line:
                 return
 
             self.next(1)
@@ -95,7 +95,7 @@ fun Scanner.scan_line(self @&mut, tokens @&mut List[Token]):
 
         tokens.add(token)
 
-fun Scanner.next_token(self @&mut) !ScanFail @Token:
+fun Scanner.next_token(self @mut) @Token fails ScanFail:
     current @auto = self.current_char()
     if is_ident_start(current):
         return self.lex_identifier()!
@@ -111,12 +111,12 @@ fun Scanner.next_token(self @&mut) !ScanFail @Token:
 
     return self.lex_special()!
 
-fun Scanner.lex_comment(self @&mut) @Token:
+fun Scanner.lex_comment(self @mut) @Token:
     start @auto = self.column
     self.column = self.line.length()
-    return self.token_from(start, TokenKind.comment)
+    return self.token_from(start, .comment)
 
-fun Scanner.lex_identifier(self @&mut) !ScanFail @Token:
+fun Scanner.lex_identifier(self @mut) @Token fails ScanFail:
     start @auto = self.column
 
     self.consume(is_ident_start, "a letter or '_'")!
@@ -124,17 +124,17 @@ fun Scanner.lex_identifier(self @&mut) !ScanFail @Token:
         pass
 
     text @string_view = self.line[start..self.column]
-    return self.token_from(start, lookup_keyword(text) ?? TokenKind.identifier)
+    return self.token_from(start, lookup_keyword(text) ?? .identifier)
 
-fun Scanner.lex_numeric(self @&mut) !ScanFail @Token:
+fun Scanner.lex_numeric(self @mut) @Token fails ScanFail:
     start @auto = self.column
 
     if self.try_consume(is_sign) is some(sign):
         # Without a directly following digit the sign is a standalone operator (e.g. `- x`)
         if self.is_eol() or not is_dec(self.current_char()):
             if sign == '-':
-                return self.token_from(start, TokenKind.minus)
-            return self.token_from(start, TokenKind.plus)
+                return self.token_from(start, .minus)
+            return self.token_from(start, .plus)
 
     first @auto = self.consume(is_dec, "a digit (0-9)")!
     if first == '0' and self.try_consume(is_hex_marker) != none:
@@ -158,15 +158,15 @@ fun Scanner.lex_numeric(self @&mut) !ScanFail @Token:
             self.try_consume(is_sign)
             self.consume_digits(is_dec, "a digit (0-9)")!
 
-    return self.token_from(start, TokenKind.numeric)
+    return self.token_from(start, .numeric)
 
 # RULE: These two are lambdas in C++, which keep a reference to the scanner while the scanner is used as well. That
 #       isn't possible here, so they are normal methods.
-fun Scanner.consume_digits(self @&mut, predicate @fun(u8) @bool, expected @string_view) !ScanFail:
+fun Scanner.consume_digits(self @mut, predicate @fun(u8) @bool, expected @string_view) fails ScanFail:
     self.consume(predicate, expected)!
     self.consume_digit_tail(predicate, expected)!
 
-fun Scanner.consume_digit_tail(self @&mut, predicate @fun(u8) @bool, expected @string_view) !ScanFail:
+fun Scanner.consume_digit_tail(self @mut, predicate @fun(u8) @bool, expected @string_view) fails ScanFail:
     loop:
         if self.try_consume(predicate) != none:
             continue
@@ -177,7 +177,7 @@ fun Scanner.consume_digit_tail(self @&mut, predicate @fun(u8) @bool, expected @s
         # 123_ or 123__456
         self.consume(predicate, expected)!
 
-fun Scanner.lex_char(self @&mut) !ScanFail @Token:
+fun Scanner.lex_char(self @mut) @Token fails ScanFail:
     start @auto = self.column
     self.consume(is_quote, "'''")!
 
@@ -192,7 +192,7 @@ fun Scanner.lex_char(self @&mut) !ScanFail @Token:
             self.next(1)
 
     if self.is_eol():
-        token @auto = self.token_from(start, TokenKind.numeric)
+        token @auto = self.token_from(start, .numeric)
         self.diagnostics.report(reports.invalid_char_literal("The closing quote is missing", token.span))
         return token
 
@@ -206,13 +206,13 @@ fun Scanner.lex_char(self @&mut) !ScanFail @Token:
     if content.is_empty() and self.try_consume(is_quote) != none:
         reason = string("The quote must be escaped as '\\''")
 
-    token @auto = self.token_from(start, TokenKind.numeric)
+    token @auto = self.token_from(start, .numeric)
     if reason is some(text):
         self.diagnostics.report(reports.invalid_char_literal(text, token.span))
 
     return token
 
-fun Scanner.lex_special(self @&mut) !ScanFail @Token:
+fun Scanner.lex_special(self @mut) @Token fails ScanFail:
     start @auto = self.column
 
     for length in [2, 1]:
@@ -224,37 +224,37 @@ fun Scanner.lex_special(self @&mut) !ScanFail @Token:
         self.next(length)
         return self.token_from(start, kind)
 
-    fail ScanFail.unknown_char(self.current_span(), describe_char(self.current_char()))
+    fail .unknown_char(self.current_span(), describe_char(self.current_char()))
 
-fun Scanner.current_char(self @&) @u8:
+fun Scanner.current_char(self) @u8:
     return self.line[self.column]
 
-fun Scanner.is_eol(self @&) @bool:
+fun Scanner.is_eol(self) @bool:
     return self.column >= self.line.length()
 
-fun Scanner.current_span(self @&) @Span:
+fun Scanner.current_span(self) @Span:
     return self.source.span_in_row(self.row, self.column, self.column + 1)
 
-fun Scanner.token_from(self @&, start @usize, kind @TokenKind) @Token:
+fun Scanner.token_from(self, start @usize, kind @TokenKind) @Token:
     return Token(kind, self.source.span_in_row(self.row, start, self.column))
 
-fun Scanner.peek(self @&, count @usize) @?string_view:
+fun Scanner.peek(self, count @usize) @?string_view:
     if self.column + count > self.line.length():
         return none
     return self.line[self.column..self.column + count]
 
-fun Scanner.next(self @&mut, count @usize):
+fun Scanner.next(self @mut, count @usize):
     self.column += count
 
-fun Scanner.consume(self @&mut, predicate @fun(u8) @bool, expected @string_view) !ScanFail @u8:
+fun Scanner.consume(self @mut, predicate @fun(u8) @bool, expected @string_view) @u8 fails ScanFail:
     if self.try_consume(predicate) is some(consumed):
         return consumed
 
     if self.is_eol():
-        fail ScanFail.end_of_line(self.current_span(), string(expected))
-    fail ScanFail.unexpected_char(self.current_span(), describe_char(self.current_char()), string(expected))
+        fail .end_of_line(self.current_span(), string(expected))
+    fail .unexpected_char(self.current_span(), describe_char(self.current_char()), string(expected))
 
-fun Scanner.try_consume(self @&mut, predicate @fun(u8) @bool) @?u8:
+fun Scanner.try_consume(self @mut, predicate @fun(u8) @bool) @?u8:
     if self.is_eol() or not predicate(self.current_char()):
         return none
 

@@ -8,7 +8,7 @@ What Arkoi should become, and the decisions behind it from 2026-12-21. The order
 
 - **For whom:** other people should use Arkoi one day. If goals conflict, a clear and stable language wins over an interesting compiler.
 - **Rust's ideas:** automatic cleanup, visible errors and no dangling references, but without writing lifetimes.
-- **Python's look:** little punctuation, words instead of symbols, and blocks by indentation.
+- **Python's look:** words instead of symbols, blocks by indentation, and each remaining symbol has a single meaning.
 - **C's speed:** no garbage collector and no hidden costs. This is about the language. The own optimizer won't reach GCC for a long time, so we don't advertise it.
 - **First real program:** Arkoi's own compiler. It decides which features are needed.
 - **Backend:** our own, for x86-64 Linux. Other platforms come after self-hosting.
@@ -17,60 +17,117 @@ What Arkoi should become, and the decisions behind it from 2026-12-21. The order
 ## Variables and types
 
 ```arkoi
-limit @s32 = 10            # can't be changed
-name @auto = "Arkoi"       # the type is inferred
+limit @s32 = 10                  # can't be changed
+name @auto = "Arkoi"             # the type is inferred
 count @mut s32 = 0
 count += 1
+
+INDENTATION_STEP @const usize = 4
 ```
 
 - Every declaration has an `@`, followed by a type or `auto`. A mistyped name in an assignment therefore stays an error.
-- Variables can't be changed, unless they are `mut`.
-- Functions always write the types of their parameters and results.
+- Variables can't be changed, unless they are `mut`. The value of a `const` is known while compiling, and it can also be used outside of functions.
+
+## Functions
+
+```arkoi
+fun open(path @string_view, create @bool = false) @File fails FileFail:
+fun divide(a @s32, b @s32) @(quotient @s32, rest @s32):
+    return a / b, a % b
+
+file @auto = open("a.txt", create = true)!
+quotient, rest @auto = divide(7, 2)
+```
+
+- `@` marks every type, also the one of the result. The types of parameters and results are always written.
+- Arguments can be named, and parameters can have a default value.
+- Several results are a tuple with names, which can be taken apart or kept, as in `result.rest`.
+- A function without a name is written the same way, with `fun`, its types and `return`. It can read the variables around it, but not change them:
+
+```arkoi
+tokens.sort(by = fun(token @Token) @usize: return token.span.start)
+```
+
+## Borrowing in signatures and calls
+
+| | Parameter | Call |
+|---|---|---|
+| Only reads the value | `file @File` | `inspect(file)` |
+| Changes the value | `file @mut File` | `clear(mut file)` |
+| Takes the value | `file @own File` | `close(move(file))` |
+
+- `mut` always means that something can be changed. A function that passes its `mut` parameter on writes it as well, so every call shows its changes.
+- `ref` is needed for fields, results and local references: `source @ref Source`, `current @auto = ref blocks[id]`.
+- Methods are the exception. `file.flush()` borrows `file` by itself, also if it changes it.
+
+## Copying and moving
+
+```arkoi
+b @auto = a                      # copies, if a owns nothing
+other @auto = copy(text)
+other @auto = move(text)         # text can't be used anymore
+```
+
+- Numbers and structs that only contain such values are copied by themselves. Everything that owns something needs one of the two words.
+- Returning a local variable moves it without the word.
 
 ## Numbers
 
-- Only conversions without loss happen by themselves, such as `u8` to `s32`. All others are written out.
-- A calculation that doesn't fit into its type stops the program with a message, at every optimization level. Separate operators wrap around on purpose.
+```arkoi
+small @u8 = u8(large)            # stops the program if it doesn't fit
+small @u8 = large.wrap(u8)       # cuts off bits
+small @?u8 = large.fit(u8)       # none if it doesn't fit
+```
+
+- Only conversions without loss happen by themselves, such as `u8` to `s32`. The type is a function for all others.
+- Suffixes such as `5@u8` are removed, as `u8(5)` does the same. A literal that doesn't fit is still an error while compiling.
+- A calculation that doesn't fit into its type stops the program with a message, at every optimization level. `+%`, `-%` and `*%` wrap around on purpose.
 
 ## Operators and control flow
 
+```arkoi
+for i in 0..10:                  # 0 to 9
+    if i == 3: continue
+    print("{i}")
+
+part @auto = text[2..5]
+line @auto = next_line() ?? return false
+```
+
 - `and`, `or` and `not` are used instead of `&&`, `||` and `!`. `else if` stays.
-- `!` only means "pass the failure on".
-- `loop:` is the endless loop, with `break` and `continue`.
-- `value ?? return false` leaves early if there is no value.
+- `loop:` is the endless loop, with `break` and `continue`. `pass` is an empty block.
+- Ranges use dots, and don't include their end.
+- `value ?? other` replaces a missing value, or leaves early with `return`, `break` or `continue`.
 
 ## Own types
 
 ```arkoi
+struct Counts:
+    lines @usize = 0
+    words @usize = 0
+
+fun Counts.add(self @mut, line @string_view):
+    self.lines += 1
+
 enum Node:
     number(value @s64)
     negate(inner @Box[Node])
     end
 
 match node:
-    number(value): print(value)
-    negate(inner): visit(inner)
-    end:           return
+    .number(value): print("{value}")
+    .negate(inner): visit(inner)
+    .end:           return
 
-if node is number(value):
-    print(value)
+if node is .number(value):
+    print("{value}")
 ```
 
+- A struct is created like a function call, `Counts(lines = 3)`, with the defaults of its fields.
+- Methods are written outside of the struct, together with the name of the type. `self` doesn't repeat its type.
 - Enums can carry data. `match` must cover every case, and `if value is pattern:` looks for a single one.
-- `?T` is a value that can be missing.
-
-## Methods
-
-```arkoi
-fun File.size(self @&) @usize:
-fun File.flush(self @&mut) !IOFail:
-
-file.flush()!
-buffer @auto = move(file).into_buffer()!
-```
-
-- Methods are called with a dot, which borrows the value by itself. Only giving up ownership is visible.
-- `self` doesn't repeat its type.
+- A case is written with a dot if its type is known, as in `Token(.newline, span)`. The full name always works.
+- `?T` is a value that can be missing, with `none` and `if value is some(x):`.
 
 ## Modules
 
@@ -82,7 +139,7 @@ pub fun scan(text @string_view) @List[Token]:
 ```
 
 - Every file is a module, and its path is its name.
-- Everything is private, unless it's marked with `pub`.
+- Functions, types and fields are private to their module, unless they're marked with `pub`.
 
 ## Failures
 
@@ -91,12 +148,18 @@ failure ParseFail:
     unexpected(line @u32, got @string)
     end_of_file
 
-fun parse(text @string_view) !ParseFail @Program:
+fun parse(text @string_view) @Program fails ParseFail:
+    if text.is_empty():
+        fail .end_of_file
 
 program @auto = parse(text)!
+
+program @auto = parse(text) handle failure:
+    print("{failure}")
+    return
 ```
 
-- A failure is part of the signature and can carry data. `!` passes it on, and `handle failure:` handles it.
+- A failure is part of the signature and can carry data. `!` passes it on and has no other meaning.
 
 ## Ownership and references
 
@@ -116,13 +179,29 @@ The consequences:
 
 The rules were tested with three parts of the compiler, see [borrowing](borrowing/README.md). Loosening them later breaks no programs, but tightening them would.
 
-## Generics
+## Interfaces and generics
 
-- `List[T]` is compiled separately for each type. Interfaces say what `T` must be able to do, so mistakes are reported where the generic code is used.
+```arkoi
+interface Comparable:
+    fun less(self, other @Self) @bool
+
+struct Version implements Comparable:
+    major @u32
+
+fun Version.less(self, other @Version) @bool:
+    return self.major < other.major
+
+fun largest[T @Comparable](items @List[T]) @ref T:
+```
+
+- Generics are compiled separately for each type. Interfaces say what `T` must be able to do, so mistakes are reported where the generic code is used.
+- A type names its interfaces itself, thus a type of another module can't get a new one.
 
 ## Text
 
-- `string` owns its text and can grow. `string_view` points to text that belongs to someone else, and is the type of a text literal.
+- `string` owns its text and can grow. `string_view` points to text that belongs to someone else, and is the type of a normal text literal.
+- `"{name} has {count} errors"` puts values into a text and creates a new `string`. `{{` and `}}` are normal braces.
+- `print` writes the parts of such a text directly, without creating it first.
 
 ## C and the runtime
 
@@ -140,19 +219,52 @@ pub fun[c] add(a @s32, b @s32) @s32:
 ## Main
 
 ```arkoi
-fun main():              # exits with 0
-fun main() @s32:         # exits with the result
-fun main() !IOFail:      # a failure is printed and exits with 1
+fun main():                      # exits with 0
+fun main() @s32:               # exits with the result
+fun main() fails FileFail:       # a failure is printed and exits with 1
+```
+
+## A complete program
+
+```arkoi
+import system
+from files import File, FileFail
+
+struct Counts:
+    lines @usize = 0
+    words @usize = 0
+
+fun Counts.add(self @mut, line @string_view):
+    self.lines += 1
+    self.words += line.split(" ").count()
+
+fun count(path @string_view) @Counts fails FileFail:
+    text @auto = File.open(path)!.read()!
+
+    counts @mut auto = Counts()
+    for line in text.lines():
+        counts.add(line)
+
+    return counts
+
+fun main():
+    for path in system.arguments():
+        counts @auto = count(path) handle failure:
+            print("{path}: {failure}")
+            continue
+
+        print("{path}: {counts.lines} lines and {counts.words} words")
 ```
 
 ## Still open
 
-- The names of the explicit conversions and of the operators that wrap around
-- How several results are written, such as `(SymbolId, bool)`
 - The type of a literal next to a variable, as in `a * 1.5` if `a` is an integer
-- Whether a character is its own type, and how it handles Unicode
+- Whether a character is its own type, and whether `text[0]` is a byte or a character
+- How a list can contain different types with the same interface, such as the passes of the `PassManager`
+- How a function without a name is written if it needs several lines inside of a call
 - What happens if there is no memory left. Stopping the program is simpler, and the 1.0 draft makes it a failure.
 - How a function can name the owner of its result, in case rule 3 is too strict too often
+- The tools: a formatter, tests, and how a project with several files is built
 
 ## The 1.0 draft
 

@@ -26,7 +26,8 @@ The same code was translated to Rust, whose rules are similar, but which writes 
 
 `import front.reports` makes `reports.name` available, and `from front.token import Token` a single name.
 
-## Syntax that isn't decided yet
+## Syntax
 
-- `(existing, is_new)` for several results
-- Default values in structs, `take(&mut place)` and type aliases
+The files use the syntax of [DESIGN.md](../DESIGN.md). Two forms in them aren't decided yet: `take(mut place)`, which leaves an empty value behind, and `type BlockId = Id[Block]`.
+
+`mut` must be written at every call that changes something. That's useful in `3_simplify_cfg.ark`, where it separates `is_proxy_block(function, block)` from `remove_proxy_block(mut function, block)`, but repetitive in `NameResolver.visit`, where every call has it.

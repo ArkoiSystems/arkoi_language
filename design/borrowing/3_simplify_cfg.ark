@@ -3,7 +3,7 @@
 # "RULE" marks every place where the rules for references change the code.
 
 import il.traversal
-from il.instruction import Instruction, Operand
+from il.instruction import Instruction
 from utils.pool import Id, Pool
 
 # RULE: C++ connects blocks with pointers. Here the function owns all blocks, and everything else stores their ids.
@@ -23,7 +23,7 @@ pub struct Function:
     exit @?BlockId
 
 # RULE: Changing an edge changes two blocks, so this is a method of the function instead of the block.
-pub fun Function.set_next(self @&mut, block @BlockId, target @?BlockId):
+pub fun Function.set_next(self @mut, block @BlockId, target @?BlockId):
     old @auto = self.blocks[block].next
     if old == target:
         return
@@ -34,7 +34,7 @@ pub fun Function.set_next(self @&mut, block @BlockId, target @?BlockId):
     if target is some(id):
         self.blocks[id].predecessors.add(block)
 
-pub fun Function.set_branch(self @&mut, block @BlockId, target @?BlockId):
+pub fun Function.set_branch(self @mut, block @BlockId, target @?BlockId):
     old @auto = self.blocks[block].branch
     if old == target:
         return
@@ -45,49 +45,49 @@ pub fun Function.set_branch(self @&mut, block @BlockId, target @?BlockId):
     if target is some(id):
         self.blocks[id].predecessors.add(block)
 
-pub fun Function.remove(self @&mut, block @BlockId):
+pub fun Function.remove(self @mut, block @BlockId):
     assert(self.blocks[block].predecessors.is_empty())
 
     self.set_branch(block, none)
     self.set_next(block, none)
     self.blocks.remove(block)
 
-fun Block.ends_with_goto(self @&) @bool:
-    return self.instructions.last().value() is Instruction.goto
+fun Block.ends_with_goto(self) @bool:
+    return self.instructions.last().value() is .goto
 
 # ---- Phi instructions ----
 
 # The phi instructions of a block refer to its predecessors, thus they must be updated whenever one of the predecessors
 # is replaced by others.
-fun replace_phi_predecessor(block @&mut Block, old @BlockId, replacements @&OrderedSet[BlockId]):
-    for instruction in &mut block.instructions:
-        if instruction is Instruction.phi(phi):
+fun replace_phi_predecessor(block @mut Block, old @BlockId, replacements @OrderedSet[BlockId]):
+    for instruction in mut block.instructions:
+        if instruction is .phi(phi):
             value @auto = phi.incoming.remove(old) ?? continue
             for replacement in replacements:
-                phi.incoming.set(replacement, value.copy())
+                phi.incoming.set(replacement, copy(value))
 
-fun remove_phi_predecessor(block @&mut Block, predecessor @BlockId):
-    for instruction in &mut block.instructions:
-        if instruction is Instruction.phi(phi):
+fun remove_phi_predecessor(block @mut Block, predecessor @BlockId):
+    for instruction in mut block.instructions:
+        if instruction is .phi(phi):
             phi.incoming.remove(predecessor)
             if phi.incoming.length() != 1:
                 continue
 
             # There is nothing left to select, and the block can now be merged into its only predecessor.
             # RULE: The new instruction is created first, as `phi` points into the one that it replaces.
-            value @auto = phi.incoming.first().value().copy()
-            assign @auto = Instruction.assign(phi.result.copy(), value, phi.span)
+            value @auto = copy(phi.incoming.first().value())
+            assign @auto = Instruction.assign(copy(phi.result), value, phi.span)
             instruction = assign
 
 # ---- Pass ----
 
-fun constant_condition(block @&Block) @?bool:
-    if block.instructions.last().value() is Instruction.if_else(Operand.boolean(value), _):
+fun constant_condition(block @Block) @?bool:
+    if block.instructions.last().value() is .if_else(.boolean(value), _):
         return value
     return none
 
-pub fun on_block(function @&mut Function, block @BlockId) @bool:
-    current @auto = &function.blocks[block]
+pub fun on_block(function @mut Function, block @BlockId) @bool:
+    current @auto = ref function.blocks[block]
     condition @auto = constant_condition(current) ?? return false
 
     target @mut auto = current.next.value()
@@ -106,12 +106,12 @@ pub fun on_block(function @&mut Function, block @BlockId) @bool:
     function.set_next(block, target)
 
     if skipped != target:
-        remove_phi_predecessor(&mut function.blocks[skipped], block)
+        remove_phi_predecessor(mut function.blocks[skipped], block)
 
     return true
 
-pub fun exit_function(function @&mut Function) @bool:
-    if remove_unreachable_blocks(function):
+pub fun exit_function(function @mut Function) @bool:
+    if remove_unreachable_blocks(mut function):
         return true
 
     # RULE: This is a list of ids, so the function can be changed inside of the loop. A loop over the blocks
@@ -121,13 +121,13 @@ pub fun exit_function(function @&mut Function) @bool:
         if block == function.entry:
             continue
 
-        if remove_proxy_block(function, block) or merge_block(function, block):
+        if remove_proxy_block(mut function, block) or merge_block(mut function, block):
             function.remove(block)
             return true
 
     return false
 
-fun remove_unreachable_blocks(function @&mut Function) @bool:
+fun remove_unreachable_blocks(function @mut Function) @bool:
     reachable @auto = traversal.preorder(function)
 
     unreachable @mut List[BlockId] = []
@@ -139,7 +139,7 @@ fun remove_unreachable_blocks(function @&mut Function) @bool:
     for block in unreachable:
         for successor in [function.blocks[block].next, function.blocks[block].branch]:
             if successor is some(id):
-                remove_phi_predecessor(&mut function.blocks[id], block)
+                remove_phi_predecessor(mut function.blocks[id], block)
 
         function.set_next(block, none)
         function.set_branch(block, none)
@@ -149,31 +149,31 @@ fun remove_unreachable_blocks(function @&mut Function) @bool:
 
     return not unreachable.is_empty()
 
-fun remove_proxy_block(function @&mut Function, block @BlockId) @bool:
+fun remove_proxy_block(function @mut Function, block @BlockId) @bool:
     if not is_proxy_block(function, block):
         return false
 
     # RULE: C++ only refers to the goto. It must be copied here, as the compiler can't know that the loop below never
     #       changes this block. This copy isn't necessary, but the rules demand it.
-    jump @auto = function.blocks[block].instructions[0].copy()
+    jump @auto = copy(function.blocks[block].instructions[0])
     target @auto = function.blocks[block].next.value()
 
     # Connecting a predecessor with the target block removes it from the predecessors of the current block, thus
     # iterate over a copy of them.
     # RULE: Without the copy this is an error. In C++ it compiles, and only the comment above warns about it.
-    predecessors @auto = function.blocks[block].predecessors.copy()
-    replace_phi_predecessor(&mut function.blocks[target], block, &predecessors)
+    predecessors @auto = copy(function.blocks[block].predecessors)
+    replace_phi_predecessor(mut function.blocks[target], block, predecessors)
 
     # Replace every predecessor goto with a copy of the current one. This leaves the current block without
     # predecessors, which is required to remove it from the function.
     for predecessor in predecessors:
-        function.blocks[predecessor].instructions.set_last(jump.copy())
+        function.blocks[predecessor].instructions.set_last(copy(jump))
         function.set_next(predecessor, target)
 
     return true
 
-fun is_proxy_block(function @&Function, block @BlockId) @bool:
-    current @auto = &function.blocks[block]
+fun is_proxy_block(function @Function, block @BlockId) @bool:
+    current @auto = ref function.blocks[block]
     if current.instructions.length() != 1 or not current.ends_with_goto():
         return false
 
@@ -187,7 +187,7 @@ fun is_proxy_block(function @&Function, block @BlockId) @bool:
 
     return true
 
-fun merge_block(function @&mut Function, block @BlockId) @bool:
+fun merge_block(function @mut Function, block @BlockId) @bool:
     if not is_simple_block(function, block):
         return false
 
@@ -195,10 +195,10 @@ fun merge_block(function @&mut Function, block @BlockId) @bool:
 
     # RULE: Two blocks can't be changed at the same time, so the instructions are first taken out of the current block.
     #       This leaves an empty list behind and copies nothing.
-    moved @auto = take(&mut function.blocks[block].instructions)
+    moved @auto = take(mut function.blocks[block].instructions)
 
     # Remove the goto instruction, and move all the instructions from the current block to the predecessor
-    instructions @auto = &mut function.blocks[predecessor].instructions
+    instructions @auto = mut function.blocks[predecessor].instructions
     instructions.remove_last()
     instructions.append(move(moved))
 
@@ -208,7 +208,7 @@ fun merge_block(function @&mut Function, block @BlockId) @bool:
     function.set_next(predecessor, target)
     if target is some(id):
         replacements @auto = OrderedSet.of(predecessor)
-        replace_phi_predecessor(&mut function.blocks[id], block, &replacements)
+        replace_phi_predecessor(mut function.blocks[id], block, replacements)
 
     # In case of merging a basic block with the exit block of a function, the exit block must be set to the
     # predecessor.
@@ -217,8 +217,8 @@ fun merge_block(function @&mut Function, block @BlockId) @bool:
 
     return true
 
-fun is_simple_block(function @&Function, block @BlockId) @bool:
-    current @auto = &function.blocks[block]
+fun is_simple_block(function @Function, block @BlockId) @bool:
+    current @auto = ref function.blocks[block]
     if current.branch != none or current.predecessors.length() != 1:
         return false
 

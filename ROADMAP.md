@@ -42,14 +42,18 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Variables can only be changed if they are `@mut`
 - [ ] Inferred types
   - Summary: `@auto` takes the type of the value
+- [ ] Constants
+  - Summary: `@const` for values that are known while compiling, also outside of functions
 - [ ] Safe conversions
-  - Summary: Only conversions without loss happen by themselves, and others are written out
+  - Summary: Only conversions without loss happen by themselves. Others are written as `u8(value)`, which replaces the suffix in `5@u8`
 - [ ] Checked calculations
-  - Summary: Stops the program if a result doesn't fit into its type, and adds operators that wrap around on purpose
+  - Summary: Stops the program if a result doesn't fit into its type, and adds `+%`, `-%` and `*%` that wrap around on purpose
 - [ ] Functions without a result
   - Summary: The return type can be left out, also for `main`, which then exits with 0
 - [ ] Endless loops
   - Summary: Adds `loop`, `break` and `continue`
+- [ ] Named arguments
+  - Summary: `open(path, create = true)`, and default values for parameters
 - [ ] More operators
   - Summary: Adds `%`, the bit operations and short assignments such as `+=`
 
@@ -62,29 +66,29 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Structs
   - Summary: Types with several fields, which can also be passed to functions and returned
 - [ ] Methods
-  - Summary: Functions that belong to a type and are called with a dot
+  - Summary: `fun Counts.add(self @mut, ...)`, which is called with a dot
 - [ ] Enums and `match`
   - Summary: Types with several cases that can carry data, `match` over all of them, and `if value is pattern:`
 - [ ] Optional values
   - Summary: `?T` with `none`, and `??` for a replacement or for leaving early
 - [ ] Several results
-  - Summary: Functions that return more than one value
+  - Summary: Tuples with names, such as `@(quotient @s32, rest @s32)`
 - [ ] Arrays with a fixed size
-  - Summary: `[4]u8` with a check of the index, and `for` loops over them
+  - Summary: `[4]u8` with a check of the index, and `for` loops over them and over ranges such as `0..10`
 
 ## Step 4: Ownership
 
 **Goal:** the main idea of Arkoi works, followed by the first release.
 
 - [ ] Owners and cleanup
-  - Summary: `move`, and a function that cleans up a value at the end of its life
+  - Summary: `move`, `copy` and `own`, and a function that cleans up a value at the end of its life
 - [ ] References
-  - Summary: `&` and `&mut`, slices and `string_view`, with the three rules of the design
+  - Summary: `mut` parameters, `ref`, slices and `string_view`, with the three rules of the design
   - Design: a check on the IL that runs before the optimizations at every level, like the `ReturnChecker`
 - [ ] Values on the heap
   - Summary: `Box[T]`, which is built into the compiler until generics exist
 - [ ] Failures
-  - Summary: `failure` with data, `!` to pass it on and `handle` to handle it
+  - Summary: `fails` with a `failure` that can carry data, `!` to pass it on and `handle` to handle it
 - [ ] Unsafe code
   - Summary: `unsafe` blocks for C functions and for reading and writing through pointers
 - [ ] First release
@@ -99,9 +103,11 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Collections
   - Summary: `List`, `Map`, `Set` and `Pool`, with `for` loops over them
 - [ ] Text
-  - Summary: `string` that owns its text, and converting values to text
+  - Summary: `string` that owns its text, and values inside of a text such as `"{count} errors"`
 - [ ] Files and printing
   - Summary: An own library on top of libc, so that normal programs don't need C
+- [ ] Functions without a name
+  - Summary: `fun(token @Token) @usize: return token.span.start`, which can read the variables around it
 - [ ] Shared values
   - Summary: `Shared[T]`, which counts its owners and is read only
 
