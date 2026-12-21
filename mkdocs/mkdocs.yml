@@ -33,7 +33,13 @@ plugins:
         arkoi_language:
           src-dirs: ../include/arkoi_language
           full-doc: True
-          doxy-cfg-file: ../Doxyfile
+          doxy-cfg:
+            BUILTIN_STL_SUPPORT: YES
+            # The names of the pages depend on this, so changing it breaks existing links
+            CASE_SENSE_NAMES: NO
+            EXTRACT_ALL: YES
+            FULL_PATH_NAMES: NO
+            OPTIMIZE_OUTPUT_FOR_C: YES
 
 markdown_extensions:
   - admonition
