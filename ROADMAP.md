@@ -57,6 +57,8 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Adds `loop`, `break` and `continue`
 - [ ] Named arguments
   - Summary: `open(path, create = true)`, and default values for parameters
+- [ ] Value of a condition
+  - Summary: `a if condition else b` chooses between two values
 - [ ] More operators
   - Summary: Adds `%`, the bit operations and short assignments such as `+=`
 
@@ -65,13 +67,15 @@ The steps build on each other. The entries of a step are independent wherever po
 **Goal:** programs with several files and their own data.
 
 - [ ] Modules
-  - Summary: `import front.token` and `from front.token import Token`, where only `pub` declarations are visible
+  - Summary: `import front.token` and `from front.token import Token`, where only `pub` declarations are visible, and modules can import each other
 - [ ] Structs
   - Summary: Types with several fields, which can also be passed to functions and returned
 - [ ] Methods
   - Summary: `fun Counts.add(self @mut, ...)`, which is called with a dot
 - [ ] Enums and `match`
   - Summary: Types with several cases that can carry data, `match` over all of them, and `if value is pattern:`
+- [ ] Comparing own types
+  - Summary: `==` compares all fields or the case of an enum
 - [ ] Optional values
   - Summary: `?T` with `none`, and `??` for a replacement or for leaving early
 - [ ] Several results
@@ -84,16 +88,16 @@ The steps build on each other. The entries of a step are independent wherever po
 **Goal:** the main idea of Arkoi works, followed by the first release.
 
 - [ ] Owners and cleanup
-  - Summary: `move`, `copy` and `own`, and a function that cleans up a value at the end of its life
+  - Summary: `move`, `copy` and `own`, and the interface `Cleanup` for the end of a value's life, which the compiler knows until interfaces exist
 - [ ] References
   - Summary: `mut` parameters, `ref`, slices and `string_view`, with the three rules of the design
   - Design: a check on the IL that runs before the optimizations at every level, like the `ReturnChecker`
 - [ ] Values on the heap
   - Summary: `Box[T]`, which is built into the compiler until generics exist
 - [ ] Failures
-  - Summary: `fails` with a `failure` that can carry data, `!` to pass it on and `handle` to handle it
+  - Summary: `fails` with a `failure` that can carry data, `!` to pass it on, `handle` with cases like `match`, and `??` for a replacement
 - [ ] Unsafe code
-  - Summary: `unsafe` blocks for C functions and for reading and writing through pointers
+  - Summary: `unsafe` blocks and functions, for calling C and for reading and writing through pointers
 - [ ] First release
   - Summary: A version for other people, with a README that describes Arkoi as a language and not as a toy compiler
 
@@ -103,13 +107,16 @@ The steps build on each other. The entries of a step are independent wherever po
 
 - [ ] Generics with interfaces
   - Summary: `List[T]`, where interfaces say what `T` must be able to do
+- [ ] Operators for own types
+  - Summary: Interfaces such as `Add` for `a + b` and `Comparable` for `a < b`
+  - Needs: Generics with interfaces
 - [ ] Interfaces as types
   - Summary: `List[Box[Pass]]` for different types with the same interface
   - Needs: Generics with interfaces
 - [ ] Collections
   - Summary: `List`, `Map`, `Set` and `Pool`, with `for` loops over them
 - [ ] Text
-  - Summary: `string` that owns its text, `bytes()` and `chars()` to look at it, and values inside of a text such as `"{count} errors"`
+  - Summary: `string` that owns its text, `bytes()` and `chars()` to look at it, and values inside of a text such as `"{count} errors"`, with `Show` and `:?` for own types
 - [ ] Files and printing
   - Summary: An own library on top of libc, so that normal programs don't need C
 - [ ] Functions without a name
@@ -160,9 +167,9 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Character type
   - Summary: A real `@char` for whole characters such as `'ä'`, as a character is only a `@u8` today. A byte is written as `b'a'`
 - [ ] Warnings
-  - Summary: Reports correct programs that probably contain a mistake, such as a variable that's never used
+  - Summary: Reports correct programs that probably contain a mistake, such as a variable that's never used, or a result that's ignored although the function changes nothing
 - [ ] Reviews
-  - Summary: Reports with `--review` what could be better, such as `text.chars()[i]` in a loop, which reads the text from the start in every round
+  - Summary: Reports with `--review` what could be better, such as `text.chars()[i]` in a loop, which reads the text from the start in every round, or a forgotten `:?`
 
 # Implemented
 
