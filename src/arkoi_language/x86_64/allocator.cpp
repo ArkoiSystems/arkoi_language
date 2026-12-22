@@ -11,7 +11,7 @@ void PreColorer::run() {
 }
 
 void PreColorer::visit(il::Function& function) {
-    ArgumentPlaces places(C_CONVENTION);
+    ArgumentPlaces places(CallingConvention::of(function.convention()));
     for (const auto& parameter : function.parameters()) {
         _assign(parameter, places.next(parameter.type()));
     }
@@ -28,7 +28,7 @@ void PreColorer::visit(il::BasicBlock& block) {
 }
 
 void PreColorer::visit(il::Call& instruction) {
-    ArgumentPlaces places(C_CONVENTION);
+    ArgumentPlaces places(CallingConvention::of(instruction.convention()));
     for (const auto& argument : instruction.arguments()) {
         const auto& variable = std::get<il::Variable>(argument);
         _assign(variable, places.next(variable.type()));
@@ -146,14 +146,14 @@ void RegisterAllocator::_simplify() {
 
     auto compute_k = [&](const il::Variable& variable) {
         if (std::holds_alternative<sem::Floating>(variable.type())) {
-            return C_CONVENTION.floating_caller_saved.size();
+            return _convention.floating_caller_saved.size();
         }
 
         if (_liveness_analysis->live_across_calls().contains(variable)) {
-            return C_CONVENTION.integer_callee_saved.size();
+            return _convention.integer_callee_saved.size();
         }
 
-        return C_CONVENTION.integer_caller_saved.size();
+        return _convention.integer_caller_saved.size();
     };
 
     // For now this spill cost is only calculated on its degree.
@@ -233,11 +233,11 @@ void RegisterAllocator::_select() {
         };
 
         if (std::holds_alternative<sem::Floating>(node.type())) {
-            try_assign(C_CONVENTION.floating_caller_saved);
+            try_assign(_convention.floating_caller_saved);
         } else if (_liveness_analysis->is_live_across_calls(node)) {
-            try_assign(C_CONVENTION.integer_callee_saved);
+            try_assign(_convention.integer_callee_saved);
         } else {
-            try_assign(C_CONVENTION.integer_caller_saved);
+            try_assign(_convention.integer_caller_saved);
         }
     }
 }

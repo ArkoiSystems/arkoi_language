@@ -6,6 +6,7 @@
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/il/operand.hpp"
 #include "arkoi_language/il/visitor.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
 
 namespace arkoi::il {
 /** @brief Jumps to another block. */
@@ -146,13 +147,16 @@ public:
      * @param result The variable that gets the returned value.
      * @param name The name of the called function.
      * @param arguments The results of the `Argument` instructions, in the order of the parameters.
+     * @param convention The calling convention of the called function.
      * @param span The place in the source, or std::nullopt if there is none.
      */
     Call(Variable result,
          std::string name,
          std::vector<Operand>&& arguments,
+         sem::CallingConvention convention,
          std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
+        _convention(convention),
         _arguments(std::move(arguments)),
         _name(std::move(name)),
         _result(std::move(result)) { }
@@ -182,8 +186,12 @@ public:
     /** @brief Returns the name of the called function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
+    /** @brief Returns the calling convention of the called function. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
 private:
     std::optional<pretty_diagnostics::Span> _span;
+    sem::CallingConvention _convention;
     std::vector<Operand> _arguments;
     std::string _name;
     Variable _result;

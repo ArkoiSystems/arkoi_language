@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "arkoi_language/front/token.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::sem {
@@ -62,7 +63,7 @@ public:
 
 public:
     /**
-     * @brief Constructs a `Function` whose parameters and return type are set later.
+     * @brief Constructs a `Function` whose parameters, return type and calling convention are set later.
      *
      * @param name The name of the function.
      */
@@ -88,8 +89,19 @@ public:
     /** @brief Sets the return type of the function. */
     void set_return_type(Type type) { _return_type = type; }
 
+    /**
+     * @brief Returns the calling convention of the function.
+     *
+     * @throws std::bad_optional_access If the calling convention isn't set yet.
+     */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention.value(); }
+
+    /** @brief Sets the calling convention of the function. */
+    void set_convention(CallingConvention convention) { _convention = convention; }
+
 private:
     std::vector<std::shared_ptr<Variable>> _parameters;
+    std::optional<CallingConvention> _convention;
     std::optional<Type> _return_type;
     front::Token _name;
 };

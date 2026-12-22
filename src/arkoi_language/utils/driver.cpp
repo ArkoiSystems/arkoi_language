@@ -333,10 +333,10 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = details,
         });
 
-        auto resolver = x86_64::Resolver();
-        resolver.run(function, allocator.assigned());
+        auto resolver = x86_64::Resolver(function);
+        resolver.run(allocator.assigned());
 
-        resolvers.insert_or_assign(&function, std::move(resolver));
+        resolvers.emplace(&function, std::move(resolver));
     }
 
     if (asm_ostream) {

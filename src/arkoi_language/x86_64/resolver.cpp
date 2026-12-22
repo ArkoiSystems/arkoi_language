@@ -14,22 +14,21 @@ using namespace arkoi;
 // The return address and the old value of RBP are between RBP and the parameters on the stack.
 static constexpr int64_t PARAMETERS_OFFSET = 16;
 
-static size_t align_stack(const size_t size) {
-    const auto alignment = C_CONVENTION.stack_alignment;
+static size_t align_stack(const size_t size, const size_t alignment) {
     return (size + alignment - 1) / alignment * alignment;
 }
 
-void Resolver::run(il::Function& function, const Mapping& mapping) {
+void Resolver::run(const Mapping& mapping) {
     for (const auto& [variable, reg_base] : mapping) {
         auto reg = Register(reg_base, variable.type().size());
         _mappings.insert_or_assign(variable, reg);
 
-        if (std::ranges::contains(C_CONVENTION.integer_callee_saved, reg_base)) {
+        if (std::ranges::contains(_function_convention.integer_callee_saved, reg_base)) {
             _saved_registers.insert(reg_base);
         }
     }
 
-    function.accept(*this);
+    _function.accept(*this);
 }
 
 Operand Resolver::operator[](const il::Operand& operand) const {
@@ -51,7 +50,7 @@ size_t Resolver::stack_size() const {
 
     // The registers are saved below the locals, so both together must be aligned.
     const auto saved_size = _saved_registers.size() * size_to_bytes(Size::QWORD);
-    return align_stack(locals_size + saved_size) - saved_size;
+    return align_stack(locals_size + saved_size, _function_convention.stack_alignment) - saved_size;
 }
 
 void Resolver::visit(il::Module&) {
@@ -61,10 +60,10 @@ void Resolver::visit(il::Module&) {
 void Resolver::visit(il::Function& function) {
     // --- Phase 1: Create the mappings ---
 
-    ArgumentPlaces places(C_CONVENTION);
+    ArgumentPlaces parameter_places(_function_convention);
     for (const auto& parameter : function.parameters()) {
         const auto& type = parameter.type();
-        const auto place = places.next(type);
+        const auto place = parameter_places.next(type);
 
         if (const auto* offset = std::get_if<StackOffset>(&place)) {
             const auto displacement = PARAMETERS_OFFSET + static_cast<int64_t>(offset->value);
@@ -80,7 +79,8 @@ void Resolver::visit(il::Function& function) {
 
     // --- Phase 2: Transform the remaining locals to be stored on the stack ---
 
-    _needs_frame = !function.is_leaf() || places.stack_size() != 0 || stack_size() > C_CONVENTION.redzone_size;
+    _needs_frame =
+        !function.is_leaf() || parameter_places.stack_size() != 0 || stack_size() > _function_convention.redzone_size;
     const auto stack_reg = _needs_frame ? RBP : RSP;
 
     int64_t local_offset = 0;
@@ -111,10 +111,12 @@ void Resolver::visit(il::Argument& argument) {
 }
 
 void Resolver::visit(il::Call& instruction) {
-    ArgumentPlaces places(C_CONVENTION);
+    const auto& call_convention = CallingConvention::of(instruction.convention());
+
+    ArgumentPlaces argument_places(call_convention);
     for (const auto* argument : _current_arguments) {
         const auto& result = argument->result();
-        const auto place = places.next(result.type());
+        const auto place = argument_places.next(result.type());
 
         if (const auto* offset = std::get_if<StackOffset>(&place)) {
             const auto displacement = static_cast<int64_t>(offset->value);
@@ -124,7 +126,7 @@ void Resolver::visit(il::Call& instruction) {
 
     _call_frames[&instruction] = {
         .arguments = std::move(_current_arguments),
-        .stack_size = align_stack(places.stack_size()),
+        .stack_size = align_stack(argument_places.stack_size(), call_convention.stack_alignment),
     };
     _current_arguments.clear();
 

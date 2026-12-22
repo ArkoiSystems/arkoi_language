@@ -30,7 +30,7 @@ static std::vector<std::string> check(const il::Operand& condition) {
     const auto source = pretty_diagnostics::make_source("@s32");
 
     il::Module module;
-    auto& function = module.emplace_back("main", std::vector{ PARAMETER }, sem::S32_TYPE);
+    auto& function = module.emplace_back("main", std::vector{ PARAMETER }, sem::S32_TYPE, sem::CallingConvention::C);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
     auto* end = function.emplace_back("end");

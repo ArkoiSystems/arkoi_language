@@ -6,6 +6,7 @@
 #include "arkoi_language/x86_64/allocator.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/ordered_set.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
@@ -24,12 +25,20 @@ struct CallFrame {
 class Resolver final : il::Visitor {
 public:
     /**
-     * @brief Determines the places of all operands.
+     * @brief Constructs a `Resolver`, where no place is known yet.
      *
      * @param function The function that contains the operands.
+     */
+    explicit Resolver(il::Function& function) :
+        _function_convention(CallingConvention::of(function.convention())),
+        _function(function) { }
+
+    /**
+     * @brief Determines the places of all operands.
+     *
      * @param mapping The registers of the `RegisterAllocator`.
      */
-    void run(il::Function& function, const Mapping& mapping);
+    void run(const Mapping& mapping);
 
     /** @brief Returns the place of every operand. */
     [[nodiscard]] auto& mappings(this auto& self) { return self._mappings; }
@@ -124,6 +133,9 @@ private:
     void _add_local(const il::Operand& operand);
 
 private:
+    const CallingConvention& _function_convention;
+    il::Function& _function;
+
     std::unordered_map<il::Operand, Operand> _mappings;
     OrderedSet<il::Operand> _locals;
 

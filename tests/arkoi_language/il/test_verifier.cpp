@@ -52,7 +52,7 @@ protected:
         return std::get<il::Phi>(_exit->instructions().front()).incoming();
     }
 
-    il::Function _function{ "main", std::vector<il::Variable>(), sem::S32_TYPE };
+    il::Function _function{ "main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C };
     il::BasicBlock* _left = _function.emplace_back("left");
     il::BasicBlock* _right = _function.emplace_back("right");
     il::BasicBlock* _entry = _function.entry();

@@ -112,6 +112,7 @@ public:
      * @param function The function whose variables get a register.
      */
     explicit RegisterAllocator(il::Function& function) :
+        _convention(CallingConvention::of(function.convention())),
         _function(function) { }
 
     /** @brief Assigns the registers of the function. */
@@ -139,6 +140,7 @@ private:
     std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis;
     il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis;
     utils::InterferenceGraph<il::Variable> _graph;
+    const CallingConvention& _convention;
     il::Function& _function;
 
     std::vector<il::Variable> _coloring_order;

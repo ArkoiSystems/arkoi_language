@@ -38,8 +38,9 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
 }
 
 // The prefix allows names that the assembler reserves (e.g. "rax") or that the generator uses itself (e.g. "_start").
-static std::string symbol_name(const std::string& function_name) {
-    return function_name == sem::MAIN_FUNCTION ? function_name : FUNCTION_PREFIX + function_name;
+// Functions of C can't have it, as they must be found under their own name.
+static std::string symbol_name(const std::string& function_name, sem::CallingConvention convention) {
+    return convention == sem::CallingConvention::C ? function_name : FUNCTION_PREFIX + function_name;
 }
 
 static bool is_signed(const sem::Type& type) {
@@ -77,7 +78,7 @@ void Generator::visit(il::Module& module) {
     if (module.has_main()) {
         _directive(".global _start", _text);
         _label("_start");
-        _call(symbol_name(sem::MAIN_FUNCTION));
+        _call(symbol_name(sem::MAIN_FUNCTION, sem::CallingConvention::C));
         _mov(RDI, RAX);
         _mov(RAX, SYSCALL_EXIT);
         _syscall();
@@ -93,7 +94,7 @@ void Generator::visit(il::Module& module) {
 void Generator::visit(il::Function& function) {
     _function = &function;
 
-    const auto symbol = symbol_name(function.name());
+    const auto symbol = symbol_name(function.name(), function.convention());
 
     _directive(".global " + symbol, _text);
     _directive(std::format(".type {}, @function", symbol), _text);
@@ -794,20 +795,22 @@ void Generator::visit(il::Call& instruction) {
         _generate_argument(*argument);
     }
 
-    _call(symbol_name(instruction.name()));
+    _call(symbol_name(instruction.name(), instruction.convention()));
 
     if (stack_size != 0) {
         _add(RSP, stack_size);
     }
 
-    const auto return_reg = C_CONVENTION.result_register(type);
+    const auto& convention = CallingConvention::of(instruction.convention());
+    const auto return_reg = convention.result_register(type);
     _store(return_reg, result, type);
 }
 
 void Generator::visit(il::Return& instruction) {
     const auto value = _load(instruction.value());
     const auto& type = _function->type();
-    _store(value, C_CONVENTION.result_register(type), type);
+    const auto& convention = CallingConvention::of(_function->convention());
+    _store(value, convention.result_register(type), type);
 }
 
 void Generator::_generate_argument(il::Argument& argument) {

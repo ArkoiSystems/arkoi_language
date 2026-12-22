@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "arkoi_language/il/instruction.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/utils/ordered_set.hpp"
 
 namespace arkoi::il {
@@ -301,8 +302,12 @@ public:
      * @param name The name of the function.
      * @param parameters The parameters of the function.
      * @param type The return type of the function.
+     * @param convention The calling convention of the function.
      */
-    Function(const std::string& name, std::vector<Variable> parameters, const sem::Type& type);
+    Function(const std::string& name,
+             std::vector<Variable> parameters,
+             const sem::Type& type,
+             sem::CallingConvention convention);
 
     /**
      * @brief Constructs a `Function` with an empty entry and an empty exit, which aren't connected yet.
@@ -310,12 +315,14 @@ public:
      * @param name The name of the function.
      * @param parameters The parameters of the function.
      * @param type The return type of the function.
+     * @param convention The calling convention of the function.
      * @param entry_label The label of the entry.
      * @param exit_label The label of the exit.
      */
     Function(std::string name,
              std::vector<Variable> parameters,
              const sem::Type& type,
+             sem::CallingConvention convention,
              const std::string& entry_label,
              const std::string& exit_label);
 
@@ -347,6 +354,9 @@ public:
     /** @brief Returns the return type of the function. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
+    /** @brief Returns the calling convention of the function. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
     /** @brief Returns the block that is executed first. */
     [[nodiscard]] auto* entry(this auto& self) { return self._entry; }
 
@@ -370,6 +380,7 @@ public:
     [[nodiscard]] BlockIterator end() { return BlockIterator(nullptr); }
 
 private:
+    sem::CallingConvention _convention;
     std::vector<Variable> _parameters;
     std::string _name;
     sem::Type _type;

@@ -3,6 +3,7 @@
 #include <span>
 #include <variant>
 
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/type.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
@@ -37,10 +38,21 @@ struct CallingConvention {
      * @return The register with the size of the type.
      */
     [[nodiscard]] Register result_register(const sem::Type& type) const;
+
+    /**
+     * @brief Returns the rules of a calling convention.
+     *
+     * @param convention The calling convention that a function selected.
+     * @return The rules, which are valid until the program ends.
+     */
+    [[nodiscard]] static const CallingConvention& of(sem::CallingConvention convention);
 };
 
 /** @brief The calling convention of C on Linux, which is defined by the System V ABI. */
 extern const CallingConvention C_CONVENTION;
+
+/** @brief The default calling convention, which uses the rules of C until it gets its own. */
+extern const CallingConvention ARKOI_CONVENTION;
 
 /** @brief The distance in bytes between the first argument on the stack and the start of another one. */
 struct StackOffset {

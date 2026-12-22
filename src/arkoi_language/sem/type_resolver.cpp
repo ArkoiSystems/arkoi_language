@@ -36,7 +36,10 @@ void TypeResolver::_visit_as_prototype(ast::Function& node) {
     auto& function = std::get<Function>(*node.name().symbol());
     function.set_return_type(node.type());
 
-    if (node.name().value().span().substr() == MAIN_FUNCTION) {
+    const auto is_main = node.name().value().span().substr() == MAIN_FUNCTION;
+    function.set_convention(is_main ? CallingConvention::C : CallingConvention::Arkoi);
+
+    if (is_main) {
         _check_main(node);
     }
 }

@@ -86,6 +86,7 @@ void Generator::visit(ast::Function& node) {
     auto& function = _module.emplace_back(function_symbol.name().span().substr(),
                                           parameters,
                                           function_symbol.return_type(),
+                                          function_symbol.convention(),
                                           entry_label,
                                           exit_label);
     _current_function = &function;
@@ -390,7 +391,11 @@ void Generator::visit(ast::Call& node) {
     }
 
     auto temp = _make_temporary(function.return_type());
-    _current_block->emplace_back<Call>(temp, function.name().span().substr(), std::move(arguments), node.span());
+    _current_block->emplace_back<Call>(temp,
+                                       function.name().span().substr(),
+                                       std::move(arguments),
+                                       function.convention(),
+                                       node.span());
     _current_operand = temp;
 }
 

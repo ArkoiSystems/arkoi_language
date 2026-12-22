@@ -235,14 +235,19 @@ ptrdiff_t BlockIterator::operator-(const BlockIterator& other) const {
     return static_cast<ptrdiff_t>(_index) - static_cast<ptrdiff_t>(other._index);
 }
 
-Function::Function(const std::string& name, std::vector<Variable> parameters, const sem::Type& type) :
-    Function(name, std::move(parameters), type, name + "_entry", name + "_exit") { }
+Function::Function(const std::string& name,
+                   std::vector<Variable> parameters,
+                   const sem::Type& type,
+                   sem::CallingConvention convention) :
+    Function(name, std::move(parameters), type, convention, name + "_entry", name + "_exit") { }
 
 Function::Function(std::string name,
                    std::vector<Variable> parameters,
                    const sem::Type& type,
+                   sem::CallingConvention convention,
                    const std::string& entry_label,
                    const std::string& exit_label) :
+    _convention(convention),
     _parameters(std::move(parameters)),
     _name(std::move(name)),
     _type(type) {
