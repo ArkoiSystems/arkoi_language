@@ -161,8 +161,8 @@ arkoi_language/
 │   └── ...                 # Same structure as the include directory
 ├── tests/
 │   ├── arkoi_language/     # Unit tests, with the same structure as the include directory
-│   │   ├── e2e/            # End to end tests, which compile and run programs
-│   │   ├── snapshot/       # Snapshot tests of the scanner and the parser
+│   │   ├── e2e/            # End to end tests, which compile and run programs, the CLI and the examples
+│   │   ├── front/          # Tests of the scanner and the parser, with their snapshots
 │   │   └── ...
 │   ├── support/            # Code that is shared by the tests
 │   └── CMakeLists.txt      # CMake configuration for the tests

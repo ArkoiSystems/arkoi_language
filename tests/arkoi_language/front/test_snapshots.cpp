@@ -15,8 +15,10 @@
 
 using namespace arkoi;
 
-static const std::filesystem::path SCANNER_FILES = std::filesystem::path(TEST_PATH) / "arkoi_language/snapshot/scanner";
-static const std::filesystem::path PARSER_FILES = std::filesystem::path(TEST_PATH) / "arkoi_language/snapshot/parser";
+static const std::filesystem::path SCANNER_FILES =
+    std::filesystem::path(TEST_PATH) / "arkoi_language/front/snapshots/scanner";
+static const std::filesystem::path PARSER_FILES =
+    std::filesystem::path(TEST_PATH) / "arkoi_language/front/snapshots/parser";
 
 // Every source next to its snapshot is one test, whose snapshot has the same name with the extension .snapshot.
 class ScannerSnapshot : public testing::TestWithParam<std::filesystem::path> { };

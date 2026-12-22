@@ -1,17 +1,13 @@
-#include <algorithm>
-#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <string>
-#include <sys/wait.h>
 #include <vector>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#include "support/files.hpp"
+#include "support/command_line.hpp"
 #include "support/programs.hpp"
-#include "support/temporary_directory.hpp"
 
 using testing::ElementsAre;
 using testing::HasSubstr;
@@ -22,46 +18,13 @@ using namespace arkoi;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
 static const std::string EMPTY_PROGRAM = test::function_returning("main", "0");
-static const std::filesystem::path C_INTEROP = std::filesystem::path(TEST_PATH) / "arkoi_language/e2e/c_interop";
-static const std::filesystem::path EXAMPLES = EXAMPLE_PATH;
 
-// Every test runs the compiler in its own directory, which contains the example of the documentation.
-class CommandLine : public test::TemporaryDirectoryTest {
+// Every test starts with the example of the documentation in its directory.
+class CommandLine : public test::CommandLineTest {
 protected:
     void SetUp() override {
-        std::filesystem::create_directories(_directory.path() / "temporary");
+        CommandLineTest::SetUp();
         write(EXAMPLE, EMPTY_PROGRAM);
-    }
-
-    void write(const std::filesystem::path& path, const std::string& contents) const {
-        test::write_file(_directory.path() / path, contents);
-    }
-
-    [[nodiscard]] std::string read(const std::filesystem::path& path) const {
-        return test::read_file(_directory.path() / path);
-    }
-
-    [[nodiscard]] int run(const std::string& command) const {
-        const auto line =
-            std::format("cd '{}' && TMPDIR=\"$PWD/temporary\" {} > output 2>&1", _directory.path().string(), command);
-        return WEXITSTATUS(std::system(line.c_str()));
-    }
-
-    [[nodiscard]] int compile(const std::string& arguments) const {
-        return run(std::format("'{}' {}", COMPILER_PATH, arguments));
-    }
-
-    [[nodiscard]] std::vector<std::string> created_files() const {
-        std::vector<std::string> files;
-        for (const auto& entry : std::filesystem::recursive_directory_iterator(_directory.path())) {
-            const auto path = entry.path().lexically_relative(_directory.path()).string();
-            if (entry.is_regular_file() && entry.path().extension() != ".ark" && path != "output") {
-                files.push_back(path);
-            }
-        }
-
-        std::ranges::sort(files);
-        return files;
     }
 };
 
@@ -310,45 +273,6 @@ TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {
     EXPECT_EQ(compile(EXAMPLE), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
 }
-
-TEST_F(CommandLine, CallsFunctionsOfC) {
-    const auto program = (C_INTEROP / "c_functions.ark").string();
-
-    for (const std::string level : { "-O0", "-O1" }) {
-        EXPECT_EQ(compile(std::format("'{}' {} -lm --run", program, level)), 0) << read("output");
-        EXPECT_EQ(read("output"), "Hi\n") << level;
-    }
-}
-
-TEST_F(CommandLine, LinksWithAProgramInC) {
-    const auto library = (C_INTEROP / "library.ark").string();
-    const auto program = (C_INTEROP / "main.c").string();
-
-    for (const std::string level : { "-O0", "-O1" }) {
-        EXPECT_EQ(compile(std::format("'{}' {} --assemble-only --output library.o", library, level)), 0) << level;
-        EXPECT_EQ(run(std::format("cc '{}' library.o -o program", program)), 0) << read("output");
-        EXPECT_EQ(run("./program"), 0) << level;
-    }
-}
-
-// Every example prints what the file next to it with the extension .out contains.
-class Examples : public CommandLine, public testing::WithParamInterface<std::filesystem::path> { };
-
-TEST_P(Examples, PrintTheirExpectedOutput) {
-    const auto& program = GetParam();
-
-    const auto expected = test::read_file(std::filesystem::path(program).replace_extension(".out"));
-
-    for (const std::string level : { "-O0", "-O1" }) {
-        EXPECT_EQ(compile(std::format("'{}' {} --run", program.string(), level)), 0) << read("output");
-        EXPECT_EQ(read("output"), expected) << level;
-    }
-}
-
-INSTANTIATE_TEST_SUITE_P(Programs,
-                         Examples,
-                         testing::ValuesIn(test::collect_files(EXAMPLES, ".ark")),
-                         test::file_test_name);
 
 //==============================================================================
 // BSD 3-Clause License
