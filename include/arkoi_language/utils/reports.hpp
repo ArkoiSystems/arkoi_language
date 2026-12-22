@@ -68,12 +68,12 @@ struct [[
     std::string path; ///< The path of the output file.
 };
 
-/** @brief The assembler or the linker isn't installed. */
+/** @brief The assembler or the C compiler, which links the program, isn't installed. */
 struct [[
     =pretty_diagnostics::error("E0003", "The program '{name}' was not found"),
-    =pretty_diagnostics::help("It's part of the GNU binutils, which must be installed")
+    =pretty_diagnostics::help("The compiler needs 'as' from the GNU binutils, and a C compiler such as GCC as 'cc'")
 ]] MissingTool final {
-    std::string_view name; ///< The name of the program (e.g. "ld").
+    std::string_view name; ///< The name of the program (e.g. "cc").
 };
 
 /** @brief The linker didn't accept the object files. */

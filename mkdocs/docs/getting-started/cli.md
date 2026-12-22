@@ -103,4 +103,4 @@ Nothing is printed if there are no messages. Wrong arguments are always reported
 
 ## Notes
 
-The compiler is built as `build/arkoi`. Assembling and linking requires `as` and `ld` from the GNU binutils.
+The compiler is built as `build/arkoi`. Assembling requires `as` from the GNU binutils, and linking a C compiler as `cc` (e.g. GCC), which adds the start of the program and libc.

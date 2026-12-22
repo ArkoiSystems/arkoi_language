@@ -375,7 +375,8 @@ bool utils::link(const std::vector<std::filesystem::path>& object_paths,
         arguments += " " + quote_argument(object_path);
     }
 
-    const auto result = run_tool("ld", "linking", arguments, diagnostics);
+    // The C compiler adds the start code and libc, which start the program and call main.
+    const auto result = run_tool("cc", "linking", arguments, diagnostics);
     if (!result) {
         return false;
     }

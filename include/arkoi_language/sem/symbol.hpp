@@ -14,7 +14,7 @@ namespace arkoi::sem {
 /** @brief The name of the function that starts the program. */
 static constexpr std::string MAIN_FUNCTION = "main";
 
-/** @brief The symbol that the generated start of the program has in the assembly, which calls `main`. */
+/** @brief The symbol of the start of the program, which libc's start code defines, and which calls `main`. */
 static constexpr std::string START_SYMBOL = "_start";
 
 /** @brief The prefix of the functions of Arkoi in the assembly, which keeps them apart from the ones of C. */

@@ -15,8 +15,6 @@ static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
 
-static constexpr int32_t SYSCALL_EXIT = 60;
-
 // 2^63 is the first value that doesn't fit into a signed 64-bit integer anymore.
 static constexpr il::Immediate S64_LIMIT_F64(0x1p63);
 static constexpr il::Immediate S64_LIMIT_F32(0x1p63f);
@@ -73,17 +71,6 @@ void Generator::_generate(il::Module& module) {
     _directive(R"(.section .note.GNU-stack, "", @progbits)", _text);
 
     _directive(".section .text", _text);
-
-    // Several files can be linked together, but a program only has a single start.
-    if (const auto main = module.main()) {
-        _directive(std::format(".global {}", sem::START_SYMBOL), _text);
-        _label(sem::START_SYMBOL);
-        _call(symbol_name(main->name(), main->convention()));
-        _mov(RDI, RAX);
-        _mov(RAX, SYSCALL_EXIT);
-        _syscall();
-        _newline(_text);
-    }
 
     for (auto& function : module) {
         _generate(function);

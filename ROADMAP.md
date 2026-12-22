@@ -27,7 +27,8 @@ The steps build on each other. The entries of a step are independent wherever po
   - Linking: constants are addressed relative to `rip` and the stack isn't executable (`.note.GNU-stack`), so an object file also works in a C program that GCC builds
   - Done when: a C program can call a `c` function, which `CommandLine.LinksWithAProgramInC` tests with `cc`
 - [ ] External functions
-  - Summary: Declares functions without a body with `extern` and links with libc, as the linked program has its own `_start` without libc today
+  - Summary: Declares functions without a body with `extern fun[c]`, where the convention is required, and links with libc through `cc`, whose start code calls `main`
+  - Libraries: `-l NAME` links another library, such as `-lm` for `sqrt`
   - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`
 - [ ] Text for C functions
   - Summary: Adds the pointer type `*u8` and text literals, which end with a zero byte and can only be passed to C functions at first
@@ -161,6 +162,9 @@ The steps build on each other. The entries of a step are independent wherever po
   - Needs: External functions
 - [ ] System calls
   - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
+- [ ] Without libc
+  - Summary: Links a program without libc with an option like `--no-libc`, for which the compiler generates its own `_start` again and passes `-nostdlib -static` to `cc`
+  - Done when: a program without libc exits with the result of `main`
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
 - [ ] Inlining
