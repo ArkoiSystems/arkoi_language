@@ -51,25 +51,46 @@ jobs:
   debug:
     runs-on: ubuntu-24.04
 
+    # ccache reuses the compiled files of earlier runs, up to the size of a few builds
+    env:
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_MAXSIZE: 500M
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Setup the toolchain
         uses: ./.github/actions/setup-toolchain
+
+      # The cache of the last run of this branch, or else of main, from which ccache takes what hasn't changed
+      - name: Restore the compiled files
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-debug-${{ github.sha }}
+          restore-keys: ccache-debug-
 
       - name: Configure
         run: cmake --preset debug
 
       - name: Build
-        run: cmake --build --preset debug
+        run: |
+          ccache --zero-stats
+          cmake --build --preset debug
+          ccache --show-stats
 
       - name: Test
-        run: ctest --preset debug
+        run: ctest --preset debug --parallel "$(nproc)"
 
   # Tests the version that gets installed, where GCC also shows more warnings as it optimizes
   release:
     runs-on: ubuntu-24.04
+
+    # ccache reuses the compiled files of earlier runs, up to the size of a few builds
+    env:
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_MAXSIZE: 100M
 
     steps:
       - name: Checkout
@@ -78,14 +99,25 @@ jobs:
       - name: Setup the toolchain
         uses: ./.github/actions/setup-toolchain
 
+      # The cache of the last run of this branch, or else of main, from which ccache takes what hasn't changed
+      - name: Restore the compiled files
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-release-${{ github.sha }}
+          restore-keys: ccache-release-
+
       - name: Configure
         run: cmake --preset release
 
       - name: Build
-        run: cmake --build --preset release
+        run: |
+          ccache --zero-stats
+          cmake --build --preset release
+          ccache --show-stats
 
       - name: Test
-        run: ctest --preset release
+        run: ctest --preset release --parallel "$(nproc)"
 
       - name: Install
         run: cmake --install cmake-build-release --prefix install

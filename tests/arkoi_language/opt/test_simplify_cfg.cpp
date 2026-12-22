@@ -7,49 +7,16 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#include "../../support/print.hpp"
-
 #include "arkoi_language/il/cfg.hpp"
-#include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
 
-using testing::IsEmpty;
+#include "support/il_builder.hpp"
+#include "support/passes.hpp"
+#include "support/print.hpp"
+
 using testing::Pair;
 using testing::UnorderedElementsAre;
 using namespace arkoi;
-
-static const il::Variable RESULT("result", sem::S32_TYPE, 0);
-static const il::Variable LEFT_VALUE("result", sem::S32_TYPE, 1);
-static const il::Variable RIGHT_VALUE("result", sem::S32_TYPE, 2);
-static const il::Variable UNKNOWN_CONDITION("condition", sem::BOOL_TYPE, 0);
-
-static void connect(il::BasicBlock* from, il::BasicBlock* to) {
-    from->emplace_back<il::Goto>(to->label(), std::nullopt);
-    from->set_next(to);
-}
-
-static void connect(il::BasicBlock* from,
-                    il::BasicBlock* next,
-                    il::BasicBlock* branch,
-                    const il::Operand& condition = UNKNOWN_CONDITION) {
-    from->emplace_back<il::If>(condition, next->label(), branch->label(), std::nullopt);
-    from->set_next(next);
-    from->set_branch(branch);
-}
-
-static il::Function simplify(il::Function function) {
-    il::Module module;
-    auto& simplified = module.emplace_back(std::move(function));
-
-    opt::PassManager optimizations;
-    optimizations.add<opt::SimplifyCFG>();
-    optimizations.run(module);
-
-    // The PassManager only verifies the function in debug builds.
-    EXPECT_THAT(il::Verifier(simplified).verify(), IsEmpty());
-
-    return std::move(simplified);
-}
 
 /*
  * The exit block selects the result of both sides, where the right side consists of two blocks:
@@ -62,26 +29,30 @@ static il::Function simplify(il::Function function) {
  *           \             /
  *            [   exit    ]
  */
-static il::Function create_function(const bool assign_in_right_end, const il::Operand& condition = UNKNOWN_CONDITION) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
+static il::Function create_function(const bool assign_in_right_end,
+                                    const il::Operand& condition = test::UNKNOWN_CONDITION) {
+    auto function = test::create_main(sem::S32_TYPE);
 
     auto* left = function.emplace_back("left");
     auto* right = function.emplace_back("right");
     auto* right_end = function.emplace_back("right_end");
 
-    connect(function.entry(), right, left, condition);
+    test::connect(function.entry(), right, left, condition);
 
-    left->emplace_back<il::Assign>(LEFT_VALUE, il::Immediate(1), std::nullopt);
-    connect(left, function.exit());
+    left->emplace_back<il::Assign>(test::LEFT_RESULT, il::Immediate(1), std::nullopt);
+    test::connect(left, function.exit());
 
     auto* assigning_block = assign_in_right_end ? right_end : right;
-    assigning_block->emplace_back<il::Assign>(RIGHT_VALUE, il::Immediate(2), std::nullopt);
-    connect(right, right_end);
-    connect(right_end, function.exit());
+    assigning_block->emplace_back<il::Assign>(test::RIGHT_RESULT, il::Immediate(2), std::nullopt);
+    test::connect(right, right_end);
+    test::connect(right_end, function.exit());
 
-    const il::Phi::Incoming incoming{ { left->label(), LEFT_VALUE }, { right_end->label(), RIGHT_VALUE } };
-    function.exit()->emplace_back<il::Phi>(RESULT, incoming, std::nullopt);
-    function.exit()->emplace_back<il::Return>(RESULT, std::nullopt);
+    const il::Phi::Incoming incoming{
+        { left->label(), test::LEFT_RESULT },
+        { right_end->label(), test::RIGHT_RESULT },
+    };
+    function.exit()->emplace_back<il::Phi>(test::RESULT, incoming, std::nullopt);
+    function.exit()->emplace_back<il::Return>(test::RESULT, std::nullopt);
 
     return function;
 }
@@ -90,67 +61,69 @@ static il::Phi::Incoming exit_incoming(const il::Function& function) {
     return std::get<il::Phi>(function.exit()->instructions().front()).incoming();
 }
 
-TEST(SimplifyCFG, MergingABlockUpdatesThePhi) {
-    const auto function = simplify(create_function(true));
+TEST(SimplifyCFG, UpdatesThePhiWhenMergingABlock) {
+    const auto function = test::run_passes<opt::SimplifyCFG>(create_function(true));
 
     EXPECT_FALSE(function.block_pool().contains("right_end"));
-    EXPECT_THAT(exit_incoming(function), UnorderedElementsAre(Pair("left", LEFT_VALUE), Pair("right", RIGHT_VALUE)));
+    EXPECT_THAT(exit_incoming(function),
+                UnorderedElementsAre(Pair("left", test::LEFT_RESULT), Pair("right", test::RIGHT_RESULT)));
 }
 
-TEST(SimplifyCFG, RemovingAProxyBlockUpdatesThePhi) {
-    const auto function = simplify(create_function(false));
+TEST(SimplifyCFG, UpdatesThePhiWhenRemovingAProxyBlock) {
+    const auto function = test::run_passes<opt::SimplifyCFG>(create_function(false));
 
     EXPECT_FALSE(function.block_pool().contains("right_end"));
-    EXPECT_THAT(exit_incoming(function), UnorderedElementsAre(Pair("left", LEFT_VALUE), Pair("right", RIGHT_VALUE)));
+    EXPECT_THAT(exit_incoming(function),
+                UnorderedElementsAre(Pair("left", test::LEFT_RESULT), Pair("right", test::RIGHT_RESULT)));
 }
 
-TEST(SimplifyCFG, RemovingAProxyBlockWithSeveralPredecessors) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
+TEST(SimplifyCFG, RemovesAProxyBlockWithSeveralPredecessors) {
+    auto function = test::create_main(sem::S32_TYPE);
 
     auto* left = function.emplace_back("left");
     auto* right = function.emplace_back("right");
     auto* proxy = function.emplace_back("proxy");
 
-    connect(function.entry(), right, left);
-    connect(left, proxy);
-    connect(right, proxy);
-    connect(proxy, function.exit());
+    test::connect(function.entry(), right, left);
+    test::connect(left, proxy);
+    test::connect(right, proxy);
+    test::connect(proxy, function.exit());
 
-    const il::Phi::Incoming incoming{ { proxy->label(), RESULT } };
-    function.exit()->emplace_back<il::Phi>(RESULT, incoming, std::nullopt);
-    function.exit()->emplace_back<il::Return>(RESULT, std::nullopt);
+    const il::Phi::Incoming incoming{ { proxy->label(), test::RESULT } };
+    function.exit()->emplace_back<il::Phi>(test::RESULT, incoming, std::nullopt);
+    function.exit()->emplace_back<il::Return>(test::RESULT, std::nullopt);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_FALSE(function.block_pool().contains("proxy"));
-    EXPECT_THAT(exit_incoming(function), UnorderedElementsAre(Pair("left", RESULT), Pair("right", RESULT)));
+    EXPECT_THAT(exit_incoming(function), UnorderedElementsAre(Pair("left", test::RESULT), Pair("right", test::RESULT)));
 }
 
 TEST(SimplifyCFG, KeepsTheEntryBlock) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
+    auto function = test::create_main(sem::S32_TYPE);
 
     // The entry block only consists of a jump, and the loop has two predecessors, so it can't be merged either
     auto* loop = function.emplace_back("loop");
     auto* body = function.emplace_back("body");
-    connect(function.entry(), loop);
-    connect(loop, function.exit(), body);
-    connect(body, loop);
+    test::connect(function.entry(), loop);
+    test::connect(loop, function.exit(), body);
+    test::connect(body, loop);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_TRUE(function.block_pool().contains("main_entry"));
 }
 
 TEST(SimplifyCFG, KeepsAnEndlessLoopWithoutBody) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
+    auto function = test::create_main(sem::S32_TYPE);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
     auto* loop = function.emplace_back("loop");
-    connect(function.entry(), loop);
-    connect(loop, loop);
+    test::connect(function.entry(), loop);
+    test::connect(loop, loop);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_EQ(function.entry()->next(), loop);
     EXPECT_EQ(loop->next(), loop);
@@ -158,7 +131,7 @@ TEST(SimplifyCFG, KeepsAnEndlessLoopWithoutBody) {
 
 TEST(SimplifyCFG, FoldsAConstantCondition) {
     for (const bool condition : { true, false }) {
-        const auto function = simplify(create_function(true, il::Immediate(condition)));
+        const auto function = test::run_passes<opt::SimplifyCFG>(create_function(true, il::Immediate(condition)));
 
         // Only one side is left, which is merged with the entry and the exit.
         EXPECT_EQ(function.block_pool().size(), 1);
@@ -168,22 +141,22 @@ TEST(SimplifyCFG, FoldsAConstantCondition) {
         ASSERT_EQ(instructions.size(), 3);
 
         const auto& selection = std::get<il::Assign>(instructions[1]);
-        EXPECT_EQ(selection.result(), RESULT);
-        EXPECT_EQ(selection.value(), il::Operand(condition ? LEFT_VALUE : RIGHT_VALUE));
+        EXPECT_EQ(selection.result(), test::RESULT);
+        EXPECT_EQ(selection.value(), il::Operand(condition ? test::LEFT_RESULT : test::RIGHT_RESULT));
     }
 }
 
-TEST(SimplifyCFG, RemovesUnreachableLoop) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
+TEST(SimplifyCFG, RemovesAnUnreachableLoop) {
+    auto function = test::create_main(sem::S32_TYPE);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
     auto* loop = function.emplace_back("loop");
     auto* body = function.emplace_back("body");
-    connect(function.entry(), function.exit(), loop, il::Immediate(false));
-    connect(loop, function.exit(), body);
-    connect(body, loop);
+    test::connect(function.entry(), function.exit(), loop, il::Immediate(false));
+    test::connect(loop, function.exit(), body);
+    test::connect(body, loop);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_EQ(function.block_pool().size(), 1);
 }

@@ -1,7 +1,7 @@
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
+#include <format>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -9,11 +9,15 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
 
-#include "../../support/analyze.hpp"
-#include "../../support/temporary_directory.hpp"
+#include "support/analyze.hpp"
+#include "support/files.hpp"
+#include "support/report_collector.hpp"
+#include "support/temporary_directory.hpp"
 
 using testing::ElementsAre;
 using testing::HasSubstr;
@@ -25,11 +29,11 @@ static const utils::LinkOptions LINK_WITH_LIBC{
     .runtime = utils::Runtime::Libc,
 };
 
-class Driver : public TemporaryDirectoryTest {
+class Driver : public test::TemporaryDirectoryTest {
 protected:
     [[nodiscard]] std::string create_file(const std::string& name, const std::string& contents) const {
         const auto path = (_directory.path() / name).string();
-        std::ofstream(path) << contents;
+        test::write_file(path, contents);
         return path;
     }
 
@@ -39,9 +43,9 @@ protected:
         return path;
     }
 
-    [[nodiscard]] std::vector<std::string> codes() const { return error_codes(_collector.reports()); }
+    [[nodiscard]] std::vector<std::string> codes() const { return test::error_codes(_collector.reports()); }
 
-    ReportCollector _collector;
+    test::ReportCollector _collector;
     pretty_diagnostics::DiagnosticSink _diagnostics{ _collector };
 };
 
@@ -78,7 +82,7 @@ TEST_F(Driver, ReportsAnUnwritableFile) {
     EXPECT_THAT(codes(), ElementsAre("E0002"));
 }
 
-TEST_F(Driver, InvalidAssemblyIsAnInternalError) {
+TEST_F(Driver, ReportsInvalidAssemblyAsAnInternalError) {
     const auto path = create_file("program.s", "this is no assembly\n");
     const auto output = _directory.path() / "program.o";
 
@@ -97,6 +101,14 @@ TEST_F(Driver, ReportsAnUnwritableObjectFile) {
     EXPECT_THAT(codes(), ElementsAre("E0002"));
 }
 
+TEST_F(DriverWithoutTools, ReportsAMissingAssembler) {
+    const auto path = create_file("program.s", "nop\n");
+    const auto output = _directory.path() / "program.o";
+
+    EXPECT_FALSE(utils::assemble(path, output, _diagnostics));
+    EXPECT_THAT(codes(), ElementsAre("E0003"));
+}
+
 TEST_F(Driver, ReportsAnUnwritableExecutable) {
     EXPECT_FALSE(
         utils::link({ "program.o" }, _directory.path() / "missing" / "program.out", LINK_WITH_LIBC, _diagnostics));
@@ -109,14 +121,6 @@ TEST_F(Driver, ReportsALinkerError) {
 
     EXPECT_FALSE(utils::link({ path }, output, LINK_WITH_LIBC, _diagnostics));
     EXPECT_THAT(codes(), ElementsAre("E0004"));
-}
-
-TEST_F(DriverWithoutTools, ReportsAMissingAssembler) {
-    const auto path = create_file("program.s", "nop\n");
-    const auto output = _directory.path() / "program.o";
-
-    EXPECT_FALSE(utils::assemble(path, output, _diagnostics));
-    EXPECT_THAT(codes(), ElementsAre("E0003"));
 }
 
 TEST_F(DriverWithoutTools, ReportsAMissingLinker) {
@@ -136,30 +140,31 @@ TEST_F(Driver, ReturnsTheExitCodeOfTheProgram) {
 TEST_F(Driver, ReportsTheSignalThatTerminatedTheProgram) {
     const auto path = create_script("kill -SEGV $$\n");
 
-    EXPECT_EQ(utils::run_binary(path, _diagnostics), 128 + SIGSEGV);
+    EXPECT_EQ(utils::run_binary(path, _diagnostics), utils::EXIT_SIGNAL_OFFSET + SIGSEGV);
     ASSERT_THAT(codes(), ElementsAre("E0006"));
-    EXPECT_THAT(_collector.reports().back().message(), HasSubstr("signal 11"));
+    EXPECT_THAT(_collector.reports().back().message(), HasSubstr(std::format("signal {}", SIGSEGV)));
 }
 
 TEST_F(Driver, ReportsAProgramThatIsNotExecutable) {
-    EXPECT_EQ(utils::run_binary(create_file("program.out", ""), _diagnostics), 127);
+    EXPECT_EQ(utils::run_binary(create_file("program.out", ""), _diagnostics), utils::EXIT_COMMAND_NOT_FOUND);
     EXPECT_THAT(codes(), ElementsAre("E0005"));
-}
-
-TEST_F(Driver, RemovesTheTemporaryDirectory) {
-    std::filesystem::path path;
-    {
-        const utils::TemporaryDirectory temporary_directory;
-        path = temporary_directory.path();
-        std::ofstream(path / "program.s") << "nop\n";
-        EXPECT_TRUE(std::filesystem::exists(path / "program.s"));
-    }
-    EXPECT_FALSE(std::filesystem::exists(path));
 }
 
 TEST_F(Driver, ReportsAMissingProgram) {
-    EXPECT_EQ(utils::run_binary(_directory.path() / "missing.out", _diagnostics), 127);
+    EXPECT_EQ(utils::run_binary(_directory.path() / "missing.out", _diagnostics), utils::EXIT_COMMAND_NOT_FOUND);
     EXPECT_THAT(codes(), ElementsAre("E0005"));
+}
+
+TEST(TemporaryDirectory, RemovesItselfWithItsFiles) {
+    std::filesystem::path path;
+    {
+        const utils::TemporaryDirectory directory;
+        path = directory.path();
+        test::write_file(path / "program.s", "nop\n");
+        EXPECT_TRUE(std::filesystem::exists(path / "program.s"));
+    }
+
+    EXPECT_FALSE(std::filesystem::exists(path));
 }
 
 //==============================================================================

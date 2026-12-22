@@ -3,15 +3,15 @@
 #include <format>
 #include <ostream>
 
-// GoogleTest only finds these functions under the name PrintTo
+// GoogleTest only finds this function under the name PrintTo
 // NOLINTBEGIN(readability-identifier-naming)
 
 namespace arkoi {
 /**
  * @brief Shows a value in the message of a failed check.
  *
- * GoogleTest looks for a `PrintTo()` in the namespace of the value's type, so every namespace with formatted types has
- * one like this.
+ * GoogleTest looks for a `PrintTo()` in the namespace of the value's type, so every namespace with formatted types
+ * makes this one visible with a using-declaration.
  *
  * @tparam Type The type of the value, which must have a `std::formatter`.
  * @param value The value to show.
@@ -25,39 +25,19 @@ void PrintTo(const Type& value, std::ostream* os) {
 } // namespace arkoi
 
 namespace arkoi::front {
-/** @brief Shows a value in the message of a failed check, see `arkoi::PrintTo`. */
-template <typename Type>
-    requires std::formattable<Type, char>
-void PrintTo(const Type& value, std::ostream* os) {
-    *os << std::format("{}", value);
-}
+using arkoi::PrintTo;
 } // namespace arkoi::front
 
 namespace arkoi::sem {
-/** @brief Shows a value in the message of a failed check, see `arkoi::PrintTo`. */
-template <typename Type>
-    requires std::formattable<Type, char>
-void PrintTo(const Type& value, std::ostream* os) {
-    *os << std::format("{}", value);
-}
+using arkoi::PrintTo;
 } // namespace arkoi::sem
 
 namespace arkoi::il {
-/** @brief Shows a value in the message of a failed check, see `arkoi::PrintTo`. */
-template <typename Type>
-    requires std::formattable<Type, char>
-void PrintTo(const Type& value, std::ostream* os) {
-    *os << std::format("{}", value);
-}
+using arkoi::PrintTo;
 } // namespace arkoi::il
 
 namespace arkoi::x86_64 {
-/** @brief Shows a value in the message of a failed check, see `arkoi::PrintTo`. */
-template <typename Type>
-    requires std::formattable<Type, char>
-void PrintTo(const Type& value, std::ostream* os) {
-    *os << std::format("{}", value);
-}
+using arkoi::PrintTo;
 } // namespace arkoi::x86_64
 
 // NOLINTEND(readability-identifier-naming)

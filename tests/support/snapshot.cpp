@@ -1,45 +1,22 @@
-#include "snapshot.hpp"
+#include "support/snapshot.hpp"
 
-#include <fstream>
-#include <sstream>
+#include "gtest/gtest.h"
 
-void expect_snapshot_eq(const std::string& name, const std::filesystem::path& path, const std::string& actual) {
-    const auto snapshot = Snapshot(name, path);
+#include "support/files.hpp"
 
+using namespace arkoi;
+
+void test::expect_snapshot(const std::filesystem::path& path, const std::string& actual) {
 #ifdef UPDATE_SNAPSHOTS
-    snapshot.save(actual);
-    SUCCEED() << "Snapshot \"" << snapshot.name() << "\" updated: " << snapshot.path();
+    write_file(path, actual);
 #else
-    const auto expected = snapshot.load();
-    EXPECT_EQ(expected, actual) << "Snapshot \"" << snapshot.name() << "\" mismatch: " << snapshot.path();
-    SUCCEED() << "Snapshot \"" << snapshot.name() << "\" matched: " << snapshot.path();
+    if (!std::filesystem::exists(path)) {
+        ADD_FAILURE() << "The snapshot " << path << " doesn't exist, as the tests weren't built with UPDATE_SNAPSHOTS";
+        return;
+    }
+
+    EXPECT_EQ(read_file(path), actual) << "The snapshot " << path << " doesn't match";
 #endif
-}
-
-void Snapshot::save(const std::string& data) const {
-    const auto directory = _path.parent_path();
-    if (!std::filesystem::exists(directory)) {
-        std::filesystem::create_directories(directory);
-    }
-
-    std::ofstream file(_path);
-    if (!file.is_open()) {
-        throw std::runtime_error("Snapshot::save(): failed to open file: " + _path.string());
-    }
-
-    file << data;
-}
-
-std::string Snapshot::load() const {
-    std::ifstream file(_path);
-    if (!file.is_open()) {
-        throw std::runtime_error("Snapshot::load(): failed to open file: " + _path.string());
-    }
-
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-
-    return buffer.str();
 }
 
 //==============================================================================

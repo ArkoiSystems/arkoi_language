@@ -4,11 +4,13 @@
 
 #include "arkoi_language/utils/driver.hpp"
 
+namespace arkoi::test {
 /** @brief Gives every test its own directory, so they can run in parallel and never write to the source tree. */
 class TemporaryDirectoryTest : public testing::Test {
 protected:
-    arkoi::utils::TemporaryDirectory _directory;
+    utils::TemporaryDirectory _directory;
 };
+} // namespace arkoi::test
 
 //==============================================================================
 // BSD 3-Clause License

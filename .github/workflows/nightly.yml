@@ -1,0 +1,84 @@
+name: Nightly
+
+on:
+  schedule:
+    # Every night at 02:17 UTC, away from the full hour, when GitHub delays scheduled runs the most
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  # Skips the night if main hasn't changed since the last successful run. A run that is started by hand always runs.
+  changes:
+    runs-on: ubuntu-24.04
+
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+
+    steps:
+      - name: Compare with the last successful run
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow nightly.yml --branch main --status success \
+            --limit 1 --json headSha --jq '.[0].headSha // ""')
+          echo "Last successful run: ${last:-none}, now: $GITHUB_SHA"
+
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$last" != "$GITHUB_SHA" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Runs the tests that take too long for every pull request with many more inputs, with the sanitizers and the IL
+  # verifier: thousands of mutants of every e2e program, other ones each night, and every program compiled many times.
+  intensive:
+    needs: changes
+    if: needs.changes.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    env:
+      # Shares the cache of the debug job of CI, which builds with the same preset
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_MAXSIZE: 500M
+      ARKOI_MUTANTS: 5000
+      ARKOI_REPETITIONS: 50
+      # Without it, undefined behavior only prints a message, which doesn't fail the test
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      # The cache of the last run of this branch, or else of main, from which ccache takes what hasn't changed
+      - name: Restore the compiled files
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-debug-${{ github.sha }}
+          restore-keys: ccache-debug-
+
+      - name: Configure
+        run: cmake --preset debug
+
+      - name: Build
+        run: |
+          ccache --zero-stats
+          cmake --build --preset debug
+          ccache --show-stats
+
+      # The run number moves the seeds on each night, while running a failed job again tries the same mutants
+      - name: Test
+        run: |
+          export ARKOI_MUTANT_SEED=$(( GITHUB_RUN_NUMBER * ARKOI_MUTANTS ))
+          echo "First seed: $ARKOI_MUTANT_SEED"
+          ctest --preset debug --tests-regex '^Files/(MutatedProgram\.|Program\.GeneratesTheSameOutputEveryTime/)' \
+            --parallel "$(nproc)" --timeout 3600

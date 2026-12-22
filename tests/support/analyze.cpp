@@ -1,13 +1,17 @@
-#include "analyze.hpp"
+#include "support/analyze.hpp"
 
 #include <tuple>
+
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
 
+#include "support/report_collector.hpp"
+
 using namespace arkoi;
 
-std::vector<pretty_diagnostics::Report> analyze(const std::string& contents) {
+std::vector<pretty_diagnostics::Report> test::analyze(const std::string& contents) {
     ReportCollector collector;
     pretty_diagnostics::DiagnosticSink diagnostics(collector);
     diagnostics.set_filter(utils::hide_progress);
@@ -23,7 +27,7 @@ std::vector<pretty_diagnostics::Report> analyze(const std::string& contents) {
     return collector.reports();
 }
 
-std::vector<std::string> error_codes(const std::vector<pretty_diagnostics::Report>& reports) {
+std::vector<std::string> test::error_codes(const std::vector<pretty_diagnostics::Report>& reports) {
     std::vector<std::string> codes;
     for (const auto& report : reports) {
         if (report.severity() == pretty_diagnostics::Severity::Error) {

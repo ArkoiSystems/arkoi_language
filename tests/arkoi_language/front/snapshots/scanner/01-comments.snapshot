@@ -1,0 +1,2 @@
+Token(kind="Comment", span="Span(contents="# Hello World", start="Location(row="0", column="0", index="0")", end="Location(row="0", column="13", index="13")", source="Source(path="arkoi_language/front/snapshots/scanner/01-comments.ark", size="13")")")
+Token(kind="EndOfFile", span="Span(contents="", start="Location(row="0", column="0", index="0")", end="Location(row="0", column="0", index="0")", source="Source(path="arkoi_language/front/snapshots/scanner/01-comments.ark", size="13")")")

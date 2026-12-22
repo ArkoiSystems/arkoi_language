@@ -19,7 +19,7 @@ protected:
     DiagnosticSink _diagnostics{ _renderer, _output };
 };
 
-TEST_F(Diagnostics, ProgressCanBeHidden) {
+TEST_F(Diagnostics, HidesTheProgressWithItsFilter) {
     _diagnostics.report(reports::Progress{
         .stage = "linking",
         .details = "ld first.o",
@@ -39,7 +39,7 @@ TEST_F(Diagnostics, ProgressCanBeHidden) {
     EXPECT_TRUE(_diagnostics.has_errors());
 }
 
-TEST_F(Diagnostics, OnlyProgressIsNeverWrapped) {
+TEST_F(Diagnostics, WrapsEverythingButTheProgress) {
     const auto command = std::format("ld {} {}", std::string(100, 'A'), std::string(100, 'B'));
 
     _diagnostics.report(reports::Progress{
@@ -55,7 +55,7 @@ TEST_F(Diagnostics, OnlyProgressIsNeverWrapped) {
     EXPECT_FALSE(_output.str().contains(command));
 }
 
-TEST_F(Diagnostics, InternalErrorBlamesTheCompiler) {
+TEST_F(Diagnostics, BlamesTheCompilerForAnInternalError) {
     const utils::InternalError error("The IL is invalid", "Block 'L1' is empty");
     EXPECT_STREQ(error.what(), "The IL is invalid\nBlock 'L1' is empty");
 

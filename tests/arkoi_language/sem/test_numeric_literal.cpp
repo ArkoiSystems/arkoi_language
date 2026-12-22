@@ -1,15 +1,23 @@
+#include <cstdint>
 #include <limits>
 #include <string>
+#include <variant>
 #include <vector>
 
+#include "gmock/gmock.h"
 #include "gtest/gtest.h"
+
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 #include "arkoi_language/sem/numeric_literal.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/reports.hpp"
 
-#include "../../support/analyze.hpp"
+#include "support/analyze.hpp"
+#include "support/programs.hpp"
 
+using testing::ElementsAre;
+using testing::IsEmpty;
 using namespace arkoi;
 
 static sem::ResolvedNumeric parse(const std::string& literal) {
@@ -67,7 +75,7 @@ TEST(NumericLiteral, ParsesFloating) {
     EXPECT_EQ(std::get<sem::ResolvedFloating>(parse("0x1.8p1")).value, 3.0L);
 }
 
-TEST(NumericLiteral, RejectsLiteralsBeyondSupportedRange) {
+TEST(NumericLiteral, RejectsLiteralsBeyondTheSupportedRange) {
     EXPECT_THROW(parse("18446744073709551616"), utils::Error<reports::NumericLiteralOutOfRange>);
     EXPECT_THROW(parse("1e99999"), utils::Error<reports::NumericLiteralOutOfRange>);
 }
@@ -112,36 +120,34 @@ TEST(NumericLiteral, ChecksRepresentability) {
     EXPECT_TRUE(sem::fits_numeric_type(parse("1e300"), sem::F64_TYPE));
 }
 
-TEST(NumericLiteralDiagnostics, AcceptsValidLiterals) {
-    const auto errors = error_codes(analyze("fun main() @s32:\n"
-                                            "    a @u8 = 255\n"
-                                            "    b @s8 = -128\n"
-                                            "    c @u32 = -0\n"
-                                            "    d @u64 = 18446744073709551615\n"
-                                            "    e @f32 = 1.5\n"
-                                            "    return 'e'\n"));
-    EXPECT_TRUE(errors.empty());
+TEST(NumericLiteral, AcceptsValidLiterals) {
+    const auto errors = test::error_codes(test::analyze("fun main() @s32:\n"
+                                                        "    a @u8 = 255\n"
+                                                        "    b @s8 = -128\n"
+                                                        "    c @u32 = -0\n"
+                                                        "    d @u64 = 18446744073709551615\n"
+                                                        "    e @f32 = 1.5\n"
+                                                        "    return 'e'\n"));
+    EXPECT_THAT(errors, IsEmpty());
 }
 
-TEST(NumericLiteralDiagnostics, ReportsNotRepresentable) {
-    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @u8 = 256\n    return 0\n")),
-              std::vector<std::string>{ "E3004" });
-    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    x @s32 = 1.5\n    return 0\n")),
-              std::vector<std::string>{ "E3004" });
-    EXPECT_EQ(error_codes(analyze("fun main() @s32:\n    return 300@u8\n")), std::vector<std::string>{ "E3004" });
+TEST(NumericLiteral, ReportsLiteralsThatDontFitTheirType) {
+    EXPECT_THAT(test::error_codes(test::analyze(test::in_main("x @u8 = 256"))), ElementsAre("E3004"));
+    EXPECT_THAT(test::error_codes(test::analyze(test::in_main("x @s32 = 1.5"))), ElementsAre("E3004"));
+    EXPECT_THAT(test::error_codes(test::analyze(test::function_returning("main", "300@u8"))), ElementsAre("E3004"));
 }
 
-TEST(NumericLiteralDiagnostics, ReportsOutOfRange) {
-    const auto errors = error_codes(analyze("fun main() @s32:\n    x @u64 = 99999999999999999999\n    return 0\n"));
-    EXPECT_EQ(errors, std::vector<std::string>{ "E3003" });
+TEST(NumericLiteral, ReportsLiteralsOutOfRange) {
+    const auto errors = test::error_codes(test::analyze(test::in_main("x @u64 = 99999999999999999999")));
+    EXPECT_THAT(errors, ElementsAre("E3003"));
 }
 
-TEST(NumericLiteralDiagnostics, ContinuesAfterAnError) {
-    const auto errors = error_codes(analyze("fun main() @s32:\n"
-                                            "    x @u8 = 256\n"
-                                            "    y @u64 = 99999999999999999999\n"
-                                            "    return 2.5@s32\n"));
-    EXPECT_EQ(errors, (std::vector<std::string>{ "E3004", "E3003", "E3004" }));
+TEST(NumericLiteral, ContinuesAfterAnError) {
+    const auto errors = test::error_codes(test::analyze("fun main() @s32:\n"
+                                                        "    x @u8 = 256\n"
+                                                        "    y @u64 = 99999999999999999999\n"
+                                                        "    return 2.5@s32\n"));
+    EXPECT_THAT(errors, ElementsAre("E3004", "E3003", "E3004"));
 }
 
 //==============================================================================

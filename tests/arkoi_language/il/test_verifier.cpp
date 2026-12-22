@@ -1,5 +1,6 @@
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -8,17 +9,14 @@
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/verifier.hpp"
 
+#include "support/il_builder.hpp"
+
 using testing::ElementsAre;
 using testing::IsEmpty;
 using namespace arkoi;
 
-static const il::Variable RESULT("result", sem::S32_TYPE, 0);
-static const il::Variable LEFT_VALUE("result", sem::S32_TYPE, 1);
-static const il::Variable RIGHT_VALUE("result", sem::S32_TYPE, 2);
-
-/**
- * @brief Every test breaks this valid function in a different way, where the exit block selects the result of both
- * sides:
+/*
+ * Every test breaks this valid function in a different way, where the exit block selects the result of both sides:
  *
  *        [ main_entry ]
  *         /          \
@@ -29,21 +27,20 @@ static const il::Variable RIGHT_VALUE("result", sem::S32_TYPE, 2);
 class Verifier : public testing::Test {
 protected:
     void SetUp() override {
-        _entry->emplace_back<il::If>(il::Immediate(true), _right->label(), _left->label(), std::nullopt);
-        _entry->set_next(_right);
-        _entry->set_branch(_left);
+        test::connect(_entry, _right, _left, il::Immediate(true));
 
-        _left->emplace_back<il::Assign>(LEFT_VALUE, il::Immediate(1), std::nullopt);
-        _left->emplace_back<il::Goto>(_exit->label(), std::nullopt);
-        _left->set_next(_exit);
+        _left->emplace_back<il::Assign>(test::LEFT_RESULT, il::Immediate(1), std::nullopt);
+        test::connect(_left, _exit);
 
-        _right->emplace_back<il::Assign>(RIGHT_VALUE, il::Immediate(2), std::nullopt);
-        _right->emplace_back<il::Goto>(_exit->label(), std::nullopt);
-        _right->set_next(_exit);
+        _right->emplace_back<il::Assign>(test::RIGHT_RESULT, il::Immediate(2), std::nullopt);
+        test::connect(_right, _exit);
 
-        const il::Phi::Incoming incoming{ { _left->label(), LEFT_VALUE }, { _right->label(), RIGHT_VALUE } };
-        _exit->emplace_back<il::Phi>(RESULT, incoming, std::nullopt);
-        _exit->emplace_back<il::Return>(RESULT, std::nullopt);
+        const il::Phi::Incoming incoming{
+            { _left->label(), test::LEFT_RESULT },
+            { _right->label(), test::RIGHT_RESULT },
+        };
+        _exit->emplace_back<il::Phi>(test::RESULT, incoming, std::nullopt);
+        _exit->emplace_back<il::Return>(test::RESULT, std::nullopt);
     }
 
     [[nodiscard]] il::Verifier::Violations verify() const { return il::Verifier(_function).verify(); }
@@ -52,7 +49,7 @@ protected:
         return std::get<il::Phi>(_exit->instructions().front()).incoming();
     }
 
-    il::Function _function{ "main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C };
+    il::Function _function = test::create_main(sem::S32_TYPE);
     il::BasicBlock* _left = _function.emplace_back("left");
     il::BasicBlock* _right = _function.emplace_back("right");
     il::BasicBlock* _entry = _function.entry();
@@ -133,7 +130,7 @@ TEST_F(Verifier, RejectsAPhiWithAMissingValue) {
 
 TEST_F(Verifier, RejectsAPhiWithAnOutdatedLabel) {
     exit_incoming().erase(_left->label());
-    exit_incoming().emplace("removed", LEFT_VALUE);
+    exit_incoming().emplace("removed", test::LEFT_RESULT);
 
     EXPECT_THAT(
         verify(),

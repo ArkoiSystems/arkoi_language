@@ -25,12 +25,12 @@ The steps build on each other. The entries of a step are independent wherever po
   - Reserved: a function with `c` can't be called `_start` or start with `arkoi_` (E3010), and the labels of blocks and constants are local (`.L`), so they can't collide with it
   - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
   - Linking: constants are addressed relative to `rip` and the stack isn't executable (`.note.GNU-stack`), so an object file also works in a C program that GCC builds
-  - Done when: a C program can call a `c` function, which `CommandLine.LinksWithAProgramInC` tests with `cc`
+  - Done when: a C program can call a `c` function, which `CInterop.LinksWithAProgramInC` tests with `cc`
 - [x] External functions
   - Summary: Declares functions without a body with `extern fun[c]`, where the convention is required, and links with libc through `cc`, whose start code calls `main`
   - Libraries: `-l NAME` links another library, such as `-lm` for `sqrt`
   - Errors: a missing convention and a block after `extern` are E2001, and `extern main` is E3011
-  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`, which `CommandLine.CallsFunctionsOfC` tests
+  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`, which `CInterop.CallsFunctionsOfC` tests
 - [ ] Text for C functions
   - Summary: Adds the pointer type `*u8` and text literals, which end with a zero byte and can only be passed to C functions at first
   - Done when: `puts("Hello world")` works
@@ -165,7 +165,7 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
 - [x] Without libc
   - Summary: Links a program without libc with `--no-libc`, for which the compiler generates its own `_start` and passes `-nostdlib -static` to `cc`
-  - Done when: a program without libc exits with the result of `main`, which `EndToEnd.ExitsSuccessfullyWithoutLibc` tests for every program
+  - Done when: a program without libc exits with the result of `main`, which `Program.ExitsSuccessfullyWithoutLibc` tests for every program
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
 - [ ] Inlining
@@ -294,13 +294,13 @@ The steps build on each other. The entries of a step are independent wherever po
   - Target: arkoi_language_tests
 - [x] Snapshot tests for scanner
   - Summary: Ensures tokenization output remains stable
-  - Files: tests/snapshot/scanner/*
+  - Files: tests/arkoi_language/front/snapshots/scanner/*
 - [x] Snapshot tests for parser
   - Summary: Ensures parsed output remains stable
-  - Files: tests/snapshot/parser/*
+  - Files: tests/arkoi_language/front/snapshots/parser/*
 - [x] End-to-end tests
   - Summary: Compiles and executes a program and validates output
-  - Files: tests/e2e/*
+  - Files: tests/arkoi_language/e2e/*
 - [x] Unit tests
   - Summary: Validates CFG utilities and interference graph behavior
-  - Files: tests/il/test_cfg.cpp, tests/utils/test_interference.cpp
+  - Files: tests/arkoi_language/il/test_cfg.cpp, tests/arkoi_language/utils/test_interference_graph.cpp

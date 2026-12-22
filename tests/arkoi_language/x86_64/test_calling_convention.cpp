@@ -1,17 +1,16 @@
+#include <variant>
 #include <vector>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#include "../../support/print.hpp"
-
 #include "arkoi_language/x86_64/calling_convention.hpp"
+
+#include "support/print.hpp"
 
 using testing::ElementsAre;
 using namespace arkoi::x86_64;
 using namespace arkoi;
-
-using Base = Register::Base;
 
 static const auto& c_convention = CallingConvention::of(sem::CallingConvention::C);
 
@@ -32,7 +31,12 @@ TEST(ArgumentPlaces, CountsIntegersAndFloatsSeparately) {
 
     const auto assigned = assign_all(types);
 
-    EXPECT_THAT(assigned, ElementsAre(Base::DI, Base::XMM0, Base::SI, Base::XMM1, Base::D));
+    EXPECT_THAT(assigned,
+                ElementsAre(Register::Base::DI,
+                            Register::Base::XMM0,
+                            Register::Base::SI,
+                            Register::Base::XMM1,
+                            Register::Base::D));
 }
 
 TEST(ArgumentPlaces, PassesTheSeventhIntegerOnTheStack) {
@@ -42,7 +46,14 @@ TEST(ArgumentPlaces, PassesTheSeventhIntegerOnTheStack) {
     const auto assigned = assign_all(types);
 
     EXPECT_THAT(assigned,
-                ElementsAre(Base::DI, Base::SI, Base::D, Base::C, Base::R8, Base::R9, StackOffset{ 0 }, Base::XMM0));
+                ElementsAre(Register::Base::DI,
+                            Register::Base::SI,
+                            Register::Base::D,
+                            Register::Base::C,
+                            Register::Base::R8,
+                            Register::Base::R9,
+                            StackOffset{ 0 },
+                            Register::Base::XMM0));
 }
 
 TEST(ArgumentPlaces, PassesTheNinthFloatOnTheStack) {
@@ -52,22 +63,22 @@ TEST(ArgumentPlaces, PassesTheNinthFloatOnTheStack) {
     const auto assigned = assign_all(types);
 
     EXPECT_THAT(assigned,
-                ElementsAre(Base::XMM0,
-                            Base::XMM1,
-                            Base::XMM2,
-                            Base::XMM3,
-                            Base::XMM4,
-                            Base::XMM5,
-                            Base::XMM6,
-                            Base::XMM7,
+                ElementsAre(Register::Base::XMM0,
+                            Register::Base::XMM1,
+                            Register::Base::XMM2,
+                            Register::Base::XMM3,
+                            Register::Base::XMM4,
+                            Register::Base::XMM5,
+                            Register::Base::XMM6,
+                            Register::Base::XMM7,
                             StackOffset{ 0 },
-                            Base::DI));
+                            Register::Base::DI));
 }
 
 TEST(ArgumentPlaces, CountsTheBytesOnTheStack) {
     ArgumentPlaces places(c_convention);
     for (size_t index = 0; index < c_convention.integer_arguments.size(); index++) {
-        EXPECT_TRUE(std::holds_alternative<Base>(places.next(sem::S64_TYPE)));
+        EXPECT_TRUE(std::holds_alternative<Register::Base>(places.next(sem::S64_TYPE)));
     }
     EXPECT_EQ(places.stack_size(), 0);
 
@@ -78,9 +89,9 @@ TEST(ArgumentPlaces, CountsTheBytesOnTheStack) {
 }
 
 TEST(CallingConvention, ReturnsTheResultWithTheSizeOfItsType) {
-    EXPECT_EQ(c_convention.result_register(sem::S32_TYPE), Register(Base::A, Size::DWORD));
-    EXPECT_EQ(c_convention.result_register(sem::BOOL_TYPE), Register(Base::A, Size::BYTE));
-    EXPECT_EQ(c_convention.result_register(sem::F32_TYPE), Register(Base::XMM0, Size::DWORD));
+    EXPECT_EQ(c_convention.result_register(sem::S32_TYPE), Register(Register::Base::A, Size::DWORD));
+    EXPECT_EQ(c_convention.result_register(sem::BOOL_TYPE), Register(Register::Base::A, Size::BYTE));
+    EXPECT_EQ(c_convention.result_register(sem::F32_TYPE), Register(Register::Base::XMM0, Size::DWORD));
 }
 
 //==============================================================================

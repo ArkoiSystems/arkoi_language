@@ -1,60 +1,17 @@
 #pragma once
 
-#include <gtest/gtest.h>
-
 #include <filesystem>
 #include <string>
 
-#define EXPECT_SNAPSHOT_EQ(name, path, actual) expect_snapshot_eq(name, path, actual);
-
+namespace arkoi::test {
 /**
  * @brief Compares a text with its snapshot, or saves it as the new one if the tests were built with `UPDATE_SNAPSHOTS`.
  *
- * @param name The name of the snapshot for the messages.
  * @param path The file that contains the snapshot.
  * @param actual The text to compare.
  */
-void expect_snapshot_eq(const std::string& name, const std::filesystem::path& path, const std::string& actual);
-
-/** @brief A file with the expected output of a test. */
-class Snapshot final {
-public:
-    /**
-     * @brief Constructs a `Snapshot`, where the file isn't read yet.
-     *
-     * @param name The name of the snapshot for the messages.
-     * @param path The file that contains the snapshot.
-     */
-    Snapshot(std::string name, std::filesystem::path path) :
-        _path(std::move(path)),
-        _name(std::move(name)) { }
-
-    /**
-     * @brief Writes a text to the file, whose directory is created if it doesn't exist.
-     *
-     * @param data The text to write.
-     * @throws std::runtime_error If the file can't be opened.
-     */
-    void save(const std::string& data) const;
-
-    /**
-     * @brief Reads the file.
-     *
-     * @return The content of the file.
-     * @throws std::runtime_error If the file can't be opened.
-     */
-    [[nodiscard]] std::string load() const;
-
-    /** @brief Returns the path of the file. */
-    [[nodiscard]] auto& path(this auto& self) { return self._path; }
-
-    /** @brief Returns the name of the snapshot. */
-    [[nodiscard]] auto& name(this auto& self) { return self._name; }
-
-private:
-    std::filesystem::path _path;
-    std::string _name;
-};
+void expect_snapshot(const std::filesystem::path& path, const std::string& actual);
+} // namespace arkoi::test
 
 //==============================================================================
 // BSD 3-Clause License
