@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <sstream>
 #include <string>
 
 #include "arkoi_language/ast/nodes.hpp"

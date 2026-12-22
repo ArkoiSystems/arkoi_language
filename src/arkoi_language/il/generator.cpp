@@ -508,7 +508,7 @@ Operand Generator::_generate_operand(ast::Node& node) {
 }
 
 std::string Generator::_make_label_symbol() {
-    return "L" + to_string(_label_index++);
+    return std::format("L{}", _label_index++);
 }
 
 Variable Generator::_make_temporary(const sem::Type& type) {

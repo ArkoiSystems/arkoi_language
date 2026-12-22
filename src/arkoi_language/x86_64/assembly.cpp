@@ -6,100 +6,94 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Label& label) {
-    os << label.name() << ":";
-    return os;
+std::string x86_64::to_string(const Label& label) {
+    return std::format("{}:", label.name());
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Directive& directive) {
-    os << directive.text();
-    return os;
+std::string_view x86_64::to_string(const Directive& directive) {
+    return directive.text();
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Instruction::Opcode& opcode) {
+std::string_view x86_64::to_string(Instruction::Opcode opcode) {
     switch (opcode) {
-        case Instruction::Opcode::ADD: return os << "add";
-        case Instruction::Opcode::CALL: return os << "call";
-        case Instruction::Opcode::MOV: return os << "mov";
-        case Instruction::Opcode::SYSCALL: return os << "syscall";
-        case Instruction::Opcode::ENTER: return os << "enter";
-        case Instruction::Opcode::LEAVE: return os << "leave";
-        case Instruction::Opcode::RET: return os << "ret";
-        case Instruction::Opcode::UD2: return os << "ud2";
-        case Instruction::Opcode::ADDSD: return os << "addsd";
-        case Instruction::Opcode::ADDSS: return os << "addss";
-        case Instruction::Opcode::SUBSD: return os << "subsd";
-        case Instruction::Opcode::SUBSS: return os << "subss";
-        case Instruction::Opcode::SUB: return os << "sub";
-        case Instruction::Opcode::MULSD: return os << "mulsd";
-        case Instruction::Opcode::MULSS: return os << "mulss";
-        case Instruction::Opcode::IMUL: return os << "imul";
-        case Instruction::Opcode::DIVSD: return os << "divsd";
-        case Instruction::Opcode::DIVSS: return os << "divss";
-        case Instruction::Opcode::IDIV: return os << "idiv";
-        case Instruction::Opcode::DIV: return os << "div";
-        case Instruction::Opcode::CDQ: return os << "cdq";
-        case Instruction::Opcode::CQO: return os << "cqo";
-        case Instruction::Opcode::UCOMISD: return os << "ucomisd";
-        case Instruction::Opcode::UCOMISS: return os << "ucomiss";
-        case Instruction::Opcode::CMP: return os << "cmp";
-        case Instruction::Opcode::SETA: return os << "seta";
-        case Instruction::Opcode::SETAE: return os << "setae";
-        case Instruction::Opcode::SETG: return os << "setg";
-        case Instruction::Opcode::SETGE: return os << "setge";
-        case Instruction::Opcode::SETB: return os << "setb";
-        case Instruction::Opcode::SETBE: return os << "setbe";
-        case Instruction::Opcode::SETL: return os << "setl";
-        case Instruction::Opcode::SETLE: return os << "setle";
-        case Instruction::Opcode::CVTSS2SD: return os << "cvtss2sd";
-        case Instruction::Opcode::CVTSD2SS: return os << "cvtsd2ss";
-        case Instruction::Opcode::MOVSXD: return os << "movsxd";
-        case Instruction::Opcode::MOVSX: return os << "movsx";
-        case Instruction::Opcode::MOVZX: return os << "movzx";
-        case Instruction::Opcode::CVTTSD2SI: return os << "cvttsd2si";
-        case Instruction::Opcode::CVTTSS2SI: return os << "cvttss2si";
-        case Instruction::Opcode::XORPS: return os << "xorps";
-        case Instruction::Opcode::SETE: return os << "sete";
-        case Instruction::Opcode::SETNE: return os << "setne";
-        case Instruction::Opcode::SETNP: return os << "setnp";
-        case Instruction::Opcode::SETP: return os << "setp";
-        case Instruction::Opcode::OR: return os << "or";
-        case Instruction::Opcode::XOR: return os << "xor";
-        case Instruction::Opcode::AND: return os << "and";
-        case Instruction::Opcode::SHR: return os << "shr";
-        case Instruction::Opcode::BTC: return os << "btc";
-        case Instruction::Opcode::CVTSI2SD: return os << "cvtsi2sd";
-        case Instruction::Opcode::CVTSI2SS: return os << "cvtsi2ss";
-        case Instruction::Opcode::TEST: return os << "test";
-        case Instruction::Opcode::JNZ: return os << "jnz";
-        case Instruction::Opcode::JS: return os << "js";
-        case Instruction::Opcode::JAE: return os << "jae";
-        case Instruction::Opcode::JMP: return os << "jmp";
-        case Instruction::Opcode::MOVSD: return os << "movsd";
-        case Instruction::Opcode::MOVSS: return os << "movss";
-        case Instruction::Opcode::PUSH: return os << "push";
-        case Instruction::Opcode::POP: return os << "pop";
+        case Instruction::Opcode::ADD: return "add";
+        case Instruction::Opcode::CALL: return "call";
+        case Instruction::Opcode::MOV: return "mov";
+        case Instruction::Opcode::SYSCALL: return "syscall";
+        case Instruction::Opcode::ENTER: return "enter";
+        case Instruction::Opcode::LEAVE: return "leave";
+        case Instruction::Opcode::RET: return "ret";
+        case Instruction::Opcode::UD2: return "ud2";
+        case Instruction::Opcode::ADDSD: return "addsd";
+        case Instruction::Opcode::ADDSS: return "addss";
+        case Instruction::Opcode::SUBSD: return "subsd";
+        case Instruction::Opcode::SUBSS: return "subss";
+        case Instruction::Opcode::SUB: return "sub";
+        case Instruction::Opcode::MULSD: return "mulsd";
+        case Instruction::Opcode::MULSS: return "mulss";
+        case Instruction::Opcode::IMUL: return "imul";
+        case Instruction::Opcode::DIVSD: return "divsd";
+        case Instruction::Opcode::DIVSS: return "divss";
+        case Instruction::Opcode::IDIV: return "idiv";
+        case Instruction::Opcode::DIV: return "div";
+        case Instruction::Opcode::CDQ: return "cdq";
+        case Instruction::Opcode::CQO: return "cqo";
+        case Instruction::Opcode::UCOMISD: return "ucomisd";
+        case Instruction::Opcode::UCOMISS: return "ucomiss";
+        case Instruction::Opcode::CMP: return "cmp";
+        case Instruction::Opcode::SETA: return "seta";
+        case Instruction::Opcode::SETAE: return "setae";
+        case Instruction::Opcode::SETG: return "setg";
+        case Instruction::Opcode::SETGE: return "setge";
+        case Instruction::Opcode::SETB: return "setb";
+        case Instruction::Opcode::SETBE: return "setbe";
+        case Instruction::Opcode::SETL: return "setl";
+        case Instruction::Opcode::SETLE: return "setle";
+        case Instruction::Opcode::CVTSS2SD: return "cvtss2sd";
+        case Instruction::Opcode::CVTSD2SS: return "cvtsd2ss";
+        case Instruction::Opcode::MOVSXD: return "movsxd";
+        case Instruction::Opcode::MOVSX: return "movsx";
+        case Instruction::Opcode::MOVZX: return "movzx";
+        case Instruction::Opcode::CVTTSD2SI: return "cvttsd2si";
+        case Instruction::Opcode::CVTTSS2SI: return "cvttss2si";
+        case Instruction::Opcode::XORPS: return "xorps";
+        case Instruction::Opcode::SETE: return "sete";
+        case Instruction::Opcode::SETNE: return "setne";
+        case Instruction::Opcode::SETNP: return "setnp";
+        case Instruction::Opcode::SETP: return "setp";
+        case Instruction::Opcode::OR: return "or";
+        case Instruction::Opcode::XOR: return "xor";
+        case Instruction::Opcode::AND: return "and";
+        case Instruction::Opcode::SHR: return "shr";
+        case Instruction::Opcode::BTC: return "btc";
+        case Instruction::Opcode::CVTSI2SD: return "cvtsi2sd";
+        case Instruction::Opcode::CVTSI2SS: return "cvtsi2ss";
+        case Instruction::Opcode::TEST: return "test";
+        case Instruction::Opcode::JNZ: return "jnz";
+        case Instruction::Opcode::JS: return "js";
+        case Instruction::Opcode::JAE: return "jae";
+        case Instruction::Opcode::JMP: return "jmp";
+        case Instruction::Opcode::MOVSD: return "movsd";
+        case Instruction::Opcode::MOVSS: return "movss";
+        case Instruction::Opcode::PUSH: return "push";
+        case Instruction::Opcode::POP: return "pop";
     }
 
     std::unreachable();
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Instruction& instruction) {
-    os << "\t" << instruction.opcode();
+std::string x86_64::to_string(const Instruction& instruction) {
+    auto text = std::format("\t{}", instruction.opcode());
     for (size_t index = 0; index < instruction.operands().size(); index++) {
-        const auto& operand = instruction.operands()[index];
-        if (index != 0) {
-            os << ", " << to_string(operand);
-        } else {
-            os << " " << to_string(operand);
-        }
+        const auto* separator = index == 0 ? " " : ", ";
+        text += std::format("{}{}", separator, instruction.operands()[index]);
     }
-    return os;
+
+    return text;
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const AssemblyItem& item) {
-    std::visit([&os](const auto& value) { os << value; }, item);
-    return os;
+std::string x86_64::to_string(const AssemblyItem& item) {
+    return std::visit([](const auto& value) { return std::format("{}", value); }, item);
 }
 
 //==============================================================================

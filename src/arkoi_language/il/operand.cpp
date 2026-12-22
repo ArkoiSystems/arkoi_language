@@ -51,30 +51,23 @@ sem::Type Operand::type() const {
     return std::visit([](const auto& value) { return value.type(); }, *this);
 }
 
-std::ostream& il::operator<<(std::ostream& os, const Immediate& operand) {
-    operand.visit(match{
-        [&os](const bool& value) { os << (value ? "1" : "0"); },
-        // Floating-point values are written in their shortest form that is still read back exactly (e.g.
-        // 1e-07), as the stream would only keep six significant digits.
-        [&os](const auto& value) { os << std::format("{}", value); },
+std::string il::to_string(const Immediate& immediate) {
+    return immediate.visit(match{
+        [](const bool& value) -> std::string { return value ? "1" : "0"; },
+        [](const auto& value) { return std::format("{}", value); },
     });
-    return os;
 }
 
-std::ostream& il::operator<<(std::ostream& os, const Variable& operand) {
-    os << "$" << operand.name();
-    os << "." << operand.version();
-    return os;
+std::string il::to_string(const Variable& variable) {
+    return std::format("${}.{}", variable.name(), variable.version());
 }
 
-std::ostream& il::operator<<(std::ostream& os, const Memory& operand) {
-    os << "%" << operand.name();
-    return os;
+std::string il::to_string(const Memory& memory) {
+    return std::format("%{}", memory.name());
 }
 
-std::ostream& il::operator<<(std::ostream& os, const Operand& operand) {
-    std::visit([&os](const auto& other) { os << other; }, operand);
-    return os;
+std::string il::to_string(const Operand& operand) {
+    return std::visit([](const auto& value) { return std::format("{}", value); }, operand);
 }
 
 size_t std::hash<Variable>::operator()(const Variable& variable) const noexcept {

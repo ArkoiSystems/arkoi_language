@@ -1,8 +1,12 @@
 #pragma once
 
+#include <format>
+#include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
+#include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
@@ -138,50 +142,62 @@ struct AssemblyItem final : std::variant<Label, Directive, Instruction> {
 };
 
 /**
- * @brief Prints a label with a colon.
+ * @brief Returns a label as the assembly writes it, with a colon at the end.
  *
- * @param os The stream to print to.
- * @param label The label to print.
- * @return The given stream.
+ * @param label The label to describe.
+ * @return The name of the label and the colon (e.g. `L1:`).
  */
-std::ostream& operator<<(std::ostream& os, const Label& label);
+std::string to_string(const Label& label);
 
 /**
- * @brief Prints the text of a directive.
+ * @brief Returns a directive or a comment as the assembly writes it.
  *
- * @param os The stream to print to.
- * @param directive The directive to print.
- * @return The given stream.
+ * @param directive The directive to describe.
+ * @return The line of the directive, as it was given (e.g. `.section .text`).
  */
-std::ostream& operator<<(std::ostream& os, const Directive& directive);
+std::string_view to_string(const Directive& directive);
 
 /**
- * @brief Prints the name of an instruction.
+ * @brief Returns the mnemonic of an instruction in the Intel syntax.
  *
- * @param os The stream to print to.
- * @param opcode The name to print.
- * @return The given stream.
+ * @param opcode The opcode to describe.
+ * @return The mnemonic of the instruction (e.g. `mov`).
  */
-std::ostream& operator<<(std::ostream& os, const Instruction::Opcode& opcode);
+std::string_view to_string(Instruction::Opcode opcode);
 
 /**
- * @brief Prints an instruction with its operands in the Intel syntax.
+ * @brief Returns an instruction with its operands in the Intel syntax, indented by a tab.
  *
- * @param os The stream to print to.
- * @param instruction The instruction to print.
- * @return The given stream.
+ * @param instruction The instruction to describe.
+ * @return The tab, the mnemonic and the operands (e.g. `mov eax, 1` after the tab).
  */
-std::ostream& operator<<(std::ostream& os, const Instruction& instruction);
+std::string to_string(const Instruction& instruction);
 
 /**
- * @brief Prints a line of the assembly.
+ * @brief Returns a line of the assembly, which is a label, a directive or an instruction.
  *
- * @param os The stream to print to.
- * @param item The line to print.
- * @return The given stream.
+ * @param item The line to describe.
+ * @return The text of the label, directive or instruction, without the line break.
  */
-std::ostream& operator<<(std::ostream& os, const AssemblyItem& item);
+std::string to_string(const AssemblyItem& item);
 } // namespace arkoi::x86_64
+
+namespace std {
+template <>
+struct formatter<arkoi::x86_64::Label> : TextFormatter<arkoi::x86_64::Label> { };
+
+template <>
+struct formatter<arkoi::x86_64::Directive> : TextFormatter<arkoi::x86_64::Directive> { };
+
+template <>
+struct formatter<arkoi::x86_64::Instruction::Opcode> : TextFormatter<arkoi::x86_64::Instruction::Opcode> { };
+
+template <>
+struct formatter<arkoi::x86_64::Instruction> : TextFormatter<arkoi::x86_64::Instruction> { };
+
+template <>
+struct formatter<arkoi::x86_64::AssemblyItem> : TextFormatter<arkoi::x86_64::AssemblyItem> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

@@ -4,6 +4,8 @@
 
 #include "gtest/gtest.h"
 
+#include "../../support/print.hpp"
+
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/opt/constant_folding.hpp"
 

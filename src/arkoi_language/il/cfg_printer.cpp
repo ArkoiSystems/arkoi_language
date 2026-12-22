@@ -1,22 +1,24 @@
 #include "arkoi_language/il/cfg_printer.hpp"
 
+#include <print>
+
 using namespace arkoi::il;
 
 void CFGPrinter::visit(Module& module) {
-    _output << "digraph CFG {\n";
+    std::print(_output, "digraph CFG {{\n");
 
-    _output << "\tgraph [fontname = \"Monospace\"];\n";
-    _output << "\tnode  [fontname = \"Monospace\", shape=box, style=filled, margin=0.1];\n";
-    _output << "\tedge  [fontname = \"Monospace\"];\n";
+    std::print(_output, "\tgraph [fontname = \"Monospace\"];\n");
+    std::print(_output, "\tnode  [fontname = \"Monospace\", shape=box, style=filled, margin=0.1];\n");
+    std::print(_output, "\tedge  [fontname = \"Monospace\"];\n");
 
-    _output << "\tbgcolor = \"#f7f7f7\";\n";
-    _output << "\tsplines = false;\n\n";
+    std::print(_output, "\tbgcolor = \"#f7f7f7\";\n");
+    std::print(_output, "\tsplines = false;\n\n");
 
     for (auto& function : module) {
         function.accept(*this);
     }
 
-    _output << "}\n";
+    std::print(_output, "}}\n");
 }
 
 void CFGPrinter::visit(Function& function) {
@@ -29,52 +31,52 @@ void CFGPrinter::visit(Function& function) {
 }
 
 void CFGPrinter::visit(BasicBlock& block) {
-    _output << "\t" << block.label() << " [label=\"";
+    std::print(_output, "\t{} [label=\"", block.label());
 
     if (_current_function->entry() == &block) {
-        _output << "fun " << _current_function->name() << "(";
+        std::print(_output, "fun {}(", _current_function->name());
 
         for (size_t index = 0; index < _current_function->parameters().size(); index++) {
             auto& parameter = _current_function->parameters()[index];
-            _output << parameter.name() << " @" << parameter.type();
+            std::print(_output, "{} @{}", parameter.name(), parameter.type());
 
             if (index != _current_function->parameters().size() - 1) {
-                _output << ", ";
+                std::print(_output, ", ");
             }
         }
 
-        _output << ") @" << _current_function->type() << ":\\l";
+        std::print(_output, ") @{}:\\l", _current_function->type());
     } else {
-        _output << block.label() << ":\\l";
+        std::print(_output, "{}:\\l", block.label());
     }
 
     for (auto& instruction : block.instructions()) {
-        _output << " ";
+        std::print(_output, " ");
         instruction.accept(*this);
-        _output << "\\l";
+        std::print(_output, "\\l");
     }
 
-    _output << "\\l";
+    std::print(_output, "\\l");
 
-    _output << "IN:  { ";
+    std::print(_output, "IN:  {{ ");
     for (const auto& in : _liveness.in().at(&block)) {
-        _output << in << " ";
+        std::print(_output, "{} ", in);
     }
-    _output << "}\\l";
-    _output << "OUT: { ";
+    std::print(_output, "}}\\l");
+    std::print(_output, "OUT: {{ ");
     for (const auto& out : _liveness.out().at(&block)) {
-        _output << out << " ";
+        std::print(_output, "{} ", out);
     }
-    _output << "}\\l";
+    std::print(_output, "}}\\l");
 
-    _output << "\"];\n";
+    std::print(_output, "\"];\n");
 
     if (block.next()) {
-        _output << "\t" << block.label() << " -> " << block.next()->label() << " [label=\"Next\"];\n";
+        std::print(_output, "\t{} -> {} [label=\"Next\"];\n", block.label(), block.next()->label());
     }
 
     if (block.branch()) {
-        _output << "\t" << block.label() << " -> " << block.branch()->label() << " [label=\"Branch\"];\n";
+        std::print(_output, "\t{} -> {} [label=\"Branch\"];\n", block.label(), block.branch()->label());
     }
 }
 

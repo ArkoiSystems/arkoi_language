@@ -1,9 +1,13 @@
 #pragma once
 
 #include <cstdint>
+#include <format>
+#include <string>
+#include <string_view>
 #include <variant>
 
 #include "arkoi_language/utils/size.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::x86_64 {
 /** @brief A register of the processor, or the lower part of it. */
@@ -187,66 +191,80 @@ struct Operand : std::variant<Memory, Register, Immediate> {
     using variant::variant;
 };
 
-/**
- * @brief Prints the name of a register for its size (e.g. `eax`).
- *
- * @param os The stream to print to.
- * @param reg The register to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Register& reg);
-
-/**
- * @brief Prints the part of a register's name that is independent of its size (e.g. `a` for `eax`).
- *
- * @param os The stream to print to.
- * @param base The register to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Register::Base& base);
-
-/**
- * @brief Prints a place in the memory with its size (e.g. `DWORD PTR [rbp - 4]`).
- *
- * @param os The stream to print to.
- * @param memory The place to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Memory& memory);
-
-/**
- * @brief Prints the start of an address.
- *
- * @param os The stream to print to.
- * @param address The address to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Memory::Address& address);
-
-/**
- * @brief Prints a constant or the name of a label.
- *
- * @param os The stream to print to.
- * @param immediate The value to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Immediate& immediate);
-
-/**
- * @brief Prints an operand.
- *
- * @param os The stream to print to.
- * @param operand The operand to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Operand& operand);
-
 static constexpr Register RSP(Register::Base::SP, Size::QWORD);
 static constexpr Register RBP(Register::Base::BP, Size::QWORD);
 static constexpr Register RAX(Register::Base::A, Size::QWORD);
 static constexpr Register RDX(Register::Base::D, Size::QWORD);
 static constexpr Register RDI(Register::Base::DI, Size::QWORD);
+
+/**
+ * @brief Returns the name of a register for its size, in the Intel syntax.
+ *
+ * @param reg The register to describe.
+ * @return The name of the register (e.g. `eax`).
+ */
+std::string to_string(const Register& reg);
+
+/**
+ * @brief Returns the part of a register's name that doesn't depend on its size.
+ *
+ * @param base The base to describe.
+ * @return The part of the name (e.g. `a` for `eax`).
+ */
+std::string_view to_string(Register::Base base);
+
+/**
+ * @brief Returns a place in the memory with its size, in the Intel syntax.
+ *
+ * @param memory The place to describe.
+ * @return The size and the address of the place (e.g. `DWORD PTR [rbp - 4]`).
+ */
+std::string to_string(const Memory& memory);
+
+/**
+ * @brief Returns the start of an address, which is a label, a constant or a register.
+ *
+ * @param address The address to describe.
+ * @return The text of the label, constant or register (e.g. `rbp`).
+ */
+std::string to_string(const Memory::Address& address);
+
+/**
+ * @brief Returns a constant or the name of a label in the Intel syntax, where a `bool` becomes 0 or 1.
+ *
+ * @param immediate The constant to describe.
+ * @return The value of the constant or the name of the label (e.g. `42`).
+ */
+std::string to_string(const Immediate& immediate);
+
+/**
+ * @brief Returns an operand in the Intel syntax, which is a place in the memory, a register or a constant.
+ *
+ * @param operand The operand to describe.
+ * @return The text of the place, register or constant (e.g. `eax`).
+ */
+std::string to_string(const Operand& operand);
 } // namespace arkoi::x86_64
+
+namespace std {
+template <>
+struct formatter<arkoi::x86_64::Register> : TextFormatter<arkoi::x86_64::Register> { };
+
+template <>
+struct formatter<arkoi::x86_64::Register::Base> : TextFormatter<arkoi::x86_64::Register::Base> { };
+
+template <>
+struct formatter<arkoi::x86_64::Memory> : TextFormatter<arkoi::x86_64::Memory> { };
+
+template <>
+struct formatter<arkoi::x86_64::Memory::Address> : TextFormatter<arkoi::x86_64::Memory::Address> { };
+
+template <>
+struct formatter<arkoi::x86_64::Immediate> : TextFormatter<arkoi::x86_64::Immediate> { };
+
+template <>
+struct formatter<arkoi::x86_64::Operand> : TextFormatter<arkoi::x86_64::Operand> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

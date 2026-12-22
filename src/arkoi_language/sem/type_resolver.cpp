@@ -46,7 +46,7 @@ void TypeResolver::_check_main(const ast::Function& node) {
     if (convention && convention->value != CallingConvention::C) {
         _diagnostics.report(reports::MainWithoutCConvention{
             .convention = {
-                .value = to_string(convention->value),
+                .value = convention->value,
                 .span = convention->span,
             },
         });
@@ -63,7 +63,7 @@ void TypeResolver::_check_main(const ast::Function& node) {
     if (!std::holds_alternative<Integral>(type.value)) {
         _diagnostics.report(reports::MainWithoutExitCode{
             .type = {
-                .value = "@" + to_string(type.value),
+                .value = type.value,
                 .span = type.span,
             },
         });
@@ -489,8 +489,7 @@ void TypeResolver::_require_conversion(const Type& from, const Type& to) {
         return;
     }
 
-    throw utils::InternalError("A type can't be converted",
-                               std::format("From @{} to @{}", to_string(from), to_string(to)));
+    throw utils::InternalError("A type can't be converted", std::format("From @{} to @{}", from, to));
 }
 
 std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to) {

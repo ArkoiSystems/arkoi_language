@@ -50,21 +50,20 @@ bool Type::is_arithmetic() const {
     return std::holds_alternative<Integral>(*this) || std::holds_alternative<Floating>(*this);
 }
 
-std::ostream& sem::operator<<(std::ostream& os, const Integral& type) {
-    return os << (type.sign() ? "s" : "u") << size_to_bits(type.size());
+std::string sem::to_string(const Integral& type) {
+    return std::format("{}{}", type.sign() ? "s" : "u", size_to_bits(type.size()));
 }
 
-std::ostream& sem::operator<<(std::ostream& os, const Floating& type) {
-    return os << "f" << size_to_bits(type.size());
+std::string sem::to_string(const Floating& type) {
+    return std::format("f{}", size_to_bits(type.size()));
 }
 
-std::ostream& sem::operator<<(std::ostream& os, const Boolean&) {
-    return os << "bool";
+std::string_view sem::to_string(const Boolean&) {
+    return "bool";
 }
 
-std::ostream& sem::operator<<(std::ostream& os, const Type& type) {
-    std::visit([&os](const auto& value) { os << value; }, type);
-    return os;
+std::string sem::to_string(const Type& type) {
+    return std::visit([](const auto& value) { return std::format("{}", value); }, type);
 }
 
 //==============================================================================

@@ -1,12 +1,15 @@
 #pragma once
 
+#include <format>
 #include <ranges>
+#include <string_view>
 #include <utility>
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/il/operand.hpp"
 #include "arkoi_language/il/visitor.hpp"
 #include "arkoi_language/sem/calling_convention.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::il {
 /** @brief Jumps to another block. */
@@ -668,14 +671,18 @@ struct Instruction final :
 };
 
 /**
- * @brief Prints the short name of an operator (e.g. `add`).
+ * @brief Returns the short name of an operator, as the IL writes it.
  *
- * @param os The stream to print to.
- * @param op The operator to print.
- * @return The given stream.
+ * @param op The operator to describe.
+ * @return The short name of the operator (e.g. `add`).
  */
-std::ostream& operator<<(std::ostream& os, const Binary::Operator& op);
+std::string_view to_string(Binary::Operator op);
 } // namespace arkoi::il
+
+namespace std {
+template <>
+struct formatter<arkoi::il::Binary::Operator> : TextFormatter<arkoi::il::Binary::Operator> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

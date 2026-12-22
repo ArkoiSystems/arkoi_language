@@ -17,10 +17,10 @@ std::optional<CallingConvention> sem::lookup_convention(const std::string_view& 
     return std::nullopt;
 }
 
-std::ostream& sem::operator<<(std::ostream& os, CallingConvention convention) {
+std::string_view sem::to_string(CallingConvention convention) {
     switch (convention) {
-        case CallingConvention::Arkoi: return os << "arkoi";
-        case CallingConvention::C: return os << "c";
+        case CallingConvention::Arkoi: return "arkoi";
+        case CallingConvention::C: return "c";
     }
 
     // As the -Wswitch flag is set, this will never be reached.

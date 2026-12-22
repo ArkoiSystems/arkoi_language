@@ -1,6 +1,6 @@
 #include "arkoi_language/ast/ast_printer.hpp"
 
-#include <sstream>
+#include <print>
 
 #include "arkoi_language/ast/nodes.hpp"
 
@@ -19,8 +19,7 @@ std::stringstream ASTPrinter::print(Program& program) {
 }
 
 void ASTPrinter::print_child(const std::function<void()>& callback, const bool is_last) {
-    _output << _indentation;
-    _output << (is_last ? LAST_CHILD_PREFIX : NON_LAST_CHILD_PREFIX);
+    std::print(_output, "{}{}", _indentation, is_last ? LAST_CHILD_PREFIX : NON_LAST_CHILD_PREFIX);
 
     const auto indent_before = _indentation;
     _indentation += (is_last ? LAST_INDENTATION : NON_LAST_INDENTATION);
@@ -31,11 +30,11 @@ void ASTPrinter::print_child(const std::function<void()>& callback, const bool i
 }
 
 void ASTPrinter::visit(Program& node) {
-    _output << "Program\n";
+    std::println(_output, "Program");
 
     print_child(
         [&] {
-            _output << "Statements\n";
+            std::println(_output, "Statements");
 
             for (size_t index = 0; index < node.statements().size(); index++) {
                 const bool is_last = (index == node.statements().size() - 1);
@@ -48,13 +47,13 @@ void ASTPrinter::visit(Program& node) {
 }
 
 void ASTPrinter::visit(Function& node) {
-    _output << "Function\n";
+    std::println(_output, "Function");
 
     print_child([&] { node.name().accept(*this); }, false);
 
     print_child(
         [&] {
-            _output << "Parameters\n";
+            std::println(_output, "Parameters");
 
             for (size_t index = 0; index < node.parameters().size(); index++) {
                 const bool is_last = (index == node.parameters().size() - 1);
@@ -69,11 +68,11 @@ void ASTPrinter::visit(Function& node) {
 }
 
 void ASTPrinter::visit(Block& node) {
-    _output << "Block\n";
+    std::println(_output, "Block");
 
     print_child(
         [&] {
-            _output << "Statements\n";
+            std::println(_output, "Statements");
 
             for (size_t index = 0; index < node.statements().size(); index++) {
                 const bool is_last = (index == node.statements().size() - 1);
@@ -86,66 +85,64 @@ void ASTPrinter::visit(Block& node) {
 }
 
 void ASTPrinter::visit(Parameter& node) {
-    _output << "Parameter\n";
+    std::println(_output, "Parameter");
 
     print_child([&] { node.name().accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Immediate& node) {
-    _output << "Immediate[value=" << node.value().span().substr() << ", kind=" << Immediate::to_string(node.kind())
-            << "]\n";
+    std::println(_output, "Immediate[value={}, kind={}]", node.value().span().substr(), node.kind());
 }
 
 void ASTPrinter::visit(Variable& node) {
-    _output << "Variable\n";
+    std::println(_output, "Variable");
 
     print_child([&] { node.name().accept(*this); }, false);
     print_child([&] { node.expression()->accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Return& node) {
-    _output << "Return\n";
+    std::println(_output, "Return");
 
     print_child([&] { node.expression()->accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Identifier& node) {
-    _output << "Identifier[value=" << node.value().span().substr() << ", kind=" << Identifier::to_string(node.kind())
-            << "]\n";
+    std::println(_output, "Identifier[value={}, kind={}]", node.value().span().substr(), node.kind());
 }
 
 void ASTPrinter::visit(Binary& node) {
-    _output << "Binary[op=" << Binary::to_string(node.op()) << "]\n";
+    std::println(_output, "Binary[op={}]", node.op());
 
     print_child([&] { node.left()->accept(*this); }, false);
     print_child([&] { node.right()->accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Unary& node) {
-    _output << "Unary[op=" << Unary::to_string(node.op()) << "]\n";
+    std::println(_output, "Unary[op={}]", node.op());
 
     print_child([&] { node.expression()->accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Cast& node) {
-    _output << "Cast\n";
+    std::println(_output, "Cast");
 
     print_child([&] { node.expression()->accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Assign& node) {
-    _output << "Assign\n";
+    std::println(_output, "Assign");
 
     print_child([&] { node.name().accept(*this); }, false);
     print_child([&] { node.expression()->accept(*this); }, true);
 }
 
 void ASTPrinter::visit(Call& node) {
-    _output << "Call\n";
+    std::println(_output, "Call");
 
     print_child(
         [&] {
-            _output << "Arguments\n";
+            std::println(_output, "Arguments");
 
             for (size_t index = 0; index < node.arguments().size(); index++) {
                 const bool is_last = (index == node.arguments().size() - 1);
@@ -158,7 +155,7 @@ void ASTPrinter::visit(Call& node) {
 }
 
 void ASTPrinter::visit(If& node) {
-    _output << "If\n";
+    std::println(_output, "If");
 
     print_child([&] { node.condition()->accept(*this); }, false);
     print_child([&] { node.branch()->accept(*this); }, node.next() == nullptr);
@@ -171,7 +168,7 @@ void ASTPrinter::visit(If& node) {
 }
 
 void ASTPrinter::visit(While& node) {
-    _output << "While\n";
+    std::println(_output, "While");
 
     print_child([&] { node.condition()->accept(*this); }, false);
     print_child([&] { node.then()->accept(*this); }, true);

@@ -1,10 +1,11 @@
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <iostream>
 #include <memory>
 #include <optional>
+#include <print>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -60,14 +61,14 @@ static void add_arguments(argparse::ArgumentParser& parser) {
 
     parser.add_argument("-h", "--help")
         .action([&](const auto&) {
-            std::cout << parser.help().str();
+            std::print("{}", parser.help().str());
             std::exit(0);
         })
         .help("Shows the help message and exits")
         .flag();
     parser.add_argument("--version")
         .action([&](const auto&) {
-            std::cout << PROJECT_VERSION << '\n';
+            std::println("{}", PROJECT_VERSION);
             std::exit(0);
         })
         .help("Prints version information and exits")
@@ -135,7 +136,7 @@ static Stage select_last_stage(const argparse::ArgumentParser& parser) {
 }
 
 static void print_argument_error(const std::string_view reason) {
-    std::cerr << "error: " << reason << "\nUse --help to list all options\n";
+    std::println(stderr, "error: {}\nUse --help to list all options", reason);
 }
 
 static std::optional<Options> parse_options(const int argc, const char* const* argv) {

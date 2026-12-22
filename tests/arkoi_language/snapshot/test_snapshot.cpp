@@ -1,4 +1,6 @@
 #include <filesystem>
+#include <print>
+#include <sstream>
 
 #include "gtest/gtest.h"
 
@@ -32,7 +34,7 @@ TEST(Snapshot, Scanner) {
 
         std::stringstream output;
         for (const auto& token : scanner.tokenize()) {
-            output << token << "\n";
+            std::println(output, "{}", token);
         }
 
         EXPECT_FALSE(diagnostics.has_errors());

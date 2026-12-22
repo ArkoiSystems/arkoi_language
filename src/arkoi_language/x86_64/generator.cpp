@@ -1,6 +1,7 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
 #include <format>
+#include <print>
 #include <ranges>
 #include <utility>
 
@@ -57,10 +58,10 @@ std::stringstream Generator::output() const {
     std::stringstream output;
 
     for (const auto& item : this->_text) {
-        output << item << "\n";
+        std::println(output, "{}", item);
     }
     for (const auto& item : this->_data) {
-        output << item << "\n";
+        std::println(output, "{}", item);
     }
 
     return output;
@@ -128,7 +129,7 @@ void Generator::visit(il::BasicBlock& block) {
 
     for (auto& instruction : block) {
         std::stringstream output;
-        output << "\t# ";
+        std::print(output, "\t# ");
         il::ILPrinter printer(output);
         instruction.accept(printer);
 
@@ -867,7 +868,7 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
     const auto name = "int" + std::to_string(_constants++);
 
     const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
-    _directive(std::format("\t{}: {}\t{}", name, directive, to_string(immediate)), _data);
+    _directive(std::format("\t{}: {}\t{}", name, directive, immediate), _data);
 
     return { size, name };
 }

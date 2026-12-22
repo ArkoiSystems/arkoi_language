@@ -2,22 +2,24 @@
 
 #include <utility>
 
+using namespace arkoi;
+
 static constexpr size_t BITS_PER_BYTE = 8;
 
-size_t size_to_bytes(const Size& size) {
+size_t arkoi::size_to_bytes(const Size& size) {
     return std::to_underlying(size);
 }
 
-size_t size_to_bits(const Size& size) {
+size_t arkoi::size_to_bits(const Size& size) {
     return BITS_PER_BYTE * size_to_bytes(size);
 }
 
-std::ostream& operator<<(std::ostream& os, const Size& size) {
+std::string_view arkoi::to_string(Size size) {
     switch (size) {
-        case Size::BYTE: return os << "BYTE";
-        case Size::WORD: return os << "WORD";
-        case Size::DWORD: return os << "DWORD";
-        case Size::QWORD: return os << "QWORD";
+        case Size::BYTE: return "BYTE";
+        case Size::WORD: return "WORD";
+        case Size::DWORD: return "DWORD";
+        case Size::QWORD: return "QWORD";
     }
 
     // As the -Wswitch flag is set, this will never be reached.

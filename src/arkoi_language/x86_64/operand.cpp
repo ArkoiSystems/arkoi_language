@@ -1,9 +1,11 @@
 #include "arkoi_language/x86_64/operand.hpp"
 
+#include <cstdlib>
 #include <utility>
 #include <variant>
 
 #include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -25,117 +27,114 @@ bool Memory::operator!=(const Memory& other) const {
     return !(other == *this);
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Register& reg) {
+std::string x86_64::to_string(const Register& reg) {
     if (reg.base() >= Register::Base::R8 && reg.base() <= Register::Base::R15) {
         switch (reg.size()) {
-            case Size::BYTE: return os << reg.base() << "b";
-            case Size::WORD: return os << reg.base() << "w";
-            case Size::DWORD: return os << reg.base() << "d";
-            case Size::QWORD: return os << reg.base();
+            case Size::BYTE: return std::format("{}b", reg.base());
+            case Size::WORD: return std::format("{}w", reg.base());
+            case Size::DWORD: return std::format("{}d", reg.base());
+            case Size::QWORD: return std::format("{}", reg.base());
         }
     }
 
     if (reg.base() >= Register::Base::SI && reg.base() <= Register::Base::BP) {
         switch (reg.size()) {
-            case Size::BYTE: return os << reg.base() << "l";
-            case Size::WORD: return os << reg.base();
-            case Size::DWORD: return os << "e" << reg.base();
-            case Size::QWORD: return os << "r" << reg.base();
+            case Size::BYTE: return std::format("{}l", reg.base());
+            case Size::WORD: return std::format("{}", reg.base());
+            case Size::DWORD: return std::format("e{}", reg.base());
+            case Size::QWORD: return std::format("r{}", reg.base());
         }
     }
 
     if (reg.base() >= Register::Base::A && reg.base() <= Register::Base::B) {
         switch (reg.size()) {
-            case Size::BYTE: return os << reg.base() << "l";
-            case Size::WORD: return os << reg.base() << "x";
-            case Size::DWORD: return os << "e" << reg.base() << "x";
-            case Size::QWORD: return os << "r" << reg.base() << "x";
+            case Size::BYTE: return std::format("{}l", reg.base());
+            case Size::WORD: return std::format("{}x", reg.base());
+            case Size::DWORD: return std::format("e{}x", reg.base());
+            case Size::QWORD: return std::format("r{}x", reg.base());
         }
     }
 
     if (reg.base() >= Register::Base::XMM0 && reg.base() <= Register::Base::XMM15) {
-        return os << reg.base();
+        return std::format("{}", reg.base());
     }
 
     throw utils::InternalError("This register is not implemented");
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Register::Base& base) {
+std::string_view x86_64::to_string(Register::Base base) {
     switch (base) {
-        case Register::Base::A: return os << "a";
-        case Register::Base::C: return os << "c";
-        case Register::Base::D: return os << "d";
-        case Register::Base::B: return os << "b";
-        case Register::Base::SI: return os << "si";
-        case Register::Base::DI: return os << "di";
-        case Register::Base::SP: return os << "sp";
-        case Register::Base::BP: return os << "bp";
-        case Register::Base::R8: return os << "r8";
-        case Register::Base::R9: return os << "r9";
-        case Register::Base::R10: return os << "r10";
-        case Register::Base::R11: return os << "r11";
-        case Register::Base::R12: return os << "r12";
-        case Register::Base::R13: return os << "r13";
-        case Register::Base::R14: return os << "r14";
-        case Register::Base::R15: return os << "r15";
-        case Register::Base::XMM0: return os << "xmm0";
-        case Register::Base::XMM1: return os << "xmm1";
-        case Register::Base::XMM2: return os << "xmm2";
-        case Register::Base::XMM3: return os << "xmm3";
-        case Register::Base::XMM4: return os << "xmm4";
-        case Register::Base::XMM5: return os << "xmm5";
-        case Register::Base::XMM6: return os << "xmm6";
-        case Register::Base::XMM7: return os << "xmm7";
-        case Register::Base::XMM8: return os << "xmm8";
-        case Register::Base::XMM9: return os << "xmm9";
-        case Register::Base::XMM10: return os << "xmm10";
-        case Register::Base::XMM11: return os << "xmm11";
-        case Register::Base::XMM12: return os << "xmm12";
-        case Register::Base::XMM13: return os << "xmm13";
-        case Register::Base::XMM14: return os << "xmm14";
-        case Register::Base::XMM15: return os << "xmm15";
+        case Register::Base::A: return "a";
+        case Register::Base::C: return "c";
+        case Register::Base::D: return "d";
+        case Register::Base::B: return "b";
+        case Register::Base::SI: return "si";
+        case Register::Base::DI: return "di";
+        case Register::Base::SP: return "sp";
+        case Register::Base::BP: return "bp";
+        case Register::Base::R8: return "r8";
+        case Register::Base::R9: return "r9";
+        case Register::Base::R10: return "r10";
+        case Register::Base::R11: return "r11";
+        case Register::Base::R12: return "r12";
+        case Register::Base::R13: return "r13";
+        case Register::Base::R14: return "r14";
+        case Register::Base::R15: return "r15";
+        case Register::Base::XMM0: return "xmm0";
+        case Register::Base::XMM1: return "xmm1";
+        case Register::Base::XMM2: return "xmm2";
+        case Register::Base::XMM3: return "xmm3";
+        case Register::Base::XMM4: return "xmm4";
+        case Register::Base::XMM5: return "xmm5";
+        case Register::Base::XMM6: return "xmm6";
+        case Register::Base::XMM7: return "xmm7";
+        case Register::Base::XMM8: return "xmm8";
+        case Register::Base::XMM9: return "xmm9";
+        case Register::Base::XMM10: return "xmm10";
+        case Register::Base::XMM11: return "xmm11";
+        case Register::Base::XMM12: return "xmm12";
+        case Register::Base::XMM13: return "xmm13";
+        case Register::Base::XMM14: return "xmm14";
+        case Register::Base::XMM15: return "xmm15";
     }
 
     // As the -Wswitch flag is set, this will never be reached.
     std::unreachable();
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Memory& memory) {
-    os << memory.size() << " PTR ";
-
-    os << "[" << memory.address();
+std::string x86_64::to_string(const Memory& memory) {
+    auto text = std::format("{} PTR [{}", memory.size(), memory.address());
 
     if (memory.index() != 1) {
-        os << " + " << memory.index();
+        text += std::format(" + {}", memory.index());
     }
 
     if (memory.scale() != 1) {
-        os << " * " << memory.scale();
+        text += std::format(" * {}", memory.scale());
     }
 
     if (memory.displacement() < 0) {
-        os << " - " << std::abs(memory.displacement());
+        text += std::format(" - {}", std::abs(memory.displacement()));
     } else if (memory.displacement() > 0) {
-        os << " + " << std::abs(memory.displacement());
+        text += std::format(" + {}", std::abs(memory.displacement()));
     }
 
-    os << "]";
-    return os;
+    return text + "]";
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Memory::Address& address) {
-    std::visit([&os](const auto& value) { os << value; }, address);
-    return os;
+std::string x86_64::to_string(const Memory::Address& address) {
+    return std::visit([](const auto& value) { return std::format("{}", value); }, address);
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Immediate& immediate) {
-    std::visit([&](const auto& value) { os << value; }, immediate);
-    return os;
+std::string x86_64::to_string(const Immediate& immediate) {
+    return immediate.visit(match{
+        [](const bool& value) -> std::string { return value ? "1" : "0"; },
+        [](const auto& value) { return std::format("{}", value); },
+    });
 }
 
-std::ostream& x86_64::operator<<(std::ostream& os, const Operand& operand) {
-    std::visit([&](const auto& value) { os << value; }, operand);
-    return os;
+std::string x86_64::to_string(const Operand& operand) {
+    return std::visit([](const auto& value) { return std::format("{}", value); }, operand);
 }
 
 //==============================================================================

@@ -5,6 +5,8 @@
 #include <string>
 #include <string_view>
 
+#include "arkoi_language/sem/calling_convention.hpp"
+#include "arkoi_language/sem/type.hpp"
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 /**
@@ -206,12 +208,12 @@ struct [[
 
 /** @brief The type of a numeric literal can't represent its value. */
 struct [[
-    =pretty_diagnostics::error("E3004", "The numeric literal '{literal}' can't be represented as {type}"),
-    =pretty_diagnostics::note("{type} ranges from {range}")
+    =pretty_diagnostics::error("E3004", "The numeric literal '{literal}' can't be represented as @{type}"),
+    =pretty_diagnostics::note("@{type} ranges from {range}")
 ]] NumericLiteralNotRepresentable {
     std::string literal;                             ///< The literal as it is written in the source.
 
-    std::string type;                                ///< The type that can't represent the literal (e.g. "@u8").
+    sem::Type type;                                  ///< The type that can't represent the literal.
     std::optional<std::string> range{ };             ///< The values that the type allows (e.g. "0 to 255").
 
     [[=pretty_diagnostics::label("{reason}")]]
@@ -243,8 +245,8 @@ struct [[
     =pretty_diagnostics::error("E3007", "The function 'main' must return an integer"),
     =pretty_diagnostics::note("The returned value is the exit code of the program")
 ]] MainWithoutExitCode {
-    [[=pretty_diagnostics::label("Expected an integer type, but got {type}")]]
-    pretty_diagnostics::Spanned<std::string> type; ///< The return type that was found (e.g. "@f64").
+    [[=pretty_diagnostics::label("Expected an integer type, but got @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The return type that was found.
 };
 
 /** @brief The end of a function can be reached without returning a value. */
@@ -254,8 +256,8 @@ struct [[
 ]] MissingReturn {
     std::string name;                              ///< The name of the function.
 
-    [[=pretty_diagnostics::label("Every path must return a value of the type {type}")]]
-    pretty_diagnostics::Spanned<std::string> type; ///< The return type of the function (e.g. "@s32").
+    [[=pretty_diagnostics::label("Every path must return a value of the type @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The return type of the function.
 };
 
 /** @brief The function that starts the program selects another calling convention than the one of C. */
@@ -264,7 +266,7 @@ struct [[
     =pretty_diagnostics::note("The start of the program calls 'main' with the rules of C")
 ]] MainWithoutCConvention {
     [[=pretty_diagnostics::label("Expected c, but got {convention}")]]
-    pretty_diagnostics::Spanned<std::string> convention; ///< The calling convention that was found (e.g. "arkoi").
+    pretty_diagnostics::Spanned<sem::CallingConvention> convention; ///< The calling convention that was found.
 };
 
 // NOLINTEND(readability-redundant-member-init)

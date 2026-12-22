@@ -6,6 +6,7 @@
 #include <cstring>
 #include <format>
 #include <optional>
+#include <print>
 #include <random>
 #include <spawn.h>
 #include <string_view>
@@ -170,7 +171,7 @@ bool utils::write_output(const std::filesystem::path& path,
         return false;
     }
 
-    output << contents;
+    std::print(output, "{}", contents);
     return true;
 }
 
@@ -348,7 +349,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         auto asm_generator = x86_64::Generator(source, module, resolvers);
         asm_generator.run();
 
-        *asm_ostream << asm_generator.output().str();
+        std::print(*asm_ostream, "{}", asm_generator.output().str());
     }
 
     return CompileResult{

@@ -48,18 +48,18 @@ std::optional<pretty_diagnostics::Span> Instruction::span() const {
     return std::visit([&](auto& item) { return item.span(); }, *this);
 }
 
-std::ostream& il::operator<<(std::ostream& os, const Binary::Operator& op) {
+std::string_view il::to_string(Binary::Operator op) {
     switch (op) {
-        case Binary::Operator::Add: return os << "add";
-        case Binary::Operator::Sub: return os << "sub";
-        case Binary::Operator::Mul: return os << "mul";
-        case Binary::Operator::Div: return os << "div";
-        case Binary::Operator::LessThan: return os << "lth";
-        case Binary::Operator::GreaterThan: return os << "gth";
-        case Binary::Operator::GreaterEqual: return os << "goe";
-        case Binary::Operator::LessEqual: return os << "loe";
-        case Binary::Operator::Equal: return os << "equ";
-        case Binary::Operator::NotEqual: return os << "neq";
+        case Binary::Operator::Add: return "add";
+        case Binary::Operator::Sub: return "sub";
+        case Binary::Operator::Mul: return "mul";
+        case Binary::Operator::Div: return "div";
+        case Binary::Operator::LessThan: return "lth";
+        case Binary::Operator::GreaterThan: return "gth";
+        case Binary::Operator::GreaterEqual: return "goe";
+        case Binary::Operator::LessEqual: return "loe";
+        case Binary::Operator::Equal: return "equ";
+        case Binary::Operator::NotEqual: return "neq";
     }
 
     // As the -Wswitch flag is set, this will never be reached.

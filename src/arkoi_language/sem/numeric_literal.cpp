@@ -287,13 +287,11 @@ bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
 
 reports::NumericLiteralNotRepresentable
 sem::describe_not_representable(const front::Token& literal, const ResolvedNumeric& value, const Type& target) {
-    const auto type = "@" + to_string(target);
-
     reports::NumericLiteralNotRepresentable report{
         .literal = literal.span().substr(),
-        .type = type,
+        .type = target,
         .reason = {
-            .value = "This value is outside the range of " + type,
+            .value = std::format("This value is outside the range of @{}", target),
             .span = literal.span(),
         },
     };

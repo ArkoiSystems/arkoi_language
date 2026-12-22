@@ -60,11 +60,11 @@ std::unordered_set<Node> InterferenceGraph<Node>::nodes() const {
 }
 
 template <typename Node>
-std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph) {
-    os << "graph InterferenceGraph {\n";
+std::string to_string(const InterferenceGraph<Node>& graph) {
+    std::string text = "graph InterferenceGraph {\n";
 
     for (const auto& [node, _] : graph.adjacent()) {
-        os << "    \"" << node << "\"\n";
+        text += std::format("    \"{}\"\n", node);
     }
 
     for (const auto& [node, neighbors] : graph.adjacent()) {
@@ -73,13 +73,11 @@ std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph)
                 continue;
             }
 
-            os << "    \"" << node << "\" -- \"" << neighbor << "\"\n";
+            text += std::format("    \"{}\" -- \"{}\"\n", node, neighbor);
         }
     }
 
-    os << "}\n";
-
-    return os;
+    return text + "}\n";
 }
 } // namespace arkoi::utils
 

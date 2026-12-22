@@ -19,7 +19,7 @@ void ReturnChecker::finish(const il::Module& module) {
             _diagnostics.report(reports::MissingReturn{
                 .name = function.name(),
                 .type = {
-                    .value = "@" + to_string(function.type()),
+                    .value = function.type(),
                     .span = terminator.span().value(),
                 },
             });
