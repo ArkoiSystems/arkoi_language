@@ -312,6 +312,15 @@ TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
 }
 
+TEST_F(CommandLine, CallsFunctionsOfC) {
+    const auto program = (C_INTEROP / "c_functions.ark").string();
+
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("'{}' {} -lm --run", program, level)), 0) << read("output");
+        EXPECT_EQ(read("output"), "Hi\n") << level;
+    }
+}
+
 TEST_F(CommandLine, LinksWithAProgramInC) {
     const auto library = (C_INTEROP / "library.ark").string();
     const auto program = (C_INTEROP / "main.c").string();

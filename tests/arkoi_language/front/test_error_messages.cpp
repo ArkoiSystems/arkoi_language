@@ -198,6 +198,20 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "Expected the name of a calling convention" },
     },
     {
+        .name = "ExternWithoutConvention",
+        .code = "E2001",
+        .source = "extern fun putchar(c @s32) @s32\n" + in_main("x @s32 = 0"),
+        .message = "Unexpected identifier 'putchar'",
+        .labels = { "Expected the calling convention in brackets" },
+    },
+    {
+        .name = "ExternWithBlock",
+        .code = "E2001",
+        .source = "extern fun[c] f() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .message = "Unexpected ':'",
+        .labels = { "Expected the end of the line" },
+    },
+    {
         .name = "ClosingBracket",
         .code = "E2001",
         .source = "fun[c main() @s32:\n    return 0\n",
@@ -415,6 +429,13 @@ static const std::vector<Example> EXAMPLES{
         .source = "fun[c] arkoi_add() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
         .message = "The name 'arkoi_add' is reserved for the compiler",
         .labels = { "A function of C can't have this name" },
+    },
+    {
+        .name = "ExternMain",
+        .code = "E3011",
+        .source = "extern fun[c] main() @s32\n",
+        .message = "The function 'main' can't be extern",
+        .labels = { "This declares it without a block" },
     },
     {
         .name = "MissingReturn",

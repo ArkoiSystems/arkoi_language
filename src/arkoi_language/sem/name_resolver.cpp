@@ -2,6 +2,7 @@
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::sem;
 
@@ -12,12 +13,20 @@ void NameResolver::resolve() {
 void NameResolver::visit(ast::Program& node) {
     _scopes.push(node.table());
 
-    // At first all function prototypes are name resolved.
+    // At first all functions are declared, as they can be called before their definition.
     for (const auto& item : node.statements()) {
-        auto* function = dynamic_cast<ast::Function*>(item.get());
-        if (function) {
-            _visit_as_prototype(*function);
-        }
+        item->visit(match{
+            [&](ast::Function& function) {
+                // The start of the program calls main like a function of C.
+                const auto standard = function.signature().is_main() ? CallingConvention::C : CallingConvention::Arkoi;
+
+                const auto& written = function.convention();
+                _declare(function.signature(), written ? written->value : standard);
+            },
+            [&](ast::ExternFunction& function) { _declare(function.signature(), function.convention().value); },
+            // The program only contains functions.
+            [](const auto&) { },
+        });
     }
 
     for (const auto& item : node.statements()) {
@@ -27,13 +36,9 @@ void NameResolver::visit(ast::Program& node) {
     _scopes.pop();
 }
 
-void NameResolver::_visit_as_prototype(ast::Function& node) {
-    const auto& name = node.name().value();
+void NameResolver::_declare(ast::Signature& signature, CallingConvention convention) {
+    const auto& name = signature.name().value();
     const auto text = name.span().substr();
-
-    const auto default_convention = text == MAIN_FUNCTION ? CallingConvention::C : CallingConvention::Arkoi;
-    const auto& written_convention = node.convention();
-    const auto convention = written_convention ? written_convention->value : default_convention;
 
     // The names of C functions appear in the assembly as they are, so they must not be one that the compiler uses.
     if (convention == CallingConvention::C && (text == START_SYMBOL || text.starts_with(ARKOI_SYMBOL_PREFIX))) {
@@ -47,25 +52,37 @@ void NameResolver::_visit_as_prototype(ast::Function& node) {
 
     // Always check nonexistence beforehand
     _check_non_existence<Function>(name, convention);
-    node.name().accept(*this);
+    signature.name().accept(*this);
 }
 
 void NameResolver::visit(ast::Function& node) {
-    _scopes.push(node.table());
+    _scopes.push(node.signature().table());
 
+    _resolve_parameters(node.signature());
+    node.block()->accept(*this);
+
+    _scopes.pop();
+}
+
+void NameResolver::visit(ast::ExternFunction& node) {
+    _scopes.push(node.signature().table());
+
+    _resolve_parameters(node.signature());
+
+    _scopes.pop();
+}
+
+void NameResolver::_resolve_parameters(ast::Signature& signature) {
     std::vector<std::shared_ptr<Variable>> parameters;
-    for (auto& parameter : node.parameters()) {
+    for (auto& parameter : signature.parameters()) {
         parameter.accept(*this);
 
         const auto& symbol = parameter.name().symbol();
         parameters.emplace_back(symbol, &std::get<Variable>(*symbol));
     }
 
-    auto& function = std::get<Function>(*node.name().symbol());
+    auto& function = std::get<Function>(*signature.name().symbol());
     function.set_parameters(std::move(parameters));
-
-    node.block()->accept(*this);
-    _scopes.pop();
 }
 
 void NameResolver::visit(ast::Block& node) {

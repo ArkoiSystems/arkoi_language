@@ -7,9 +7,11 @@ This page describes the structural grammar of Arkoi. It shows the core forms use
 ## Program structure
 
 ```ebnf
-program             = { function_definition } ;
+program             = { function_definition | extern_function } ;
 function_definition = "fun" [ "[" calling_convention "]" ] identifier "(" [ parameter_list ] ")" type_annotation ":"
                       NEWLINE block ;
+extern_function     = "extern" "fun" "[" calling_convention "]" identifier "(" [ parameter_list ] ")"
+                      type_annotation NEWLINE ;
 calling_convention  = "arkoi" | "c" ;
 parameter_list      = parameter { "," parameter } ;
 parameter           = identifier type_annotation ;
@@ -76,7 +78,7 @@ escape_sequence = "\" ( "n" | "t" | "r" | "0" | "\" | "'" ) ;
 
 - A function definition is the top-level unit of compilation.
 - Blocks group statements under functions and control-flow constructs. A block can't be empty.
-- A function always needs an indented block, while `if`, `else` and `while` can also be followed by a single statement.
+- A function always needs an indented block, while `if`, `else` and `while` can also be followed by a single statement. Only a function with `extern` has no block, as it's defined elsewhere.
 - A sign directly in front of a digit belongs to the number, unless it follows an operand. So `-5` is a number, but `x-5` is a subtraction.
-- The names of types and the words `fun`, `return`, `if`, `else`, `while`, `true` and `false` can't be used as identifiers.
+- The names of types and the words `fun`, `extern`, `return`, `if`, `else`, `while`, `true` and `false` can't be used as identifiers.
 - `arkoi` and `c` only name a [calling convention](functions.md#calling-conventions) between the brackets, so they can still be used as identifiers.

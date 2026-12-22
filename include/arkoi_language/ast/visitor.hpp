@@ -1,6 +1,7 @@
 #pragma once
 
 namespace arkoi::ast {
+class ExternFunction;
 class Identifier;
 class Parameter;
 class Immediate;
@@ -32,6 +33,9 @@ public:
 
     /** @brief Visits the definition of a function. */
     virtual void visit(Function& node) = 0;
+
+    /** @brief Visits the declaration of a function with `extern`. */
+    virtual void visit(ExternFunction& node) = 0;
 
     /** @brief Visits a block. */
     virtual void visit(Block& node) = 0;
@@ -96,6 +100,9 @@ public:
 
     /** @brief Calls the lambda that takes the definition of a function. */
     void visit(Function& node) override { _callback(node); }
+
+    /** @brief Calls the lambda that takes the declaration of a function with `extern`. */
+    void visit(ExternFunction& node) override { _callback(node); }
 
     /** @brief Calls the lambda that takes a block. */
     void visit(Block& node) override { _callback(node); }

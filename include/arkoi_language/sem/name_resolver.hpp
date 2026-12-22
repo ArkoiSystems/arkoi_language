@@ -2,7 +2,7 @@
 
 #include <stack>
 
-#include "arkoi_language/ast/visitor.hpp"
+#include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/front/token.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
@@ -34,14 +34,25 @@ private:
     void visit(ast::Program& node) override;
 
     /**
-     * @brief Declares a function without resolving its parameters and its block.
+     * @brief Declares a function without resolving its parameters.
      *
-     * @param node The function to declare.
+     * @param signature The name, the parameters and the return type of the function.
+     * @param convention The calling convention of the function, which decides whether its name is reserved.
      */
-    void _visit_as_prototype(ast::Function& node);
+    void _declare(ast::Signature& signature, CallingConvention convention);
 
     /** @brief Declares the parameters in the scope of the function, then resolves its block. */
     void visit(ast::Function& node) override;
+
+    /** @brief Declares the parameters in the scope of the function, which has no block. */
+    void visit(ast::ExternFunction& node) override;
+
+    /**
+     * @brief Declares the parameters in the current scope and adds them to the symbol of the function.
+     *
+     * @param signature The name, the parameters and the return type of the function.
+     */
+    void _resolve_parameters(ast::Signature& signature);
 
     /** @brief Resolves the statements in the scope of the block. */
     void visit(ast::Block& node) override;

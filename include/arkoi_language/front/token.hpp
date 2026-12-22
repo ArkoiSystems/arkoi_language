@@ -30,6 +30,7 @@ public:
         If,     ///< `if`
         Else,   ///< `else`
         Fun,    ///< `fun`
+        Extern, ///< `extern`
         Return, ///< `return`
         U8,     ///< `u8`
         S8,     ///< `s8`

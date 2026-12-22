@@ -78,7 +78,7 @@ void Generator::visit(ast::Function& node) {
     _temp_index = 0;
     _allocas.clear();
 
-    auto& function_symbol = std::get<sem::Function>(*node.name().symbol());
+    auto& function_symbol = std::get<sem::Function>(*node.signature().name().symbol());
 
     std::vector<Variable> parameters;
     for (const auto& parameter : function_symbol.parameters()) {
@@ -98,17 +98,17 @@ void Generator::visit(ast::Function& node) {
 
     _current_block = function.entry();
 
-    const auto return_temp = _make_memory(node.type().value);
+    const auto return_temp = _make_memory(node.signature().type().value);
     _current_block->emplace_back<Alloca>(return_temp, std::nullopt);
     _return_temp = return_temp;
 
-    for (auto& parameter : node.parameters()) {
+    for (auto& parameter : node.signature().parameters()) {
         auto alloca_temp = _make_memory(parameter.type().value);
         _allocas.emplace(parameter.name().symbol(), alloca_temp);
         _current_block->emplace_back<Alloca>(alloca_temp, std::nullopt);
     }
 
-    for (auto& parameter : node.parameters()) {
+    for (auto& parameter : node.signature().parameters()) {
         const auto destination = _allocas.at(parameter.name().symbol());
         auto source = Variable(parameter.name().value().span().substr(), parameter.type().value);
         _current_block->emplace_back<Store>(destination, source, std::nullopt);
@@ -118,12 +118,12 @@ void Generator::visit(ast::Function& node) {
 
     // Whether this place can really be reached is decided later by the `opt::ReturnChecker`.
     if (!_is_terminated()) {
-        _current_block->emplace_back<Unreachable>(node.type().span);
+        _current_block->emplace_back<Unreachable>(node.signature().type().span);
     }
 
     _current_block = _current_function->exit();
 
-    auto result_temp = _make_temporary(node.type().value);
+    auto result_temp = _make_temporary(node.signature().type().value);
     _current_block->emplace_back<Load>(result_temp, return_temp, std::nullopt);
     _current_block->emplace_back<Return>(result_temp, std::nullopt);
 }

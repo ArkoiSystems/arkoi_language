@@ -50,9 +50,14 @@ static void add_node(std::string& text, Node& node, const std::string& indentati
         },
         [&](Function& function) {
             text += "Function\n";
-            add_child(text, function.name(), indentation, false);
-            add_group(text, "Parameters", function.parameters(), indentation, false);
+            add_child(text, function.signature().name(), indentation, false);
+            add_group(text, "Parameters", function.signature().parameters(), indentation, false);
             add_child(text, *function.block(), indentation, true);
+        },
+        [&](ExternFunction& function) {
+            text += "ExternFunction\n";
+            add_child(text, function.signature().name(), indentation, false);
+            add_group(text, "Parameters", function.signature().parameters(), indentation, true);
         },
         [&](Block& block) {
             text += "Block\n";

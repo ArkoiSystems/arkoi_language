@@ -41,6 +41,9 @@ private:
      */
     void visit(ast::Function& node) override;
 
+    /** @brief Does nothing, as the function is defined elsewhere and a call only needs its name and its convention. */
+    void visit([[maybe_unused]] ast::ExternFunction& node) override { }
+
     /** @brief Generates the statements up to the first one that ends the block, as the others can't be reached. */
     void visit(ast::Block& node) override;
 

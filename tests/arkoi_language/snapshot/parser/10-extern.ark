@@ -1,0 +1,5 @@
+extern fun[c] putchar(c @s32) @s32
+extern fun[c] rand() @s32
+
+fun[c] main() @s32:
+    return putchar(rand())

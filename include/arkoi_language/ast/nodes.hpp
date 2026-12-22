@@ -215,46 +215,31 @@ private:
     Identifier _name;
 };
 
-/** @brief The definition of a function. */
-class Function final : public Node {
+/**
+ * @brief The name, the parameters and the return type of a function, which a definition and a declaration with `extern`
+ * share.
+ */
+class Signature final {
 public:
     /**
-     * @brief Constructs a `Function`.
+     * @brief Constructs a `Signature`.
      *
      * @param name The name of the function.
-     * @param convention The calling convention between the brackets, or std::nullopt if there is none.
      * @param parameters The parameters of the function.
      * @param type The return type of the function, with the span that includes the `@`.
-     * @param block The block that is executed by a call.
-     * @param span The span from the `fun` to the end of the block.
-     * @param table The symbols of the scope that contains the parameters, which is around the one of the block.
+     * @param table The symbols of the scope that contains the parameters.
      */
-    Function(Identifier name,
-             std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> convention,
-             std::vector<Parameter>&& parameters,
-             pretty_diagnostics::Spanned<sem::Type> type,
-             std::unique_ptr<Block>&& block,
-             pretty_diagnostics::Span span,
-             std::shared_ptr<sem::SymbolTable> table) :
-        _convention(std::move(convention)),
+    Signature(Identifier name,
+              std::vector<Parameter>&& parameters,
+              pretty_diagnostics::Spanned<sem::Type> type,
+              std::shared_ptr<sem::SymbolTable> table) :
         _type(std::move(type)),
         _table(std::move(table)),
         _parameters(std::move(parameters)),
-        _span(std::move(span)),
-        _block(std::move(block)),
         _name(std::move(name)) { }
-
-    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
-    void accept(Visitor& visitor) override { visitor.visit(*this); }
-
-    /** @brief Returns the span of the function in the source. */
-    [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
     /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
-
-    /** @brief Returns the calling convention between the brackets, or std::nullopt if there is none. */
-    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
 
     /** @brief Returns the symbols of the scope that contains the parameters. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
@@ -262,20 +247,94 @@ public:
     /** @brief Returns the return type of the function, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
-    /** @brief Returns the block that is executed by a call. */
-    [[nodiscard]] auto& block(this auto& self) { return self._block; }
-
     /** @brief Returns the name of the function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
+    /** @brief Returns whether this is the function that starts the program. */
+    [[nodiscard]] bool is_main() const { return _name.value().span().substr() == sem::MAIN_FUNCTION; }
+
 private:
-    std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> _convention;
     pretty_diagnostics::Spanned<sem::Type> _type;
     std::shared_ptr<sem::SymbolTable> _table;
     std::vector<Parameter> _parameters;
+    Identifier _name;
+};
+
+/** @brief The definition of a function, with the block that a call executes. */
+class Function final : public Node {
+public:
+    /**
+     * @brief Constructs a `Function`.
+     *
+     * @param convention The calling convention between the brackets, or std::nullopt if there is none.
+     * @param signature The name, the parameters and the return type, whose scope is around the one of the block.
+     * @param block The block that is executed by a call.
+     * @param span The span from the `fun` to the end of the block.
+     */
+    Function(std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> convention,
+             Signature&& signature,
+             std::unique_ptr<Block>&& block,
+             pretty_diagnostics::Span span) :
+        _convention(std::move(convention)),
+        _span(std::move(span)),
+        _block(std::move(block)),
+        _signature(std::move(signature)) { }
+
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
+    void accept(Visitor& visitor) override { visitor.visit(*this); }
+
+    /** @brief Returns the span of the function in the source. */
+    [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
+
+    /** @brief Returns the calling convention between the brackets, or std::nullopt if there is none. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
+    /** @brief Returns the name, the parameters and the return type of the function. */
+    [[nodiscard]] auto& signature(this auto& self) { return self._signature; }
+
+    /** @brief Returns the block that is executed by a call. */
+    [[nodiscard]] auto& block(this auto& self) { return self._block; }
+
+private:
+    std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> _convention;
     pretty_diagnostics::Span _span;
     std::unique_ptr<Block> _block;
-    Identifier _name;
+    Signature _signature;
+};
+
+/** @brief The declaration of a function that is defined elsewhere, such as one of libc, which starts with `extern`. */
+class ExternFunction final : public Node {
+public:
+    /**
+     * @brief Constructs an `ExternFunction`.
+     *
+     * @param convention The calling convention between the brackets, which a declaration with `extern` always names.
+     * @param signature The name, the parameters and the return type.
+     * @param span The span from the `extern` to the end of the return type.
+     */
+    ExternFunction(pretty_diagnostics::Spanned<sem::CallingConvention> convention,
+                   Signature&& signature,
+                   pretty_diagnostics::Span span) :
+        _convention(std::move(convention)),
+        _span(std::move(span)),
+        _signature(std::move(signature)) { }
+
+    /** @brief Calls the `visit()` of the visitor that belongs to this node. */
+    void accept(Visitor& visitor) override { visitor.visit(*this); }
+
+    /** @brief Returns the span of the declaration in the source. */
+    [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
+
+    /** @brief Returns the calling convention between the brackets. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
+    /** @brief Returns the name, the parameters and the return type of the function. */
+    [[nodiscard]] auto& signature(this auto& self) { return self._signature; }
+
+private:
+    pretty_diagnostics::Spanned<sem::CallingConvention> _convention;
+    pretty_diagnostics::Span _span;
+    Signature _signature;
 };
 
 /** @brief A return statement, which always has a value. */

@@ -278,6 +278,15 @@ struct [[
     pretty_diagnostics::Spanned<std::string> name; ///< The name of the function.
 };
 
+/** @brief The function that starts the program is declared with `extern`, so it has no block. */
+struct [[
+    =pretty_diagnostics::error("E3011", "The function 'main' can't be extern"),
+    =pretty_diagnostics::note("The program starts with 'main', so it must be defined in Arkoi")
+]] ExternMain final {
+    [[=pretty_diagnostics::label("This declares it without a block")]]
+    pretty_diagnostics::Span span; ///< The declaration of `main`.
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 
