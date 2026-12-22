@@ -88,10 +88,10 @@ private:
     /**
      * @brief Parses a type with its leading `@` (e.g. `@u32`).
      *
-     * @return The type, and the span that includes the `@`.
+     * @return The type with the span that includes the `@`.
      * @throws utils::Error<reports::UnexpectedToken> If the `@` or the name of a type is missing.
      */
-    [[nodiscard]] std::pair<sem::Type, pretty_diagnostics::Span> _parse_type();
+    [[nodiscard]] pretty_diagnostics::Spanned<sem::Type> _parse_type();
 
     /**
      * @brief Parses an indented block in a new scope.

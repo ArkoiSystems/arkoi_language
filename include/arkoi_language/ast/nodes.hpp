@@ -174,13 +174,13 @@ public:
      * @brief Constructs a `Parameter`.
      *
      * @param name The name of the parameter.
-     * @param type The type of the parameter.
+     * @param type The type of the parameter, with the span that includes the `@`.
      * @param span The span of the name and the type.
      */
-    Parameter(Identifier name, sem::Type type, pretty_diagnostics::Span span) :
+    Parameter(Identifier name, pretty_diagnostics::Spanned<sem::Type> type, pretty_diagnostics::Span span) :
+        _type(std::move(type)),
         _span(std::move(span)),
-        _name(std::move(name)),
-        _type(type) { }
+        _name(std::move(name)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -188,16 +188,16 @@ public:
     /** @brief Returns the span of the parameter in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /** @brief Returns the type of the parameter. */
+    /** @brief Returns the type of the parameter, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /** @brief Returns the name of the parameter. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _type;
     pretty_diagnostics::Span _span;
     Identifier _name;
-    sem::Type _type;
 };
 
 /** @brief The definition of a function. */
@@ -208,26 +208,23 @@ public:
      *
      * @param name The name of the function.
      * @param parameters The parameters of the function.
-     * @param type The return type of the function.
-     * @param type_span The span of the return type.
+     * @param type The return type of the function, with the span that includes the `@`.
      * @param block The block that is executed by a call.
      * @param span The span from the `fun` to the end of the block.
      * @param table The symbols of the scope that contains the parameters, which is around the one of the block.
      */
     Function(Identifier name,
              std::vector<Parameter>&& parameters,
-             sem::Type type,
-             pretty_diagnostics::Span type_span,
+             pretty_diagnostics::Spanned<sem::Type> type,
              std::unique_ptr<Block>&& block,
              pretty_diagnostics::Span span,
              std::shared_ptr<sem::SymbolTable> table) :
+        _type(std::move(type)),
         _table(std::move(table)),
-        _type_span(std::move(type_span)),
         _parameters(std::move(parameters)),
         _span(std::move(span)),
         _block(std::move(block)),
-        _name(std::move(name)),
-        _type(type) { }
+        _name(std::move(name)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -241,11 +238,8 @@ public:
     /** @brief Returns the symbols of the scope that contains the parameters. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
 
-    /** @brief Returns the return type of the function. */
+    /** @brief Returns the return type of the function, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
-
-    /** @brief Returns the span of the return type in the source. */
-    [[nodiscard]] const pretty_diagnostics::Span& type_span() const { return _type_span; }
 
     /** @brief Returns the block that is executed by a call. */
     [[nodiscard]] auto& block(this auto& self) { return self._block; }
@@ -254,13 +248,12 @@ public:
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _type;
     std::shared_ptr<sem::SymbolTable> _table;
-    pretty_diagnostics::Span _type_span;
     std::vector<Parameter> _parameters;
     pretty_diagnostics::Span _span;
     std::unique_ptr<Block> _block;
     Identifier _name;
-    sem::Type _type;
 };
 
 /** @brief A return statement, which always has a value. */
@@ -429,15 +422,18 @@ public:
      * @brief Constructs a `Variable`.
      *
      * @param name The name of the variable.
-     * @param type The type of the variable.
+     * @param type The type of the variable, with the span that includes the `@`.
      * @param expression The initial value.
      * @param span The span of the declaration in the source.
      */
-    Variable(Identifier name, sem::Type type, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
+    Variable(Identifier name,
+             pretty_diagnostics::Spanned<sem::Type> type,
+             std::unique_ptr<Node>&& expression,
+             pretty_diagnostics::Span span) :
+        _type(std::move(type)),
         _expression(std::move(expression)),
         _span(std::move(span)),
-        _name(std::move(name)),
-        _type(type) { }
+        _name(std::move(name)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -451,17 +447,17 @@ public:
     /** @brief Sets the initial value. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
-    /** @brief Returns the type of the variable. */
+    /** @brief Returns the type of the variable, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     Identifier _name;
-    sem::Type _type;
 };
 
 /** @brief A function call, which can be a statement or a part of an expression. */
@@ -802,26 +798,29 @@ public:
      *
      * @param expression The value to convert.
      * @param from The type of the value.
-     * @param to The type to convert to.
+     * @param to The type to convert to, with the span where it's written or else the one of the value.
      * @param span The span of the cast in the source.
      */
-    Cast(std::unique_ptr<Node>&& expression, sem::Type from, sem::Type to, pretty_diagnostics::Span span) :
+    Cast(std::unique_ptr<Node>&& expression,
+         sem::Type from,
+         pretty_diagnostics::Spanned<sem::Type> to,
+         pretty_diagnostics::Span span) :
+        _to(std::move(to)),
         _expression(std::move(expression)),
         _from(from),
-        _span(std::move(span)),
-        _to(to) { }
+        _span(std::move(span)) { }
 
     /**
      * @brief Constructs a `Cast`, where the type of the value is set later by the `sem::TypeResolver`.
      *
      * @param expression The value to convert.
-     * @param to The type to convert to.
+     * @param to The type to convert to, with the span that includes the `@`.
      * @param span The span of the cast in the source.
      */
-    Cast(std::unique_ptr<Node>&& expression, sem::Type to, pretty_diagnostics::Span span) :
+    Cast(std::unique_ptr<Node>&& expression, pretty_diagnostics::Spanned<sem::Type> to, pretty_diagnostics::Span span) :
+        _to(std::move(to)),
         _expression(std::move(expression)),
-        _span(std::move(span)),
-        _to(to) { }
+        _span(std::move(span)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -842,14 +841,14 @@ public:
     /** @brief Sets the type of the value. */
     void set_from(sem::Type type) { _from = type; }
 
-    /** @brief Returns the type to convert to. */
+    /** @brief Returns the type to convert to, with the span where it's written or else the one of the value. */
     [[nodiscard]] auto& to(this auto& self) { return self._to; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _to;
     std::unique_ptr<Node> _expression;
     std::optional<sem::Type> _from;
     pretty_diagnostics::Span _span;
-    sem::Type _to;
 };
 } // namespace arkoi::ast
 

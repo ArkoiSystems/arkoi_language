@@ -10,6 +10,25 @@ using namespace pretty_diagnostics;
 using namespace arkoi::front;
 using namespace arkoi;
 
+static std::optional<sem::Type> keyword_type(Token::Type type) {
+    switch (type) {
+        case Token::Type::U8: return sem::U8_TYPE;
+        case Token::Type::S8: return sem::S8_TYPE;
+        case Token::Type::U16: return sem::U16_TYPE;
+        case Token::Type::S16: return sem::S16_TYPE;
+        case Token::Type::U32: return sem::U32_TYPE;
+        case Token::Type::S32: return sem::S32_TYPE;
+        case Token::Type::U64: return sem::U64_TYPE;
+        case Token::Type::S64: return sem::S64_TYPE;
+        case Token::Type::USize: return sem::USIZE_TYPE;
+        case Token::Type::SSize: return sem::SSIZE_TYPE;
+        case Token::Type::F32: return sem::F32_TYPE;
+        case Token::Type::F64: return sem::F64_TYPE;
+        case Token::Type::Bool: return sem::BOOL_TYPE;
+        default: return std::nullopt;
+    }
+}
+
 Parser::Parser(const std::shared_ptr<Source>& source, std::vector<Token>&& tokens, DiagnosticSink& diagnostics) :
     _source(source),
     _diagnostics(diagnostics),
@@ -86,7 +105,7 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
 
     auto parameters = _parse_parameters();
 
-    auto [return_type, return_span] = _parse_type();
+    const auto return_type = _parse_type();
 
     _consume(Token::Type::Colon);
 
@@ -101,7 +120,6 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
     return std::make_unique<ast::Function>(identifier,
                                            std::move(parameters),
                                            return_type,
-                                           return_span,
                                            std::move(block),
                                            span,
                                            own_scope);
@@ -159,36 +177,21 @@ ast::Parameter Parser::_parse_parameter() {
     const auto& name = _consume(Token::Type::Identifier);
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
-    auto [type, type_span] = _parse_type();
+    const auto type = _parse_type();
 
-    const auto span = name.span().join(type_span);
+    const auto span = name.span().join(type.span);
 
     return { identifier, type, span };
 }
 
-std::pair<sem::Type, Span> Parser::_parse_type() {
+Spanned<sem::Type> Parser::_parse_type() {
     const auto& start_token = _consume(Token::Type::At);
 
     const auto token = _consume_any();
 
-    const auto span = start_token.span().join(token.span());
-
-    switch (token.type()) {
-        case Token::Type::U8: return { sem::U8_TYPE, span };
-        case Token::Type::S8: return { sem::S8_TYPE, span };
-        case Token::Type::U16: return { sem::U16_TYPE, span };
-        case Token::Type::S16: return { sem::S16_TYPE, span };
-        case Token::Type::U32: return { sem::U32_TYPE, span };
-        case Token::Type::S32: return { sem::S32_TYPE, span };
-        case Token::Type::U64: return { sem::U64_TYPE, span };
-        case Token::Type::S64: return { sem::S64_TYPE, span };
-        case Token::Type::USize: return { sem::USIZE_TYPE, span };
-        case Token::Type::SSize: return { sem::SSIZE_TYPE, span };
-        case Token::Type::F32: return { sem::F32_TYPE, span };
-        case Token::Type::F64: return { sem::F64_TYPE, span };
-        case Token::Type::Bool: return { sem::BOOL_TYPE, span };
-        default:
-            throw utils::Error(reports::UnexpectedToken{
+    const auto type = keyword_type(token.type());
+    if (!type) {
+        throw utils::Error(reports::UnexpectedToken{
             .got = token.describe(),
             .expected = {
                 .value = "the name of a type",
@@ -197,6 +200,11 @@ std::pair<sem::Type, Span> Parser::_parse_type() {
             .explanation = "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64 and bool",
         });
     }
+
+    return {
+        .value = *type,
+        .span = start_token.span().join(token.span()),
+    };
 }
 
 std::unique_ptr<ast::Block> Parser::_parse_block() {
@@ -366,7 +374,7 @@ std::unique_ptr<ast::Assign> Parser::_parse_assign(const Token& name) {
 std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& name) {
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
-    auto [type, type_span] = _parse_type();
+    const auto type = _parse_type();
 
     _consume(Token::Type::EqualSign);
 
@@ -524,9 +532,9 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
             return node;
         }
 
-        const auto [type, type_span] = _parse_type();
+        const auto type = _parse_type();
 
-        const auto span = consumed.span().join(type_span);
+        const auto span = consumed.span().join(type.span);
 
         return std::make_unique<ast::Cast>(std::move(node), type, span);
     }

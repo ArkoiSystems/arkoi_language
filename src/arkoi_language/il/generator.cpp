@@ -93,19 +93,19 @@ void Generator::visit(ast::Function& node) {
 
     _current_block = function.entry();
 
-    const auto return_temp = _make_memory(node.type());
+    const auto return_temp = _make_memory(node.type().value);
     _current_block->emplace_back<Alloca>(return_temp, std::nullopt);
     _return_temp = return_temp;
 
     for (auto& parameter : node.parameters()) {
-        auto alloca_temp = _make_memory(parameter.type());
+        auto alloca_temp = _make_memory(parameter.type().value);
         _allocas.emplace(parameter.name().symbol(), alloca_temp);
         _current_block->emplace_back<Alloca>(alloca_temp, std::nullopt);
     }
 
     for (auto& parameter : node.parameters()) {
         const auto destination = _allocas.at(parameter.name().symbol());
-        auto source = Variable(parameter.name().value().span().substr(), parameter.type());
+        auto source = Variable(parameter.name().value().span().substr(), parameter.type().value);
         _current_block->emplace_back<Store>(destination, source, std::nullopt);
     }
 
@@ -113,12 +113,12 @@ void Generator::visit(ast::Function& node) {
 
     // Whether this place can really be reached is decided later by the `opt::ReturnChecker`.
     if (!_is_terminated()) {
-        _current_block->emplace_back<Unreachable>(node.type_span());
+        _current_block->emplace_back<Unreachable>(node.type().span);
     }
 
     _current_block = _current_function->exit();
 
-    auto result_temp = _make_temporary(node.type());
+    auto result_temp = _make_temporary(node.type().value);
     _current_block->emplace_back<Load>(result_temp, return_temp, std::nullopt);
     _current_block->emplace_back<Return>(result_temp, std::nullopt);
 }
@@ -180,7 +180,7 @@ void Generator::_visit_boolean(const ast::Immediate& node) {
 }
 
 void Generator::visit(ast::Variable& node) {
-    auto temp = _make_memory(node.type());
+    auto temp = _make_memory(node.type().value);
     _allocas.emplace(node.name().symbol(), temp);
     _current_block->emplace_back<Alloca>(temp, node.span());
 
@@ -357,7 +357,7 @@ void Generator::visit(ast::Unary& node) {
 void Generator::visit(ast::Cast& node) {
     const auto expression = _generate_operand(*node.expression());
 
-    auto temp = _make_temporary(node.to());
+    auto temp = _make_temporary(node.to().value);
     _current_block->emplace_back<Cast>(temp, expression, node.from(), node.span());
     _current_operand = temp;
 }
