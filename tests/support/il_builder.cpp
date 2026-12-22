@@ -1,5 +1,6 @@
 #include "support/il_builder.hpp"
 
+#include <format>
 #include <optional>
 #include <utility>
 
@@ -20,6 +21,16 @@ void test::connect(il::BasicBlock* from, il::BasicBlock* next, il::BasicBlock* b
     from->emplace_back<il::If>(condition, next->label(), branch->label(), std::nullopt);
     from->set_next(next);
     from->set_branch(branch);
+}
+
+std::vector<std::string> test::instruction_texts(const il::BasicBlock& block) {
+    std::vector<std::string> texts;
+    texts.reserve(block.instructions().size());
+    for (const auto& instruction : block.instructions()) {
+        texts.push_back(std::format("{}", instruction));
+    }
+
+    return texts;
 }
 
 //==============================================================================

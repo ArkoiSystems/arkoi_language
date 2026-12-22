@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "arkoi_language/il/cfg.hpp"
@@ -48,6 +49,14 @@ void connect(il::BasicBlock* from,
              il::BasicBlock* next,
              il::BasicBlock* branch,
              const il::Operand& condition = UNKNOWN_CONDITION);
+
+/**
+ * @brief Returns the instructions of a block as the IL shows them.
+ *
+ * @param block The block to read.
+ * @return The text of every instruction in the order of the block (e.g. `$result.0 @s32 = 1`).
+ */
+[[nodiscard]] std::vector<std::string> instruction_texts(const il::BasicBlock& block);
 } // namespace arkoi::test
 
 //==============================================================================

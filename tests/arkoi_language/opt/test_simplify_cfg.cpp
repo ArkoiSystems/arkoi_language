@@ -8,30 +8,15 @@
 #include "gtest/gtest.h"
 
 #include "arkoi_language/il/cfg.hpp"
-#include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
 
 #include "support/il_builder.hpp"
+#include "support/passes.hpp"
 #include "support/print.hpp"
 
-using testing::IsEmpty;
 using testing::Pair;
 using testing::UnorderedElementsAre;
 using namespace arkoi;
-
-static il::Function simplify(il::Function function) {
-    il::Module module;
-    auto& simplified = module.emplace_back(std::move(function));
-
-    opt::PassManager optimizations;
-    optimizations.add<opt::SimplifyCFG>();
-    optimizations.run(module);
-
-    // The PassManager only verifies the function in debug builds.
-    EXPECT_THAT(il::Verifier(simplified).verify(), IsEmpty());
-
-    return std::move(simplified);
-}
 
 /*
  * The exit block selects the result of both sides, where the right side consists of two blocks:
@@ -77,7 +62,7 @@ static il::Phi::Incoming exit_incoming(const il::Function& function) {
 }
 
 TEST(SimplifyCFG, UpdatesThePhiWhenMergingABlock) {
-    const auto function = simplify(create_function(true));
+    const auto function = test::run_passes<opt::SimplifyCFG>(create_function(true));
 
     EXPECT_FALSE(function.block_pool().contains("right_end"));
     EXPECT_THAT(exit_incoming(function),
@@ -85,7 +70,7 @@ TEST(SimplifyCFG, UpdatesThePhiWhenMergingABlock) {
 }
 
 TEST(SimplifyCFG, UpdatesThePhiWhenRemovingAProxyBlock) {
-    const auto function = simplify(create_function(false));
+    const auto function = test::run_passes<opt::SimplifyCFG>(create_function(false));
 
     EXPECT_FALSE(function.block_pool().contains("right_end"));
     EXPECT_THAT(exit_incoming(function),
@@ -108,7 +93,7 @@ TEST(SimplifyCFG, RemovesAProxyBlockWithSeveralPredecessors) {
     function.exit()->emplace_back<il::Phi>(test::RESULT, incoming, std::nullopt);
     function.exit()->emplace_back<il::Return>(test::RESULT, std::nullopt);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_FALSE(function.block_pool().contains("proxy"));
     EXPECT_THAT(exit_incoming(function), UnorderedElementsAre(Pair("left", test::RESULT), Pair("right", test::RESULT)));
@@ -125,7 +110,7 @@ TEST(SimplifyCFG, KeepsTheEntryBlock) {
     test::connect(body, loop);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_TRUE(function.block_pool().contains("main_entry"));
 }
@@ -138,7 +123,7 @@ TEST(SimplifyCFG, KeepsAnEndlessLoopWithoutBody) {
     test::connect(function.entry(), loop);
     test::connect(loop, loop);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_EQ(function.entry()->next(), loop);
     EXPECT_EQ(loop->next(), loop);
@@ -146,7 +131,7 @@ TEST(SimplifyCFG, KeepsAnEndlessLoopWithoutBody) {
 
 TEST(SimplifyCFG, FoldsAConstantCondition) {
     for (const bool condition : { true, false }) {
-        const auto function = simplify(create_function(true, il::Immediate(condition)));
+        const auto function = test::run_passes<opt::SimplifyCFG>(create_function(true, il::Immediate(condition)));
 
         // Only one side is left, which is merged with the entry and the exit.
         EXPECT_EQ(function.block_pool().size(), 1);
@@ -171,7 +156,7 @@ TEST(SimplifyCFG, RemovesAnUnreachableLoop) {
     test::connect(loop, function.exit(), body);
     test::connect(body, loop);
 
-    function = simplify(std::move(function));
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
 
     EXPECT_EQ(function.block_pool().size(), 1);
 }
