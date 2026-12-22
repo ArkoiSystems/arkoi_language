@@ -38,6 +38,12 @@ struct CompileOptions final {
     bool emit_il;       ///< Whether the intermediate language is written, as `--emit-il` does.
 };
 
+/** @brief How `link()` links the object files to an executable. */
+struct LinkOptions final {
+    std::vector<std::string> libraries; ///< The libraries that are linked as well, as `cc` names them (e.g. "m").
+    Runtime runtime;                    ///< What starts the program, where `Runtime::None` links without libc.
+};
+
 /** @brief The texts of a compiled source, and what the following stages have to know about it. */
 struct CompileResult final {
     std::optional<std::string> assembly; ///< The assembly, if it was requested.
@@ -148,13 +154,13 @@ private:
  *
  * @param object_paths The paths of the object files.
  * @param output_path The path of the executable, which is created or overwritten.
- * @param runtime What starts the program, where `Runtime::None` links without libc.
+ * @param options The libraries to link, and what starts the program.
  * @param diagnostics Receives an error if the linker fails or is missing, or if the output can't be written.
  * @return True if the files were linked.
  */
 [[nodiscard]] bool link(const std::vector<std::filesystem::path>& object_paths,
                         const std::filesystem::path& output_path,
-                        Runtime runtime,
+                        const LinkOptions& options,
                         pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**

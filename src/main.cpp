@@ -6,6 +6,7 @@
 #include <memory>
 #include <optional>
 #include <print>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -23,6 +24,7 @@ using namespace pretty_diagnostics;
 using namespace arkoi;
 
 static constexpr std::string_view DEFAULT_EXECUTABLE_NAME = "a.out";
+static constexpr std::string_view LIBRARY_OPTION = "-l";
 
 enum class Stage {
     Compile,
@@ -33,6 +35,7 @@ enum class Stage {
 
 struct Options final {
     std::vector<std::string> input_paths;
+    std::vector<std::string> libraries;
     std::optional<std::filesystem::path> output_path;
     utils::OptimizationLevel opt_level;
     utils::Runtime runtime;
@@ -102,6 +105,10 @@ static void add_arguments(argparse::ArgumentParser& parser) {
         .help("Compile, assemble, link and run the program afterwards.\nThe program is only kept if it's named with "
               "\"--output\"")
         .flag();
+    parser.add_argument("--library", "-l")
+        .help("Links a library, such as \"-lm\" for the mathematical functions of C.\nIt can be given several times")
+        .append()
+        .default_value(std::vector<std::string>{ });
     parser.add_argument("--no-libc")
         .help("Link without libc, where the compiler generates the start of the program.\nIt exits with the result of "
               "\"main\" through a system call")
@@ -143,12 +150,27 @@ static void print_argument_error(const std::string_view reason) {
     std::println(stderr, "error: {}\nUse --help to list all options", reason);
 }
 
+// Like in cc, a library can be attached to its option (e.g. "-lm"), which argparse would read as several flags.
+static std::vector<std::string> split_libraries(const std::span<const char* const> arguments) {
+    std::vector<std::string> result;
+    for (const std::string_view argument : arguments) {
+        if (argument.starts_with(LIBRARY_OPTION) && argument.size() > LIBRARY_OPTION.size()) {
+            result.emplace_back(LIBRARY_OPTION);
+            result.emplace_back(argument.substr(LIBRARY_OPTION.size()));
+        } else {
+            result.emplace_back(argument);
+        }
+    }
+
+    return result;
+}
+
 static std::optional<Options> parse_options(const int argc, const char* const* argv) {
     argparse::ArgumentParser parser(EXECUTABLE_NAME, PROJECT_VERSION, argparse::default_arguments::none);
     add_arguments(parser);
 
     try {
-        parser.parse_args(argc, argv);
+        parser.parse_args(split_libraries(std::span(argv, static_cast<size_t>(argc))));
     } catch (const std::exception& error) {
         print_argument_error(error.what());
         return std::nullopt;
@@ -170,6 +192,7 @@ static std::optional<Options> parse_options(const int argc, const char* const* a
 
     return Options{
         .input_paths = input_paths,
+        .libraries = parser.get<std::vector<std::string>>("--library"),
         .output_path = output_path,
         .opt_level = optimize ? utils::OptimizationLevel::Common : utils::OptimizationLevel::None,
         .runtime = parser.get<bool>("--no-libc") ? utils::Runtime::None : utils::Runtime::Libc,
@@ -337,7 +360,12 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
         return EXIT_FAILURE;
     }
 
-    if (!utils::link(obj_paths, executable_path, options.runtime, diagnostics)) {
+    const utils::LinkOptions link_options{
+        .libraries = options.libraries,
+        .runtime = options.runtime,
+    };
+
+    if (!utils::link(obj_paths, executable_path, link_options, diagnostics)) {
         return EXIT_FAILURE;
     }
 

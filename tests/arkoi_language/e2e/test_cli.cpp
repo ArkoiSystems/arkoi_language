@@ -227,6 +227,16 @@ TEST_F(CommandLine, RunsWithoutLibc) {
     EXPECT_EQ(compile("main.ark other.ark --run --no-libc"), 5);
 }
 
+TEST_F(CommandLine, LinksLibraries) {
+    EXPECT_EQ(compile(EXAMPLE + " -lm -l m --library m --library=m --run"), 0) << read("output");
+}
+
+TEST_F(CommandLine, ReportsAMissingLibrary) {
+    EXPECT_EQ(compile(EXAMPLE + " -lmissing_arkoi_library"), 1);
+    EXPECT_THAT(read("output"), HasSubstr("E0004"));
+    EXPECT_THAT(read("output"), HasSubstr("missing_arkoi_library"));
+}
+
 TEST_F(CommandLine, RequiresExactlyOneMain) {
     write("first.ark", "fun first() @s32:\n    return 0\n");
     write("second.ark", "fun second() @s32:\n    return 0\n");

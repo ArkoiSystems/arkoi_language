@@ -20,6 +20,11 @@ using testing::HasSubstr;
 using testing::IsEmpty;
 using namespace arkoi;
 
+static const utils::LinkOptions LINK_WITH_LIBC{
+    .libraries = { },
+    .runtime = utils::Runtime::Libc,
+};
+
 class Driver : public TemporaryDirectoryTest {
 protected:
     [[nodiscard]] std::string create_file(const std::string& name, const std::string& contents) const {
@@ -93,10 +98,8 @@ TEST_F(Driver, ReportsAnUnwritableObjectFile) {
 }
 
 TEST_F(Driver, ReportsAnUnwritableExecutable) {
-    EXPECT_FALSE(utils::link({ "program.o" },
-                             _directory.path() / "missing" / "program.out",
-                             utils::Runtime::Libc,
-                             _diagnostics));
+    EXPECT_FALSE(
+        utils::link({ "program.o" }, _directory.path() / "missing" / "program.out", LINK_WITH_LIBC, _diagnostics));
     EXPECT_THAT(codes(), ElementsAre("E0002"));
 }
 
@@ -104,7 +107,7 @@ TEST_F(Driver, ReportsALinkerError) {
     const auto path = create_file("program.o", "this is no object file\n");
     const auto output = _directory.path() / "program.out";
 
-    EXPECT_FALSE(utils::link({ path }, output, utils::Runtime::Libc, _diagnostics));
+    EXPECT_FALSE(utils::link({ path }, output, LINK_WITH_LIBC, _diagnostics));
     EXPECT_THAT(codes(), ElementsAre("E0004"));
 }
 
@@ -119,7 +122,7 @@ TEST_F(DriverWithoutTools, ReportsAMissingAssembler) {
 TEST_F(DriverWithoutTools, ReportsAMissingLinker) {
     const auto output = _directory.path() / "program.out";
 
-    EXPECT_FALSE(utils::link({ "program.o" }, output, utils::Runtime::Libc, _diagnostics));
+    EXPECT_FALSE(utils::link({ "program.o" }, output, LINK_WITH_LIBC, _diagnostics));
     EXPECT_THAT(codes(), ElementsAre("E0003"));
 }
 

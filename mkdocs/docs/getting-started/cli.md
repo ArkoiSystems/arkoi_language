@@ -18,6 +18,7 @@ arkoi [options] <inputs...>
 - `-c`, `--compile-only` only generates a `.s` file for each source
 - `-a`, `--assemble-only` only generates a `.o` file for each source
 - `-r`, `--run` runs the program after linking, and only keeps it if it's named with `--output`
+- `-l`, `--library <name>` links a library, such as `-lm` for the mathematical functions of C. It can be given several times
 - `--no-libc` links without libc, where the compiler generates the start of the program, which exits with the result of `main`
 - `--emit-asm` writes `.s` files
 - `--emit-cfg` writes `.dot` control-flow graph files

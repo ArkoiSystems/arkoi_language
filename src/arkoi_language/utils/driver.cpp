@@ -364,17 +364,22 @@ bool utils::assemble(const std::filesystem::path& input_path,
 
 bool utils::link(const std::vector<std::filesystem::path>& object_paths,
                  const std::filesystem::path& output_path,
-                 Runtime runtime,
+                 const LinkOptions& options,
                  DiagnosticSink& diagnostics) {
     if (!open_output(output_path, diagnostics).is_open()) {
         return false;
     }
 
     // Without libc, the start of the program comes from the compiler, and no shared library is loaded.
-    auto arguments = runtime == Runtime::None ? "-nostdlib -static " : std::string();
+    auto arguments = options.runtime == Runtime::None ? "-nostdlib -static " : std::string();
     arguments += "-o " + quote_argument(output_path);
     for (const auto& object_path : object_paths) {
         arguments += " " + quote_argument(object_path);
+    }
+
+    // The libraries come after the object files, as the linker only takes what the files before them need.
+    for (const auto& library : options.libraries) {
+        arguments += " -l" + quote_argument(library);
     }
 
     // The C compiler adds the start code and libc, which start the program and call main.

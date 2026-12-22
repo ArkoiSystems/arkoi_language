@@ -84,7 +84,12 @@ protected:
         ASSERT_TRUE(utils::assemble(asm_path, obj_path, _diagnostics));
 
         const auto bin_path = (_directory.path() / "program.out").string();
-        ASSERT_TRUE(utils::link({ obj_path }, bin_path, runtime, _diagnostics));
+        const utils::LinkOptions options{
+            .libraries = { },
+            .runtime = runtime,
+        };
+
+        ASSERT_TRUE(utils::link({ obj_path }, bin_path, options, _diagnostics));
 
         EXPECT_EQ(0, utils::run_binary(bin_path, _diagnostics));
     }
