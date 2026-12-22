@@ -1,0 +1,67 @@
+name: Nightly
+
+on:
+  schedule:
+    # Every night at 02:17 UTC, away from the full hour, when GitHub delays scheduled runs the most
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  # Skips the night if main hasn't changed since the last successful run. A run that is started by hand always runs.
+  changes:
+    runs-on: ubuntu-24.04
+
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+
+    steps:
+      - name: Compare with the last successful run
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow nightly.yml --branch main --status success \
+            --limit 1 --json headSha --jq '.[0].headSha // ""')
+          echo "Last successful run: ${last:-none}, now: $GITHUB_SHA"
+
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$last" != "$GITHUB_SHA" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Compiles thousands of mutants of every e2e program with the sanitizers and the IL verifier, other ones each night
+  mutations:
+    needs: changes
+    if: needs.changes.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    env:
+      ARKOI_MUTANTS: 5000
+      # Without it, undefined behavior only prints a message, which doesn't fail the test
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Configure
+        run: cmake --preset debug
+
+      - name: Build
+        run: cmake --build --preset debug
+
+      # The run number moves the seeds on each night, while running a failed job again tries the same mutants
+      - name: Test
+        run: |
+          export ARKOI_MUTANT_SEED=$(( GITHUB_RUN_NUMBER * ARKOI_MUTANTS ))
+          echo "First seed: $ARKOI_MUTANT_SEED"
+          ctest --preset debug --tests-regex '^Files/MutatedProgram\.' --parallel 4 --timeout 3600

@@ -86,6 +86,13 @@ To build and run the Arkoi compiler, follow the steps below:
    ctest --test-dir build --output-on-failure
    ```
 
+   The mutation tests compile 20 changed versions of every e2e program, which must only end in diagnostics. A nightly
+   workflow compiles thousands of them whenever `main` has changed, other ones each night. `ARKOI_MUTANTS` sets how
+   many each program gets and `ARKOI_MUTANT_SEED` sets the first one, so a failed mutant can be tried alone:
+   ```bash
+   ARKOI_MUTANT_SEED=1234 ARKOI_MUTANTS=1 ctest --test-dir build --output-on-failure -R MutatedProgram
+   ```
+
 ---
 
 ## Usage
@@ -161,7 +168,7 @@ arkoi_language/
 │   └── ...                 # Same structure as the include directory
 ├── tests/
 │   ├── arkoi_language/     # Unit tests, with the same structure as the include directory
-│   │   ├── e2e/            # End to end tests, which compile and run programs, the CLI and the examples
+│   │   ├── e2e/            # End to end tests of the programs and their mutants, the CLI and the examples
 │   │   ├── front/          # Tests of the scanner and the parser, with their snapshots
 │   │   └── ...
 │   ├── support/            # Code that is shared by the tests
