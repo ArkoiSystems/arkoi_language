@@ -1,8 +1,27 @@
-fun main() @u32:
-    return fib(20)
+# Prints the first 20 Fibonacci numbers, which are computed recursively
+extern fun[c] putchar(c @s32) @s32
+
+fun main() @s32:
+    n @u32 = 0
+    while n < 20:
+        if n > 0:
+            putchar(' ')
+        print_number(fib(n))
+        n = n + 1
+    putchar('\n')
+    return 0
 
 fun fib(n @u32) @u32:
-    # TODO: return if n <= 1 then n else fib(n - 1) + fib(n - 2)
     if n <= 1:
         return n
     return fib(n - 1) + fib(n - 2)
+
+# Prints the digits from left to right, as the recursion prints the higher ones first
+fun print_number(n @u32) @s32:
+    if n >= 10:
+        print_number(n / 10)
+    return putchar('0' + remainder(n, 10))
+
+# The remainder of the division, until Arkoi has the operator %
+fun remainder(a @u32, b @u32) @u32:
+    return a - a / b * b

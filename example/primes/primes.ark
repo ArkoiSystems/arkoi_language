@@ -1,0 +1,38 @@
+# Prints all prime numbers below 100, which are found by trying to divide them
+extern fun[c] putchar(c @s32) @s32
+
+fun main() @s32:
+    count @u32 = 0
+    n @u32 = 2
+    while n < 100:
+        if is_prime(n):
+            # Ten numbers per line
+            if count > 0:
+                if remainder(count, 10) == 0:
+                    putchar('\n')
+                else:
+                    putchar(' ')
+            print_number(n)
+            count = count + 1
+        n = n + 1
+    putchar('\n')
+    return 0
+
+# A number is prime if no number from 2 up to its square root divides it
+fun is_prime(n @u32) @bool:
+    divisor @u32 = 2
+    while divisor * divisor <= n:
+        if remainder(n, divisor) == 0:
+            return false
+        divisor = divisor + 1
+    return true
+
+# Prints the digits from left to right, as the recursion prints the higher ones first
+fun print_number(n @u32) @s32:
+    if n >= 10:
+        print_number(n / 10)
+    return putchar('0' + remainder(n, 10))
+
+# The remainder of the division, until Arkoi has the operator %
+fun remainder(a @u32, b @u32) @u32:
+    return a - a / b * b

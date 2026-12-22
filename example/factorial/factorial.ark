@@ -1,11 +1,29 @@
-fun main() @u32:
-    return factorial_recursive(7) - factorial_while(7)
+# Prints the factorials from 1 to 12, which are computed both recursively and with a loop
+extern fun[c] putchar(c @s32) @s32
+
+fun main() @s32:
+    n @u32 = 1
+    while n <= 12:
+        result @u32 = factorial_recursive(n)
+
+        # Both ways must give the same result
+        if result != factorial_while(n):
+            return 1
+
+        print_number(n)
+        putchar('!')
+        putchar(' ')
+        putchar('=')
+        putchar(' ')
+        print_number(result)
+        putchar('\n')
+        n = n + 1
+    return 0
 
 fun factorial_recursive(n @u32) @u32:
     if n == 1:
         return 1
-    else:
-        return n * factorial_recursive(n - 1)
+    return n * factorial_recursive(n - 1)
 
 fun factorial_while(n @u32) @u32:
     result @u32 = 1
@@ -13,3 +31,13 @@ fun factorial_while(n @u32) @u32:
         result = result * n
         n = n - 1
     return result
+
+# Prints the digits from left to right, as the recursion prints the higher ones first
+fun print_number(n @u32) @s32:
+    if n >= 10:
+        print_number(n / 10)
+    return putchar('0' + remainder(n, 10))
+
+# The remainder of the division, until Arkoi has the operator %
+fun remainder(a @u32, b @u32) @u32:
+    return a - a / b * b

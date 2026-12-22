@@ -1,2 +1,17 @@
+# Prints a greeting with putchar from libc, one character at a time until Arkoi has text literals
+extern fun[c] putchar(c @s32) @s32
+
 fun main() @s32:
+    putchar('H')
+    putchar('e')
+    putchar('l')
+    putchar('l')
+    putchar('o')
+    putchar(' ')
+    putchar('w')
+    putchar('o')
+    putchar('r')
+    putchar('l')
+    putchar('d')
+    putchar('\n')
     return 0

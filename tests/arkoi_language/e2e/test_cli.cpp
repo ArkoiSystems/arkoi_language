@@ -22,6 +22,7 @@ using testing::StartsWith;
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
 static const std::string EMPTY_PROGRAM = "fun main() @s32:\n    return 0\n";
 static const std::filesystem::path C_INTEROP = std::filesystem::path(TEST_PATH) / "arkoi_language/e2e/c_interop";
+static const std::filesystem::path EXAMPLES = EXAMPLE_PATH;
 
 // Every test runs the compiler in its own directory, which contains the example of the documentation.
 class CommandLine : public TemporaryDirectoryTest {
@@ -331,6 +332,40 @@ TEST_F(CommandLine, LinksWithAProgramInC) {
         EXPECT_EQ(run("./program"), 0) << level;
     }
 }
+
+static std::vector<std::filesystem::path> collect_examples() {
+    std::vector<std::filesystem::path> examples;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(EXAMPLES)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".ark") {
+            examples.push_back(entry.path());
+        }
+    }
+
+    // The directory order is unspecified, thus sort the examples to keep the test order stable.
+    std::ranges::sort(examples);
+    return examples;
+}
+
+static std::string example_name(const testing::TestParamInfo<std::filesystem::path>& info) {
+    return info.param.stem().string();
+}
+
+// Every example prints what the file next to it with the extension .out contains.
+class Examples : public CommandLine, public testing::WithParamInterface<std::filesystem::path> { };
+
+TEST_P(Examples, PrintTheirExpectedOutput) {
+    const auto& program = GetParam();
+
+    std::stringstream expected;
+    expected << std::ifstream(std::filesystem::path(program).replace_extension(".out")).rdbuf();
+
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("'{}' {} --run", program.string(), level)), 0) << read("output");
+        EXPECT_EQ(read("output"), expected.str()) << level;
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(Programs, Examples, testing::ValuesIn(collect_examples()), example_name);
 
 //==============================================================================
 // BSD 3-Clause License

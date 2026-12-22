@@ -33,8 +33,9 @@ add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
 target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME} gtest_main gtest gmock)
 # The tests use the same warnings as the compiler
 target_compile_options(${PROJECT_NAME}_tests PRIVATE ${PROJECT_WARNINGS})
-# Add the path as a definition
-target_compile_definitions(${PROJECT_NAME}_tests PRIVATE TEST_PATH="${PROJECT_SOURCE_DIR}/tests")
+# Add the paths of the tests and the examples as definitions
+target_compile_definitions(${PROJECT_NAME}_tests PRIVATE TEST_PATH="${PROJECT_SOURCE_DIR}/tests"
+                                                         EXAMPLE_PATH="${PROJECT_SOURCE_DIR}/example")
 # The tests of the command line need the path of the compiler, which must be built before they run
 if(BUILD_EXECUTABLE)
     add_dependencies(${PROJECT_NAME}_tests ${PROJECT_NAME}_app)

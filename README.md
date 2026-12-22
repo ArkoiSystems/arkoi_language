@@ -166,10 +166,10 @@ arkoi_language/
 │   │   └── ...
 │   ├── support/            # Code that is shared by the tests
 │   └── CMakeLists.txt      # CMake configuration for the tests
-├── example/                # Some examples to showcase the Arkoi Language
-│   ├── hello_world/        # The main hello world program
-│   ├── test/               # An example that demonstrates most of the features
-│   └── ...                 # Some other examples (calling convention, factorial, etc.)
+├── example/                # Programs that show the language, each with the output it prints
+│   ├── hello_world/        # Prints a greeting
+│   ├── mandelbrot/         # Draws the Mandelbrot set as text
+│   └── ...                 # Fibonacci, factorial, FizzBuzz and primes
 ├── mkdocs/                 # The documentation of the language and the compiler
 └── scripts/                # Scripts for the development
 ```
