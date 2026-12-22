@@ -5,6 +5,8 @@
 #include <string_view>
 #include <vector>
 
+#include "gtest/gtest.h"
+
 namespace arkoi::test {
 /**
  * @brief Collects the files with an extension in a directory and its subdirectories.
@@ -24,6 +26,14 @@ namespace arkoi::test {
  *         `02_keywords` for `02-keywords.ark`).
  */
 [[nodiscard]] std::string test_name(const std::filesystem::path& path);
+
+/**
+ * @brief Returns the name of a test whose parameter is a file, as `INSTANTIATE_TEST_SUITE_P` expects it.
+ *
+ * @param info The parameter of the test, which is the file.
+ * @return The name that `test_name()` returns for the file.
+ */
+[[nodiscard]] std::string file_test_name(const testing::TestParamInfo<std::filesystem::path>& info);
 
 /**
  * @brief Reads a whole file.

@@ -331,10 +331,6 @@ TEST_F(CommandLine, LinksWithAProgramInC) {
     }
 }
 
-static std::string example_name(const testing::TestParamInfo<std::filesystem::path>& info) {
-    return test::test_name(info.param);
-}
-
 // Every example prints what the file next to it with the extension .out contains.
 class Examples : public CommandLine, public testing::WithParamInterface<std::filesystem::path> { };
 
@@ -349,7 +345,10 @@ TEST_P(Examples, PrintTheirExpectedOutput) {
     }
 }
 
-INSTANTIATE_TEST_SUITE_P(Programs, Examples, testing::ValuesIn(test::collect_files(EXAMPLES, ".ark")), example_name);
+INSTANTIATE_TEST_SUITE_P(Programs,
+                         Examples,
+                         testing::ValuesIn(test::collect_files(EXAMPLES, ".ark")),
+                         test::file_test_name);
 
 //==============================================================================
 // BSD 3-Clause License

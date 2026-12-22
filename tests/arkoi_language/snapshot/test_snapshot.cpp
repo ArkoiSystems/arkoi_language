@@ -6,72 +6,63 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
-#include "support/snapshot.hpp"
-
 #include "arkoi_language/ast/tree_view.hpp"
 #include "arkoi_language/front/parser.hpp"
 #include "arkoi_language/front/scanner.hpp"
 
-static const std::string SCANNER_FILES = TEST_PATH "/arkoi_language/snapshot/scanner/";
+#include "support/files.hpp"
+#include "support/snapshot.hpp"
 
-TEST(Snapshot, Scanner) {
-    for (const auto& entry : std::filesystem::directory_iterator(SCANNER_FILES)) {
-        if (!entry.is_regular_file()) {
-            continue;
-        }
-        if (entry.path().extension() != ".ark") {
-            continue;
-        }
+using namespace arkoi;
 
-        const auto file_name = entry.path().filename().stem().string();
-        const auto file_path = entry.path().string();
+static const std::filesystem::path SCANNER_FILES = std::filesystem::path(TEST_PATH) / "arkoi_language/snapshot/scanner";
+static const std::filesystem::path PARSER_FILES = std::filesystem::path(TEST_PATH) / "arkoi_language/snapshot/parser";
 
-        const auto source = pretty_diagnostics::load_source(file_path, TEST_PATH);
+// Every source next to its snapshot is one test, whose snapshot has the same name with the extension .snapshot.
+class ScannerSnapshot : public testing::TestWithParam<std::filesystem::path> { };
+class ParserSnapshot : public testing::TestWithParam<std::filesystem::path> { };
 
-        pretty_diagnostics::TextRenderer renderer;
-        pretty_diagnostics::DiagnosticSink diagnostics(renderer);
-        auto scanner = arkoi::front::Scanner(source, diagnostics);
+TEST_P(ScannerSnapshot, MatchesTheTokens) {
+    const auto& path = GetParam();
+    const auto source = pretty_diagnostics::load_source(path, TEST_PATH);
 
-        std::string text;
-        for (const auto& token : scanner.tokenize()) {
-            text += std::format("{}\n", token);
-        }
+    pretty_diagnostics::TextRenderer renderer;
+    pretty_diagnostics::DiagnosticSink diagnostics(renderer);
+    auto scanner = front::Scanner(source, diagnostics);
 
-        EXPECT_FALSE(diagnostics.has_errors());
-
-        const auto snapshot_path = entry.path().parent_path() / (file_name + ".snapshot");
-        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), text);
+    std::string tokens;
+    for (const auto& token : scanner.tokenize()) {
+        tokens += std::format("{}\n", token);
     }
+
+    EXPECT_FALSE(diagnostics.has_errors());
+    test::expect_snapshot(std::filesystem::path(path).replace_extension(".snapshot"), tokens);
 }
 
-static const std::string PARSER_FILES = TEST_PATH "/arkoi_language/snapshot/parser/";
+TEST_P(ParserSnapshot, MatchesTheTree) {
+    const auto& path = GetParam();
+    const auto source = pretty_diagnostics::load_source(path, TEST_PATH);
 
-TEST(Snapshot, Parser) {
-    for (const auto& entry : std::filesystem::directory_iterator(PARSER_FILES)) {
-        if (!entry.is_regular_file()) {
-            continue;
-        }
-        if (entry.path().extension() != ".ark") {
-            continue;
-        }
+    pretty_diagnostics::TextRenderer renderer;
+    pretty_diagnostics::DiagnosticSink diagnostics(renderer);
+    auto scanner = front::Scanner(source, diagnostics);
+    auto parser = front::Parser(source, scanner.tokenize(), diagnostics);
+    auto program = parser.parse_program();
 
-        const auto file_name = entry.path().filename().stem().string();
-        const auto file_path = entry.path().string();
-
-        const auto source = pretty_diagnostics::load_source(file_path, TEST_PATH);
-
-        pretty_diagnostics::TextRenderer renderer;
-        pretty_diagnostics::DiagnosticSink diagnostics(renderer);
-        auto scanner = arkoi::front::Scanner(source, diagnostics);
-        auto parser = arkoi::front::Parser(source, scanner.tokenize(), diagnostics);
-        auto program = parser.parse_program();
-
-        EXPECT_FALSE(diagnostics.has_errors());
-
-        const auto snapshot_path = entry.path().parent_path() / (file_name + ".snapshot");
-        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), std::format("{}", arkoi::ast::TreeView(program)));
-    }
+    EXPECT_FALSE(diagnostics.has_errors());
+    test::expect_snapshot(std::filesystem::path(path).replace_extension(".snapshot"),
+                          std::format("{}", ast::TreeView(program)));
 }
+
+INSTANTIATE_TEST_SUITE_P(Files,
+                         ScannerSnapshot,
+                         testing::ValuesIn(test::collect_files(SCANNER_FILES, ".ark")),
+                         test::file_test_name);
+
+INSTANTIATE_TEST_SUITE_P(Files,
+                         ParserSnapshot,
+                         testing::ValuesIn(test::collect_files(PARSER_FILES, ".ark")),
+                         test::file_test_name);
 
 //==============================================================================
 // BSD 3-Clause License

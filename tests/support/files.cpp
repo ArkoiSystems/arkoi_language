@@ -27,6 +27,10 @@ std::string test::test_name(const std::filesystem::path& path) {
     return name;
 }
 
+std::string test::file_test_name(const testing::TestParamInfo<std::filesystem::path>& info) {
+    return test_name(info.param);
+}
+
 std::string test::read_file(const std::filesystem::path& path) {
     std::stringstream contents;
     contents << std::ifstream(path).rdbuf();
