@@ -47,3 +47,45 @@ return test1(4, 5.0)
 ```
 
 A call needs exactly as many arguments as the function has parameters. It can also be a statement on its own, where the returned value is ignored.
+
+## Calling conventions
+
+A calling convention decides how a function receives its arguments and returns its value. It's written in brackets after `fun`:
+
+```arkoi
+fun[c] add(lhs @s32, rhs @s32) @s32:
+    return lhs + rhs
+```
+
+- `arkoi` is the default. It currently follows the same rules as `c`, but they can change in later versions, so code in other languages shouldn't rely on them.
+- `c` follows the System V ABI for x86-64, which C uses on Linux. `main` always uses `c`, as the start of the program calls it like a function of C.
+
+Functions of both conventions can call each other.
+
+### Calling from C
+
+A function with `c` keeps its name in the object file, so a C program can call it. Functions with `arkoi` get the prefix `arkoi_` instead, so their names can't collide with the ones of C. For the same reason, a function with `c` can't be called `_start` or start with `arkoi_`.
+
+A file without `main` can be compiled to an object file and linked into a C program:
+
+```arkoi
+# library.ark
+fun[c] add(lhs @s32, rhs @s32) @s32:
+    return lhs + rhs
+```
+
+```c
+// main.c
+#include <stdint.h>
+
+int32_t add(int32_t lhs, int32_t rhs);
+
+int main(void) {
+    return add(40, 2) == 42 ? 0 : 1;
+}
+```
+
+```bash
+arkoi library.ark --assemble-only --output library.o
+cc main.c library.o -o program
+```

@@ -123,7 +123,10 @@ std::string x86_64::to_string(const Memory& memory) {
 }
 
 std::string x86_64::to_string(const Memory::Address& address) {
-    return std::visit([](const auto& value) { return std::format("{}", value); }, address);
+    return address.visit(match{
+        [](const std::string& label) { return std::format("rip + {}", label); },
+        [](const auto& value) { return std::format("{}", value); },
+    });
 }
 
 std::string x86_64::to_string(const Immediate& immediate) {

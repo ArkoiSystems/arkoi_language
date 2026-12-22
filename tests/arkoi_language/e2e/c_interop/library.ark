@@ -1,0 +1,26 @@
+# The functions that the C program in main.c calls
+
+# Integers in registers, where an Arkoi function is called in between
+fun[c] add(a @s32, b @s32) @s32:
+    return twice(a) - a + b
+
+fun twice(a @s32) @s32:
+    return a * 2
+
+# Floating-point values in registers, and a constant that is addressed relative to rip
+fun[c] scale(x @f64) @f64:
+    return x * 2.5
+
+# The arguments that don't fit into the registers are passed on the stack
+fun[c] sum(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    return a + b + c + d + e + f + g + h
+
+# Integers and floating-point values count their registers separately
+fun[c] pick(x @f64, a @s64, y @f64, b @s64) @s64:
+    if x < y:
+        return a
+    return b
+
+# A boolean is returned in the lowest byte
+fun[c] is_positive(x @s64) @bool:
+    return x > 0

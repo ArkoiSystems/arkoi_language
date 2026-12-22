@@ -93,7 +93,8 @@ private:
 /** @brief A place in the memory (e.g. `[rbp - 8]`). */
 class Memory final {
 public:
-    /** @brief The start of the address, which is a label, a fixed number or the value of a register. */
+    /** @brief The start of the address, which is a label relative to `rip`, a fixed number or the value of a register.
+     */
     struct Address : std::variant<std::string, int64_t, Register> {
         using variant::variant;
     };
@@ -224,8 +225,10 @@ std::string to_string(const Memory& memory);
 /**
  * @brief Returns the start of an address, which is a label, a constant or a register.
  *
+ * A label is relative to `rip`, so the code still works wherever it's loaded (e.g. in a position-independent program).
+ *
  * @param address The address to describe.
- * @return The text of the label, constant or register (e.g. `rbp`).
+ * @return The text of the label, constant or register (e.g. `rip + .Lfloat0` or `rbp`).
  */
 std::string to_string(const Memory::Address& address);
 

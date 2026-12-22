@@ -69,6 +69,9 @@ void Generator::_generate(il::Module& module) {
     _directive(std::format(".file 1 {:?}", _source->path()), _text);
     _newline(_text);
 
+    // Without this section, the linker assumes that the stack has to be executable.
+    _directive(R"(.section .note.GNU-stack, "", @progbits)", _text);
+
     _directive(".section .text", _text);
 
     // Several files can be linked together, but a program only has a single start.

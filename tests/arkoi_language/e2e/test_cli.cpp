@@ -21,6 +21,7 @@ using testing::StartsWith;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
 static const std::string EMPTY_PROGRAM = "fun main() @s32:\n    return 0\n";
+static const std::filesystem::path C_INTEROP = std::filesystem::path(TEST_PATH) / "arkoi_language/e2e/c_interop";
 
 // Every test runs the compiler in its own directory, which contains the example of the documentation.
 class CommandLine : public TemporaryDirectoryTest {
@@ -289,6 +290,17 @@ TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {
 
     EXPECT_EQ(compile(EXAMPLE), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
+}
+
+TEST_F(CommandLine, LinksWithAProgramInC) {
+    const auto library = (C_INTEROP / "library.ark").string();
+    const auto program = (C_INTEROP / "main.c").string();
+
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("'{}' {} --assemble-only --output library.o", library, level)), 0) << level;
+        EXPECT_EQ(run(std::format("cc '{}' library.o -o program", program)), 0) << read("output");
+        EXPECT_EQ(run("./program"), 0) << level;
+    }
 }
 
 //==============================================================================
