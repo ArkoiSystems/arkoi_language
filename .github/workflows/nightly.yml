@@ -43,6 +43,9 @@ jobs:
     timeout-minutes: 180
 
     env:
+      # Shares the cache of the debug job of CI, which builds with the same preset
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_MAXSIZE: 500M
       ARKOI_MUTANTS: 5000
       ARKOI_REPETITIONS: 50
       # Without it, undefined behavior only prints a message, which doesn't fail the test
@@ -55,11 +58,22 @@ jobs:
       - name: Setup the toolchain
         uses: ./.github/actions/setup-toolchain
 
+      # The cache of the last run of this branch, or else of main, from which ccache takes what hasn't changed
+      - name: Restore the compiled files
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-debug-${{ github.sha }}
+          restore-keys: ccache-debug-
+
       - name: Configure
         run: cmake --preset debug
 
       - name: Build
-        run: cmake --build --preset debug
+        run: |
+          ccache --zero-stats
+          cmake --build --preset debug
+          ccache --show-stats
 
       # The run number moves the seeds on each night, while running a failed job again tries the same mutants
       - name: Test

@@ -5,12 +5,12 @@ runs:
   using: composite
 
   steps:
-    - name: Install GCC 16 and Ninja
+    - name: Install GCC 16, Ninja and ccache
       shell: bash
       run: |
         sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
         sudo apt-get update
-        sudo apt-get install --yes gcc-16 g++-16 ninja-build
+        sudo apt-get install --yes gcc-16 g++-16 ninja-build ccache
 
     - name: Install CMake
       uses: jwlawson/actions-setup-cmake@v2
