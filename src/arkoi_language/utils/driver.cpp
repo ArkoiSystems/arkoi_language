@@ -16,7 +16,7 @@
 
 #include "arkoi_language/front/parser.hpp"
 #include "arkoi_language/front/scanner.hpp"
-#include "arkoi_language/il/cfg_printer.hpp"
+#include "arkoi_language/il/cfg_view.hpp"
 #include "arkoi_language/il/generator.hpp"
 #include "arkoi_language/il/ssa.hpp"
 #include "arkoi_language/il/verifier.hpp"
@@ -301,7 +301,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = path,
         });
 
-        il::CFGPrinter(*cfg_ostream).print(module);
+        std::print(*cfg_ostream, "{}", il::CFGView(module));
     }
 
     diagnostics.report(reports::Progress{

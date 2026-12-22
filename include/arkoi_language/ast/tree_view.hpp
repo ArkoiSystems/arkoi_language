@@ -1,55 +1,46 @@
 #pragma once
 
-#include <ostream>
+#include <string>
 
-#include "arkoi_language/il/analyses.hpp"
-#include "arkoi_language/il/cfg.hpp"
-#include "arkoi_language/il/dataflow.hpp"
+#include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
-namespace arkoi::il {
+namespace arkoi::ast {
 /**
- * @brief Prints the control flow graph in the DOT language of Graphviz.
+ * @brief Shows the AST of a program as a tree, where lines connect the nodes with their children.
  *
- * Every block is a node with its instructions and the operands that are live at its start and its end.
+ * It's a view of the program for debugging and for the snapshots of the parser, as the AST has no text of its own.
  */
-class CFGPrinter final {
+class TreeView {
 public:
     /**
-     * @brief Constructs a `CFGPrinter`.
+     * @brief Constructs a `TreeView`.
      *
-     * @param output The stream to print to.
+     * @param program The program to show.
      */
-    explicit CFGPrinter(std::ostream& output) :
-        _output(output) { }
+    explicit TreeView(Program& program) :
+        _program(program) { }
 
-    /**
-     * @brief Prints a single graph that contains all functions of a module.
-     *
-     * @param module The module to print.
-     */
-    void print(Module& module);
+    /** @brief Returns the program to show. */
+    [[nodiscard]] auto& program(this auto& self) { return self._program; }
 
 private:
-    /**
-     * @brief Analyzes the live operands of a function and prints its reachable blocks.
-     *
-     * @param function The function to print.
-     */
-    void _print(Function& function);
-
-    /**
-     * @brief Prints a block as a node, followed by its outgoing edges.
-     *
-     * @param block The block to print.
-     */
-    void _print(BasicBlock& block);
-
-private:
-    DataflowAnalysis<BlockLivenessAnalysis> _liveness;
-    Function* _current_function{ nullptr };
-    std::ostream& _output;
+    Program& _program;
 };
-} // namespace arkoi::il
+
+/**
+ * @brief Returns the AST of a program as a tree.
+ *
+ * @param view The view to describe.
+ * @return One line for each node (e.g. `Binary[op=Add]`), indented below its parent.
+ */
+std::string to_string(const TreeView& view);
+} // namespace arkoi::ast
+
+namespace std {
+template <>
+struct formatter<arkoi::ast::TreeView> : TextFormatter<arkoi::ast::TreeView> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

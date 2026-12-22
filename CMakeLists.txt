@@ -68,7 +68,7 @@ add_library(${PROJECT_NAME} STATIC
         src/arkoi_language/front/scanner.cpp
         src/arkoi_language/front/parser.cpp
         src/arkoi_language/ast/nodes.cpp
-        src/arkoi_language/ast/ast_printer.cpp
+        src/arkoi_language/ast/tree_view.cpp
         src/arkoi_language/sem/calling_convention.cpp
         src/arkoi_language/sem/name_resolver.cpp
         src/arkoi_language/sem/symbol.cpp
@@ -77,7 +77,7 @@ add_library(${PROJECT_NAME} STATIC
         src/arkoi_language/sem/type.cpp
         src/arkoi_language/il/instruction.cpp
         src/arkoi_language/il/generator.cpp
-        src/arkoi_language/il/cfg_printer.cpp
+        src/arkoi_language/il/cfg_view.cpp
         src/arkoi_language/il/analyses.cpp
         src/arkoi_language/il/operand.cpp
         src/arkoi_language/il/cfg.cpp

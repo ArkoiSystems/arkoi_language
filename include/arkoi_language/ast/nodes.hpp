@@ -828,7 +828,7 @@ private:
 };
 
 /**
- * @brief Returns the name of a kind of identifier, as the `ASTPrinter` shows it.
+ * @brief Returns the name of a kind of identifier, as the `TreeView` shows it.
  *
  * @param kind The kind to describe.
  * @return The name of the kind (e.g. `Function`).
@@ -836,7 +836,7 @@ private:
 std::string_view to_string(Identifier::Kind kind);
 
 /**
- * @brief Returns the name of a kind of literal, as the `ASTPrinter` shows it.
+ * @brief Returns the name of a kind of literal, as the `TreeView` shows it.
  *
  * @param kind The kind to describe.
  * @return The name of the kind (e.g. `Numeric`).
@@ -844,7 +844,7 @@ std::string_view to_string(Identifier::Kind kind);
 std::string_view to_string(Immediate::Kind kind);
 
 /**
- * @brief Returns the name of an operator with two operands, as the `ASTPrinter` shows it.
+ * @brief Returns the name of an operator with two operands, as the `TreeView` shows it.
  *
  * @param op The operator to describe.
  * @return The name of the operator (e.g. `Add`).
@@ -852,7 +852,7 @@ std::string_view to_string(Immediate::Kind kind);
 std::string_view to_string(Binary::Operator op);
 
 /**
- * @brief Returns the name of an operator with one operand, as the `ASTPrinter` shows it.
+ * @brief Returns the name of an operator with one operand, as the `TreeView` shows it.
  *
  * @param op The operator to describe.
  * @return The name of the operator (e.g. `Negate`).
