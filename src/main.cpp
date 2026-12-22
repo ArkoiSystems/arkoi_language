@@ -1,11 +1,11 @@
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <iostream>
 #include <memory>
 #include <optional>
-#include <sstream>
+#include <print>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -31,7 +31,7 @@ enum class Stage {
     Run,
 };
 
-struct Options {
+struct Options final {
     std::vector<std::string> input_paths;
     std::optional<std::filesystem::path> output_path;
     utils::OptimizationLevel opt_level;
@@ -44,7 +44,7 @@ struct Options {
     bool verbose;
 };
 
-struct FileUnit {
+struct FileUnit final {
     std::filesystem::path input_path;
     std::filesystem::path asm_path;
     std::filesystem::path obj_path;
@@ -60,14 +60,14 @@ static void add_arguments(argparse::ArgumentParser& parser) {
 
     parser.add_argument("-h", "--help")
         .action([&](const auto&) {
-            std::cout << parser.help().str();
+            std::print("{}", parser.help().str());
             std::exit(0);
         })
         .help("Shows the help message and exits")
         .flag();
     parser.add_argument("--version")
         .action([&](const auto&) {
-            std::cout << PROJECT_VERSION << '\n';
+            std::println("{}", PROJECT_VERSION);
             std::exit(0);
         })
         .help("Prints version information and exits")
@@ -135,7 +135,7 @@ static Stage select_last_stage(const argparse::ArgumentParser& parser) {
 }
 
 static void print_argument_error(const std::string_view reason) {
-    std::cerr << "error: " << reason << "\nUse --help to list all options\n";
+    std::println(stderr, "error: {}\nUse --help to list all options", reason);
 }
 
 static std::optional<Options> parse_options(const int argc, const char* const* argv) {
@@ -180,7 +180,7 @@ static std::vector<FileUnit> create_file_units(const Options& options, const std
     std::vector<FileUnit> file_units;
     for (const std::filesystem::path input_path : options.input_paths) {
         // Different inputs can have the same name, thus the temporary files are numbered.
-        const auto temporary_file = temporary_path / std::to_string(file_units.size());
+        const auto temporary_file = temporary_path / std::format("{}", file_units.size());
 
         const auto select_path = [&](const Stage stage, const bool is_requested, const std::string_view extension) {
             const auto is_result = options.last_stage == stage;
@@ -254,30 +254,27 @@ compile_file(const FileUnit& file_unit, const utils::OptimizationLevel opt_level
         return std::nullopt;
     }
 
-    // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
-    std::ostringstream il_output;
-    std::ostringstream cfg_output;
-    std::ostringstream asm_output;
+    const utils::CompileOutputs outputs{
+        .assembly = true,
+        .cfg = file_unit.cfg_path.has_value(),
+        .il = file_unit.il_path.has_value(),
+    };
 
-    const auto result = utils::compile(source,
-                                       file_unit.il_path ? &il_output : nullptr,
-                                       file_unit.cfg_path ? &cfg_output : nullptr,
-                                       &asm_output,
-                                       opt_level,
-                                       diagnostics);
+    // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
+    auto result = utils::compile(source, outputs, opt_level, diagnostics);
     if (!result) {
         return std::nullopt;
     }
 
-    if (file_unit.il_path && !utils::write_output(*file_unit.il_path, il_output.view(), diagnostics)) {
+    if (file_unit.il_path && !utils::write_output(*file_unit.il_path, *result->il, diagnostics)) {
         return std::nullopt;
     }
 
-    if (file_unit.cfg_path && !utils::write_output(*file_unit.cfg_path, cfg_output.view(), diagnostics)) {
+    if (file_unit.cfg_path && !utils::write_output(*file_unit.cfg_path, *result->cfg, diagnostics)) {
         return std::nullopt;
     }
 
-    if (!utils::write_output(file_unit.asm_path, asm_output.view(), diagnostics)) {
+    if (!utils::write_output(file_unit.asm_path, *result->assembly, diagnostics)) {
         return std::nullopt;
     }
 

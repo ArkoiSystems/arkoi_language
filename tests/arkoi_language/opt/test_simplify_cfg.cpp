@@ -7,6 +7,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "../../support/print.hpp"
+
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
@@ -61,7 +63,7 @@ static il::Function simplify(il::Function function) {
  *            [   exit    ]
  */
 static il::Function create_function(const bool assign_in_right_end, const il::Operand& condition = UNKNOWN_CONDITION) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE);
+    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
 
     auto* left = function.emplace_back("left");
     auto* right = function.emplace_back("right");
@@ -103,7 +105,7 @@ TEST(SimplifyCFG, RemovingAProxyBlockUpdatesThePhi) {
 }
 
 TEST(SimplifyCFG, RemovingAProxyBlockWithSeveralPredecessors) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE);
+    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
 
     auto* left = function.emplace_back("left");
     auto* right = function.emplace_back("right");
@@ -125,7 +127,7 @@ TEST(SimplifyCFG, RemovingAProxyBlockWithSeveralPredecessors) {
 }
 
 TEST(SimplifyCFG, KeepsTheEntryBlock) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE);
+    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
 
     // The entry block only consists of a jump, and the loop has two predecessors, so it can't be merged either
     auto* loop = function.emplace_back("loop");
@@ -141,7 +143,7 @@ TEST(SimplifyCFG, KeepsTheEntryBlock) {
 }
 
 TEST(SimplifyCFG, KeepsAnEndlessLoopWithoutBody) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE);
+    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
     auto* loop = function.emplace_back("loop");
@@ -172,7 +174,7 @@ TEST(SimplifyCFG, FoldsAConstantCondition) {
 }
 
 TEST(SimplifyCFG, RemovesUnreachableLoop) {
-    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE);
+    il::Function function("main", std::vector<il::Variable>(), sem::S32_TYPE, sem::CallingConvention::C);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
     auto* loop = function.emplace_back("loop");

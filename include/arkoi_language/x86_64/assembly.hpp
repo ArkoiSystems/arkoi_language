@@ -1,13 +1,17 @@
 #pragma once
 
+#include <format>
+#include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
+#include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
 /** @brief A name for a place in the assembly, which can be the target of a jump or a call. */
-class Label {
+class Label final {
 public:
     /**
      * @brief Constructs a `Label`.
@@ -25,7 +29,7 @@ private:
 };
 
 /** @brief A line that is written to the assembly as it is, like a directive for the assembler or a comment. */
-class Directive {
+class Directive final {
 public:
     /**
      * @brief Constructs a `Directive`.
@@ -43,7 +47,7 @@ private:
 };
 
 /** @brief A single instruction of the processor. */
-class Instruction {
+class Instruction final {
 public:
     /** @brief The supported instructions. */
     enum class Opcode {
@@ -137,51 +141,80 @@ struct AssemblyItem final : std::variant<Label, Directive, Instruction> {
     using variant::variant;
 };
 
-/**
- * @brief Prints a label with a colon.
- *
- * @param os The stream to print to.
- * @param label The label to print.
- * @return The given stream.
- */
-std::ostream& operator<<(std::ostream& os, const Label& label);
+/** @brief A whole assembly file, which is the result of the `Generator`. */
+struct Assembly final {
+    std::vector<AssemblyItem> text; ///< The lines of the code, which start with `.section .text`.
+    std::vector<AssemblyItem> data; ///< The lines of the constants, which start with `.section .data`.
+};
 
 /**
- * @brief Prints the text of a directive.
+ * @brief Returns a label as the assembly writes it, with a colon at the end.
  *
- * @param os The stream to print to.
- * @param directive The directive to print.
- * @return The given stream.
+ * @param label The label to describe.
+ * @return The name of the label and the colon (e.g. `L1:`).
  */
-std::ostream& operator<<(std::ostream& os, const Directive& directive);
+std::string to_string(const Label& label);
 
 /**
- * @brief Prints the name of an instruction.
+ * @brief Returns a directive or a comment as the assembly writes it.
  *
- * @param os The stream to print to.
- * @param opcode The name to print.
- * @return The given stream.
+ * @param directive The directive to describe.
+ * @return The line of the directive, as it was given (e.g. `.section .text`).
  */
-std::ostream& operator<<(std::ostream& os, const Instruction::Opcode& opcode);
+std::string_view to_string(const Directive& directive);
 
 /**
- * @brief Prints an instruction with its operands in the Intel syntax.
+ * @brief Returns the mnemonic of an instruction in the Intel syntax.
  *
- * @param os The stream to print to.
- * @param instruction The instruction to print.
- * @return The given stream.
+ * @param opcode The opcode to describe.
+ * @return The mnemonic of the instruction (e.g. `mov`).
  */
-std::ostream& operator<<(std::ostream& os, const Instruction& instruction);
+std::string_view to_string(Instruction::Opcode opcode);
 
 /**
- * @brief Prints a line of the assembly.
+ * @brief Returns an instruction with its operands in the Intel syntax, indented by a tab.
  *
- * @param os The stream to print to.
- * @param item The line to print.
- * @return The given stream.
+ * @param instruction The instruction to describe.
+ * @return The tab, the mnemonic and the operands (e.g. `mov eax, 1` after the tab).
  */
-std::ostream& operator<<(std::ostream& os, const AssemblyItem& item);
+std::string to_string(const Instruction& instruction);
+
+/**
+ * @brief Returns a line of the assembly, which is a label, a directive or an instruction.
+ *
+ * @param item The line to describe.
+ * @return The text of the label, directive or instruction, without the line break.
+ */
+std::string to_string(const AssemblyItem& item);
+
+/**
+ * @brief Returns a whole assembly file, with the code in front of the constants.
+ *
+ * @param assembly The assembly to describe.
+ * @return All lines, each one followed by a line break, which is the text that `--emit-asm` writes to a file.
+ */
+std::string to_string(const Assembly& assembly);
 } // namespace arkoi::x86_64
+
+namespace std {
+template <>
+struct formatter<arkoi::x86_64::Label> : TextFormatter<arkoi::x86_64::Label> { };
+
+template <>
+struct formatter<arkoi::x86_64::Directive> : TextFormatter<arkoi::x86_64::Directive> { };
+
+template <>
+struct formatter<arkoi::x86_64::Instruction::Opcode> : TextFormatter<arkoi::x86_64::Instruction::Opcode> { };
+
+template <>
+struct formatter<arkoi::x86_64::Instruction> : TextFormatter<arkoi::x86_64::Instruction> { };
+
+template <>
+struct formatter<arkoi::x86_64::AssemblyItem> : TextFormatter<arkoi::x86_64::AssemblyItem> { };
+
+template <>
+struct formatter<arkoi::x86_64::Assembly> : TextFormatter<arkoi::x86_64::Assembly> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

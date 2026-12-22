@@ -15,13 +15,25 @@ namespace arkoi::il {
  */
 class Generator final : ast::Visitor {
 public:
+    /**
+     * @brief Constructs a `Generator`.
+     *
+     * @param program The program to translate.
+     */
+    explicit Generator(ast::Program& program) :
+        _program(program) { }
+
+    /**
+     * @brief Translates the whole program, which is only done once.
+     *
+     * @return The module with all functions.
+     */
+    [[nodiscard]] Module generate();
+
+private:
     /** @brief Generates all functions. */
     void visit(ast::Program& node) override;
 
-    /** @brief Returns the generated module. */
-    [[nodiscard]] auto& module(this auto& self) { return self._module; }
-
-private:
     /**
      * @brief Reserves memory for the return value and the parameters, then generates the block and the exit.
      *
@@ -143,6 +155,7 @@ private:
 private:
     std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas;
     std::optional<Memory> _return_temp;
+    ast::Program& _program;
     Module _module;
 
     std::optional<Operand> _current_operand;

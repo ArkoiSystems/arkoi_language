@@ -21,7 +21,7 @@ using namespace arkoi;
  * @return The created function.
  */
 il::Function create_example_cfg() {
-    il::Function function("main", std::vector<il::Variable>(), sem::BOOL_TYPE);
+    il::Function function("main", std::vector<il::Variable>(), sem::BOOL_TYPE, sem::CallingConvention::C);
 
     auto* next_1_block = function.emplace_back("next_1");
     auto* next_2_block = function.emplace_back("next_2");
@@ -43,7 +43,7 @@ il::Function create_example_cfg() {
 }
 
 TEST(ControlFlowGraph, IteratorRightOrder) {
-    il::Function function = create_example_cfg();
+    const il::Function function = create_example_cfg();
 
     std::vector<std::string> labels;
     for (const auto& block : function) {

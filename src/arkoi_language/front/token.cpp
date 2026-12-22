@@ -1,12 +1,19 @@
 #include "arkoi_language/front/token.hpp"
 
 #include <format>
+#include <sstream>
 #include <unordered_map>
 
 #include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::front;
 using namespace arkoi;
+
+static std::string span_text(const pretty_diagnostics::Span& span) {
+    std::ostringstream text;
+    text << span;
+    return text.str();
+}
 
 std::string Token::describe() const {
     switch (_type) {
@@ -62,10 +69,12 @@ std::string Token::describe_expected(const Type type) {
         case Type::Bool:
         case Type::True:
         case Type::False:
-        case Type::While: return std::format("'{}'", to_string(type));
+        case Type::While: return std::format("'{}'", type);
 
         case Type::LParent: return "'('";
         case Type::RParent: return "')'";
+        case Type::LBracket: return "'['";
+        case Type::RBracket: return "']'";
         case Type::At: return "'@'";
         case Type::Comma: return "','";
         case Type::Plus: return "'+'";
@@ -110,12 +119,11 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
 
 std::optional<Token::Type> Token::lookup_special(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> SPECIAL = {
-        { "&&", Type::And },     { "||", Type::Or },           { "!=", Type::NotEqual },
-        { "==", Type::Equal },   { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual },
-        { "(", Type::LParent },  { ")", Type::RParent },       { "@", Type::At },
-        { ",", Type::Comma },    { "+", Type::Plus },          { "-", Type::Minus },
-        { "/", Type::Slash },    { "*", Type::Asterisk },      { ">", Type::GreaterThan },
-        { "<", Type::LessThan }, { "=", Type::EqualSign },     { ":", Type::Colon },
+        { "&&", Type::And },          { "||", Type::Or },        { "!=", Type::NotEqual }, { "==", Type::Equal },
+        { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual }, { "(", Type::LParent },   { ")", Type::RParent },
+        { "[", Type::LBracket },      { "]", Type::RBracket },   { "@", Type::At },        { ",", Type::Comma },
+        { "+", Type::Plus },          { "-", Type::Minus },      { "/", Type::Slash },     { "*", Type::Asterisk },
+        { ">", Type::GreaterThan },   { "<", Type::LessThan },   { "=", Type::EqualSign }, { ":", Type::Colon },
     };
 
     const auto special = SPECIAL.find(value);
@@ -126,70 +134,68 @@ std::optional<Token::Type> Token::lookup_special(const std::string_view& value) 
     return std::nullopt;
 }
 
-std::ostream& front::operator<<(std::ostream& os, const Token::Type& type) {
+std::string_view front::to_string(Token::Type type) {
     switch (type) {
-        case Token::Type::Indentation: return os << "Indentation";
-        case Token::Type::Dedentation: return os << "Dedentation";
-        case Token::Type::Newline: return os << "Newline";
+        case Token::Type::Indentation: return "Indentation";
+        case Token::Type::Dedentation: return "Dedentation";
+        case Token::Type::Newline: return "Newline";
 
-        case Token::Type::Numeric: return os << "Numeric";
-        case Token::Type::Identifier: return os << "Identifier";
-        case Token::Type::Comment: return os << "Comment";
+        case Token::Type::Numeric: return "Numeric";
+        case Token::Type::Identifier: return "Identifier";
+        case Token::Type::Comment: return "Comment";
 
-        case Token::Type::If: return os << "if";
-        case Token::Type::Else: return os << "else";
-        case Token::Type::Fun: return os << "fun";
-        case Token::Type::Return: return os << "return";
-        case Token::Type::U8: return os << "u8";
-        case Token::Type::S8: return os << "s8";
-        case Token::Type::U16: return os << "u16";
-        case Token::Type::S16: return os << "s16";
-        case Token::Type::U32: return os << "u32";
-        case Token::Type::S32: return os << "s32";
-        case Token::Type::U64: return os << "u64";
-        case Token::Type::S64: return os << "s64";
-        case Token::Type::USize: return os << "usize";
-        case Token::Type::SSize: return os << "ssize";
-        case Token::Type::F32: return os << "f32";
-        case Token::Type::F64: return os << "f64";
-        case Token::Type::Bool: return os << "bool";
-        case Token::Type::True: return os << "true";
-        case Token::Type::False: return os << "false";
-        case Token::Type::While: return os << "while";
+        case Token::Type::If: return "if";
+        case Token::Type::Else: return "else";
+        case Token::Type::Fun: return "fun";
+        case Token::Type::Return: return "return";
+        case Token::Type::U8: return "u8";
+        case Token::Type::S8: return "s8";
+        case Token::Type::U16: return "u16";
+        case Token::Type::S16: return "s16";
+        case Token::Type::U32: return "u32";
+        case Token::Type::S32: return "s32";
+        case Token::Type::U64: return "u64";
+        case Token::Type::S64: return "s64";
+        case Token::Type::USize: return "usize";
+        case Token::Type::SSize: return "ssize";
+        case Token::Type::F32: return "f32";
+        case Token::Type::F64: return "f64";
+        case Token::Type::Bool: return "bool";
+        case Token::Type::True: return "true";
+        case Token::Type::False: return "false";
+        case Token::Type::While: return "while";
 
-        case Token::Type::LParent: return os << "LParent";
-        case Token::Type::RParent: return os << "RParent";
-        case Token::Type::At: return os << "At";
-        case Token::Type::Comma: return os << "Comma";
-        case Token::Type::Plus: return os << "Plus";
-        case Token::Type::Minus: return os << "Minus";
-        case Token::Type::Slash: return os << "Slash";
-        case Token::Type::Asterisk: return os << "Asterisk";
-        case Token::Type::GreaterThan: return os << "GreaterThan";
-        case Token::Type::LessThan: return os << "LessThan";
-        case Token::Type::EqualSign: return os << "EqualSign";
-        case Token::Type::GreaterEqual: return os << "GreaterEqual";
-        case Token::Type::LessEqual: return os << "LessEqual";
-        case Token::Type::Equal: return os << "Equal";
-        case Token::Type::NotEqual: return os << "NotEqual";
-        case Token::Type::And: return os << "And";
-        case Token::Type::Or: return os << "Or";
-        case Token::Type::Colon: return os << "Colon";
+        case Token::Type::LParent: return "LParent";
+        case Token::Type::RParent: return "RParent";
+        case Token::Type::LBracket: return "LBracket";
+        case Token::Type::RBracket: return "RBracket";
+        case Token::Type::At: return "At";
+        case Token::Type::Comma: return "Comma";
+        case Token::Type::Plus: return "Plus";
+        case Token::Type::Minus: return "Minus";
+        case Token::Type::Slash: return "Slash";
+        case Token::Type::Asterisk: return "Asterisk";
+        case Token::Type::GreaterThan: return "GreaterThan";
+        case Token::Type::LessThan: return "LessThan";
+        case Token::Type::EqualSign: return "EqualSign";
+        case Token::Type::GreaterEqual: return "GreaterEqual";
+        case Token::Type::LessEqual: return "LessEqual";
+        case Token::Type::Equal: return "Equal";
+        case Token::Type::NotEqual: return "NotEqual";
+        case Token::Type::And: return "And";
+        case Token::Type::Or: return "Or";
+        case Token::Type::Colon: return "Colon";
 
-        case Token::Type::EndOfFile: return os << "EndOfFile";
-        case Token::Type::Unknown: return os << "Unknown";
+        case Token::Type::EndOfFile: return "EndOfFile";
+        case Token::Type::Unknown: return "Unknown";
     }
 
     // As the -Wswitch flag is set, this will never be reached.
     std::unreachable();
 }
 
-std::ostream& front::operator<<(std::ostream& os, const Token& token) {
-    os << "Token(";
-    os << "kind=\"" << to_string(token.type()) << "\", ";
-    os << "span=\"" << to_string(token.span()) << "\"";
-    os << ")";
-    return os;
+std::string front::to_string(const Token& token) {
+    return std::format(R"(Token(kind="{}", span="{}"))", token.type(), span_text(token.span()));
 }
 
 //==============================================================================

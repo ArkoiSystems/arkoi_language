@@ -8,7 +8,9 @@ This page describes the structural grammar of Arkoi. It shows the core forms use
 
 ```ebnf
 program             = { function_definition } ;
-function_definition = "fun" identifier "(" [ parameter_list ] ")" type_annotation ":" NEWLINE block ;
+function_definition = "fun" [ "[" calling_convention "]" ] identifier "(" [ parameter_list ] ")" type_annotation ":"
+                      NEWLINE block ;
+calling_convention  = "arkoi" | "c" ;
 parameter_list      = parameter { "," parameter } ;
 parameter           = identifier type_annotation ;
 type_annotation     = "@" type_name ;
@@ -77,3 +79,4 @@ escape_sequence = "\" ( "n" | "t" | "r" | "0" | "\" | "'" ) ;
 - A function always needs an indented block, while `if`, `else` and `while` can also be followed by a single statement.
 - A sign directly in front of a digit belongs to the number, unless it follows an operand. So `-5` is a number, but `x-5` is a subtraction.
 - The names of types and the words `fun`, `return`, `if`, `else`, `while`, `true` and `false` can't be used as identifiers.
+- `arkoi` and `c` only name a [calling convention](functions.md#calling-conventions) between the brackets, so they can still be used as identifiers.

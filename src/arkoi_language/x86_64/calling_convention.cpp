@@ -1,6 +1,7 @@
 #include "arkoi_language/x86_64/calling_convention.hpp"
 
 #include <array>
+#include <utility>
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -34,7 +35,8 @@ static constexpr std::array C_FLOATING_CALLER_SAVED{
 static constexpr size_t C_STACK_ALIGNMENT = 16;
 static constexpr size_t C_REDZONE_SIZE = 128;
 
-constexpr CallingConvention arkoi::x86_64::C_CONVENTION{
+// The calling convention of C on Linux, which is defined by the System V ABI.
+static constexpr CallingConvention C_CONVENTION{
     .integer_arguments = C_INTEGER_ARGUMENTS,
     .floating_arguments = C_FLOATING_ARGUMENTS,
     .integer_callee_saved = C_INTEGER_CALLEE_SAVED,
@@ -46,9 +48,22 @@ constexpr CallingConvention arkoi::x86_64::C_CONVENTION{
     .redzone_size = C_REDZONE_SIZE,
 };
 
+// Uses the rules of C until it gets its own.
+static constexpr CallingConvention ARKOI_CONVENTION = C_CONVENTION;
+
 Register CallingConvention::result_register(const sem::Type& type) const {
     const auto is_floating = std::holds_alternative<sem::Floating>(type);
     return { is_floating ? floating_result : integer_result, type.size() };
+}
+
+const CallingConvention& CallingConvention::of(sem::CallingConvention convention) {
+    switch (convention) {
+        case sem::CallingConvention::Arkoi: return ARKOI_CONVENTION;
+        case sem::CallingConvention::C: return C_CONVENTION;
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
 }
 
 ArgumentPlace ArgumentPlaces::next(const sem::Type& type) {
@@ -62,6 +77,7 @@ ArgumentPlace ArgumentPlaces::next(const sem::Type& type) {
 
     const StackOffset offset{ _stack_size };
     _stack_size += STACK_SLOT_SIZE;
+
     return offset;
 }
 

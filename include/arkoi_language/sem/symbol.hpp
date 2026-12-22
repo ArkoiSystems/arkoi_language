@@ -7,14 +7,21 @@
 #include <vector>
 
 #include "arkoi_language/front/token.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::sem {
 /** @brief The name of the function that starts the program. */
 static constexpr std::string MAIN_FUNCTION = "main";
 
+/** @brief The symbol that the generated start of the program has in the assembly, which calls `main`. */
+static constexpr std::string START_SYMBOL = "_start";
+
+/** @brief The prefix of the functions of Arkoi in the assembly, which keeps them apart from the ones of C. */
+static constexpr std::string ARKOI_SYMBOL_PREFIX = "arkoi_";
+
 /** @brief The symbol of a variable or a parameter. */
-class Variable {
+class Variable final {
 public:
     static constexpr auto KIND = "variable";
 
@@ -56,7 +63,7 @@ private:
 };
 
 /** @brief The symbol of a function. */
-class Function {
+class Function final {
 public:
     static constexpr auto KIND = "function";
 
@@ -65,8 +72,10 @@ public:
      * @brief Constructs a `Function` whose parameters and return type are set later.
      *
      * @param name The name of the function.
+     * @param convention The calling convention of the function.
      */
-    explicit Function(front::Token name) :
+    Function(front::Token name, CallingConvention convention) :
+        _convention(convention),
         _name(std::move(name)) { }
 
     /** @brief Returns the symbols of the parameters. */
@@ -88,14 +97,18 @@ public:
     /** @brief Sets the return type of the function. */
     void set_return_type(Type type) { _return_type = type; }
 
+    /** @brief Returns the calling convention of the function. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
 private:
     std::vector<std::shared_ptr<Variable>> _parameters;
     std::optional<Type> _return_type;
+    CallingConvention _convention;
     front::Token _name;
 };
 
 /** @brief Something that a name can refer to, which is either a function or a variable. */
-struct Symbol : std::variant<Function, Variable> {
+struct Symbol final : std::variant<Function, Variable> {
     using variant::variant;
 
     /** @brief Returns the name of the symbol. */

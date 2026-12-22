@@ -22,7 +22,7 @@ namespace arkoi::front {
  *
  * Every function and every block gets its own scope, which is empty until the `sem::NameResolver` fills it.
  */
-class Parser {
+class Parser final {
 public:
     /**
      * @brief Constructs a `Parser` and removes all comments from the tokens.
@@ -66,6 +66,15 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Function> _parse_function(const Token& keyword);
 
     /**
+     * @brief Parses the calling convention of a function between brackets (e.g. `[c]`), if there is one.
+     *
+     * @return The calling convention with the span of its name, or std::nullopt if there are no brackets.
+     * @throws utils::Error<reports::UnexpectedToken> If the name or the closing bracket is missing, or if there is no
+     *         calling convention with this name.
+     */
+    [[nodiscard]] std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> _parse_convention();
+
+    /**
      * @brief Parses the parameters of a function, including the parentheses.
      *
      * An invalid parameter is reported and left out.
@@ -88,10 +97,10 @@ private:
     /**
      * @brief Parses a type with its leading `@` (e.g. `@u32`).
      *
-     * @return The type, and the span that includes the `@`.
+     * @return The type with the span that includes the `@`.
      * @throws utils::Error<reports::UnexpectedToken> If the `@` or the name of a type is missing.
      */
-    [[nodiscard]] std::pair<sem::Type, pretty_diagnostics::Span> _parse_type();
+    [[nodiscard]] pretty_diagnostics::Spanned<sem::Type> _parse_type();
 
     /**
      * @brief Parses an indented block in a new scope.

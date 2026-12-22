@@ -1,11 +1,14 @@
 #pragma once
 
+#include <format>
 #include <ranges>
+#include <string_view>
 #include <utility>
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/il/operand.hpp"
-#include "arkoi_language/il/visitor.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::il {
 /** @brief Jumps to another block. */
@@ -21,8 +24,6 @@ public:
         _span(std::move(span)),
         _label(std::move(label)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -62,8 +63,6 @@ public:
     explicit Unreachable(pretty_diagnostics::Span span) :
         _span(std::move(span)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -101,8 +100,6 @@ public:
         _next(std::move(next)),
         _condition(std::move(condition)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -146,19 +143,20 @@ public:
      * @param result The variable that gets the returned value.
      * @param name The name of the called function.
      * @param arguments The results of the `Argument` instructions, in the order of the parameters.
+     * @param convention The calling convention of the called function.
      * @param span The place in the source, or std::nullopt if there is none.
      */
     Call(Variable result,
          std::string name,
          std::vector<Operand>&& arguments,
+         sem::CallingConvention convention,
          std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
+        _convention(convention),
         _arguments(std::move(arguments)),
         _name(std::move(name)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -182,8 +180,12 @@ public:
     /** @brief Returns the name of the called function. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
+    /** @brief Returns the calling convention of the called function. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
 private:
     std::optional<pretty_diagnostics::Span> _span;
+    sem::CallingConvention _convention;
     std::vector<Operand> _arguments;
     std::string _name;
     Variable _result;
@@ -202,8 +204,6 @@ public:
         _span(std::move(span)),
         _value(std::move(value)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -268,8 +268,6 @@ public:
         _right(std::move(right)),
         _op(op) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -337,8 +335,6 @@ public:
         _source(std::move(source)),
         _from(from) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -381,8 +377,6 @@ public:
         _span(std::move(span)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -421,8 +415,6 @@ public:
         _result(std::move(result)),
         _source(std::move(source)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -464,8 +456,6 @@ public:
         _source(std::move(source)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -512,8 +502,6 @@ public:
         _result(std::move(result)),
         _source(std::move(source)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -559,8 +547,6 @@ public:
         _incoming(std::move(incoming)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -605,8 +591,6 @@ public:
         _result(std::move(result)),
         _value(std::move(value)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns whether the value is a constant. */
     [[nodiscard]] bool is_constant() const { return std::holds_alternative<Immediate>(_value); }
@@ -640,8 +624,6 @@ struct Instruction final :
     std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Unreachable> {
     using variant::variant;
 
-    /** @brief Calls the `visit()` of the visitor that belongs to the actual instruction. */
-    void accept(Visitor& visitor);
 
     /** @brief Returns the operands that get a new value. */
     [[nodiscard]] std::vector<Operand> defs() const;
@@ -660,14 +642,29 @@ struct Instruction final :
 };
 
 /**
- * @brief Prints the short name of an operator (e.g. `add`).
+ * @brief Returns the short name of an operator, as the IL writes it.
  *
- * @param os The stream to print to.
- * @param op The operator to print.
- * @return The given stream.
+ * @param op The operator to describe.
+ * @return The short name of the operator (e.g. `add`).
  */
-std::ostream& operator<<(std::ostream& os, const Binary::Operator& op);
+std::string_view to_string(Binary::Operator op);
+
+/**
+ * @brief Returns an instruction as the IL writes it.
+ *
+ * @param instruction The instruction to describe.
+ * @return The text of the instruction (e.g. `$03.0 @s32 = add @s32 $01.0, $02.0`).
+ */
+std::string to_string(const Instruction& instruction);
 } // namespace arkoi::il
+
+namespace std {
+template <>
+struct formatter<arkoi::il::Binary::Operator> : TextFormatter<arkoi::il::Binary::Operator> { };
+
+template <>
+struct formatter<arkoi::il::Instruction> : TextFormatter<arkoi::il::Instruction> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

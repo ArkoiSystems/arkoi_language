@@ -3,6 +3,7 @@
 #include <span>
 #include <variant>
 
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/type.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
@@ -16,7 +17,7 @@ namespace arkoi::x86_64 {
  * The stack pointer must be a multiple of `stack_alignment` at every call. Up to `redzone_size` bytes below it can be
  * used without reserving them, as long as no other function is called.
  */
-struct CallingConvention {
+struct CallingConvention final {
     std::span<const Register::Base> integer_arguments;
     std::span<const Register::Base> floating_arguments;
 
@@ -37,13 +38,18 @@ struct CallingConvention {
      * @return The register with the size of the type.
      */
     [[nodiscard]] Register result_register(const sem::Type& type) const;
+
+    /**
+     * @brief Returns the rules of a calling convention.
+     *
+     * @param convention The calling convention that a function selected.
+     * @return The rules, which are valid until the program ends.
+     */
+    [[nodiscard]] static const CallingConvention& of(sem::CallingConvention convention);
 };
 
-/** @brief The calling convention of C on Linux, which is defined by the System V ABI. */
-extern const CallingConvention C_CONVENTION;
-
 /** @brief The distance in bytes between the first argument on the stack and the start of another one. */
-struct StackOffset {
+struct StackOffset final {
     size_t value;
 
     /** @brief Checks if two offsets are equal. */
@@ -54,7 +60,7 @@ struct StackOffset {
 using ArgumentPlace = std::variant<Register::Base, StackOffset>;
 
 /** @brief Determines the places of a function's arguments one after another. */
-class ArgumentPlaces {
+class ArgumentPlaces final {
 public:
     /**
      * @brief Constructs `ArgumentPlaces`, where all registers are still free and the stack is empty.

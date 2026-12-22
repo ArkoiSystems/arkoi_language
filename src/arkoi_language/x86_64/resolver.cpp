@@ -14,22 +14,52 @@ using namespace arkoi;
 // The return address and the old value of RBP are between RBP and the parameters on the stack.
 static constexpr int64_t PARAMETERS_OFFSET = 16;
 
-static size_t align_stack(const size_t size) {
-    const auto alignment = C_CONVENTION.stack_alignment;
+static size_t align_stack(const size_t size, const size_t alignment) {
     return (size + alignment - 1) / alignment * alignment;
 }
 
-void Resolver::run(il::Function& function, const Mapping& mapping) {
-    for (const auto& [variable, reg_base] : mapping) {
+void Resolver::resolve() {
+    for (const auto& [variable, reg_base] : _registers) {
         auto reg = Register(reg_base, variable.type().size());
         _mappings.insert_or_assign(variable, reg);
 
-        if (std::ranges::contains(C_CONVENTION.integer_callee_saved, reg_base)) {
+        if (std::ranges::contains(_function_convention.integer_callee_saved, reg_base)) {
             _saved_registers.insert(reg_base);
         }
     }
 
-    function.accept(*this);
+    // --- Phase 1: Create the mappings ---
+
+    ArgumentPlaces parameter_places(_function_convention);
+    for (const auto& parameter : _function.parameters()) {
+        const auto& type = parameter.type();
+        const auto place = parameter_places.next(type);
+
+        if (const auto* offset = std::get_if<StackOffset>(&place)) {
+            const auto displacement = PARAMETERS_OFFSET + static_cast<int64_t>(offset->value);
+            _mappings.insert_or_assign(parameter, Memory(type.size(), RBP, displacement));
+        }
+    }
+
+    for (auto& block : _function) {
+        for (auto& instruction : block) {
+            _resolve(instruction);
+        }
+    }
+
+    // --- Phase 2: Transform the remaining locals to be stored on the stack ---
+
+    _needs_frame =
+        !_function.is_leaf() || parameter_places.stack_size() != 0 || stack_size() > _function_convention.redzone_size;
+    const auto stack_reg = _needs_frame ? RBP : RSP;
+
+    int64_t local_offset = 0;
+    for (const auto& local : _locals) {
+        const auto size = local.type().size();
+        local_offset -= static_cast<int64_t>(size_to_bytes(size));
+
+        _mappings.insert_or_assign(local, Memory(size, stack_reg, local_offset));
+    }
 }
 
 Operand Resolver::operator[](const il::Operand& operand) const {
@@ -51,70 +81,30 @@ size_t Resolver::stack_size() const {
 
     // The registers are saved below the locals, so both together must be aligned.
     const auto saved_size = _saved_registers.size() * size_to_bytes(Size::QWORD);
-    return align_stack(locals_size + saved_size) - saved_size;
+    return align_stack(locals_size + saved_size, _function_convention.stack_alignment) - saved_size;
 }
 
-void Resolver::visit(il::Module&) {
-    throw utils::InternalError("The resolver can't visit a module");
+void Resolver::_resolve(il::Instruction& instruction) {
+    instruction.visit(match{
+        [&](il::Argument& argument) { _current_arguments.push_back(&argument); },
+        [&](il::Call& call) { _resolve_call(call); },
+        [&](const il::Binary& binary) { _add_local(binary.result()); },
+        [&](const il::Cast& cast) { _add_local(cast.result()); },
+        [&](const il::Alloca& alloca) { _add_local(alloca.result()); },
+        [&](const il::Load& load) { _add_local(load.result()); },
+        [&](const il::Phi& phi) { _add_local(phi.result()); },
+        [&](const il::Assign& assign) { _add_local(assign.result()); },
+        [](const auto&) { },
+    });
 }
 
-void Resolver::visit(il::Function& function) {
-    // --- Phase 1: Create the mappings ---
+void Resolver::_resolve_call(il::Call& call) {
+    const auto& call_convention = CallingConvention::of(call.convention());
 
-    ArgumentPlaces places(C_CONVENTION);
-    for (const auto& parameter : function.parameters()) {
-        const auto& type = parameter.type();
-        const auto place = places.next(type);
-
-        if (const auto* offset = std::get_if<StackOffset>(&place)) {
-            const auto displacement = PARAMETERS_OFFSET + static_cast<int64_t>(offset->value);
-            _mappings.insert_or_assign(parameter, Memory(type.size(), RBP, displacement));
-        }
-    }
-
-    // Iterate over each block and their corresponding instructions
-    // to map operands to their mapped x86_64 equivalent.
-    for (auto& block : function) {
-        block.accept(*this);
-    }
-
-    // --- Phase 2: Transform the remaining locals to be stored on the stack ---
-
-    _needs_frame = !function.is_leaf() || places.stack_size() != 0 || stack_size() > C_CONVENTION.redzone_size;
-    const auto stack_reg = _needs_frame ? RBP : RSP;
-
-    int64_t local_offset = 0;
-    for (const auto& local : _locals) {
-        const auto size = local.type().size();
-        local_offset -= static_cast<int64_t>(size_to_bytes(size));
-
-        _mappings.insert_or_assign(local, Memory(size, stack_reg, local_offset));
-    }
-}
-
-void Resolver::visit(il::BasicBlock& block) {
-    for (auto& instruction : block) {
-        instruction.accept(*this);
-    }
-}
-
-void Resolver::visit(il::Binary& instruction) {
-    _add_local(instruction.result());
-}
-
-void Resolver::visit(il::Cast& instruction) {
-    _add_local(instruction.result());
-}
-
-void Resolver::visit(il::Argument& argument) {
-    _current_arguments.push_back(&argument);
-}
-
-void Resolver::visit(il::Call& instruction) {
-    ArgumentPlaces places(C_CONVENTION);
+    ArgumentPlaces argument_places(call_convention);
     for (const auto* argument : _current_arguments) {
         const auto& result = argument->result();
-        const auto place = places.next(result.type());
+        const auto place = argument_places.next(result.type());
 
         if (const auto* offset = std::get_if<StackOffset>(&place)) {
             const auto displacement = static_cast<int64_t>(offset->value);
@@ -122,29 +112,13 @@ void Resolver::visit(il::Call& instruction) {
         }
     }
 
-    _call_frames[&instruction] = {
+    _call_frames[&call] = {
         .arguments = std::move(_current_arguments),
-        .stack_size = align_stack(places.stack_size()),
+        .stack_size = align_stack(argument_places.stack_size(), call_convention.stack_alignment),
     };
     _current_arguments.clear();
 
-    _add_local(instruction.result());
-}
-
-void Resolver::visit(il::Alloca& instruction) {
-    _add_local(instruction.result());
-}
-
-void Resolver::visit(il::Load& instruction) {
-    _add_local(instruction.result());
-}
-
-void Resolver::visit(il::Phi& instruction) {
-    _add_local(instruction.result());
-}
-
-void Resolver::visit(il::Assign& instruction) {
-    _add_local(instruction.result());
+    _add_local(call.result());
 }
 
 void Resolver::_add_local(const il::Operand& operand) {

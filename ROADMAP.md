@@ -18,16 +18,17 @@ The steps build on each other. The entries of a step are independent wherever po
 
 **Goal:** Hello world.
 
-- [ ] Calling convention per function
+- [x] Calling convention per function
   - Summary: Selects the convention with `fun[c] add(a @s32, b @s32) @s32:`, where an unknown name is an error
   - Default: `arkoi`, which starts with the rules of `c`, but is documented as unstable so that it can be optimized later. `main` always uses `c`
   - Names: functions with `c` don't get the prefix `arkoi_` in the assembly, as C couldn't find them otherwise
+  - Reserved: a function with `c` can't be called `_start` or start with `arkoi_` (E3010), and the labels of blocks and constants are local (`.L`), so they can't collide with it
   - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
-  - Done when: a C program can call a `c` function
+  - Linking: constants are addressed relative to `rip` and the stack isn't executable (`.note.GNU-stack`), so an object file also works in a C program that GCC builds
+  - Done when: a C program can call a `c` function, which `CommandLine.LinksWithAProgramInC` tests with `cc`
 - [ ] External functions
   - Summary: Declares functions without a body with `extern` and links with libc, as the linked program has its own `_start` without libc today
-  - Design: the assembly also needs `.section .note.GNU-stack,"",@progbits`, as GCC otherwise prints a warning and makes the stack executable
-  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`, and its stack isn't executable
+  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`
 - [ ] Text for C functions
   - Summary: Adds the pointer type `*u8` and text literals, which end with a zero byte and can only be passed to C functions at first
   - Done when: `puts("Hello world")` works
@@ -224,12 +225,12 @@ The steps build on each other. The entries of a step are independent wherever po
 - [x] IL verifier
   - Summary: Finds invalid IL after the generator and after every pass, which is only enabled for debug builds
   - Files: include/il/verifier.hpp, src/il/verifier.cpp
-- [x] ILPrinter
-  - Summary: Textual IL pretty-printer for inspection and debugging
-  - Files: include/il/il_printer.hpp, src/il/il_printer.cpp
-- [x] CFGPrinter
-  - Summary: Graphviz DOT exporter for CFG visualization
-  - Files: include/il/cfg_printer.hpp, src/il/cfg_printer.cpp
+- [x] IL as text
+  - Summary: Formatters for modules, functions, blocks and instructions, which write the IL for inspection and debugging
+  - Files: include/il/cfg.hpp, src/il/cfg.cpp, include/il/instruction.hpp, src/il/instruction.cpp
+- [x] CFG view
+  - Summary: Graphviz DOT view of the CFG, with the live operands of each block
+  - Files: include/il/cfg_view.hpp, src/il/cfg_view.cpp
 
 ## 3. Optimizations
 - [x] Pass manager

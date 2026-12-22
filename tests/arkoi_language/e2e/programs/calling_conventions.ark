@@ -1,0 +1,58 @@
+fun[c] main() @s32:
+    if add(40, 2) != 42:
+        return 1
+    if twice(21) != 42:
+        return 2
+    if rax(1.5) != 3.0:
+        return 3
+    if mod(5) != 42:
+        return 4
+    if stack_arguments(1, 2, 3, 4, 5, 6, 70, 8) != 99:
+        return 5
+    if countdown(5) != 15:
+        return 6
+    if L1() != 7:
+        return 7
+    if float0() != 0.5:
+        return 8
+    if int0(9) != 3:
+        return 9
+    return 0
+
+# Functions of both conventions call each other
+fun[c] add(a @s32, b @s32) @s32:
+    return twice(a) - a + b
+
+fun[arkoi] twice(a @s32) @s32:
+    return a * 2
+
+# A function of C keeps names that the assembler reserves
+fun[c] rax(x @f64) @f64:
+    return x * 2.0
+
+fun[c] mod(x @s32) @s32:
+    return add(x, 37)
+
+fun[c] stack_arguments(a @s64, b @s64, c @s64, d @s64, e @s64, f @s64, g @s64, h @s64) @s64:
+    return a + b + c + d + e + f + g + h
+
+# Recursion that alternates between both conventions
+fun[c] countdown(n @s32) @s32:
+    if n == 0:
+        return 0
+    return n + arkoi_countdown(n - 1)
+
+fun arkoi_countdown(n @s32) @s32:
+    if n == 0:
+        return 0
+    return n + countdown(n - 1)
+
+# A function of C can have the names of the labels for blocks and constants, as those are local to the file
+fun[c] L1() @s32:
+    return 7
+
+fun[c] float0() @f64:
+    return 0.5
+
+fun[c] int0(x @s64) @s64:
+    return x / 3

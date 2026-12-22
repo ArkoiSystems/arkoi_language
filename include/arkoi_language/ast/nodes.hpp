@@ -1,11 +1,17 @@
 #pragma once
 
+#include <format>
+#include <optional>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 
 #include "arkoi_language/ast/visitor.hpp"
 #include "arkoi_language/front/token.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/sem/type.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
@@ -20,6 +26,31 @@ public:
 
     /** @brief Calls the `visit()` of the visitor that belongs to the actual type of this node. */
     virtual void accept(Visitor& visitor) = 0;
+
+    /**
+     * @brief Calls the lambda that belongs to the actual type of this node (e.g. `node.visit(match{ ... })`).
+     *
+     * @param callback The lambdas, usually combined with `match`, which need one for each type of node and must all
+     * return the same type.
+     * @return What the called lambda returns, or nothing if the lambdas return `void`.
+     */
+    template <typename Callback>
+    auto visit(const Callback& callback) {
+        using Result = std::invoke_result_t<const Callback&, Program&>;
+
+        if constexpr (std::is_void_v<Result>) {
+            CallbackVisitor visitor(callback);
+            accept(visitor);
+        } else {
+            std::optional<Result> result;
+            const auto store = [&](auto& node) { result = callback(node); };
+
+            CallbackVisitor visitor(store);
+            accept(visitor);
+
+            return std::move(result).value();
+        }
+    }
 
     /** @brief Returns the span of the node in the source. */
     [[nodiscard]] virtual pretty_diagnostics::Span span() const = 0;
@@ -144,22 +175,6 @@ public:
     /** @brief Returns what the name belongs to. */
     [[nodiscard]] auto& kind(this auto& self) { return self._kind; }
 
-    /**
-     * @brief Returns the name of a kind.
-     *
-     * @param kind The kind of an identifier.
-     * @return The name (e.g. "Function").
-     */
-    static const char* to_string(const Kind kind) {
-        switch (kind) {
-#define X(element) \
-    case Kind::element: return #element;
-            IDENTIFIER_KIND_TYPES
-#undef X
-        }
-        return "<unknown>";
-    }
-
 private:
     std::optional<std::shared_ptr<sem::Symbol>> _symbol;
     pretty_diagnostics::Span _span;
@@ -174,13 +189,13 @@ public:
      * @brief Constructs a `Parameter`.
      *
      * @param name The name of the parameter.
-     * @param type The type of the parameter.
+     * @param type The type of the parameter, with the span that includes the `@`.
      * @param span The span of the name and the type.
      */
-    Parameter(Identifier name, sem::Type type, pretty_diagnostics::Span span) :
+    Parameter(Identifier name, pretty_diagnostics::Spanned<sem::Type> type, pretty_diagnostics::Span span) :
+        _type(std::move(type)),
         _span(std::move(span)),
-        _name(std::move(name)),
-        _type(type) { }
+        _name(std::move(name)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -188,16 +203,16 @@ public:
     /** @brief Returns the span of the parameter in the source. */
     [[nodiscard]] pretty_diagnostics::Span span() const override { return _span; }
 
-    /** @brief Returns the type of the parameter. */
+    /** @brief Returns the type of the parameter, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /** @brief Returns the name of the parameter. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _type;
     pretty_diagnostics::Span _span;
     Identifier _name;
-    sem::Type _type;
 };
 
 /** @brief The definition of a function. */
@@ -207,27 +222,27 @@ public:
      * @brief Constructs a `Function`.
      *
      * @param name The name of the function.
+     * @param convention The calling convention between the brackets, or std::nullopt if there is none.
      * @param parameters The parameters of the function.
-     * @param type The return type of the function.
-     * @param type_span The span of the return type.
+     * @param type The return type of the function, with the span that includes the `@`.
      * @param block The block that is executed by a call.
      * @param span The span from the `fun` to the end of the block.
      * @param table The symbols of the scope that contains the parameters, which is around the one of the block.
      */
     Function(Identifier name,
+             std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> convention,
              std::vector<Parameter>&& parameters,
-             sem::Type type,
-             pretty_diagnostics::Span type_span,
+             pretty_diagnostics::Spanned<sem::Type> type,
              std::unique_ptr<Block>&& block,
              pretty_diagnostics::Span span,
              std::shared_ptr<sem::SymbolTable> table) :
+        _convention(std::move(convention)),
+        _type(std::move(type)),
         _table(std::move(table)),
-        _type_span(std::move(type_span)),
         _parameters(std::move(parameters)),
         _span(std::move(span)),
         _block(std::move(block)),
-        _name(std::move(name)),
-        _type(type) { }
+        _name(std::move(name)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -238,14 +253,14 @@ public:
     /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
+    /** @brief Returns the calling convention between the brackets, or std::nullopt if there is none. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
     /** @brief Returns the symbols of the scope that contains the parameters. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
 
-    /** @brief Returns the return type of the function. */
+    /** @brief Returns the return type of the function, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
-
-    /** @brief Returns the span of the return type in the source. */
-    [[nodiscard]] const pretty_diagnostics::Span& type_span() const { return _type_span; }
 
     /** @brief Returns the block that is executed by a call. */
     [[nodiscard]] auto& block(this auto& self) { return self._block; }
@@ -254,13 +269,13 @@ public:
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> _convention;
+    pretty_diagnostics::Spanned<sem::Type> _type;
     std::shared_ptr<sem::SymbolTable> _table;
-    pretty_diagnostics::Span _type_span;
     std::vector<Parameter> _parameters;
     pretty_diagnostics::Span _span;
     std::unique_ptr<Block> _block;
     Identifier _name;
-    sem::Type _type;
 };
 
 /** @brief A return statement, which always has a value. */
@@ -429,15 +444,18 @@ public:
      * @brief Constructs a `Variable`.
      *
      * @param name The name of the variable.
-     * @param type The type of the variable.
+     * @param type The type of the variable, with the span that includes the `@`.
      * @param expression The initial value.
      * @param span The span of the declaration in the source.
      */
-    Variable(Identifier name, sem::Type type, std::unique_ptr<Node>&& expression, pretty_diagnostics::Span span) :
+    Variable(Identifier name,
+             pretty_diagnostics::Spanned<sem::Type> type,
+             std::unique_ptr<Node>&& expression,
+             pretty_diagnostics::Span span) :
+        _type(std::move(type)),
         _expression(std::move(expression)),
         _span(std::move(span)),
-        _name(std::move(name)),
-        _type(type) { }
+        _name(std::move(name)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -451,17 +469,17 @@ public:
     /** @brief Sets the initial value. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
-    /** @brief Returns the type of the variable. */
+    /** @brief Returns the type of the variable, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     Identifier _name;
-    sem::Type _type;
 };
 
 /** @brief A function call, which can be a statement or a part of an expression. */
@@ -545,22 +563,6 @@ public:
 
     /** @brief Sets the type of the literal. */
     void set_type(sem::Type type) { _type = type; }
-
-    /**
-     * @brief Returns the name of a kind.
-     *
-     * @param kind The kind of a literal.
-     * @return The name (e.g. "Numeric").
-     */
-    static const char* to_string(const Kind kind) {
-        switch (kind) {
-#define X(element) \
-    case Kind::element: return #element;
-            IMMEDIATE_KIND_TYPES
-#undef X
-        }
-        return "<unknown>";
-    }
 
 private:
     std::optional<sem::Type> _type;
@@ -669,22 +671,6 @@ public:
     void set_result_type(sem::Type type) { _result_type = type; }
 
     /**
-     * @brief Returns the name of an operator.
-     *
-     * @param op The operator.
-     * @return The name (e.g. "Add").
-     */
-    [[nodiscard]] static const char* to_string(const Operator op) {
-        switch (op) {
-#define X(element, category) \
-    case Operator::element: return #element;
-            BINARY_OPERATOR_TYPES(X)
-#undef X
-        }
-        return "<unknown>";
-    }
-
-    /**
      * @brief Returns the category of an operator.
      *
      * @param op The operator.
@@ -769,20 +755,6 @@ public:
     /** @brief Sets the type of the result. */
     void set_result_type(sem::Type type) { _result_type = type; }
 
-    /**
-     * @brief Returns the name of an operator.
-     *
-     * @param op The operator.
-     * @return The name (e.g. "Negate").
-     */
-    [[nodiscard]] static const char* to_string(const Operator op) {
-        switch (op) {
-            case Operator::Negate: return "Negate";
-            case Operator::Plus: return "Plus";
-        }
-        return "<unknown>";
-    }
-
 private:
     std::optional<sem::Type> _result_type;
     std::unique_ptr<Node> _expression;
@@ -802,26 +774,29 @@ public:
      *
      * @param expression The value to convert.
      * @param from The type of the value.
-     * @param to The type to convert to.
+     * @param to The type to convert to, with the span where it's written or else the one of the value.
      * @param span The span of the cast in the source.
      */
-    Cast(std::unique_ptr<Node>&& expression, sem::Type from, sem::Type to, pretty_diagnostics::Span span) :
+    Cast(std::unique_ptr<Node>&& expression,
+         sem::Type from,
+         pretty_diagnostics::Spanned<sem::Type> to,
+         pretty_diagnostics::Span span) :
+        _to(std::move(to)),
         _expression(std::move(expression)),
         _from(from),
-        _span(std::move(span)),
-        _to(to) { }
+        _span(std::move(span)) { }
 
     /**
      * @brief Constructs a `Cast`, where the type of the value is set later by the `sem::TypeResolver`.
      *
      * @param expression The value to convert.
-     * @param to The type to convert to.
+     * @param to The type to convert to, with the span that includes the `@`.
      * @param span The span of the cast in the source.
      */
-    Cast(std::unique_ptr<Node>&& expression, sem::Type to, pretty_diagnostics::Span span) :
+    Cast(std::unique_ptr<Node>&& expression, pretty_diagnostics::Spanned<sem::Type> to, pretty_diagnostics::Span span) :
+        _to(std::move(to)),
         _expression(std::move(expression)),
-        _span(std::move(span)),
-        _to(to) { }
+        _span(std::move(span)) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -842,16 +817,62 @@ public:
     /** @brief Sets the type of the value. */
     void set_from(sem::Type type) { _from = type; }
 
-    /** @brief Returns the type to convert to. */
+    /** @brief Returns the type to convert to, with the span where it's written or else the one of the value. */
     [[nodiscard]] auto& to(this auto& self) { return self._to; }
 
 private:
+    pretty_diagnostics::Spanned<sem::Type> _to;
     std::unique_ptr<Node> _expression;
     std::optional<sem::Type> _from;
     pretty_diagnostics::Span _span;
-    sem::Type _to;
 };
+
+/**
+ * @brief Returns the name of a kind of identifier, as the `TreeView` shows it.
+ *
+ * @param kind The kind to describe.
+ * @return The name of the kind (e.g. `Function`).
+ */
+std::string_view to_string(Identifier::Kind kind);
+
+/**
+ * @brief Returns the name of a kind of literal, as the `TreeView` shows it.
+ *
+ * @param kind The kind to describe.
+ * @return The name of the kind (e.g. `Numeric`).
+ */
+std::string_view to_string(Immediate::Kind kind);
+
+/**
+ * @brief Returns the name of an operator with two operands, as the `TreeView` shows it.
+ *
+ * @param op The operator to describe.
+ * @return The name of the operator (e.g. `Add`).
+ */
+std::string_view to_string(Binary::Operator op);
+
+/**
+ * @brief Returns the name of an operator with one operand, as the `TreeView` shows it.
+ *
+ * @param op The operator to describe.
+ * @return The name of the operator (e.g. `Negate`).
+ */
+std::string_view to_string(Unary::Operator op);
 } // namespace arkoi::ast
+
+namespace std {
+template <>
+struct formatter<arkoi::ast::Identifier::Kind> : TextFormatter<arkoi::ast::Identifier::Kind> { };
+
+template <>
+struct formatter<arkoi::ast::Immediate::Kind> : TextFormatter<arkoi::ast::Immediate::Kind> { };
+
+template <>
+struct formatter<arkoi::ast::Binary::Operator> : TextFormatter<arkoi::ast::Binary::Operator> { };
+
+template <>
+struct formatter<arkoi::ast::Unary::Operator> : TextFormatter<arkoi::ast::Unary::Operator> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

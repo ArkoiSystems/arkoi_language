@@ -6,11 +6,12 @@
 #include "arkoi_language/x86_64/allocator.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/utils/ordered_set.hpp"
+#include "arkoi_language/x86_64/calling_convention.hpp"
 #include "arkoi_language/x86_64/operand.hpp"
 
 namespace arkoi::x86_64 {
 /** @brief The arguments of a call in their order, and the number of bytes to reserve for them on the stack. */
-struct CallFrame {
+struct CallFrame final {
     std::vector<il::Argument*> arguments;
     size_t stack_size{ };
 };
@@ -21,15 +22,21 @@ struct CallFrame {
  * The operands without a register get a place on the stack. If the function doesn't need a stack frame, it uses the
  * memory below the stack pointer, which doesn't have to be reserved.
  */
-class Resolver final : il::Visitor {
+class Resolver final {
 public:
     /**
-     * @brief Determines the places of all operands.
+     * @brief Constructs a `Resolver`, where no place is known yet.
      *
      * @param function The function that contains the operands.
-     * @param mapping The registers of the `RegisterAllocator`.
+     * @param registers The registers of the `RegisterAllocator`.
      */
-    void run(il::Function& function, const Mapping& mapping);
+    Resolver(il::Function& function, Mapping registers) :
+        _function_convention(CallingConvention::of(function.convention())),
+        _function(function),
+        _registers(std::move(registers)) { }
+
+    /** @brief Determines the places of all operands. */
+    void resolve();
 
     /** @brief Returns the place of every operand. */
     [[nodiscard]] auto& mappings(this auto& self) { return self._mappings; }
@@ -65,56 +72,19 @@ public:
 
 private:
     /**
-     * @brief Throws an error, as only a single function can be resolved.
+     * @brief Adds the result of an instruction to the operands that need a place, and collects the arguments of calls.
      *
-     * @throws utils::InternalError Always.
+     * @param instruction The instruction to resolve.
      */
-    void visit([[maybe_unused]] il::Module& module) override;
+    void _resolve(il::Instruction& instruction);
 
-    /** @brief Visits the parameters and all blocks, then assigns a place on the stack to the operands without one. */
-    void visit(il::Function& function) override;
-
-    /** @brief Visits all instructions of the block. */
-    void visit(il::BasicBlock& block) override;
-
-    /** @brief Adds the result to the operands that need a place. */
-    void visit(il::Binary& instruction) override;
-
-    /** @brief Adds the result to the operands that need a place. */
-    void visit(il::Cast& instruction) override;
-
-    /** @brief Does nothing, as the instruction has no result. */
-    void visit([[maybe_unused]] il::Return& instruction) override { }
-
-    /** @brief Adds the argument to the next call. */
-    void visit(il::Argument& argument) override;
-
-    /** @brief Adds the result to the operands that need a place, and determines how the arguments are passed. */
-    void visit(il::Call& instruction) override;
-
-    /** @brief Does nothing, as the instruction has no result. */
-    void visit([[maybe_unused]] il::If& instruction) override { }
-
-    /** @brief Does nothing, as the instruction has no result. */
-    void visit([[maybe_unused]] il::Goto& instruction) override { }
-
-    /** @brief Does nothing, as the instruction has no result. */
-    void visit([[maybe_unused]] il::Unreachable& instruction) override { }
-
-    /** @brief Adds the reserved memory to the operands that need a place. */
-    void visit(il::Alloca& instruction) override;
-
-    /** @brief Does nothing, as the memory already gets its place from the `il::Alloca`. */
-    void visit([[maybe_unused]] il::Store& instruction) override { }
-
-    /** @brief Adds the result to the operands that need a place. */
-    void visit(il::Load& instruction) override;
-
-    /** @brief Adds the result to the operands that need a place. */
-    void visit(il::Phi& instruction) override;
-
-    /** @brief Adds the result to the operands that need a place. */
-    void visit(il::Assign& instruction) override;
+    /**
+     * @brief Determines how the collected arguments are passed to a call, and adds its result to the operands that
+     * need a place.
+     *
+     * @param call The call that the collected arguments belong to.
+     */
+    void _resolve_call(il::Call& call);
 
     /**
      * @brief Adds an operand that needs a place on the stack, unless it already has one or a register.
@@ -124,6 +94,10 @@ private:
     void _add_local(const il::Operand& operand);
 
 private:
+    const CallingConvention& _function_convention;
+    il::Function& _function;
+    Mapping _registers;
+
     std::unordered_map<il::Operand, Operand> _mappings;
     OrderedSet<il::Operand> _locals;
 

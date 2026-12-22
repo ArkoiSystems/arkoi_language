@@ -19,15 +19,20 @@ public:
     /**
      * @brief Constructs a `NameResolver`.
      *
+     * @param program The program whose names are resolved.
      * @param diagnostics The sink that receives all errors.
      */
-    explicit NameResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
-        _diagnostics(diagnostics) { }
+    NameResolver(ast::Program& program, pretty_diagnostics::DiagnosticSink& diagnostics) :
+        _diagnostics(diagnostics),
+        _program(program) { }
 
+    /** @brief Resolves all names of the program. */
+    void resolve();
+
+private:
     /** @brief Declares all functions before resolving them, so they can be called before their definition. */
     void visit(ast::Program& node) override;
 
-private:
     /**
      * @brief Declares a function without resolving its parameters and its block.
      *
@@ -101,6 +106,7 @@ private:
 private:
     std::stack<std::shared_ptr<SymbolTable>> _scopes;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
+    ast::Program& _program;
 };
 
 #include "arkoi_language/sem/name_resolver.tpp"

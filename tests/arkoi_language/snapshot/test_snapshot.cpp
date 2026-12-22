@@ -1,4 +1,6 @@
 #include <filesystem>
+#include <format>
+#include <string>
 
 #include "gtest/gtest.h"
 
@@ -6,7 +8,7 @@
 
 #include "../../support/snapshot.hpp"
 
-#include "arkoi_language/ast/ast_printer.hpp"
+#include "arkoi_language/ast/tree_view.hpp"
 #include "arkoi_language/front/parser.hpp"
 #include "arkoi_language/front/scanner.hpp"
 
@@ -30,15 +32,15 @@ TEST(Snapshot, Scanner) {
         pretty_diagnostics::DiagnosticSink diagnostics(renderer);
         auto scanner = arkoi::front::Scanner(source, diagnostics);
 
-        std::stringstream output;
+        std::string text;
         for (const auto& token : scanner.tokenize()) {
-            output << token << "\n";
+            text += std::format("{}\n", token);
         }
 
         EXPECT_FALSE(diagnostics.has_errors());
 
         const auto snapshot_path = entry.path().parent_path() / (file_name + ".snapshot");
-        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), output.str());
+        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), text);
     }
 }
 
@@ -66,10 +68,8 @@ TEST(Snapshot, Parser) {
 
         EXPECT_FALSE(diagnostics.has_errors());
 
-        const auto ast_printer = arkoi::ast::ASTPrinter::print(program);
-
         const auto snapshot_path = entry.path().parent_path() / (file_name + ".snapshot");
-        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), ast_printer.str());
+        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), std::format("{}", arkoi::ast::TreeView(program)));
     }
 }
 

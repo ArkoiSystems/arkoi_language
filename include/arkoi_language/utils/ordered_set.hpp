@@ -13,7 +13,7 @@
  * @tparam T The type of the values, which must be hashable and comparable.
  */
 template <typename T>
-class OrderedSet {
+class OrderedSet final {
 public:
     using const_iterator = std::vector<T>::const_iterator;
     using iterator = std::vector<T>::iterator;

@@ -1,8 +1,12 @@
 #pragma once
 
-#include <ostream>
+#include <format>
+#include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::utils {
 /**
@@ -14,7 +18,7 @@ namespace arkoi::utils {
  * @tparam Node The type of the nodes, which must be hashable and comparable.
  */
 template <typename Node>
-class InterferenceGraph {
+class InterferenceGraph final {
 public:
     InterferenceGraph() = default;
 
@@ -70,16 +74,19 @@ private:
 };
 
 /**
- * @brief Prints a graph in the DOT language of Graphviz.
+ * @brief Returns a graph in the DOT language of Graphviz, so it can be drawn.
  *
- * @tparam Node The type of the nodes, which must be printable.
- * @param os The stream to print to.
- * @param graph The graph to print.
- * @return The given stream.
+ * @param graph The graph to describe, whose nodes must have a `std::formatter`.
+ * @return The graph, with one line for each node and each edge.
  */
 template <typename Node>
-std::ostream& operator<<(std::ostream& os, const InterferenceGraph<Node>& graph);
+std::string to_string(const InterferenceGraph<Node>& graph);
 } // namespace arkoi::utils
+
+namespace std {
+template <typename Node>
+struct formatter<arkoi::utils::InterferenceGraph<Node>> : TextFormatter<arkoi::utils::InterferenceGraph<Node>> { };
+} // namespace std
 
 #include "arkoi_language/utils/interference_graph.tpp"
 

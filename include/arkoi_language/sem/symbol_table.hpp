@@ -9,7 +9,7 @@
 
 namespace arkoi::sem {
 /** @brief The symbols of a single scope, which also knows the scope around it. */
-class SymbolTable {
+class SymbolTable final {
 public:
     /**
      * @brief Constructs an empty `SymbolTable`.

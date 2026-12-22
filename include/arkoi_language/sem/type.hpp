@@ -1,9 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <format>
+#include <string_view>
 #include <variant>
 
 #include "arkoi_language/utils/size.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::sem {
 /** @brief The type of signed and unsigned integers. */
@@ -133,41 +136,51 @@ static constexpr Floating F64_TYPE(Size::QWORD);
 static constexpr Boolean BOOL_TYPE{ };
 
 /**
- * @brief Prints the name of an integer type (e.g. `u32`).
+ * @brief Returns the name of an integer type, without the `@` that the source puts in front of it.
  *
- * @param os The stream to print to.
- * @param type The type to print.
- * @return The given stream.
+ * @param type The type to describe.
+ * @return The name of the type (e.g. `u32`).
  */
-std::ostream& operator<<(std::ostream& os, const Integral& type);
+std::string to_string(const Integral& type);
 
 /**
- * @brief Prints the name of a floating-point type (e.g. `f64`).
+ * @brief Returns the name of a floating-point type, without the `@` that the source puts in front of it.
  *
- * @param os The stream to print to.
- * @param type The type to print.
- * @return The given stream.
+ * @param type The type to describe.
+ * @return The name of the type (e.g. `f64`).
  */
-std::ostream& operator<<(std::ostream& os, const Floating& type);
+std::string to_string(const Floating& type);
 
 /**
- * @brief Prints the name of the boolean type, which is `bool`.
+ * @brief Returns the name of the boolean type, without the `@` that the source puts in front of it.
  *
- * @param os The stream to print to.
- * @param type The type to print.
- * @return The given stream.
+ * @param type The type to describe.
+ * @return The name of the type, which is always `bool`.
  */
-std::ostream& operator<<(std::ostream& os, const Boolean& type);
+std::string_view to_string(const Boolean& type);
 
 /**
- * @brief Prints the name of a type.
+ * @brief Returns the name of a type, without the `@` that the source puts in front of it.
  *
- * @param os The stream to print to.
- * @param type The type to print.
- * @return The given stream.
+ * @param type The type to describe.
+ * @return The name of the type (e.g. `s32` or `bool`).
  */
-std::ostream& operator<<(std::ostream& os, const Type& type);
+std::string to_string(const Type& type);
 } // namespace arkoi::sem
+
+namespace std {
+template <>
+struct formatter<arkoi::sem::Integral> : TextFormatter<arkoi::sem::Integral> { };
+
+template <>
+struct formatter<arkoi::sem::Floating> : TextFormatter<arkoi::sem::Floating> { };
+
+template <>
+struct formatter<arkoi::sem::Boolean> : TextFormatter<arkoi::sem::Boolean> { };
+
+template <>
+struct formatter<arkoi::sem::Type> : TextFormatter<arkoi::sem::Type> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

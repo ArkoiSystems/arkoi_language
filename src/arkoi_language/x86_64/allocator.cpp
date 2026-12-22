@@ -6,33 +6,31 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
-void PreColorer::run() {
-    _function.accept(*this);
-}
-
-void PreColorer::visit(il::Function& function) {
-    ArgumentPlaces places(C_CONVENTION);
-    for (const auto& parameter : function.parameters()) {
-        _assign(parameter, places.next(parameter.type()));
+PreColoring PreColorer::precolor() {
+    ArgumentPlaces parameter_places(CallingConvention::of(_function.convention()));
+    for (const auto& parameter : _function.parameters()) {
+        _assign(parameter, parameter_places.next(parameter.type()));
     }
 
-    for (auto& block : function) {
-        block.accept(*this);
+    for (auto& block : _function) {
+        for (auto& instruction : block) {
+            instruction.visit(match{
+                [&](const il::Call& call) {
+                    ArgumentPlaces argument_places(CallingConvention::of(call.convention()));
+                    for (const auto& argument : call.arguments()) {
+                        const auto& variable = std::get<il::Variable>(argument);
+                        _assign(variable, argument_places.next(variable.type()));
+                    }
+                },
+                [](const auto&) { },
+            });
+        }
     }
-}
 
-void PreColorer::visit(il::BasicBlock& block) {
-    for (auto& instruction : block) {
-        instruction.accept(*this);
-    }
-}
-
-void PreColorer::visit(il::Call& instruction) {
-    ArgumentPlaces places(C_CONVENTION);
-    for (const auto& argument : instruction.arguments()) {
-        const auto& variable = std::get<il::Variable>(argument);
-        _assign(variable, places.next(variable.type()));
-    }
+    return {
+        .on_stack = std::move(_on_stack),
+        .in_registers = std::move(_in_registers),
+    };
 }
 
 void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& place) {
@@ -43,11 +41,13 @@ void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& plac
     }
 }
 
-void RegisterAllocator::run() {
+Mapping RegisterAllocator::allocate() {
     _renumber();
     _build();
     _simplify();
     _select();
+
+    return std::move(_assigned);
 }
 
 void RegisterAllocator::_renumber() {
@@ -122,14 +122,13 @@ void RegisterAllocator::_build() {
         add_clique(defs);
     }
 
-    PreColorer pre_colorer(_function);
-    pre_colorer.run();
+    auto pre_coloring = PreColorer(_function).precolor();
 
-    for (const auto& [variable, color] : pre_colorer.in_registers()) {
+    for (const auto& [variable, color] : pre_coloring.in_registers) {
         _assigned.insert_or_assign(variable, color);
     }
 
-    _on_stack = pre_colorer.on_stack();
+    _on_stack = std::move(pre_coloring.on_stack);
 }
 
 void RegisterAllocator::_simplify() {
@@ -146,14 +145,14 @@ void RegisterAllocator::_simplify() {
 
     auto compute_k = [&](const il::Variable& variable) {
         if (std::holds_alternative<sem::Floating>(variable.type())) {
-            return C_CONVENTION.floating_caller_saved.size();
+            return _convention.floating_caller_saved.size();
         }
 
         if (_liveness_analysis->live_across_calls().contains(variable)) {
-            return C_CONVENTION.integer_callee_saved.size();
+            return _convention.integer_callee_saved.size();
         }
 
-        return C_CONVENTION.integer_caller_saved.size();
+        return _convention.integer_caller_saved.size();
     };
 
     // For now this spill cost is only calculated on its degree.
@@ -233,11 +232,11 @@ void RegisterAllocator::_select() {
         };
 
         if (std::holds_alternative<sem::Floating>(node.type())) {
-            try_assign(C_CONVENTION.floating_caller_saved);
+            try_assign(_convention.floating_caller_saved);
         } else if (_liveness_analysis->is_live_across_calls(node)) {
-            try_assign(C_CONVENTION.integer_callee_saved);
+            try_assign(_convention.integer_callee_saved);
         } else {
-            try_assign(C_CONVENTION.integer_caller_saved);
+            try_assign(_convention.integer_caller_saved);
         }
     }
 }

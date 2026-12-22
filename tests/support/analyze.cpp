@@ -12,12 +12,13 @@ std::vector<pretty_diagnostics::Report> analyze(const std::string& contents) {
     pretty_diagnostics::DiagnosticSink diagnostics(collector);
     diagnostics.set_filter(utils::hide_progress);
 
-    std::ignore = utils::compile(pretty_diagnostics::make_source(contents),
-                                 nullptr,
-                                 nullptr,
-                                 nullptr,
-                                 utils::OptimizationLevel::None,
-                                 diagnostics);
+    const utils::CompileOutputs outputs{
+        .assembly = false,
+        .cfg = false,
+        .il = false,
+    };
+    std::ignore =
+        utils::compile(pretty_diagnostics::make_source(contents), outputs, utils::OptimizationLevel::None, diagnostics);
     return collector.reports();
 }
 

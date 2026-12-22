@@ -3,6 +3,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "../../support/print.hpp"
+
 #include "arkoi_language/x86_64/calling_convention.hpp"
 
 using testing::ElementsAre;
@@ -11,11 +13,13 @@ using namespace arkoi;
 
 using Base = Register::Base;
 
+static const auto& c_convention = CallingConvention::of(sem::CallingConvention::C);
+
 static std::vector<ArgumentPlace> assign_all(const std::vector<sem::Type>& types) {
     std::vector<ArgumentPlace> assigned;
     assigned.reserve(types.size());
 
-    ArgumentPlaces places(C_CONVENTION);
+    ArgumentPlaces places(c_convention);
     for (const auto& type : types) {
         assigned.push_back(places.next(type));
     }
@@ -32,7 +36,7 @@ TEST(ArgumentPlaces, CountsIntegersAndFloatsSeparately) {
 }
 
 TEST(ArgumentPlaces, PassesTheSeventhIntegerOnTheStack) {
-    std::vector<sem::Type> types(C_CONVENTION.integer_arguments.size() + 1, sem::S64_TYPE);
+    std::vector<sem::Type> types(c_convention.integer_arguments.size() + 1, sem::S64_TYPE);
     types.emplace_back(sem::F64_TYPE);
 
     const auto assigned = assign_all(types);
@@ -42,7 +46,7 @@ TEST(ArgumentPlaces, PassesTheSeventhIntegerOnTheStack) {
 }
 
 TEST(ArgumentPlaces, PassesTheNinthFloatOnTheStack) {
-    std::vector<sem::Type> types(C_CONVENTION.floating_arguments.size() + 1, sem::F64_TYPE);
+    std::vector<sem::Type> types(c_convention.floating_arguments.size() + 1, sem::F64_TYPE);
     types.emplace_back(sem::S64_TYPE);
 
     const auto assigned = assign_all(types);
@@ -61,8 +65,8 @@ TEST(ArgumentPlaces, PassesTheNinthFloatOnTheStack) {
 }
 
 TEST(ArgumentPlaces, CountsTheBytesOnTheStack) {
-    ArgumentPlaces places(C_CONVENTION);
-    for (size_t index = 0; index < C_CONVENTION.integer_arguments.size(); index++) {
+    ArgumentPlaces places(c_convention);
+    for (size_t index = 0; index < c_convention.integer_arguments.size(); index++) {
         EXPECT_TRUE(std::holds_alternative<Base>(places.next(sem::S64_TYPE)));
     }
     EXPECT_EQ(places.stack_size(), 0);
@@ -74,9 +78,9 @@ TEST(ArgumentPlaces, CountsTheBytesOnTheStack) {
 }
 
 TEST(CallingConvention, ReturnsTheResultWithTheSizeOfItsType) {
-    EXPECT_EQ(C_CONVENTION.result_register(sem::S32_TYPE), Register(Base::A, Size::DWORD));
-    EXPECT_EQ(C_CONVENTION.result_register(sem::BOOL_TYPE), Register(Base::A, Size::BYTE));
-    EXPECT_EQ(C_CONVENTION.result_register(sem::F32_TYPE), Register(Base::XMM0, Size::DWORD));
+    EXPECT_EQ(c_convention.result_register(sem::S32_TYPE), Register(Base::A, Size::DWORD));
+    EXPECT_EQ(c_convention.result_register(sem::BOOL_TYPE), Register(Base::A, Size::BYTE));
+    EXPECT_EQ(c_convention.result_register(sem::F32_TYPE), Register(Base::XMM0, Size::DWORD));
 }
 
 //==============================================================================

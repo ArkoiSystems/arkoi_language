@@ -47,6 +47,12 @@ Generate assembly without linking:
 arkoi example/hello_world/hello_world.ark --compile-only
 ```
 
+Generate an object file, for example to link it into a [C program](functions.md#calling-from-c):
+
+```bash
+arkoi library.ark --assemble-only --output library.o
+```
+
 Emit intermediate language and a CFG:
 
 ```bash

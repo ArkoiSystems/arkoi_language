@@ -7,7 +7,7 @@
 
 #include "../../support/analyze.hpp"
 
-struct Example {
+struct Example final {
     std::string name;
     std::string code;
     std::string source;
@@ -15,8 +15,10 @@ struct Example {
     std::vector<std::string> labels;
 };
 
-static std::ostream& operator<<(std::ostream& os, const Example& example) {
-    return os << example.source;
+// GoogleTest only finds this function under the name PrintTo
+// NOLINTNEXTLINE(readability-identifier-naming)
+static void PrintTo(const Example& example, std::ostream* os) {
+    *os << example.source;
 }
 
 static std::vector<std::string> collect_labels(const pretty_diagnostics::Report& report) {
@@ -187,6 +189,20 @@ static const std::vector<Example> EXAMPLES{
         .source = "fun main() @s99:\n    return 0\n",
         .message = "Unexpected identifier 's99'",
         .labels = { "Expected the name of a type" },
+    },
+    {
+        .name = "CallingConvention",
+        .code = "E2001",
+        .source = "fun[pascal] main() @s32:\n    return 0\n",
+        .message = "Unexpected identifier 'pascal'",
+        .labels = { "Expected the name of a calling convention" },
+    },
+    {
+        .name = "ClosingBracket",
+        .code = "E2001",
+        .source = "fun[c main() @s32:\n    return 0\n",
+        .message = "Unexpected identifier 'main'",
+        .labels = { "Expected ']'" },
     },
     {
         .name = "Statement",
@@ -378,6 +394,27 @@ static const std::vector<Example> EXAMPLES{
         .source = "fun main() @bool:\n    return true\n",
         .message = "The function 'main' must return an integer",
         .labels = { "Expected an integer type, but got @bool" },
+    },
+    {
+        .name = "MainWithArkoiConvention",
+        .code = "E3009",
+        .source = "fun[arkoi] main() @s32:\n    return 0\n",
+        .message = "The function 'main' must use the calling convention c",
+        .labels = { "Expected c, but got arkoi" },
+    },
+    {
+        .name = "CFunctionNamedStart",
+        .code = "E3010",
+        .source = "fun[c] _start() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .message = "The name '_start' is reserved for the compiler",
+        .labels = { "A function of C can't have this name" },
+    },
+    {
+        .name = "CFunctionWithArkoiPrefix",
+        .code = "E3010",
+        .source = "fun[c] arkoi_add() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .message = "The name 'arkoi_add' is reserved for the compiler",
+        .labels = { "A function of C can't have this name" },
     },
     {
         .name = "MissingReturn",

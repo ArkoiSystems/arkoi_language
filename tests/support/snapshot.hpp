@@ -17,7 +17,7 @@
 void expect_snapshot_eq(const std::string& name, const std::filesystem::path& path, const std::string& actual);
 
 /** @brief A file with the expected output of a test. */
-class Snapshot {
+class Snapshot final {
 public:
     /**
      * @brief Constructs a `Snapshot`, where the file isn't read yet.
