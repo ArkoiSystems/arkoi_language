@@ -304,19 +304,49 @@ std::optional<const Function&> Module::main() const {
     return *found;
 }
 
-std::string il::to_string(const Function& function) {
-    auto text = std::format("fun[{}] {}(", function.convention(), function.name());
+std::string Function::signature() const {
+    auto text = std::format("fun[{}] {}(", _convention, _name);
 
-    for (size_t index = 0; index < function.parameters().size(); index++) {
-        const auto& parameter = function.parameters()[index];
+    for (size_t index = 0; index < _parameters.size(); index++) {
+        const auto& parameter = _parameters[index];
         text += std::format("{} @{}", parameter, parameter.type());
 
-        if (index != function.parameters().size() - 1) {
+        if (index != _parameters.size() - 1) {
             text += ", ";
         }
     }
 
-    return text + std::format(") @{}", function.type());
+    return text + std::format(") @{}", _type);
+}
+
+std::string il::to_string(const BasicBlock& block) {
+    auto text = std::format("{}:", block.label());
+
+    for (const auto& instruction : block.instructions()) {
+        text += std::format("\n  {}", instruction);
+    }
+
+    return text;
+}
+
+std::string il::to_string(const Function& function) {
+    auto text = std::format("{}:", function.signature());
+
+    for (const auto& block : function) {
+        text += std::format("\n{}", block);
+    }
+
+    return text;
+}
+
+std::string il::to_string(const Module& module) {
+    std::string text;
+
+    for (const auto& function : module) {
+        text += std::format("{}\n\n", function);
+    }
+
+    return text;
 }
 
 //==============================================================================

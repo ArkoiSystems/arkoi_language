@@ -18,7 +18,6 @@
 #include "arkoi_language/front/scanner.hpp"
 #include "arkoi_language/il/cfg_printer.hpp"
 #include "arkoi_language/il/generator.hpp"
-#include "arkoi_language/il/il_printer.hpp"
 #include "arkoi_language/il/ssa.hpp"
 #include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/constant_folding.hpp"
@@ -293,7 +292,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = path,
         });
 
-        il::ILPrinter(*il_ostream).print(module);
+        std::print(*il_ostream, "{}", module);
     }
 
     if (cfg_ostream) {

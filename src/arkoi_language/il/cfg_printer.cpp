@@ -34,7 +34,7 @@ void CFGPrinter::_print(BasicBlock& block) {
     std::print(_output, "\t{} [label=\"", block.label());
 
     if (_current_function->entry() == &block) {
-        std::print(_output, "{}:\\l", *_current_function);
+        std::print(_output, "{}:\\l", _current_function->signature());
     } else {
         std::print(_output, "{}:\\l", block.label());
     }

@@ -379,6 +379,13 @@ public:
     /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
+    /**
+     * @brief Returns the signature as the IL writes it, which `to_string()` puts in front of the blocks.
+     *
+     * @return The convention, the name, the parameters and the return type (e.g. `fun[c] add($a.0 @s32) @s32`).
+     */
+    [[nodiscard]] std::string signature() const;
+
     /** @brief Returns an iterator to the entry, which only visits the reachable blocks. */
     [[nodiscard]] BlockIterator<BasicBlock> begin() { return BlockIterator<BasicBlock>(this); }
 
@@ -439,19 +446,43 @@ private:
 };
 
 /**
- * @brief Returns the signature of a function as the IL writes it, without its blocks.
+ * @brief Returns a block as the IL writes it, with its label and its instructions.
+ *
+ * @param block The block to describe.
+ * @return The label and one indented line for each instruction (e.g. `L1:` and `  goto L2`), without a line break at
+ * the end.
+ */
+std::string to_string(const BasicBlock& block);
+
+/**
+ * @brief Returns a function as the IL writes it, with its signature and all blocks that can be reached.
  *
  * @param function The function to describe.
- * @return The convention, the name, the parameters and the return type (e.g. `fun[c] add($a.0 @s32) @s32`).
+ * @return The signature and the blocks in pre-order (e.g. `fun[c] main() @s32:` and the block `L0:`), without a line
+ * break at the end.
  */
 std::string to_string(const Function& function);
+
+/**
+ * @brief Returns a module as the IL writes it, which is the text that `--emit-il` writes to a file.
+ *
+ * @param module The module to describe.
+ * @return All functions, each one followed by an empty line.
+ */
+std::string to_string(const Module& module);
 
 #include "arkoi_language/il/cfg.tpp"
 } // namespace arkoi::il
 
 namespace std {
 template <>
+struct formatter<arkoi::il::BasicBlock> : TextFormatter<arkoi::il::BasicBlock> { };
+
+template <>
 struct formatter<arkoi::il::Function> : TextFormatter<arkoi::il::Function> { };
+
+template <>
+struct formatter<arkoi::il::Module> : TextFormatter<arkoi::il::Module> { };
 } // namespace std
 
 //==============================================================================
