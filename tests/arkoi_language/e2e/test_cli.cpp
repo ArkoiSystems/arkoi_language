@@ -16,6 +16,7 @@
 using testing::ElementsAre;
 using testing::HasSubstr;
 using testing::IsEmpty;
+using testing::Not;
 using testing::StartsWith;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
@@ -206,6 +207,24 @@ TEST_F(CommandLine, LinksSeveralInputs) {
 
     EXPECT_EQ(compile("main.ark other.ark --run"), 5);
     EXPECT_EQ(compile("other.ark main.ark --run"), 5);
+}
+
+TEST_F(CommandLine, OnlyGeneratesAStartWithoutLibc) {
+    write("other.ark", "fun other() @s32:\n    return 0\n");
+
+    EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only"), 0);
+    EXPECT_THAT(read("example/hello_world/hello_world.s"), Not(HasSubstr("_start")));
+
+    EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only --no-libc"), 0);
+    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("_start:"));
+    EXPECT_THAT(read("other.s"), Not(HasSubstr("_start")));
+}
+
+TEST_F(CommandLine, RunsWithoutLibc) {
+    write("main.ark", "fun main() @s32:\n    return 5\n");
+    write("other.ark", "fun other() @s32:\n    return 0\n");
+
+    EXPECT_EQ(compile("main.ark other.ark --run --no-libc"), 5);
 }
 
 TEST_F(CommandLine, RequiresExactlyOneMain) {

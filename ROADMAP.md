@@ -162,9 +162,9 @@ The steps build on each other. The entries of a step are independent wherever po
   - Needs: External functions
 - [ ] System calls
   - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
-- [ ] Without libc
-  - Summary: Links a program without libc with an option like `--no-libc`, for which the compiler generates its own `_start` again and passes `-nostdlib -static` to `cc`
-  - Done when: a program without libc exits with the result of `main`
+- [x] Without libc
+  - Summary: Links a program without libc with `--no-libc`, for which the compiler generates its own `_start` and passes `-nostdlib -static` to `cc`
+  - Done when: a program without libc exits with the result of `main`, which `EndToEnd.ExitsSuccessfullyWithoutLibc` tests for every program
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
 - [ ] Inlining

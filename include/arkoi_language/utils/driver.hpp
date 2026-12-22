@@ -22,11 +22,20 @@ enum class OptimizationLevel {
     Common,
 };
 
-/** @brief The texts that `compile()` produces, where everything that isn't requested is skipped. */
-struct CompileOutputs final {
-    bool assembly; ///< Whether the assembly is generated.
-    bool cfg;      ///< Whether the control flow graph is written, as `--emit-cfg` does.
-    bool il;       ///< Whether the intermediate language is written, as `--emit-il` does.
+/** @brief What starts the program and calls `main`. */
+enum class Runtime {
+    Libc, ///< The start code of libc, which `cc` adds and which also makes libc available.
+    None, ///< A start that the compiler generates, which exits with a system call, so the program runs without libc.
+};
+
+/** @brief How `compile()` compiles a source, and which texts it produces, where everything else is skipped. */
+struct CompileOptions final {
+    OptimizationLevel opt_level; ///< The optimizations to perform.
+    Runtime runtime;             ///< What starts the program, where `Runtime::None` adds a start to the one of `main`.
+
+    bool emit_assembly; ///< Whether the assembly is generated.
+    bool emit_cfg;      ///< Whether the control flow graph is written, as `--emit-cfg` does.
+    bool emit_il;       ///< Whether the intermediate language is written, as `--emit-il` does.
 };
 
 /** @brief The texts of a compiled source, and what the following stages have to know about it. */
@@ -112,14 +121,13 @@ private:
  * @brief Compiles a source to assembly.
  *
  * @param source The source to compile.
- * @param outputs The texts to produce. Without any, the source is only checked for errors up to the IL.
- * @param opt_level The optimizations to perform.
+ * @param options How to compile the source, and which texts to produce. Without any, the source is only checked for
+ * errors up to the IL.
  * @param diagnostics Receives the progress and everything that is wrong with the source.
  * @return The requested texts, or std::nullopt if an error was reported.
  */
 [[nodiscard]] std::optional<CompileResult> compile(const std::shared_ptr<pretty_diagnostics::Source>& source,
-                                                   const CompileOutputs& outputs,
-                                                   OptimizationLevel opt_level,
+                                                   const CompileOptions& options,
                                                    pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**
@@ -140,11 +148,13 @@ private:
  *
  * @param object_paths The paths of the object files.
  * @param output_path The path of the executable, which is created or overwritten.
+ * @param runtime What starts the program, where `Runtime::None` links without libc.
  * @param diagnostics Receives an error if the linker fails or is missing, or if the output can't be written.
  * @return True if the files were linked.
  */
 [[nodiscard]] bool link(const std::vector<std::filesystem::path>& object_paths,
                         const std::filesystem::path& output_path,
+                        Runtime runtime,
                         pretty_diagnostics::DiagnosticSink& diagnostics);
 
 /**

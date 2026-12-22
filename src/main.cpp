@@ -35,6 +35,7 @@ struct Options final {
     std::vector<std::string> input_paths;
     std::optional<std::filesystem::path> output_path;
     utils::OptimizationLevel opt_level;
+    utils::Runtime runtime;
     Stage last_stage;
     std::optional<size_t> json_indent;
 
@@ -100,6 +101,10 @@ static void add_arguments(argparse::ArgumentParser& parser) {
     parser.add_argument("--run", "-r")
         .help("Compile, assemble, link and run the program afterwards.\nThe program is only kept if it's named with "
               "\"--output\"")
+        .flag();
+    parser.add_argument("--no-libc")
+        .help("Link without libc, where the compiler generates the start of the program.\nIt exits with the result of "
+              "\"main\" through a system call")
         .flag();
 
     parser.add_group("Output control of compilation stages");
@@ -167,6 +172,7 @@ static std::optional<Options> parse_options(const int argc, const char* const* a
         .input_paths = input_paths,
         .output_path = output_path,
         .opt_level = optimize ? utils::OptimizationLevel::Common : utils::OptimizationLevel::None,
+        .runtime = parser.get<bool>("--no-libc") ? utils::Runtime::None : utils::Runtime::Libc,
         .last_stage = last_stage,
         .json_indent = json_indent,
         .emit_asm = parser.get<bool>("--emit-asm"),
@@ -248,20 +254,22 @@ static bool is_input(const std::filesystem::path& path, const Options& options) 
 }
 
 static std::optional<utils::CompileResult>
-compile_file(const FileUnit& file_unit, const utils::OptimizationLevel opt_level, DiagnosticSink& diagnostics) {
+compile_file(const FileUnit& file_unit, const Options& options, DiagnosticSink& diagnostics) {
     const auto source = utils::read_source(file_unit.input_path, diagnostics);
     if (!source) {
         return std::nullopt;
     }
 
-    const utils::CompileOutputs outputs{
-        .assembly = true,
-        .cfg = file_unit.cfg_path.has_value(),
-        .il = file_unit.il_path.has_value(),
+    const utils::CompileOptions compile_options{
+        .opt_level = options.opt_level,
+        .runtime = options.runtime,
+        .emit_assembly = true,
+        .emit_cfg = file_unit.cfg_path.has_value(),
+        .emit_il = file_unit.il_path.has_value(),
     };
 
     // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
-    auto result = utils::compile(source, outputs, opt_level, diagnostics);
+    auto result = utils::compile(source, compile_options, diagnostics);
     if (!result) {
         return std::nullopt;
     }
@@ -299,7 +307,7 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
 
     bool has_main = false;
     for (const auto& file_unit : file_units) {
-        const auto result = compile_file(file_unit, options.opt_level, diagnostics);
+        const auto result = compile_file(file_unit, options, diagnostics);
         if (!result) {
             return EXIT_FAILURE;
         }
@@ -329,7 +337,7 @@ static int run_pipeline(const Options& options, DiagnosticSink& diagnostics) {
         return EXIT_FAILURE;
     }
 
-    if (!utils::link(obj_paths, executable_path, diagnostics)) {
+    if (!utils::link(obj_paths, executable_path, options.runtime, diagnostics)) {
         return EXIT_FAILURE;
     }
 
