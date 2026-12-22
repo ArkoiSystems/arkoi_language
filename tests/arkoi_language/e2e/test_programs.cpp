@@ -4,6 +4,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -16,44 +17,54 @@
 #include "arkoi_language/utils/driver.hpp"
 
 #include "support/files.hpp"
+#include "support/snapshot.hpp"
 #include "support/temporary_directory.hpp"
 
 using namespace arkoi;
 
-static const std::string PROGRAM_FILES = TEST_PATH "/arkoi_language/e2e/programs/";
+static const std::filesystem::path PROGRAM_FILES = std::filesystem::path(TEST_PATH) / "arkoi_language/e2e/programs";
+static const std::filesystem::path SNAPSHOT_FILES = std::filesystem::path(TEST_PATH) / "arkoi_language/e2e/snapshots";
 
 using Parameters = std::tuple<std::filesystem::path, utils::OptimizationLevel>;
 
-static std::string name_with_level(const testing::TestParamInfo<Parameters>& info) {
-    const auto& [program_path, level] = info.param;
-
+static std::string_view level_name(const utils::OptimizationLevel level) {
     switch (level) {
-        case utils::OptimizationLevel::None: return test::test_name(program_path) + "_O0";
-        case utils::OptimizationLevel::Common: return test::test_name(program_path) + "_O1";
+        case utils::OptimizationLevel::None: return "O0";
+        case utils::OptimizationLevel::Common: return "O1";
     }
 
     std::unreachable();
+}
+
+static std::string name_with_level(const testing::TestParamInfo<Parameters>& info) {
+    const auto& [program_path, level] = info.param;
+    return std::format("{}_{}", test::test_name(program_path), level_name(level));
 }
 
 class Program : public test::TemporaryDirectoryTest, public testing::WithParamInterface<Parameters> {
 protected:
     void SetUp() override { _diagnostics.set_filter(utils::hide_progress); }
 
-    [[nodiscard]] std::optional<std::string> compile(utils::Runtime runtime) {
-        const auto& [program_path, level] = GetParam();
-        const auto source = pretty_diagnostics::load_source(program_path);
+    // The path of the source is relative to the tests, so its outputs are the same on every machine.
+    [[nodiscard]] std::optional<utils::CompileResult> compile(const utils::CompileOptions& options) {
+        const auto source = pretty_diagnostics::load_source(program_path(), TEST_PATH);
+        return utils::compile(source, options, _diagnostics);
+    }
 
-        const utils::CompileOptions options{
-            .opt_level = level,
+    [[nodiscard]] std::optional<std::string> compile_to_assembly(const utils::Runtime runtime) {
+        const auto result = compile({
+            .opt_level = level(),
             .runtime = runtime,
             .emit_assembly = true,
             .emit_cfg = false,
             .emit_il = false,
-        };
-
-        const auto result = utils::compile(source, options, _diagnostics);
+        });
         return result ? result->assembly : std::nullopt;
     }
+
+    [[nodiscard]] const std::filesystem::path& program_path() const { return std::get<0>(GetParam()); }
+
+    [[nodiscard]] utils::OptimizationLevel level() const { return std::get<1>(GetParam()); }
 
     void expect_success(const std::string& assembly, utils::Runtime runtime) {
         const auto asm_path = (_directory.path() / "program.s").string();
@@ -94,21 +105,21 @@ static std::string check_alignment(const std::string& assembly) {
 }
 
 TEST_P(Program, ExitsSuccessfully) {
-    const auto assembly = compile(utils::Runtime::Libc);
+    const auto assembly = compile_to_assembly(utils::Runtime::Libc);
     ASSERT_TRUE(assembly);
 
     expect_success(*assembly, utils::Runtime::Libc);
 }
 
 TEST_P(Program, ExitsSuccessfullyWithoutLibc) {
-    const auto assembly = compile(utils::Runtime::None);
+    const auto assembly = compile_to_assembly(utils::Runtime::None);
     ASSERT_TRUE(assembly);
 
     expect_success(*assembly, utils::Runtime::None);
 }
 
 TEST_P(Program, AlignsTheStackAtEveryCall) {
-    const auto assembly = compile(utils::Runtime::Libc);
+    const auto assembly = compile_to_assembly(utils::Runtime::Libc);
     ASSERT_TRUE(assembly);
 
     const auto checked = check_alignment(*assembly);
@@ -123,25 +134,36 @@ TEST_P(Program, AlignsTheStackAtEveryCall) {
 TEST_P(Program, GeneratesTheSameOutputEveryTime) {
     static constexpr size_t REPETITIONS = 5;
 
-    const auto& [program_path, level] = GetParam();
-    const auto source = pretty_diagnostics::load_source(program_path);
-
-    const utils::CompileOptions options{
-        .opt_level = level,
-        .runtime = utils::Runtime::Libc,
-        .emit_assembly = true,
-        .emit_cfg = true,
-        .emit_il = true,
-    };
-
     std::set<std::string> texts;
     for (size_t index = 0; index < REPETITIONS; index++) {
-        const auto result = utils::compile(source, options, _diagnostics);
+        const auto result = compile({
+            .opt_level = level(),
+            .runtime = utils::Runtime::Libc,
+            .emit_assembly = true,
+            .emit_cfg = true,
+            .emit_il = true,
+        });
         ASSERT_TRUE(result);
         texts.insert(*result->il + *result->cfg + *result->assembly);
     }
 
     EXPECT_EQ(texts.size(), 1);
+}
+
+// The outputs only change on purpose, which the snapshots show in the commit that changes them.
+TEST_P(Program, MatchesItsSnapshots) {
+    const auto result = compile({
+        .opt_level = level(),
+        .runtime = utils::Runtime::Libc,
+        .emit_assembly = true,
+        .emit_cfg = false,
+        .emit_il = true,
+    });
+    ASSERT_TRUE(result);
+
+    const auto snapshots = SNAPSHOT_FILES / program_path().stem();
+    test::expect_snapshot(snapshots / std::format("{}.il", level_name(level())), *result->il);
+    test::expect_snapshot(snapshots / std::format("{}.s", level_name(level())), *result->assembly);
 }
 
 INSTANTIATE_TEST_SUITE_P(

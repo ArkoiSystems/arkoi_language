@@ -1,0 +1,184 @@
+fun[c] main() @s32:
+L0:
+  $02.0 @s32 = call[arkoi] signed_division, 0
+  $04.0 @bool = neq @s32 $02.0, 0
+  if $04.0 then L2 else L3
+L3:
+  goto L4
+L4:
+  $06.0 @s32 = call[arkoi] unsigned_division, 0
+  $08.0 @bool = neq @s32 $06.0, 0
+  if $08.0 then L5 else L6
+L6:
+  goto L7
+L7:
+  $10.0 @s32 = call[arkoi] wide_division, 0
+  $12.0 @bool = neq @s32 $10.0, 0
+  if $12.0 then L8 else L9
+L9:
+  goto L10
+L10:
+  $14.0 @s32 = call[arkoi] live_values, 0
+  $16.0 @bool = neq @s32 $14.0, 0
+  if $16.0 then L11 else L12
+L12:
+  goto L13
+L13:
+  $18.0 @s32 = call[arkoi] nested_division, 0
+  $20.0 @bool = neq @s32 $18.0, 0
+  if $20.0 then L14 else L15
+L15:
+  $01.0 @s32 = 0
+  goto L1
+L1:
+  $01.5 @s32 = phi [ L15: $01.0, L2: $01.6, L5: $01.4, L11: $01.2, L8: $01.3, L14: $01.1 ]
+  ret $01.5
+L14:
+  $21.0 @s32 = call[arkoi] nested_division, 0
+  $01.1 @s32 = $21.0
+  goto L1
+L11:
+  $17.0 @s32 = call[arkoi] live_values, 0
+  $01.2 @s32 = $17.0
+  goto L1
+L8:
+  $13.0 @s32 = call[arkoi] wide_division, 0
+  $01.3 @s32 = $13.0
+  goto L1
+L5:
+  $09.0 @s32 = call[arkoi] unsigned_division, 0
+  $01.4 @s32 = $09.0
+  goto L1
+L2:
+  $05.0 @s32 = call[arkoi] signed_division, 0
+  $01.6 @s32 = $05.0
+  goto L1
+
+fun[arkoi] signed_division() @s32:
+L17:
+  $02.0 @s32 = -7
+  $06.0 @s32 = div @s32 -7, 2
+  $08.0 @bool = neq @s32 $06.0, -3
+  if $08.0 then L19 else L20
+L20:
+  goto L21
+L21:
+  $14.0 @s32 = div @s32 7, -2
+  $17.0 @bool = neq @s32 $14.0, -3
+  if $17.0 then L22 else L23
+L23:
+  goto L24
+L24:
+  $21.0 @s32 = div @s32 $02.0, -7
+  $23.0 @bool = neq @s32 $21.0, 1
+  if $23.0 then L25 else L26
+L26:
+  $01.0 @s32 = 0
+  goto L18
+L18:
+  $01.3 @s32 = phi [ L26: $01.0, L22: $01.2, L25: $01.1, L19: $01.4 ]
+  ret $01.3
+L25:
+  $01.1 @s32 = 3
+  goto L18
+L22:
+  $01.2 @s32 = 2
+  goto L18
+L19:
+  $01.4 @s32 = 1
+  goto L18
+
+fun[arkoi] unsigned_division() @s32:
+L28:
+  $02.0 @u32 = 4000000000
+  $06.0 @u32 = div @u32 4000000000, 2
+  $08.0 @bool = neq @u32 $06.0, 2000000000
+  if $08.0 then L30 else L31
+L31:
+  goto L32
+L32:
+  $12.0 @u32 = div @u32 $02.0, $02.0
+  $14.0 @bool = neq @u32 $12.0, 1
+  if $14.0 then L33 else L34
+L34:
+  $01.0 @s32 = 0
+  goto L29
+L29:
+  $01.2 @s32 = phi [ L34: $01.0, L30: $01.3, L33: $01.1 ]
+  ret $01.2
+L33:
+  $01.1 @s32 = 5
+  goto L29
+L30:
+  $01.3 @s32 = 4
+  goto L29
+
+fun[arkoi] wide_division() @s32:
+L36:
+  $02.0 @s64 = 5000000000
+  $06.0 @s64 = div @s64 5000000000, 1000000000
+  $08.0 @bool = neq @s64 $06.0, 5
+  if $08.0 then L38 else L39
+L39:
+  goto L40
+L40:
+  $14.0 @s64 = div @s64 -9000000000, $02.0
+  $16.0 @bool = neq @s64 $14.0, -1
+  if $16.0 then L41 else L42
+L42:
+  goto L43
+L43:
+  $22.0 @u64 = div @u64 18446744073709551615, 4294967295
+  $24.0 @bool = neq @u64 $22.0, 4294967297
+  if $24.0 then L44 else L45
+L45:
+  $01.0 @s32 = 0
+  goto L37
+L37:
+  $01.3 @s32 = phi [ L45: $01.0, L38: $01.4, L41: $01.2, L44: $01.1 ]
+  ret $01.3
+L44:
+  $01.1 @s32 = 8
+  goto L37
+L41:
+  $01.2 @s32 = 7
+  goto L37
+L38:
+  $01.4 @s32 = 6
+  goto L37
+
+fun[arkoi] live_values() @s32:
+L47:
+  $13.0 @s32 = div @s32 600, 3
+  $16.0 @s32 = add @s32 1, 2
+  $18.0 @s32 = add @s32 $16.0, 3
+  $20.0 @s32 = add @s32 $18.0, 600
+  $22.0 @s32 = add @s32 $20.0, $13.0
+  $24.0 @bool = neq @s32 $22.0, 806
+  if $24.0 then L49 else L50
+L50:
+  $01.0 @s32 = 0
+  goto L48
+L48:
+  $01.1 @s32 = phi [ L50: $01.0, L49: $01.2 ]
+  ret $01.1
+L49:
+  $01.2 @s32 = 9
+  goto L48
+
+fun[arkoi] nested_division() @s32:
+L52:
+  $08.0 @s32 = div @s32 20, 3
+  $09.0 @s32 = div @s32 100, $08.0
+  $12.0 @bool = neq @s32 $09.0, 16
+  if $12.0 then L54 else L55
+L55:
+  $01.0 @s32 = 0
+  goto L53
+L53:
+  $01.1 @s32 = phi [ L55: $01.0, L54: $01.2 ]
+  ret $01.1
+L54:
+  $01.2 @s32 = 10
+  goto L53
+

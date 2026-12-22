@@ -1,0 +1,162 @@
+fun[c] main() @s32:
+L0:
+  arg @s32 40
+  $04.0 @s32 = call[arkoi] used_after_call, 1
+  $06.0 @bool = neq @s32 $04.0, 42
+  if $06.0 then L2 else L3
+L3:
+  goto L4
+L4:
+  arg @s32 30
+  arg @s32 10
+  $12.0 @s32 = call[arkoi] used_after_several_calls, 2
+  $14.0 @bool = neq @s32 $12.0, 42
+  if $14.0 then L5 else L6
+L6:
+  goto L7
+L7:
+  arg @s32 8
+  arg @s32 50
+  $20.0 @s32 = call[arkoi] reversed, 2
+  $22.0 @bool = neq @s32 $20.0, 42
+  if $22.0 then L8 else L9
+L9:
+  goto L10
+L10:
+  arg @s32 1
+  arg @s32 2
+  arg @s32 3
+  $30.0 @s32 = call[arkoi] rotated, 3
+  $32.0 @bool = neq @s32 $30.0, 231
+  if $32.0 then L11 else L12
+L12:
+  goto L13
+L13:
+  arg @s32 2
+  arg @s32 3
+  $38.0 @s32 = call[arkoi] shifted, 2
+  $40.0 @bool = neq @s32 $38.0, 123
+  if $40.0 then L14 else L15
+L15:
+  goto L16
+L16:
+  arg @f64 8.5
+  arg @f64 50.5
+  $46.0 @f64 = call[arkoi] reversed_float, 2
+  $48.0 @bool = neq @f64 $46.0, 42
+  if $48.0 then L17 else L18
+L18:
+  $01.0 @s32 = 0
+  goto L1
+L1:
+  $01.6 @s32 = phi [ L18: $01.0, L2: $01.7, L5: $01.5, L8: $01.4, L14: $01.2, L11: $01.3, L17: $01.1 ]
+  ret $01.6
+L17:
+  $01.1 @s32 = 6
+  goto L1
+L14:
+  $01.2 @s32 = 5
+  goto L1
+L11:
+  $01.3 @s32 = 4
+  goto L1
+L8:
+  $01.4 @s32 = 3
+  goto L1
+L5:
+  $01.5 @s32 = 2
+  goto L1
+L2:
+  $01.7 @s32 = 1
+  goto L1
+
+fun[arkoi] used_after_call($a.0 @s32) @s32:
+L20:
+  $02.0 @s32 = $a.0
+  arg @s32 2
+  $05.0 @s32 = call[arkoi] identity, 1
+  $07.0 @s32 = add @s32 $05.0, $02.0
+  ret $07.0
+
+fun[arkoi] used_after_several_calls($a.0 @s32, $b.0 @s32) @s32:
+L22:
+  $02.0 @s32 = $a.0
+  $03.0 @s32 = $b.0
+  arg @s32 1
+  $06.0 @s32 = call[arkoi] identity, 1
+  $08.0 @s32 = add @s32 $06.0, $02.0
+  arg @s32 1
+  $11.0 @s32 = call[arkoi] identity, 1
+  $12.0 @s32 = add @s32 $08.0, $11.0
+  $14.0 @s32 = add @s32 $12.0, $03.0
+  ret $14.0
+
+fun[arkoi] reversed($a.0 @s32, $b.0 @s32) @s32:
+L24:
+  $02.0 @s32 = $a.0
+  $03.0 @s32 = $b.0
+  arg @s32 $03.0
+  arg @s32 $02.0
+  $08.0 @s32 = call[arkoi] sub, 2
+  ret $08.0
+
+fun[arkoi] rotated($a.0 @s32, $b.0 @s32, $c.0 @s32) @s32:
+L26:
+  $02.0 @s32 = $a.0
+  $03.0 @s32 = $b.0
+  $04.0 @s32 = $c.0
+  arg @s32 $03.0
+  arg @s32 $04.0
+  arg @s32 $02.0
+  $11.0 @s32 = call[arkoi] digits, 3
+  ret $11.0
+
+fun[arkoi] shifted($a.0 @s32, $b.0 @s32) @s32:
+L28:
+  $02.0 @s32 = $a.0
+  $03.0 @s32 = $b.0
+  arg @s32 1
+  arg @s32 $02.0
+  arg @s32 $03.0
+  $10.0 @s32 = call[arkoi] digits, 3
+  ret $10.0
+
+fun[arkoi] reversed_float($a.0 @f64, $b.0 @f64) @f64:
+L30:
+  $02.0 @f64 = $a.0
+  $03.0 @f64 = $b.0
+  arg @f64 $03.0
+  arg @f64 $02.0
+  $08.0 @f64 = call[arkoi] sub_float, 2
+  ret $08.0
+
+fun[arkoi] identity($a.0 @s32) @s32:
+L32:
+  $02.0 @s32 = $a.0
+  ret $02.0
+
+fun[arkoi] sub($a.0 @s32, $b.0 @s32) @s32:
+L34:
+  $02.0 @s32 = $a.0
+  $03.0 @s32 = $b.0
+  $06.0 @s32 = sub @s32 $02.0, $03.0
+  ret $06.0
+
+fun[arkoi] digits($a.0 @s32, $b.0 @s32, $c.0 @s32) @s32:
+L36:
+  $02.0 @s32 = $a.0
+  $03.0 @s32 = $b.0
+  $04.0 @s32 = $c.0
+  $07.0 @s32 = mul @s32 $02.0, 100
+  $10.0 @s32 = mul @s32 $03.0, 10
+  $11.0 @s32 = add @s32 $07.0, $10.0
+  $13.0 @s32 = add @s32 $11.0, $04.0
+  ret $13.0
+
+fun[arkoi] sub_float($a.0 @f64, $b.0 @f64) @f64:
+L38:
+  $02.0 @f64 = $a.0
+  $03.0 @f64 = $b.0
+  $06.0 @f64 = sub @f64 $02.0, $03.0
+  ret $06.0
+
