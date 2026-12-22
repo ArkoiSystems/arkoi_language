@@ -42,6 +42,8 @@ cmake --install cmake-build-release --prefix ~/.local
 
 This copies `arkoi` to `~/.local/bin`, which must be in your `PATH`. To install it for all users, run the last command with `sudo` and the prefix `/usr/local`.
 
+The compiler is the only thing that gets installed. It belongs to the component `compiler`, so `--component compiler` selects it explicitly.
+
 ## Test
 
 ```bash

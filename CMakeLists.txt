@@ -139,8 +139,10 @@ endif()
 
 ### --- Install Rules --- ###
 
+# The component lets `cmake --install` select the compiler with `--component compiler`, while it installs everything
+# without one.
 if(BUILD_EXECUTABLE)
-    install(TARGETS ${PROJECT_NAME}_app RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(TARGETS ${PROJECT_NAME}_app RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT compiler)
 endif()
 
 
