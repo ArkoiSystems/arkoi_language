@@ -1,7 +1,6 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
 #include <format>
-#include <print>
 #include <ranges>
 #include <utility>
 
@@ -49,15 +48,13 @@ static bool is_signed(const sem::Type& type) {
     return integral && integral->sign();
 }
 
-void Generator::print(std::ostream& output) {
+Assembly Generator::generate() {
     _module.accept(*this);
 
-    for (const auto& item : this->_text) {
-        std::println(output, "{}", item);
-    }
-    for (const auto& item : this->_data) {
-        std::println(output, "{}", item);
-    }
+    return {
+        .text = std::move(_text),
+        .data = std::move(_data),
+    };
 }
 
 void Generator::visit(il::Module& module) {

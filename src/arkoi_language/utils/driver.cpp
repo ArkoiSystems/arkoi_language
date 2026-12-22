@@ -222,9 +222,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
 }
 
 std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>& source,
-                                                   std::ostream* il_ostream,
-                                                   std::ostream* cfg_ostream,
-                                                   std::ostream* asm_ostream,
+                                                   const CompileOutputs& outputs,
                                                    const OptimizationLevel opt_level,
                                                    DiagnosticSink& diagnostics) {
     auto program = analyze(source, diagnostics);
@@ -239,10 +237,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         .details = path,
     });
 
-    auto il_generator = il::Generator();
-    il_generator.visit(*program);
-
-    auto module = il_generator.module();
+    auto module = il::Generator(*program).generate();
     il::verify_module(module, "the IL generation");
 
     diagnostics.report(reports::Progress{
@@ -286,22 +281,24 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         optimizations.run(module);
     }
 
-    if (il_ostream) {
+    CompileResult result{ };
+
+    if (outputs.il) {
         diagnostics.report(reports::Progress{
             .stage = "IL printing",
             .details = path,
         });
 
-        std::print(*il_ostream, "{}", module);
+        result.il = il::to_string(module);
     }
 
-    if (cfg_ostream) {
+    if (outputs.cfg) {
         diagnostics.report(reports::Progress{
             .stage = "CFG printing",
             .details = path,
         });
 
-        std::print(*cfg_ostream, "{}", il::CFGView(module));
+        result.cfg = il::to_string(il::CFGView(module));
     }
 
     diagnostics.report(reports::Progress{
@@ -337,18 +334,17 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         resolvers.emplace(&function, std::move(resolver));
     }
 
-    if (asm_ostream) {
+    if (outputs.assembly) {
         diagnostics.report(reports::Progress{
             .stage = "assembly generation",
             .details = path,
         });
 
-        x86_64::Generator(source, module, resolvers).print(*asm_ostream);
+        result.assembly = x86_64::to_string(x86_64::Generator(source, module, resolvers).generate());
     }
 
-    return CompileResult{
-        .has_main = module.main().has_value(),
-    };
+    result.has_main = module.main().has_value();
+    return result;
 }
 
 bool utils::assemble(const std::filesystem::path& input_path,

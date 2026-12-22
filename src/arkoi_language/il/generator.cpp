@@ -62,6 +62,11 @@ static Immediate make_floating_immediate(const long double value, const sem::Flo
     }
 }
 
+Module Generator::generate() {
+    visit(_program);
+    return std::move(_module);
+}
+
 void Generator::visit(ast::Program& node) {
     for (const auto& item : node.statements()) {
         item->accept(*this);

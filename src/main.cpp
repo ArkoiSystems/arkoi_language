@@ -6,7 +6,6 @@
 #include <memory>
 #include <optional>
 #include <print>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -255,30 +254,27 @@ compile_file(const FileUnit& file_unit, const utils::OptimizationLevel opt_level
         return std::nullopt;
     }
 
-    // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
-    std::ostringstream il_output;
-    std::ostringstream cfg_output;
-    std::ostringstream asm_output;
+    const utils::CompileOutputs outputs{
+        .assembly = true,
+        .cfg = file_unit.cfg_path.has_value(),
+        .il = file_unit.il_path.has_value(),
+    };
 
-    const auto result = utils::compile(source,
-                                       file_unit.il_path ? &il_output : nullptr,
-                                       file_unit.cfg_path ? &cfg_output : nullptr,
-                                       &asm_output,
-                                       opt_level,
-                                       diagnostics);
+    // The files are only written if there are no errors, as they would otherwise replace the ones of the last success.
+    auto result = utils::compile(source, outputs, opt_level, diagnostics);
     if (!result) {
         return std::nullopt;
     }
 
-    if (file_unit.il_path && !utils::write_output(*file_unit.il_path, il_output.view(), diagnostics)) {
+    if (file_unit.il_path && !utils::write_output(*file_unit.il_path, *result->il, diagnostics)) {
         return std::nullopt;
     }
 
-    if (file_unit.cfg_path && !utils::write_output(*file_unit.cfg_path, cfg_output.view(), diagnostics)) {
+    if (file_unit.cfg_path && !utils::write_output(*file_unit.cfg_path, *result->cfg, diagnostics)) {
         return std::nullopt;
     }
 
-    if (!utils::write_output(file_unit.asm_path, asm_output.view(), diagnostics)) {
+    if (!utils::write_output(file_unit.asm_path, *result->assembly, diagnostics)) {
         return std::nullopt;
     }
 

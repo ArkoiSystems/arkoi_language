@@ -141,6 +141,12 @@ struct AssemblyItem final : std::variant<Label, Directive, Instruction> {
     using variant::variant;
 };
 
+/** @brief A whole assembly file, which is the result of the `Generator`. */
+struct Assembly {
+    std::vector<AssemblyItem> text; ///< The lines of the code, which start with `.section .text`.
+    std::vector<AssemblyItem> data; ///< The lines of the constants, which start with `.section .data`.
+};
+
 /**
  * @brief Returns a label as the assembly writes it, with a colon at the end.
  *
@@ -180,6 +186,14 @@ std::string to_string(const Instruction& instruction);
  * @return The text of the label, directive or instruction, without the line break.
  */
 std::string to_string(const AssemblyItem& item);
+
+/**
+ * @brief Returns a whole assembly file, with the code in front of the constants.
+ *
+ * @param assembly The assembly to describe.
+ * @return All lines, each one followed by a line break, which is the text that `--emit-asm` writes to a file.
+ */
+std::string to_string(const Assembly& assembly);
 } // namespace arkoi::x86_64
 
 namespace std {
@@ -197,6 +211,9 @@ struct formatter<arkoi::x86_64::Instruction> : TextFormatter<arkoi::x86_64::Inst
 
 template <>
 struct formatter<arkoi::x86_64::AssemblyItem> : TextFormatter<arkoi::x86_64::AssemblyItem> { };
+
+template <>
+struct formatter<arkoi::x86_64::Assembly> : TextFormatter<arkoi::x86_64::Assembly> { };
 } // namespace std
 
 //==============================================================================

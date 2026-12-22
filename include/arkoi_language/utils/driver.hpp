@@ -5,7 +5,6 @@
 #include <fstream>
 #include <memory>
 #include <optional>
-#include <ostream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -23,9 +22,19 @@ enum class OptimizationLevel {
     Common,
 };
 
-/** @brief What the following stages have to know about a compiled source. */
+/** @brief The texts that `compile()` produces, where everything that isn't requested is skipped. */
+struct CompileOutputs {
+    bool assembly; ///< Whether the assembly is generated.
+    bool cfg;      ///< Whether the control flow graph is written, as `--emit-cfg` does.
+    bool il;       ///< Whether the intermediate language is written, as `--emit-il` does.
+};
+
+/** @brief The texts of a compiled source, and what the following stages have to know about it. */
 struct CompileResult {
-    bool has_main;
+    std::optional<std::string> assembly; ///< The assembly, if it was requested.
+    std::optional<std::string> cfg;      ///< The control flow graph after the optimizations, if it was requested.
+    std::optional<std::string> il;       ///< The intermediate language after the optimizations, if it was requested.
+    bool has_main{ };                    ///< Whether the source defines `main`.
 };
 
 /** @brief A directory for files that are only needed for a short time, which is removed with the object. */
@@ -103,17 +112,13 @@ private:
  * @brief Compiles a source to assembly.
  *
  * @param source The source to compile.
- * @param il_ostream The stream for the intermediate language, or nullptr if it isn't needed.
- * @param cfg_ostream The stream for the control flow graph, or nullptr if it isn't needed.
- * @param asm_ostream The stream for the assembly, or nullptr if it isn't needed.
+ * @param outputs The texts to produce. Without any, the source is only checked for errors up to the IL.
  * @param opt_level The optimizations to perform.
  * @param diagnostics Receives the progress and everything that is wrong with the source.
- * @return The result, or std::nullopt if an error was reported.
+ * @return The requested texts, or std::nullopt if an error was reported.
  */
 [[nodiscard]] std::optional<CompileResult> compile(const std::shared_ptr<pretty_diagnostics::Source>& source,
-                                                   std::ostream* il_ostream,
-                                                   std::ostream* cfg_ostream,
-                                                   std::ostream* asm_ostream,
+                                                   const CompileOutputs& outputs,
                                                    OptimizationLevel opt_level,
                                                    pretty_diagnostics::DiagnosticSink& diagnostics);
 

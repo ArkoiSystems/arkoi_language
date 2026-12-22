@@ -1,7 +1,6 @@
 #include <filesystem>
 #include <format>
-#include <print>
-#include <sstream>
+#include <string>
 
 #include "gtest/gtest.h"
 
@@ -33,15 +32,15 @@ TEST(Snapshot, Scanner) {
         pretty_diagnostics::DiagnosticSink diagnostics(renderer);
         auto scanner = arkoi::front::Scanner(source, diagnostics);
 
-        std::stringstream output;
+        std::string text;
         for (const auto& token : scanner.tokenize()) {
-            std::println(output, "{}", token);
+            text += std::format("{}\n", token);
         }
 
         EXPECT_FALSE(diagnostics.has_errors());
 
         const auto snapshot_path = entry.path().parent_path() / (file_name + ".snapshot");
-        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), output.str());
+        EXPECT_SNAPSHOT_EQ(file_name, snapshot_path.string(), text);
     }
 }
 

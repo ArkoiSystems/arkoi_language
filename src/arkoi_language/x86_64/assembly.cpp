@@ -96,6 +96,19 @@ std::string x86_64::to_string(const AssemblyItem& item) {
     return std::visit([](const auto& value) { return std::format("{}", value); }, item);
 }
 
+std::string x86_64::to_string(const Assembly& assembly) {
+    std::string text;
+
+    for (const auto& item : assembly.text) {
+        text += std::format("{}\n", item);
+    }
+    for (const auto& item : assembly.data) {
+        text += std::format("{}\n", item);
+    }
+
+    return text;
+}
+
 //==============================================================================
 // BSD 3-Clause License
 //

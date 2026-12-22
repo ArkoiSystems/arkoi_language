@@ -1,7 +1,5 @@
 #pragma once
 
-#include <ostream>
-
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/x86_64/assembly.hpp"
 #include "arkoi_language/x86_64/resolver.hpp"
@@ -30,11 +28,11 @@ public:
         _module(module) { }
 
     /**
-     * @brief Translates the whole module and prints the code, followed by its constants.
+     * @brief Translates the whole module, which is only done once.
      *
-     * @param output The stream to print to.
+     * @return The code and the constants that it uses.
      */
-    void print(std::ostream& output);
+    [[nodiscard]] Assembly generate();
 
 private:
     /** @brief Generates all functions, and the start of the program if one of them is `main`. */
