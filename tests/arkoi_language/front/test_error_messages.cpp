@@ -189,6 +189,20 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "Expected the name of a type" },
     },
     {
+        .name = "CallingConvention",
+        .code = "E2001",
+        .source = "fun[pascal] main() @s32:\n    return 0\n",
+        .message = "Unexpected identifier 'pascal'",
+        .labels = { "Expected the name of a calling convention" },
+    },
+    {
+        .name = "ClosingBracket",
+        .code = "E2001",
+        .source = "fun[c main() @s32:\n    return 0\n",
+        .message = "Unexpected identifier 'main'",
+        .labels = { "Expected ']'" },
+    },
+    {
         .name = "Statement",
         .code = "E2001",
         .source = in_main("5"),
@@ -378,6 +392,13 @@ static const std::vector<Example> EXAMPLES{
         .source = "fun main() @bool:\n    return true\n",
         .message = "The function 'main' must return an integer",
         .labels = { "Expected an integer type, but got @bool" },
+    },
+    {
+        .name = "MainWithArkoiConvention",
+        .code = "E3009",
+        .source = "fun[arkoi] main() @s32:\n    return 0\n",
+        .message = "The function 'main' must use the calling convention c",
+        .labels = { "Expected c, but got arkoi" },
     },
     {
         .name = "MissingReturn",

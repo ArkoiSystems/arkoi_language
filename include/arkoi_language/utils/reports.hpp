@@ -258,6 +258,15 @@ struct [[
     pretty_diagnostics::Spanned<std::string> type; ///< The return type of the function (e.g. "@s32").
 };
 
+/** @brief The function that starts the program selects another calling convention than the one of C. */
+struct [[
+    =pretty_diagnostics::error("E3009", "The function 'main' must use the calling convention c"),
+    =pretty_diagnostics::note("The start of the program calls 'main' with the rules of C")
+]] MainWithoutCConvention {
+    [[=pretty_diagnostics::label("Expected c, but got {convention}")]]
+    pretty_diagnostics::Spanned<std::string> convention; ///< The calling convention that was found (e.g. "arkoi").
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 

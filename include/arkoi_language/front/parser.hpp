@@ -66,6 +66,15 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Function> _parse_function(const Token& keyword);
 
     /**
+     * @brief Parses the calling convention of a function between brackets (e.g. `[c]`), if there is one.
+     *
+     * @return The calling convention with the span of its name, or std::nullopt if there are no brackets.
+     * @throws utils::Error<reports::UnexpectedToken> If the name or the closing bracket is missing, or if there is no
+     *         calling convention with this name.
+     */
+    [[nodiscard]] std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> _parse_convention();
+
+    /**
      * @brief Parses the parameters of a function, including the parentheses.
      *
      * An invalid parameter is reported and left out.

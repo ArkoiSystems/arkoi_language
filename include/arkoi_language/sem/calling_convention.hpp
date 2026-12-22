@@ -1,11 +1,32 @@
 #pragma once
 
+#include <optional>
+#include <ostream>
+#include <string_view>
+
 namespace arkoi::sem {
 /** @brief How a function is called, where the rules of each convention depend on the platform. */
 enum class CallingConvention {
     Arkoi, ///< The default, whose rules can change with every version of the compiler.
     C,     ///< The convention of C, so that both languages can call each other.
 };
+
+/**
+ * @brief Searches the calling convention with the given name, as it is written in the source.
+ *
+ * @param name The name to look for (e.g. "c").
+ * @return The calling convention, or std::nullopt if there is none with this name.
+ */
+[[nodiscard]] std::optional<CallingConvention> lookup_convention(const std::string_view& name);
+
+/**
+ * @brief Prints the name of a calling convention, as it is written in the source.
+ *
+ * @param os The stream to print to.
+ * @param convention The calling convention to print.
+ * @return The given stream.
+ */
+std::ostream& operator<<(std::ostream& os, CallingConvention convention);
 } // namespace arkoi::sem
 
 //==============================================================================

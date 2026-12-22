@@ -37,10 +37,11 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
     });
 }
 
-// The prefix allows names that the assembler reserves (e.g. "rax") or that the generator uses itself (e.g. "_start").
-// Functions of C can't have it, as they must be found under their own name.
+// The quotes allow names that the assembler reserves (e.g. "rax"), and the prefix the ones that the generator uses
+// itself (e.g. "_start"). Only functions of Arkoi have it, as all others must be found under their own name.
 static std::string symbol_name(const std::string& function_name, sem::CallingConvention convention) {
-    return convention == sem::CallingConvention::C ? function_name : FUNCTION_PREFIX + function_name;
+    const auto& prefix = convention == sem::CallingConvention::Arkoi ? FUNCTION_PREFIX : "";
+    return std::format("\"{}{}\"", prefix, function_name);
 }
 
 static bool is_signed(const sem::Type& type) {

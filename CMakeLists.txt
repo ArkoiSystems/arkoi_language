@@ -68,6 +68,7 @@ add_library(${PROJECT_NAME} STATIC
         src/arkoi_language/front/scanner.cpp
         src/arkoi_language/front/parser.cpp
         src/arkoi_language/ast/ast_printer.cpp
+        src/arkoi_language/sem/calling_convention.cpp
         src/arkoi_language/sem/name_resolver.cpp
         src/arkoi_language/sem/symbol.cpp
         src/arkoi_language/sem/numeric_literal.cpp

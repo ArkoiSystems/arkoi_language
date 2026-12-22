@@ -25,7 +25,10 @@ void NameResolver::visit(ast::Program& node) {
 
 void NameResolver::_visit_as_prototype(ast::Function& node) {
     const auto is_main = node.name().value().span().substr() == MAIN_FUNCTION;
-    const auto convention = is_main ? CallingConvention::C : CallingConvention::Arkoi;
+    const auto default_convention = is_main ? CallingConvention::C : CallingConvention::Arkoi;
+
+    const auto& written_convention = node.convention();
+    const auto convention = written_convention ? written_convention->value : default_convention;
 
     // Always check nonexistence beforehand
     _check_non_existence<Function>(node.name().value(), convention);

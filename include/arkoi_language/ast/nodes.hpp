@@ -4,6 +4,7 @@
 
 #include "arkoi_language/ast/visitor.hpp"
 #include "arkoi_language/front/token.hpp"
+#include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/sem/type.hpp"
 
@@ -207,6 +208,7 @@ public:
      * @brief Constructs a `Function`.
      *
      * @param name The name of the function.
+     * @param convention The calling convention between the brackets, or std::nullopt if there is none.
      * @param parameters The parameters of the function.
      * @param type The return type of the function, with the span that includes the `@`.
      * @param block The block that is executed by a call.
@@ -214,11 +216,13 @@ public:
      * @param table The symbols of the scope that contains the parameters, which is around the one of the block.
      */
     Function(Identifier name,
+             std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> convention,
              std::vector<Parameter>&& parameters,
              pretty_diagnostics::Spanned<sem::Type> type,
              std::unique_ptr<Block>&& block,
              pretty_diagnostics::Span span,
              std::shared_ptr<sem::SymbolTable> table) :
+        _convention(std::move(convention)),
         _type(std::move(type)),
         _table(std::move(table)),
         _parameters(std::move(parameters)),
@@ -235,6 +239,9 @@ public:
     /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
+    /** @brief Returns the calling convention between the brackets, or std::nullopt if there is none. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
+
     /** @brief Returns the symbols of the scope that contains the parameters. */
     [[nodiscard]] auto& table(this auto& self) { return self._table; }
 
@@ -248,6 +255,7 @@ public:
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
 private:
+    std::optional<pretty_diagnostics::Spanned<sem::CallingConvention>> _convention;
     pretty_diagnostics::Spanned<sem::Type> _type;
     std::shared_ptr<sem::SymbolTable> _table;
     std::vector<Parameter> _parameters;

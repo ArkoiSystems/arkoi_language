@@ -21,6 +21,9 @@ static std::pair<size_t, size_t> first_label_position(const pretty_diagnostics::
 TEST(Parser, ReportsAnIncompleteFileOnce) {
     for (const auto* source : {
              "fun",
+             "fun[",
+             "fun[c",
+             "fun[c]",
              "fun main(",
              "fun main(a",
              "fun main(a @s32,",
@@ -35,6 +38,16 @@ TEST(Parser, ReportsAnIncompleteFileOnce) {
          }) {
         EXPECT_THAT(error_codes(analyze(source)), ElementsAre("E2001")) << source;
     }
+}
+
+TEST(Parser, AcceptsCallingConventions) {
+    const auto reports = analyze("fun[c] main() @s32:\n"
+                                 "    return f(1)\n"
+                                 "\n"
+                                 "fun[arkoi] f(c @s32) @s32:\n"
+                                 "    arkoi @s32 = c\n"
+                                 "    return arkoi\n");
+    EXPECT_THAT(error_codes(reports), ElementsAre());
 }
 
 TEST(Parser, ShowsTheEndOfABlockBehindItsLastLine) {

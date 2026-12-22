@@ -15,7 +15,7 @@ void ILPrinter::visit(Module& module) {
 }
 
 void ILPrinter::visit(Function& function) {
-    _output << "fun " << function.name() << "(";
+    _output << "fun[" << function.convention() << "] " << function.name() << "(";
 
     for (size_t index = 0; index < function.parameters().size(); index++) {
         auto& parameter = function.parameters()[index];
@@ -66,7 +66,8 @@ void ILPrinter::visit(Argument& argument) {
 
 void ILPrinter::visit(Call& instruction) {
     _output << instruction.result() << " @" << instruction.result().type();
-    _output << " = call " << instruction.name() << ", " << instruction.arguments().size();
+    _output << " = call[" << instruction.convention() << "] " << instruction.name() << ", ";
+    _output << instruction.arguments().size();
 }
 
 void ILPrinter::visit(Goto& instruction) {

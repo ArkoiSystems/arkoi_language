@@ -47,6 +47,8 @@ public:
         // Special characters and operators
         LParent,      ///< `(`
         RParent,      ///< `)`
+        LBracket,     ///< `[`
+        RBracket,     ///< `]`
         At,           ///< `@`
         Comma,        ///< `,`
         Plus,         ///< `+`

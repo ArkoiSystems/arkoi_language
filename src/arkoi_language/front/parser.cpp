@@ -100,6 +100,8 @@ void Parser::_recover_program() {
 std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
     const auto own_scope = _enter_scope();
 
+    auto convention = _parse_convention();
+
     const auto& name = _consume(Token::Type::Identifier);
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
 
@@ -118,11 +120,39 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
     const auto span = keyword.span().join(block->span());
 
     return std::make_unique<ast::Function>(identifier,
+                                           std::move(convention),
                                            std::move(parameters),
                                            return_type,
                                            std::move(block),
                                            span,
                                            own_scope);
+}
+
+std::optional<Spanned<sem::CallingConvention>> Parser::_parse_convention() {
+    if (!_try_consume(Token::Type::LBracket)) {
+        return std::nullopt;
+    }
+
+    const auto& name = _consume(Token::Type::Identifier);
+
+    const auto convention = sem::lookup_convention(name.span().substr());
+    if (!convention) {
+        throw utils::Error(reports::UnexpectedToken{
+            .got = name.describe(),
+            .expected = {
+                .value = "the name of a calling convention",
+                .span = name.span(),
+            },
+            .explanation = "The calling conventions are arkoi and c",
+        });
+    }
+
+    _consume(Token::Type::RBracket);
+
+    return Spanned{
+        .value = *convention,
+        .span = name.span(),
+    };
 }
 
 std::vector<ast::Parameter> Parser::_parse_parameters() {

@@ -80,7 +80,7 @@ TEST_F(CommandLine, OutputNamesTheExecutable) {
 TEST_F(CommandLine, OutputNamesTheAssembly) {
     EXPECT_EQ(compile(EXAMPLE + " --compile-only --output hello.asm"), 0);
     EXPECT_THAT(created_files(), ElementsAre("hello.asm"));
-    EXPECT_THAT(read("hello.asm"), HasSubstr("main:"));
+    EXPECT_THAT(read("hello.asm"), HasSubstr("\"main\":"));
 }
 
 TEST_F(CommandLine, OutputNamesTheObjectFile) {
@@ -164,7 +164,7 @@ TEST_F(CommandLine, RunKeepsTheNamedExecutable) {
 TEST_F(CommandLine, CompileOnlyCreatesTheAssembly) {
     EXPECT_EQ(compile(EXAMPLE + " --compile-only"), 0);
     EXPECT_THAT(created_files(), ElementsAre("example/hello_world/hello_world.s"));
-    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("main:"));
+    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("\"main\":"));
 
     EXPECT_EQ(compile(EXAMPLE + " --compile-only --emit-asm"), 0);
     EXPECT_THAT(created_files(), ElementsAre("example/hello_world/hello_world.s"));
@@ -181,7 +181,7 @@ TEST_F(CommandLine, EmitsTheRequestedFiles) {
                 ElementsAre("a.out", "example/hello_world/hello_world.dot", "example/hello_world/hello_world.il"));
 
     EXPECT_EQ(compile(EXAMPLE + " --emit-asm"), 0);
-    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("main:"));
+    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("\"main\":"));
 }
 
 // The assembly next to the source can be from an older version of it

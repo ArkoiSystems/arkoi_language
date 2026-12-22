@@ -66,6 +66,8 @@ std::string Token::describe_expected(const Type type) {
 
         case Type::LParent: return "'('";
         case Type::RParent: return "')'";
+        case Type::LBracket: return "'['";
+        case Type::RBracket: return "']'";
         case Type::At: return "'@'";
         case Type::Comma: return "','";
         case Type::Plus: return "'+'";
@@ -110,12 +112,11 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
 
 std::optional<Token::Type> Token::lookup_special(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> SPECIAL = {
-        { "&&", Type::And },     { "||", Type::Or },           { "!=", Type::NotEqual },
-        { "==", Type::Equal },   { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual },
-        { "(", Type::LParent },  { ")", Type::RParent },       { "@", Type::At },
-        { ",", Type::Comma },    { "+", Type::Plus },          { "-", Type::Minus },
-        { "/", Type::Slash },    { "*", Type::Asterisk },      { ">", Type::GreaterThan },
-        { "<", Type::LessThan }, { "=", Type::EqualSign },     { ":", Type::Colon },
+        { "&&", Type::And },          { "||", Type::Or },        { "!=", Type::NotEqual }, { "==", Type::Equal },
+        { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual }, { "(", Type::LParent },   { ")", Type::RParent },
+        { "[", Type::LBracket },      { "]", Type::RBracket },   { "@", Type::At },        { ",", Type::Comma },
+        { "+", Type::Plus },          { "-", Type::Minus },      { "/", Type::Slash },     { "*", Type::Asterisk },
+        { ">", Type::GreaterThan },   { "<", Type::LessThan },   { "=", Type::EqualSign }, { ":", Type::Colon },
     };
 
     const auto special = SPECIAL.find(value);
@@ -159,6 +160,8 @@ std::ostream& front::operator<<(std::ostream& os, const Token::Type& type) {
 
         case Token::Type::LParent: return os << "LParent";
         case Token::Type::RParent: return os << "RParent";
+        case Token::Type::LBracket: return os << "LBracket";
+        case Token::Type::RBracket: return os << "RBracket";
         case Token::Type::At: return os << "At";
         case Token::Type::Comma: return os << "Comma";
         case Token::Type::Plus: return os << "Plus";

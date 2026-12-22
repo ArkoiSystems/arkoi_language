@@ -42,6 +42,16 @@ void TypeResolver::_visit_as_prototype(ast::Function& node) {
 }
 
 void TypeResolver::_check_main(const ast::Function& node) {
+    const auto& convention = node.convention();
+    if (convention && convention->value != CallingConvention::C) {
+        _diagnostics.report(reports::MainWithoutCConvention{
+            .convention = {
+                .value = to_string(convention->value),
+                .span = convention->span,
+            },
+        });
+    }
+
     const auto& parameters = node.parameters();
     if (!parameters.empty()) {
         _diagnostics.report(reports::MainWithParameters{
