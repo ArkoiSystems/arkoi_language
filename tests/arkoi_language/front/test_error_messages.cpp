@@ -1,11 +1,13 @@
-#include <format>
 #include <ostream>
 #include <string>
 #include <vector>
 
 #include "gtest/gtest.h"
 
-#include "../../support/analyze.hpp"
+#include "support/analyze.hpp"
+#include "support/programs.hpp"
+
+using namespace arkoi;
 
 struct Example final {
     std::string name;
@@ -39,7 +41,7 @@ class ErrorMessages : public testing::TestWithParam<Example> { };
 TEST_P(ErrorMessages, DescribesTheMistake) {
     const auto& example = GetParam();
 
-    const auto reports = analyze(example.source);
+    const auto reports = test::analyze(example.source);
     ASSERT_FALSE(reports.empty());
 
     // The first error is the actual mistake, where others can follow from it.
@@ -47,10 +49,6 @@ TEST_P(ErrorMessages, DescribesTheMistake) {
     EXPECT_EQ(report.code(), example.code);
     EXPECT_EQ(report.message(), example.message);
     EXPECT_EQ(collect_labels(report), example.labels);
-}
-
-static std::string in_main(const std::string& statement) {
-    return std::format("fun main() @s32:\n    {}\n    return 0\n", statement);
 }
 
 static const std::vector<Example> EXAMPLES{
@@ -72,91 +70,91 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "EndOfLineInNumber",
         .code = "E1001",
-        .source = in_main("x @s32 = 0x"),
+        .source = test::in_main("x @s32 = 0x"),
         .message = "Unexpected end of the line",
         .labels = { "Expected a hexadecimal digit (0-9, a-f or A-F)" },
     },
     {
         .name = "CharacterInNumber",
         .code = "E1002",
-        .source = in_main("x @s32 = 0b2"),
+        .source = test::in_main("x @s32 = 0b2"),
         .message = "Unexpected character '2'",
         .labels = { "Expected a binary digit (0 or 1)" },
     },
     {
         .name = "NonAsciiCharacterInNumber",
         .code = "E1002",
-        .source = in_main("x @s32 = 1_ä"),
+        .source = test::in_main("x @s32 = 1_ä"),
         .message = "Unexpected non-ASCII character",
         .labels = { "Expected a digit (0-9)" },
     },
     {
         .name = "CharacterInOctalNumber",
         .code = "E1002",
-        .source = in_main("x @s32 = 0o8"),
+        .source = test::in_main("x @s32 = 0o8"),
         .message = "Unexpected character '8'",
         .labels = { "Expected an octal digit (0-7)" },
     },
     {
         .name = "MissingExponent",
         .code = "E1001",
-        .source = in_main("x @f64 = 1e+"),
+        .source = test::in_main("x @f64 = 1e+"),
         .message = "Unexpected end of the line",
         .labels = { "Expected a digit (0-9)" },
     },
     {
         .name = "RepeatedSeparatorInNumber",
         .code = "E1002",
-        .source = in_main("x @s32 = 1__2"),
+        .source = test::in_main("x @s32 = 1__2"),
         .message = "Unexpected character '_'",
         .labels = { "Expected a digit (0-9)" },
     },
     {
         .name = "UnknownCharacter",
         .code = "E1003",
-        .source = in_main("x @s32 = 1 $ 2"),
+        .source = test::in_main("x @s32 = 1 $ 2"),
         .message = "Unknown character '$'",
         .labels = { "This character can't be used here" },
     },
     {
         .name = "EmptyCharacterLiteral",
         .code = "E1004",
-        .source = in_main("x @s32 = ''"),
+        .source = test::in_main("x @s32 = ''"),
         .message = "Invalid character literal",
         .labels = { "A character literal can't be empty" },
     },
     {
         .name = "MissingClosingQuote",
         .code = "E1004",
-        .source = in_main("x @u8 = 'a"),
+        .source = test::in_main("x @u8 = 'a"),
         .message = "Invalid character literal",
         .labels = { "The closing quote is missing" },
     },
     {
         .name = "UnescapedQuote",
         .code = "E1004",
-        .source = in_main("x @u8 = '''"),
+        .source = test::in_main("x @u8 = '''"),
         .message = "Invalid character literal",
         .labels = { "The quote must be escaped as '\\''" },
     },
     {
         .name = "SeveralCharacters",
         .code = "E1004",
-        .source = in_main("x @u8 = 'ab'"),
+        .source = test::in_main("x @u8 = 'ab'"),
         .message = "Invalid character literal",
         .labels = { "Only a single character is allowed" },
     },
     {
         .name = "UnknownEscapeSequence",
         .code = "E1004",
-        .source = in_main("x @u8 = '\\q'"),
+        .source = test::in_main("x @u8 = '\\q'"),
         .message = "Invalid character literal",
         .labels = { "Unknown escape sequence '\\q'" },
     },
     {
         .name = "NonAsciiCharacterLiteral",
         .code = "E1004",
-        .source = in_main("x @u8 = 'ä'"),
+        .source = test::in_main("x @u8 = 'ä'"),
         .message = "Invalid character literal",
         .labels = { "Only ASCII characters are allowed" },
     },
@@ -200,14 +198,14 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "ExternWithoutConvention",
         .code = "E2001",
-        .source = "extern fun putchar(c @s32) @s32\n" + in_main("x @s32 = 0"),
+        .source = "extern fun putchar(c @s32) @s32\n" + test::in_main("x @s32 = 0"),
         .message = "Unexpected identifier 'putchar'",
         .labels = { "Expected the calling convention in brackets" },
     },
     {
         .name = "ExternWithBlock",
         .code = "E2001",
-        .source = "extern fun[c] f() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .source = "extern fun[c] f() @s32:\n    return 0\n\n" + test::in_main("x @s32 = 0"),
         .message = "Unexpected ':'",
         .labels = { "Expected the end of the line" },
     },
@@ -221,21 +219,21 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "Statement",
         .code = "E2001",
-        .source = in_main("5"),
+        .source = test::in_main("5"),
         .message = "Unexpected number '5'",
         .labels = { "Expected a statement" },
     },
     {
         .name = "LoneIdentifier",
         .code = "E2001",
-        .source = in_main("a"),
+        .source = test::in_main("a"),
         .message = "Unexpected end of the line",
         .labels = { "Expected '(', '=' or '@'" },
     },
     {
         .name = "LoneIdentifierAfterIf",
         .code = "E2001",
-        .source = in_main("if true: a"),
+        .source = test::in_main("if true: a"),
         .message = "Unexpected end of the line",
         .labels = { "Expected '(', '=' or '@'" },
     },
@@ -249,14 +247,14 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "CharacterLiteral",
         .code = "E2001",
-        .source = in_main("'a'"),
+        .source = test::in_main("'a'"),
         .message = "Unexpected character literal 'a'",
         .labels = { "Expected a statement" },
     },
     {
         .name = "Expression",
         .code = "E2001",
-        .source = in_main("x @s32 = *"),
+        .source = test::in_main("x @s32 = *"),
         .message = "Unexpected '*'",
         .labels = { "Expected an expression" },
     },
@@ -270,7 +268,7 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "ExpectedEndOfLine",
         .code = "E2001",
-        .source = in_main("x @s32 = 1 2"),
+        .source = test::in_main("x @s32 = 1 2"),
         .message = "Unexpected number '2'",
         .labels = { "Expected the end of the line" },
     },
@@ -314,7 +312,7 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "TakenVariable",
         .code = "E3001",
-        .source = in_main("x @s32 = 1\n    x @s32 = 2"),
+        .source = test::in_main("x @s32 = 1\n    x @s32 = 2"),
         .message = "The identifier 'x' is already taken",
         .labels = { "This is the first definition", "This is the second definition" },
     },
@@ -328,63 +326,63 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "MissingVariable",
         .code = "E3002",
-        .source = in_main("x @s32 = y"),
+        .source = test::in_main("x @s32 = y"),
         .message = "The variable 'y' was not found",
         .labels = { "No variable with this name is visible here" },
     },
     {
         .name = "VariableInItsOwnDeclaration",
         .code = "E3002",
-        .source = in_main("x @s32 = x + 1"),
+        .source = test::in_main("x @s32 = x + 1"),
         .message = "The variable 'x' was not found",
         .labels = { "No variable with this name is visible here" },
     },
     {
         .name = "MissingFunction",
         .code = "E3002",
-        .source = in_main("x @s32 = f()"),
+        .source = test::in_main("x @s32 = f()"),
         .message = "The function 'f' was not found",
         .labels = { "No function with this name is visible here" },
     },
     {
         .name = "TooLargeInteger",
         .code = "E3003",
-        .source = in_main("x @u64 = 99999999999999999999"),
+        .source = test::in_main("x @u64 = 99999999999999999999"),
         .message = "The numeric literal '99999999999999999999' is out of range",
         .labels = { "Integer literals are limited to 64 bits" },
     },
     {
         .name = "TooLargeFloat",
         .code = "E3003",
-        .source = in_main("x @f64 = 1e99999"),
+        .source = test::in_main("x @f64 = 1e99999"),
         .message = "The numeric literal '1e99999' is out of range",
         .labels = { "This value is too large or too small for a floating-point literal" },
     },
     {
         .name = "NotRepresentable",
         .code = "E3004",
-        .source = in_main("x @u8 = 256"),
+        .source = test::in_main("x @u8 = 256"),
         .message = "The numeric literal '256' can't be represented as @u8",
         .labels = { "This value is outside the range of @u8" },
     },
     {
         .name = "FloatAsInteger",
         .code = "E3004",
-        .source = in_main("x @s32 = 1.5"),
+        .source = test::in_main("x @s32 = 1.5"),
         .message = "The numeric literal '1.5' can't be represented as @s32",
         .labels = { "Floating-point literals can't be used as integers" },
     },
     {
         .name = "TooManyArguments",
         .code = "E3005",
-        .source = "fun f(a @s32) @s32:\n    return a\n\n" + in_main("x @s32 = f(1, 2)"),
+        .source = "fun f(a @s32) @s32:\n    return a\n\n" + test::in_main("x @s32 = f(1, 2)"),
         .message = "Wrong number of arguments for the function 'f'",
         .labels = { "Expected 1 argument, but got 2" },
     },
     {
         .name = "TooFewArguments",
         .code = "E3005",
-        .source = "fun f(a @s32, b @s32) @s32:\n    return a\n\n" + in_main("x @s32 = f(1)"),
+        .source = "fun f(a @s32, b @s32) @s32:\n    return a\n\n" + test::in_main("x @s32 = f(1)"),
         .message = "Wrong number of arguments for the function 'f'",
         .labels = { "Expected 2 arguments, but got 1" },
     },
@@ -419,14 +417,14 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "CFunctionNamedStart",
         .code = "E3010",
-        .source = "fun[c] _start() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .source = "fun[c] _start() @s32:\n    return 0\n\n" + test::in_main("x @s32 = 0"),
         .message = "The name '_start' is reserved for the compiler",
         .labels = { "A function of C can't have this name" },
     },
     {
         .name = "CFunctionWithArkoiPrefix",
         .code = "E3010",
-        .source = "fun[c] arkoi_add() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .source = "fun[c] arkoi_add() @s32:\n    return 0\n\n" + test::in_main("x @s32 = 0"),
         .message = "The name 'arkoi_add' is reserved for the compiler",
         .labels = { "A function of C can't have this name" },
     },
@@ -440,14 +438,14 @@ static const std::vector<Example> EXAMPLES{
     {
         .name = "MissingReturn",
         .code = "E3008",
-        .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + in_main("x @s32 = f(1)"),
+        .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
     },
     {
         .name = "MissingReturnWithoutElse",
         .code = "E3008",
-        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        return 1\n\n" + in_main("x @s32 = f(1)"),
+        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        return 1\n\n" + test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
     },
@@ -455,7 +453,7 @@ static const std::vector<Example> EXAMPLES{
         .name = "MissingReturnInBranch",
         .code = "E3008",
         .source = "fun f(a @s32) @s32:\n    if a < 0:\n        a = 1\n    else:\n        return 1\n\n" +
-            in_main("x @s32 = f(1)"),
+            test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
     },
@@ -464,14 +462,14 @@ static const std::vector<Example> EXAMPLES{
         .code = "E3008",
         .source = "fun f(a @s32) @s32:\n    if a < 0:\n        return 1\n    else if a < 1:\n        return 2\n    "
                   "else:\n        a = 1\n\n" +
-            in_main("x @s32 = f(1)"),
+            test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
     },
     {
         .name = "MissingReturnAfterLoop",
         .code = "E3008",
-        .source = "fun f(a @s32) @s32:\n    while a < 0:\n        return 1\n\n" + in_main("x @s32 = f(1)"),
+        .source = "fun f(a @s32) @s32:\n    while a < 0:\n        return 1\n\n" + test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
     },

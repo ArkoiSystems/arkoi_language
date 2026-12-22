@@ -33,6 +33,8 @@ add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
 target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME} gtest_main gtest gmock)
 # The tests use the same warnings as the compiler
 target_compile_options(${PROJECT_NAME}_tests PRIVATE ${PROJECT_WARNINGS})
+# The tests include their support code from here, such as "support/analyze.hpp"
+target_include_directories(${PROJECT_NAME}_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # Add the paths of the tests and the examples as definitions
 target_compile_definitions(${PROJECT_NAME}_tests PRIVATE TEST_PATH="${PROJECT_SOURCE_DIR}/tests"
                                                          EXAMPLE_PATH="${PROJECT_SOURCE_DIR}/example")

@@ -10,7 +10,9 @@
 #include "arkoi_language/opt/return_checker.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
 
-#include "../../support/analyze.hpp"
+#include "support/analyze.hpp"
+#include "support/il_builder.hpp"
+#include "support/report_collector.hpp"
 
 using testing::ElementsAre;
 using testing::IsEmpty;
@@ -30,7 +32,7 @@ static std::vector<std::string> check(const il::Operand& condition) {
     const auto source = pretty_diagnostics::make_source("@s32");
 
     il::Module module;
-    auto& function = module.emplace_back("main", std::vector{ PARAMETER }, sem::S32_TYPE, sem::CallingConvention::C);
+    auto& function = module.emplace_back(test::create_main(sem::S32_TYPE, { PARAMETER }));
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 
     auto* end = function.emplace_back("end");
@@ -38,11 +40,9 @@ static std::vector<std::string> check(const il::Operand& condition) {
 
     auto* entry = function.entry();
     entry->emplace_back<il::Assign>(CONDITION, condition, std::nullopt);
-    entry->emplace_back<il::If>(CONDITION, end->label(), function.exit()->label(), std::nullopt);
-    entry->set_next(end);
-    entry->set_branch(function.exit());
+    test::connect(entry, end, function.exit(), CONDITION);
 
-    ReportCollector collector;
+    test::ReportCollector collector;
     pretty_diagnostics::DiagnosticSink diagnostics(collector);
 
     // The order doesn't matter, as the check only looks at the final result.
@@ -52,7 +52,7 @@ static std::vector<std::string> check(const il::Operand& condition) {
     checks.add<opt::SimplifyCFG>();
     checks.run(module);
 
-    return error_codes(collector.reports());
+    return test::error_codes(collector.reports());
 }
 
 TEST(ReturnChecker, AcceptsAnEndThatIsNeverReached) {

@@ -5,23 +5,7 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
-/** @brief Collects the reports of a `pretty_diagnostics::DiagnosticSink` instead of writing them. */
-class ReportCollector final : public pretty_diagnostics::IReportRenderer {
-public:
-    /**
-     * @brief Adds a report to the collection.
-     *
-     * @param report The report to add.
-     */
-    void render(const pretty_diagnostics::Report& report, std::ostream&) override { _reports.push_back(report); }
-
-    /** @brief Returns the reports in the order in which they were reported. */
-    [[nodiscard]] const std::vector<pretty_diagnostics::Report>& reports() const { return _reports; }
-
-private:
-    std::vector<pretty_diagnostics::Report> _reports;
-};
-
+namespace arkoi::test {
 /**
  * @brief Compiles a source without writing any output and collects the reports.
  *
@@ -37,6 +21,7 @@ private:
  * @return The codes in the order of the reports, with "<none>" for an error without a code.
  */
 [[nodiscard]] std::vector<std::string> error_codes(const std::vector<pretty_diagnostics::Report>& reports);
+} // namespace arkoi::test
 
 //==============================================================================
 // BSD 3-Clause License

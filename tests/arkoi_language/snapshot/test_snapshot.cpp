@@ -6,7 +6,7 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
-#include "../../support/snapshot.hpp"
+#include "support/snapshot.hpp"
 
 #include "arkoi_language/ast/tree_view.hpp"
 #include "arkoi_language/front/parser.hpp"

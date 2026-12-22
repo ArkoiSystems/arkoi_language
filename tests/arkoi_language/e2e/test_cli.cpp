@@ -2,8 +2,6 @@
 #include <cstdlib>
 #include <filesystem>
 #include <format>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <sys/wait.h>
 #include <vector>
@@ -11,21 +9,24 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#include "../../support/temporary_directory.hpp"
+#include "support/files.hpp"
+#include "support/programs.hpp"
+#include "support/temporary_directory.hpp"
 
 using testing::ElementsAre;
 using testing::HasSubstr;
 using testing::IsEmpty;
 using testing::Not;
 using testing::StartsWith;
+using namespace arkoi;
 
 static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
-static const std::string EMPTY_PROGRAM = "fun main() @s32:\n    return 0\n";
+static const std::string EMPTY_PROGRAM = test::function_returning("main", "0");
 static const std::filesystem::path C_INTEROP = std::filesystem::path(TEST_PATH) / "arkoi_language/e2e/c_interop";
 static const std::filesystem::path EXAMPLES = EXAMPLE_PATH;
 
 // Every test runs the compiler in its own directory, which contains the example of the documentation.
-class CommandLine : public TemporaryDirectoryTest {
+class CommandLine : public test::TemporaryDirectoryTest {
 protected:
     void SetUp() override {
         std::filesystem::create_directories(_directory.path() / "temporary");
@@ -33,14 +34,11 @@ protected:
     }
 
     void write(const std::filesystem::path& path, const std::string& contents) const {
-        std::filesystem::create_directories((_directory.path() / path).parent_path());
-        std::ofstream(_directory.path() / path) << contents;
+        test::write_file(_directory.path() / path, contents);
     }
 
     [[nodiscard]] std::string read(const std::filesystem::path& path) const {
-        std::stringstream contents;
-        contents << std::ifstream(_directory.path() / path).rdbuf();
-        return contents.str();
+        return test::read_file(_directory.path() / path);
     }
 
     [[nodiscard]] int run(const std::string& command) const {
@@ -91,7 +89,7 @@ TEST_F(CommandLine, OutputNamesTheObjectFile) {
 }
 
 TEST_F(CommandLine, OutputCantNameSeveralFiles) {
-    write("other.ark", "fun other() @s32:\n    return 0\n");
+    write("other.ark", test::function_returning("other", "0"));
 
     for (const std::string mode : { "--compile-only", "--assemble-only" }) {
         EXPECT_EQ(compile(std::format("{} other.ark --output hello {}", EXAMPLE, mode)), 1);
@@ -132,7 +130,7 @@ TEST_F(CommandLine, NeverOverwritesAnInput) {
 }
 
 TEST_F(CommandLine, ErrorsKeepTheExistingFiles) {
-    write("program.ark", "fun main() @s32:\n    return missing\n");
+    write("program.ark", test::function_returning("main", "missing"));
     const std::vector<std::string> paths = { "program.s", "program.il", "program.dot" };
     for (const auto& path : paths) {
         write(path, "from the last success");
@@ -145,7 +143,7 @@ TEST_F(CommandLine, ErrorsKeepTheExistingFiles) {
 }
 
 TEST_F(CommandLine, RunLeavesNoFiles) {
-    write("program.ark", "fun main() @s32:\n    return 42\n");
+    write("program.ark", test::function_returning("main", "42"));
 
     EXPECT_EQ(compile("program.ark --run"), 42);
     EXPECT_THAT(created_files(), IsEmpty());
@@ -196,22 +194,22 @@ TEST_F(CommandLine, IgnoresExistingAssembly) {
 
 TEST_F(CommandLine, AcceptsSeveralInputs) {
     write("first/program.ark", EMPTY_PROGRAM);
-    write("second/program.ark", "fun other() @s32:\n    return 0\n");
+    write("second/program.ark", test::function_returning("other", "0"));
 
     EXPECT_EQ(compile("first/program.ark second/program.ark --assemble-only"), 0);
     EXPECT_THAT(created_files(), ElementsAre("first/program.o", "second/program.o"));
 }
 
 TEST_F(CommandLine, LinksSeveralInputs) {
-    write("main.ark", "fun main() @s32:\n    return 5\n");
-    write("other.ark", "fun other() @s32:\n    return 0\n");
+    write("main.ark", test::function_returning("main", "5"));
+    write("other.ark", test::function_returning("other", "0"));
 
     EXPECT_EQ(compile("main.ark other.ark --run"), 5);
     EXPECT_EQ(compile("other.ark main.ark --run"), 5);
 }
 
 TEST_F(CommandLine, OnlyGeneratesAStartWithoutLibc) {
-    write("other.ark", "fun other() @s32:\n    return 0\n");
+    write("other.ark", test::function_returning("other", "0"));
 
     EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only"), 0);
     EXPECT_THAT(read("example/hello_world/hello_world.s"), Not(HasSubstr("_start")));
@@ -222,8 +220,8 @@ TEST_F(CommandLine, OnlyGeneratesAStartWithoutLibc) {
 }
 
 TEST_F(CommandLine, RunsWithoutLibc) {
-    write("main.ark", "fun main() @s32:\n    return 5\n");
-    write("other.ark", "fun other() @s32:\n    return 0\n");
+    write("main.ark", test::function_returning("main", "5"));
+    write("other.ark", test::function_returning("other", "0"));
 
     EXPECT_EQ(compile("main.ark other.ark --run --no-libc"), 5);
 }
@@ -239,8 +237,8 @@ TEST_F(CommandLine, ReportsAMissingLibrary) {
 }
 
 TEST_F(CommandLine, RequiresExactlyOneMain) {
-    write("first.ark", "fun first() @s32:\n    return 0\n");
-    write("second.ark", "fun second() @s32:\n    return 0\n");
+    write("first.ark", test::function_returning("first", "0"));
+    write("second.ark", test::function_returning("second", "0"));
 
     EXPECT_EQ(compile("first.ark second.ark"), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0008"));
@@ -253,7 +251,7 @@ TEST_F(CommandLine, RequiresExactlyOneMain) {
 }
 
 TEST_F(CommandLine, AcceptsSpecialCharactersInPaths) {
-    write("a 'b' \"c\" $(touch marker).ark", "fun main() @s32:\n    return 5\n");
+    write("a 'b' \"c\" $(touch marker).ark", test::function_returning("main", "5"));
 
     EXPECT_EQ(compile("*.ark --run"), 5);
     EXPECT_THAT(created_files(), IsEmpty());
@@ -271,7 +269,7 @@ TEST_F(CommandLine, ReportsMissingAndUnwritableFiles) {
 }
 
 TEST_F(CommandLine, JsonDescribesAnError) {
-    write("program.ark", "fun main() @s32:\n    return missing\n");
+    write("program.ark", test::function_returning("main", "missing"));
 
     EXPECT_EQ(compile("program.ark --json 0"), 1);
     EXPECT_EQ(read("output"),
@@ -333,21 +331,8 @@ TEST_F(CommandLine, LinksWithAProgramInC) {
     }
 }
 
-static std::vector<std::filesystem::path> collect_examples() {
-    std::vector<std::filesystem::path> examples;
-    for (const auto& entry : std::filesystem::recursive_directory_iterator(EXAMPLES)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".ark") {
-            examples.push_back(entry.path());
-        }
-    }
-
-    // The directory order is unspecified, thus sort the examples to keep the test order stable.
-    std::ranges::sort(examples);
-    return examples;
-}
-
 static std::string example_name(const testing::TestParamInfo<std::filesystem::path>& info) {
-    return info.param.stem().string();
+    return test::test_name(info.param);
 }
 
 // Every example prints what the file next to it with the extension .out contains.
@@ -356,16 +341,15 @@ class Examples : public CommandLine, public testing::WithParamInterface<std::fil
 TEST_P(Examples, PrintTheirExpectedOutput) {
     const auto& program = GetParam();
 
-    std::stringstream expected;
-    expected << std::ifstream(std::filesystem::path(program).replace_extension(".out")).rdbuf();
+    const auto expected = test::read_file(std::filesystem::path(program).replace_extension(".out"));
 
     for (const std::string level : { "-O0", "-O1" }) {
         EXPECT_EQ(compile(std::format("'{}' {} --run", program.string(), level)), 0) << read("output");
-        EXPECT_EQ(read("output"), expected.str()) << level;
+        EXPECT_EQ(read("output"), expected) << level;
     }
 }
 
-INSTANTIATE_TEST_SUITE_P(Programs, Examples, testing::ValuesIn(collect_examples()), example_name);
+INSTANTIATE_TEST_SUITE_P(Programs, Examples, testing::ValuesIn(test::collect_files(EXAMPLES, ".ark")), example_name);
 
 //==============================================================================
 // BSD 3-Clause License

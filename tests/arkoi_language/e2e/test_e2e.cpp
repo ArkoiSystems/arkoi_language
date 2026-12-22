@@ -1,7 +1,5 @@
-#include <algorithm>
 #include <filesystem>
 #include <format>
-#include <fstream>
 #include <set>
 #include <sstream>
 #include <string>
@@ -16,31 +14,12 @@
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
 
-#include "../../support/temporary_directory.hpp"
+#include "support/files.hpp"
+#include "support/temporary_directory.hpp"
 
 using namespace arkoi;
 
 static const std::string PROGRAM_FILES = TEST_PATH "/arkoi_language/e2e/programs/";
-
-static std::vector<std::filesystem::path> collect_programs() {
-    std::vector<std::filesystem::path> programs;
-
-    for (const auto& entry : std::filesystem::directory_iterator(PROGRAM_FILES)) {
-        if (!entry.is_regular_file()) {
-            continue;
-        }
-        if (entry.path().extension() != ".ark") {
-            continue;
-        }
-
-        programs.push_back(entry.path());
-    }
-
-    // The directory order is unspecified, thus sort the programs to keep the test order stable.
-    std::ranges::sort(programs);
-
-    return programs;
-}
 
 using Parameters = std::tuple<std::filesystem::path, utils::OptimizationLevel>;
 
@@ -48,14 +27,14 @@ static std::string test_name(const testing::TestParamInfo<Parameters>& info) {
     const auto& [program_path, level] = info.param;
 
     switch (level) {
-        case utils::OptimizationLevel::None: return program_path.stem().string() + "_O0";
-        case utils::OptimizationLevel::Common: return program_path.stem().string() + "_O1";
+        case utils::OptimizationLevel::None: return test::test_name(program_path) + "_O0";
+        case utils::OptimizationLevel::Common: return test::test_name(program_path) + "_O1";
     }
 
     std::unreachable();
 }
 
-class EndToEnd : public TemporaryDirectoryTest, public testing::WithParamInterface<Parameters> {
+class EndToEnd : public test::TemporaryDirectoryTest, public testing::WithParamInterface<Parameters> {
 protected:
     void SetUp() override { _diagnostics.set_filter(utils::hide_progress); }
 
@@ -78,7 +57,7 @@ protected:
 
     void expect_success(const std::string& assembly, utils::Runtime runtime) {
         const auto asm_path = (_directory.path() / "program.s").string();
-        std::ofstream(asm_path) << assembly;
+        test::write_file(asm_path, assembly);
 
         const auto obj_path = (_directory.path() / "program.o").string();
         ASSERT_TRUE(utils::assemble(asm_path, obj_path, _diagnostics));
@@ -168,7 +147,7 @@ TEST_P(EndToEnd, GeneratesTheSameOutputEveryTime) {
 INSTANTIATE_TEST_SUITE_P(
     Programs,
     EndToEnd,
-    testing::Combine(testing::ValuesIn(collect_programs()),
+    testing::Combine(testing::ValuesIn(test::collect_files(PROGRAM_FILES, ".ark")),
                      testing::Values(utils::OptimizationLevel::None, utils::OptimizationLevel::Common)),
     test_name);
 

@@ -3,6 +3,8 @@
 
 #include "arkoi_language/il/cfg.hpp"
 
+#include "support/il_builder.hpp"
+
 using testing::ElementsAre;
 using namespace arkoi;
 
@@ -21,23 +23,18 @@ using namespace arkoi;
  * @return The created function.
  */
 il::Function create_example_cfg() {
-    il::Function function("main", std::vector<il::Variable>(), sem::BOOL_TYPE, sem::CallingConvention::C);
+    auto function = test::create_main(sem::S32_TYPE);
 
     auto* next_1_block = function.emplace_back("next_1");
     auto* next_2_block = function.emplace_back("next_2");
     auto* branch_2_block = function.emplace_back("branch_2");
     auto* branch_1_block = function.emplace_back("branch_1");
 
-    function.entry()->set_next(next_1_block);
-    function.entry()->set_branch(branch_1_block);
-
-    next_1_block->set_next(next_2_block);
-    next_1_block->set_branch(branch_2_block);
-
-    branch_1_block->set_next(function.exit());
-
-    next_2_block->set_next(function.exit());
-    branch_2_block->set_next(function.exit());
+    test::connect(function.entry(), next_1_block, branch_1_block);
+    test::connect(next_1_block, next_2_block, branch_2_block);
+    test::connect(branch_1_block, function.exit());
+    test::connect(next_2_block, function.exit());
+    test::connect(branch_2_block, function.exit());
 
     return function;
 }

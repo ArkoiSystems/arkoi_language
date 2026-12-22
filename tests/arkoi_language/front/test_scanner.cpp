@@ -1,61 +1,64 @@
-#include <format>
 #include <string>
 #include <vector>
 
+#include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#include "../../support/analyze.hpp"
+#include "support/analyze.hpp"
+#include "support/programs.hpp"
 
-// Analyzes the literal, so follow-up errors of the parser are included as well
+using testing::ElementsAre;
+using testing::IsEmpty;
+using namespace arkoi;
+
+// Analyzes the literal in a program, so follow-up errors of the parser are included as well
 static std::vector<std::string> literal_errors(const std::string& literal) {
-    return error_codes(analyze(std::format("fun main() @s32:\n    return {}\n", literal)));
+    return test::error_codes(test::analyze(test::function_returning("main", literal)));
 }
-
-static const std::vector<std::string> INVALID_CHAR_LITERAL{ "E1004" };
 
 TEST(Scanner, AcceptsSourcesWithoutStatements) {
     for (const auto* source : { "", "\n", "    ", "# comment", "# comment\n" }) {
-        EXPECT_TRUE(error_codes(analyze(source)).empty()) << '"' << source << '"';
+        EXPECT_THAT(test::error_codes(test::analyze(source)), IsEmpty()) << '"' << source << '"';
     }
 }
 
 TEST(ScannerCharacters, AcceptsEscapeSequences) {
     for (const auto* literal : { "'\\n'", "'\\t'", "'\\r'", "'\\0'", "'\\\\'", "'\\''" }) {
-        EXPECT_TRUE(literal_errors(literal).empty()) << literal;
+        EXPECT_THAT(literal_errors(literal), IsEmpty()) << literal;
     }
 }
 
 TEST(ScannerCharacters, ReportsUnknownEscapeSequence) {
-    EXPECT_EQ(literal_errors("'\\q'"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'\\q'"), ElementsAre("E1004"));
 }
 
 TEST(ScannerCharacters, ReportsUnescapedQuote) {
-    EXPECT_EQ(literal_errors("'''"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'''"), ElementsAre("E1004"));
 }
 
 TEST(ScannerCharacters, ReportsMissingClosingQuote) {
-    EXPECT_EQ(literal_errors("'a"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'a"), ElementsAre("E1004"));
 
     // The backslash escapes the closing quote, thus the literal is never closed
-    EXPECT_EQ(literal_errors("'\\'"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'\\'"), ElementsAre("E1004"));
 }
 
 TEST(ScannerCharacters, ReportsEmptyLiteral) {
-    EXPECT_EQ(literal_errors("''"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("''"), ElementsAre("E1004"));
 }
 
 TEST(ScannerCharacters, ReportsMultipleCharacters) {
-    EXPECT_EQ(literal_errors("'ab'"), INVALID_CHAR_LITERAL);
-    EXPECT_EQ(literal_errors("'\\nn'"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'ab'"), ElementsAre("E1004"));
+    EXPECT_THAT(literal_errors("'\\nn'"), ElementsAre("E1004"));
 }
 
 TEST(ScannerCharacters, ReportsNonAsciiCharacters) {
-    EXPECT_EQ(literal_errors("'ä'"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'ä'"), ElementsAre("E1004"));
 }
 
 TEST(ScannerCharacters, ContinuesAfterInvalidLiteral) {
     // The rest of the line is still scanned after the malformed literal
-    EXPECT_EQ(literal_errors("'ab' + 1"), INVALID_CHAR_LITERAL);
+    EXPECT_THAT(literal_errors("'ab' + 1"), ElementsAre("E1004"));
 }
 
 //==============================================================================

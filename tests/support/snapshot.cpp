@@ -1,4 +1,4 @@
-#include "snapshot.hpp"
+#include "support/snapshot.hpp"
 
 #include <fstream>
 #include <sstream>

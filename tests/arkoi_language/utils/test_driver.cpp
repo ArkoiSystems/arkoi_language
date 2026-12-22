@@ -1,7 +1,6 @@
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -12,8 +11,10 @@
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
 
-#include "../../support/analyze.hpp"
-#include "../../support/temporary_directory.hpp"
+#include "support/analyze.hpp"
+#include "support/files.hpp"
+#include "support/report_collector.hpp"
+#include "support/temporary_directory.hpp"
 
 using testing::ElementsAre;
 using testing::HasSubstr;
@@ -25,11 +26,11 @@ static const utils::LinkOptions LINK_WITH_LIBC{
     .runtime = utils::Runtime::Libc,
 };
 
-class Driver : public TemporaryDirectoryTest {
+class Driver : public test::TemporaryDirectoryTest {
 protected:
     [[nodiscard]] std::string create_file(const std::string& name, const std::string& contents) const {
         const auto path = (_directory.path() / name).string();
-        std::ofstream(path) << contents;
+        test::write_file(path, contents);
         return path;
     }
 
@@ -39,9 +40,9 @@ protected:
         return path;
     }
 
-    [[nodiscard]] std::vector<std::string> codes() const { return error_codes(_collector.reports()); }
+    [[nodiscard]] std::vector<std::string> codes() const { return test::error_codes(_collector.reports()); }
 
-    ReportCollector _collector;
+    test::ReportCollector _collector;
     pretty_diagnostics::DiagnosticSink _diagnostics{ _collector };
 };
 
@@ -151,7 +152,7 @@ TEST_F(Driver, RemovesTheTemporaryDirectory) {
     {
         const utils::TemporaryDirectory temporary_directory;
         path = temporary_directory.path();
-        std::ofstream(path / "program.s") << "nop\n";
+        test::write_file(path / "program.s", "nop\n");
         EXPECT_TRUE(std::filesystem::exists(path / "program.s"));
     }
     EXPECT_FALSE(std::filesystem::exists(path));
