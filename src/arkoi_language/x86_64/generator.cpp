@@ -75,10 +75,10 @@ void Generator::visit(il::Module& module) {
     _directive(".section .text", _text);
 
     // Several files can be linked together, but a program only has a single start.
-    if (module.has_main()) {
+    if (const auto main = module.main()) {
         _directive(".global _start", _text);
         _label("_start");
-        _call(symbol_name(sem::MAIN_FUNCTION, sem::CallingConvention::C));
+        _call(symbol_name(main->name(), main->convention()));
         _mov(RDI, RAX);
         _mov(RAX, SYSCALL_EXIT);
         _syscall();

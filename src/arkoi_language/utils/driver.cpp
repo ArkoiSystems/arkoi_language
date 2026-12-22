@@ -352,7 +352,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
     }
 
     return CompileResult{
-        .has_main = module.has_main(),
+        .has_main = module.main().has_value(),
     };
 }
 

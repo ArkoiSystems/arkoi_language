@@ -282,8 +282,14 @@ bool Function::remove(BasicBlock* target) {
     return _block_pool.erase(target->label());
 }
 
-bool Module::has_main() const {
-    return std::ranges::any_of(_functions, [](const auto& function) { return function.name() == sem::MAIN_FUNCTION; });
+std::optional<const Function&> Module::main() const {
+    const auto found =
+        std::ranges::find_if(_functions, [](const auto& function) { return function.name() == sem::MAIN_FUNCTION; });
+    if (found == _functions.end()) {
+        return std::nullopt;
+    }
+
+    return *found;
 }
 
 //==============================================================================

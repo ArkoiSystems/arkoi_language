@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -411,8 +412,8 @@ public:
     template <typename... Args>
     Function& emplace_back(Args&&... args);
 
-    /** @brief Returns whether the module contains the function that starts the program. */
-    [[nodiscard]] bool has_main() const;
+    /** @brief Returns the function that starts the program, if the module contains it. */
+    [[nodiscard]] std::optional<const Function&> main() const;
 
     /** @brief Returns an iterator to the first function. */
     [[nodiscard]] auto begin(this auto& self) { return self._functions.begin(); }

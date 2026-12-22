@@ -63,11 +63,13 @@ public:
 
 public:
     /**
-     * @brief Constructs a `Function` whose parameters, return type and calling convention are set later.
+     * @brief Constructs a `Function` whose parameters and return type are set later.
      *
      * @param name The name of the function.
+     * @param convention The calling convention of the function.
      */
-    explicit Function(front::Token name) :
+    Function(front::Token name, CallingConvention convention) :
+        _convention(convention),
         _name(std::move(name)) { }
 
     /** @brief Returns the symbols of the parameters. */
@@ -89,20 +91,13 @@ public:
     /** @brief Sets the return type of the function. */
     void set_return_type(Type type) { _return_type = type; }
 
-    /**
-     * @brief Returns the calling convention of the function.
-     *
-     * @throws std::bad_optional_access If the calling convention isn't set yet.
-     */
-    [[nodiscard]] auto& convention(this auto& self) { return self._convention.value(); }
-
-    /** @brief Sets the calling convention of the function. */
-    void set_convention(CallingConvention convention) { _convention = convention; }
+    /** @brief Returns the calling convention of the function. */
+    [[nodiscard]] auto& convention(this auto& self) { return self._convention; }
 
 private:
     std::vector<std::shared_ptr<Variable>> _parameters;
-    std::optional<CallingConvention> _convention;
     std::optional<Type> _return_type;
+    CallingConvention _convention;
     front::Token _name;
 };
 
