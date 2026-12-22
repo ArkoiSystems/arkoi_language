@@ -65,7 +65,7 @@ jobs:
         run: cmake --build --preset debug
 
       - name: Test
-        run: ctest --preset debug
+        run: ctest --preset debug --parallel "$(nproc)"
 
   # Tests the version that gets installed, where GCC also shows more warnings as it optimizes
   release:
@@ -85,7 +85,7 @@ jobs:
         run: cmake --build --preset release
 
       - name: Test
-        run: ctest --preset release
+        run: ctest --preset release --parallel "$(nproc)"
 
       - name: Install
         run: cmake --install cmake-build-release --prefix install
