@@ -48,12 +48,6 @@ struct CallingConvention {
     [[nodiscard]] static const CallingConvention& of(sem::CallingConvention convention);
 };
 
-/** @brief The calling convention of C on Linux, which is defined by the System V ABI. */
-extern const CallingConvention C_CONVENTION;
-
-/** @brief The default calling convention, which uses the rules of C until it gets its own. */
-extern const CallingConvention ARKOI_CONVENTION;
-
 /** @brief The distance in bytes between the first argument on the stack and the start of another one. */
 struct StackOffset {
     size_t value;

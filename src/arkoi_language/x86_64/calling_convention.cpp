@@ -35,7 +35,8 @@ static constexpr std::array C_FLOATING_CALLER_SAVED{
 static constexpr size_t C_STACK_ALIGNMENT = 16;
 static constexpr size_t C_REDZONE_SIZE = 128;
 
-constexpr CallingConvention arkoi::x86_64::C_CONVENTION{
+// The calling convention of C on Linux, which is defined by the System V ABI.
+static constexpr CallingConvention C_CONVENTION{
     .integer_arguments = C_INTEGER_ARGUMENTS,
     .floating_arguments = C_FLOATING_ARGUMENTS,
     .integer_callee_saved = C_INTEGER_CALLEE_SAVED,
@@ -47,7 +48,8 @@ constexpr CallingConvention arkoi::x86_64::C_CONVENTION{
     .redzone_size = C_REDZONE_SIZE,
 };
 
-constexpr CallingConvention arkoi::x86_64::ARKOI_CONVENTION = C_CONVENTION;
+// Uses the rules of C until it gets its own.
+static constexpr CallingConvention ARKOI_CONVENTION = C_CONVENTION;
 
 Register CallingConvention::result_register(const sem::Type& type) const {
     const auto is_floating = std::holds_alternative<sem::Floating>(type);
