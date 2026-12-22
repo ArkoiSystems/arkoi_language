@@ -504,25 +504,20 @@ std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node,
     return std::make_unique<ast::Cast>(std::move(node), from, spanned_to, span);
 }
 
-bool TypeResolver::_requires_type_hint(const ast::Node& node) {
-    if (const auto* immediate = dynamic_cast<const ast::Immediate*>(&node)) {
-        return immediate->kind() == ast::Immediate::Kind::Numeric;
-    }
+bool TypeResolver::_requires_type_hint(ast::Node& node) {
+    return node.visit(match{
+        [](const ast::Immediate& immediate) { return immediate.kind() == ast::Immediate::Kind::Numeric; },
+        [](const ast::Binary& binary) {
+            if (binary.is_comparison() || binary.is_logical()) {
+                return false;
+            }
 
-    if (const auto* binary = dynamic_cast<const ast::Binary*>(&node)) {
-        if (binary->is_comparison() || binary->is_logical()) {
-            return false;
-        }
-
-        return _requires_type_hint(*binary->left()) && _requires_type_hint(*binary->right());
-    }
-
-    if (const auto* unary = dynamic_cast<const ast::Unary*>(&node)) {
-        return _requires_type_hint(*unary->expression());
-    }
-
-    // Identifiers, calls, explicit casts, and boolean literals establish their own result type.
-    return false;
+            return _requires_type_hint(*binary.left()) && _requires_type_hint(*binary.right());
+        },
+        [](const ast::Unary& unary) { return _requires_type_hint(*unary.expression()); },
+        // Identifiers, calls, explicit casts, and boolean literals establish their own result type.
+        [](const auto&) { return false; },
+    });
 }
 
 //==============================================================================

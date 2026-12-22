@@ -173,7 +173,7 @@ private:
      * @param node The expression to check.
      * @return True if the expression needs a hint.
      */
-    static bool _requires_type_hint(const ast::Node& node);
+    static bool _requires_type_hint(ast::Node& node);
 
 private:
     pretty_diagnostics::DiagnosticSink& _diagnostics;

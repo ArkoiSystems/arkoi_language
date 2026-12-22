@@ -1,7 +1,9 @@
 #pragma once
 
 #include <format>
+#include <optional>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 #include "arkoi_language/ast/visitor.hpp"
@@ -24,6 +26,31 @@ public:
 
     /** @brief Calls the `visit()` of the visitor that belongs to the actual type of this node. */
     virtual void accept(Visitor& visitor) = 0;
+
+    /**
+     * @brief Calls the lambda that belongs to the actual type of this node (e.g. `node.visit(match{ ... })`).
+     *
+     * @param callback The lambdas, usually combined with `match`, which need one for each type of node and must all
+     * return the same type.
+     * @return What the called lambda returns, or nothing if the lambdas return `void`.
+     */
+    template <typename Callback>
+    auto visit(const Callback& callback) {
+        using Result = std::invoke_result_t<const Callback&, Program&>;
+
+        if constexpr (std::is_void_v<Result>) {
+            CallbackVisitor visitor(callback);
+            accept(visitor);
+        } else {
+            std::optional<Result> result;
+            const auto store = [&](auto& node) { result = callback(node); };
+
+            CallbackVisitor visitor(store);
+            accept(visitor);
+
+            return std::move(result).value();
+        }
+    }
 
     /** @brief Returns the span of the node in the source. */
     [[nodiscard]] virtual pretty_diagnostics::Span span() const = 0;
