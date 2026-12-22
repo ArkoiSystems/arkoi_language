@@ -165,4 +165,4 @@ fun main() @s32:
     return 0
 ```
 
-See `example/test/test.ark` for a broader sample that exercises functions, branches, loops, arithmetic, comparisons, logical expressions, and assignments.
+The [examples](examples.md) show larger programs, which use functions, recursion, loops, branches and floating-point numbers.

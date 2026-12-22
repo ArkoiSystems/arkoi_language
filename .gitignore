@@ -5,6 +5,11 @@
 *.o
 a.out
 
+# The assembly, IL and CFG that the compiler writes next to the examples
+/example/**/*.s
+/example/**/*.il
+/example/**/*.dot
+
 # Python environment and the generated website
 /.venv/
 __pycache__/
