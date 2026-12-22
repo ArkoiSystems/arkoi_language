@@ -203,11 +203,14 @@ private:
  * @brief Iterates over the reachable blocks of a function in pre-order.
  *
  * The order is determined once at the start, so later changes of the edges have no effect on it.
+ *
+ * @tparam Block The type of the blocks, which is `const BasicBlock` for a function that can't be changed.
  */
+template <typename Block>
 class BlockIterator {
 public:
     using iterator_category = std::random_access_iterator_tag;
-    using value_type = BasicBlock;
+    using value_type = Block;
     using reference = value_type&;
     using pointer = value_type*;
 
@@ -217,7 +220,7 @@ public:
      *
      * @param function The function to iterate over, or nullptr for the end iterator.
      */
-    explicit BlockIterator(Function* function);
+    explicit BlockIterator(const Function* function);
 
     /** @brief Returns the current block, which doesn't exist at the end. */
     [[nodiscard]] reference operator*() const { return *_current; }
@@ -291,7 +294,7 @@ public:
 
 private:
     BlockTraversal::BlockOrder _order;
-    Function* _function;
+    const Function* _function;
 
     pointer _current{ nullptr };
     size_t _index{ };
@@ -377,11 +380,18 @@ public:
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
     /** @brief Returns an iterator to the entry, which only visits the reachable blocks. */
-    [[nodiscard]] BlockIterator begin() { return BlockIterator(this); }
+    [[nodiscard]] BlockIterator<BasicBlock> begin() { return BlockIterator<BasicBlock>(this); }
+
+    /** @brief Returns an iterator to the entry, which only visits the reachable blocks and can't change them. */
+    [[nodiscard]] BlockIterator<const BasicBlock> begin() const { return BlockIterator<const BasicBlock>(this); }
 
     /** @brief Returns the iterator behind the last block. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
-    [[nodiscard]] BlockIterator end() { return BlockIterator(nullptr); }
+    [[nodiscard]] BlockIterator<BasicBlock> end() { return BlockIterator<BasicBlock>(nullptr); }
+
+    /** @brief Returns the iterator behind the last block, for a function that can't be changed. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] BlockIterator<const BasicBlock> end() const { return BlockIterator<const BasicBlock>(nullptr); }
 
 private:
     sem::CallingConvention _convention;

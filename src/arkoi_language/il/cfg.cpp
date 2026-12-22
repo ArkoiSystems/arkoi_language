@@ -181,7 +181,8 @@ BasicBlock* DominatorTree::_intersect(BasicBlock* u,
     return u;
 }
 
-BlockIterator::BlockIterator(Function* function) :
+template <typename Block>
+BlockIterator<Block>::BlockIterator(const Function* function) :
     _function(function) {
     if (!_function || !_function->entry()) {
         return;
@@ -193,7 +194,8 @@ BlockIterator::BlockIterator(Function* function) :
     }
 }
 
-BlockIterator& BlockIterator::operator++() {
+template <typename Block>
+BlockIterator<Block>& BlockIterator<Block>::operator++() {
     if (!_current) {
         return *this;
     }
@@ -208,13 +210,15 @@ BlockIterator& BlockIterator::operator++() {
     return *this;
 }
 
-BlockIterator BlockIterator::operator++(int) {
+template <typename Block>
+BlockIterator<Block> BlockIterator<Block>::operator++(int) {
     BlockIterator temp = *this;
     std::ignore = ++(*this);
     return temp;
 }
 
-BlockIterator& BlockIterator::operator--() {
+template <typename Block>
+BlockIterator<Block>& BlockIterator<Block>::operator--() {
     if (_index > 0) {
         _index--;
         _current = _order.blocks[_index];
@@ -223,19 +227,25 @@ BlockIterator& BlockIterator::operator--() {
     return *this;
 }
 
-BlockIterator BlockIterator::operator--(int) {
+template <typename Block>
+BlockIterator<Block> BlockIterator<Block>::operator--(int) {
     BlockIterator temp = *this;
     std::ignore = --(*this);
     return temp;
 }
 
-BlockIterator::reference BlockIterator::operator[](const size_t index) const {
+template <typename Block>
+Block& BlockIterator<Block>::operator[](const size_t index) const {
     return *_order.blocks[_index + index];
 }
 
-ptrdiff_t BlockIterator::operator-(const BlockIterator& other) const {
+template <typename Block>
+ptrdiff_t BlockIterator<Block>::operator-(const BlockIterator& other) const {
     return static_cast<ptrdiff_t>(_index) - static_cast<ptrdiff_t>(other._index);
 }
+
+template class arkoi::il::BlockIterator<BasicBlock>;
+template class arkoi::il::BlockIterator<const BasicBlock>;
 
 Function::Function(const std::string& name,
                    std::vector<Variable> parameters,
