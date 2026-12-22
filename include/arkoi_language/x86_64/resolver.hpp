@@ -11,7 +11,7 @@
 
 namespace arkoi::x86_64 {
 /** @brief The arguments of a call in their order, and the number of bytes to reserve for them on the stack. */
-struct CallFrame {
+struct CallFrame final {
     std::vector<il::Argument*> arguments;
     size_t stack_size{ };
 };

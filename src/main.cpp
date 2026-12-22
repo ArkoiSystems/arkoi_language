@@ -31,7 +31,7 @@ enum class Stage {
     Run,
 };
 
-struct Options {
+struct Options final {
     std::vector<std::string> input_paths;
     std::optional<std::filesystem::path> output_path;
     utils::OptimizationLevel opt_level;
@@ -44,7 +44,7 @@ struct Options {
     bool verbose;
 };
 
-struct FileUnit {
+struct FileUnit final {
     std::filesystem::path input_path;
     std::filesystem::path asm_path;
     std::filesystem::path obj_path;

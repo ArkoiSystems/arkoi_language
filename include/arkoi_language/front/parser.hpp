@@ -22,7 +22,7 @@ namespace arkoi::front {
  *
  * Every function and every block gets its own scope, which is empty until the `sem::NameResolver` fills it.
  */
-class Parser {
+class Parser final {
 public:
     /**
      * @brief Constructs a `Parser` and removes all comments from the tokens.

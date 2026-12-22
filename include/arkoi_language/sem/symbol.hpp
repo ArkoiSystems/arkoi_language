@@ -15,7 +15,7 @@ namespace arkoi::sem {
 static constexpr std::string MAIN_FUNCTION = "main";
 
 /** @brief The symbol of a variable or a parameter. */
-class Variable {
+class Variable final {
 public:
     static constexpr auto KIND = "variable";
 
@@ -57,7 +57,7 @@ private:
 };
 
 /** @brief The symbol of a function. */
-class Function {
+class Function final {
 public:
     static constexpr auto KIND = "function";
 
@@ -102,7 +102,7 @@ private:
 };
 
 /** @brief Something that a name can refer to, which is either a function or a variable. */
-struct Symbol : std::variant<Function, Variable> {
+struct Symbol final : std::variant<Function, Variable> {
     using variant::variant;
 
     /** @brief Returns the name of the symbol. */

@@ -22,7 +22,7 @@ class Function;
  *
  * The last instruction determines which blocks can follow. These are the edges of the Control Flow Graph (CFG).
  */
-class BasicBlock {
+class BasicBlock final {
 public:
     using Predecessors = OrderedSet<BasicBlock*>;
     using Instructions = std::vector<Instruction>;
@@ -105,7 +105,7 @@ private:
 };
 
 /** @brief Determines the order in which a depth-first search visits the blocks of a function. */
-class BlockTraversal {
+class BlockTraversal final {
 public:
     /** @brief The orders of a depth-first search. */
     enum class DFSOrder {
@@ -155,7 +155,7 @@ private:
  *
  * A block dominates another one if every path from the entry to the other block leads through it.
  */
-class DominatorTree {
+class DominatorTree final {
 public:
     /** @brief Every block with its dominance frontier. */
     using Frontiers = std::unordered_map<BasicBlock*, std::unordered_set<BasicBlock*>>;
@@ -207,7 +207,7 @@ private:
  * @tparam Block The type of the blocks, which is `const BasicBlock` for a function that can't be changed.
  */
 template <typename Block>
-class BlockIterator {
+class BlockIterator final {
 public:
     using iterator_category = std::random_access_iterator_tag;
     using value_type = Block;
@@ -301,7 +301,7 @@ private:
 };
 
 /** @brief A function, which consists of blocks with a single entry and a single exit. */
-class Function {
+class Function final {
 public:
     /**
      * @brief Constructs a `Function`, where the labels of the entry and the exit are derived from its name.
@@ -410,7 +410,7 @@ private:
 };
 
 /** @brief All functions of a source. */
-class Module {
+class Module final {
 public:
     using Functions = std::vector<Function>;
 

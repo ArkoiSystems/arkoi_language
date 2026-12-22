@@ -7,7 +7,7 @@
 
 #include "../../support/analyze.hpp"
 
-struct Example {
+struct Example final {
     std::string name;
     std::string code;
     std::string source;

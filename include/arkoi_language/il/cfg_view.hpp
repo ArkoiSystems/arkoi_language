@@ -12,7 +12,7 @@ namespace arkoi::il {
  * It's a view of the module, whose own text is the IL that the formatter of the module writes. Every block is a node
  * with its instructions and the operands that are live at its start and its end.
  */
-class CFGView {
+class CFGView final {
 public:
     /**
      * @brief Constructs a `CFGView`.

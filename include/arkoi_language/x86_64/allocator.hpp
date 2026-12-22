@@ -11,7 +11,7 @@ namespace arkoi::x86_64 {
 using Mapping = std::unordered_map<il::Variable, Register::Base>;
 
 /** @brief The places that the calling convention requires for the parameters and the arguments of a function. */
-struct PreColoring {
+struct PreColoring final {
     std::vector<il::Variable> on_stack; ///< The parameters and arguments that are passed on the stack.
     Mapping in_registers;               ///< The parameters and arguments that are passed in registers.
 };
@@ -60,7 +60,7 @@ private:
  * Two variables are connected in the graph if they are needed at the same time, so they must get different registers.
  * Variables that don't get a register are stored on the stack by the `Resolver`.
  */
-class RegisterAllocator {
+class RegisterAllocator final {
 public:
     /**
      * @brief Constructs a `RegisterAllocator`.

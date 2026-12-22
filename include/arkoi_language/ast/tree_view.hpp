@@ -11,7 +11,7 @@ namespace arkoi::ast {
  *
  * It's a view of the program for debugging and for the snapshots of the parser, as the AST has no text of its own.
  */
-class TreeView {
+class TreeView final {
 public:
     /**
      * @brief Constructs a `TreeView`.

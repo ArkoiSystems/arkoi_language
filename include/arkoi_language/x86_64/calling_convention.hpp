@@ -17,7 +17,7 @@ namespace arkoi::x86_64 {
  * The stack pointer must be a multiple of `stack_alignment` at every call. Up to `redzone_size` bytes below it can be
  * used without reserving them, as long as no other function is called.
  */
-struct CallingConvention {
+struct CallingConvention final {
     std::span<const Register::Base> integer_arguments;
     std::span<const Register::Base> floating_arguments;
 
@@ -49,7 +49,7 @@ struct CallingConvention {
 };
 
 /** @brief The distance in bytes between the first argument on the stack and the start of another one. */
-struct StackOffset {
+struct StackOffset final {
     size_t value;
 
     /** @brief Checks if two offsets are equal. */
@@ -60,7 +60,7 @@ struct StackOffset {
 using ArgumentPlace = std::variant<Register::Base, StackOffset>;
 
 /** @brief Determines the places of a function's arguments one after another. */
-class ArgumentPlaces {
+class ArgumentPlaces final {
 public:
     /**
      * @brief Constructs `ArgumentPlaces`, where all registers are still free and the stack is empty.

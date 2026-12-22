@@ -23,14 +23,14 @@ enum class OptimizationLevel {
 };
 
 /** @brief The texts that `compile()` produces, where everything that isn't requested is skipped. */
-struct CompileOutputs {
+struct CompileOutputs final {
     bool assembly; ///< Whether the assembly is generated.
     bool cfg;      ///< Whether the control flow graph is written, as `--emit-cfg` does.
     bool il;       ///< Whether the intermediate language is written, as `--emit-il` does.
 };
 
 /** @brief The texts of a compiled source, and what the following stages have to know about it. */
-struct CompileResult {
+struct CompileResult final {
     std::optional<std::string> assembly; ///< The assembly, if it was requested.
     std::optional<std::string> cfg;      ///< The control flow graph after the optimizations, if it was requested.
     std::optional<std::string> il;       ///< The intermediate language after the optimizations, if it was requested.
@@ -38,7 +38,7 @@ struct CompileResult {
 };
 
 /** @brief A directory for files that are only needed for a short time, which is removed with the object. */
-class TemporaryDirectory {
+class TemporaryDirectory final {
 public:
     /**
      * @brief Creates an empty directory with a random name in the temporary directory of the system.

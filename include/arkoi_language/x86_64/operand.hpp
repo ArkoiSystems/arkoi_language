@@ -11,7 +11,7 @@
 
 namespace arkoi::x86_64 {
 /** @brief A register of the processor, or the lower part of it. */
-class Register {
+class Register final {
 public:
     /** @brief The registers without their size (e.g. `A` for `AL`, `AX`, `EAX` and `RAX`). */
     enum class Base {
@@ -91,7 +91,7 @@ private:
 };
 
 /** @brief A place in the memory (e.g. `[rbp - 8]`). */
-class Memory {
+class Memory final {
 public:
     /** @brief The start of the address, which is a label, a fixed number or the value of a register. */
     struct Address : std::variant<std::string, int64_t, Register> {
@@ -182,12 +182,12 @@ private:
 };
 
 /** @brief A constant value or the name of a label. */
-struct Immediate : std::variant<std::string, uint64_t, int64_t, uint32_t, int32_t, double, float, bool> {
+struct Immediate final : std::variant<std::string, uint64_t, int64_t, uint32_t, int32_t, double, float, bool> {
     using variant::variant;
 };
 
 /** @brief Anything that an instruction can read or write. */
-struct Operand : std::variant<Memory, Register, Immediate> {
+struct Operand final : std::variant<Memory, Register, Immediate> {
     using variant::variant;
 };
 

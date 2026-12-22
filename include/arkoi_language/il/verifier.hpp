@@ -19,7 +19,7 @@ namespace arkoi::il {
  *
  * A block that isn't a part of the function may already be deleted, thus only its address is used.
  */
-class Verifier {
+class Verifier final {
 public:
     /** @brief The descriptions of everything that is wrong with the function. */
     using Violations = std::vector<std::string>;

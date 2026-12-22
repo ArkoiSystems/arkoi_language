@@ -11,7 +11,7 @@
 
 namespace arkoi::x86_64 {
 /** @brief A name for a place in the assembly, which can be the target of a jump or a call. */
-class Label {
+class Label final {
 public:
     /**
      * @brief Constructs a `Label`.
@@ -29,7 +29,7 @@ private:
 };
 
 /** @brief A line that is written to the assembly as it is, like a directive for the assembler or a comment. */
-class Directive {
+class Directive final {
 public:
     /**
      * @brief Constructs a `Directive`.
@@ -47,7 +47,7 @@ private:
 };
 
 /** @brief A single instruction of the processor. */
-class Instruction {
+class Instruction final {
 public:
     /** @brief The supported instructions. */
     enum class Opcode {
@@ -142,7 +142,7 @@ struct AssemblyItem final : std::variant<Label, Directive, Instruction> {
 };
 
 /** @brief A whole assembly file, which is the result of the `Generator`. */
-struct Assembly {
+struct Assembly final {
     std::vector<AssemblyItem> text; ///< The lines of the code, which start with `.section .text`.
     std::vector<AssemblyItem> data; ///< The lines of the constants, which start with `.section .data`.
 };

@@ -18,7 +18,7 @@ namespace arkoi::utils {
  * @tparam Node The type of the nodes, which must be hashable and comparable.
  */
 template <typename Node>
-class InterferenceGraph {
+class InterferenceGraph final {
 public:
     InterferenceGraph() = default;
 

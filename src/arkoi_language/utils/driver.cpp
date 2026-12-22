@@ -43,7 +43,7 @@ static constexpr int32_t EXIT_SIGNAL_OFFSET = 128;
 // Long enough that two compilers never choose the same name for their temporary directory.
 static constexpr size_t RANDOM_NAME_LENGTH = 12;
 
-struct ToolResult {
+struct ToolResult final {
     std::string output;
     int32_t exit_code;
 };

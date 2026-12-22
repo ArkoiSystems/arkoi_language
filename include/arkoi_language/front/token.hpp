@@ -14,7 +14,7 @@ namespace arkoi::front {
 /**
  * @brief The smallest unit of the source code that has a meaning (e.g. an identifier, a keyword or an operator).
  */
-class Token {
+class Token final {
 public:
     /** @brief The kinds of tokens. */
     enum class Type {
