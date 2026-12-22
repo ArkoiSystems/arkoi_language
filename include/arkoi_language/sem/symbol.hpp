@@ -14,6 +14,12 @@ namespace arkoi::sem {
 /** @brief The name of the function that starts the program. */
 static constexpr std::string MAIN_FUNCTION = "main";
 
+/** @brief The symbol that the generated start of the program has in the assembly, which calls `main`. */
+static constexpr std::string START_SYMBOL = "_start";
+
+/** @brief The prefix of the functions of Arkoi in the assembly, which keeps them apart from the ones of C. */
+static constexpr std::string ARKOI_SYMBOL_PREFIX = "arkoi_";
+
 /** @brief The symbol of a variable or a parameter. */
 class Variable final {
 public:

@@ -269,6 +269,15 @@ struct [[
     pretty_diagnostics::Spanned<sem::CallingConvention> convention; ///< The calling convention that was found.
 };
 
+/** @brief A function of C has a name that the assembly already uses for the start or for the functions of Arkoi. */
+struct [[
+    =pretty_diagnostics::error("E3010", "The name '{name}' is reserved for the compiler"),
+    =pretty_diagnostics::note("The start of the program is '_start', and the functions of Arkoi start with 'arkoi_'")
+]] ReservedSymbol final {
+    [[=pretty_diagnostics::label("A function of C can't have this name")]]
+    pretty_diagnostics::Spanned<std::string> name; ///< The name of the function.
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 

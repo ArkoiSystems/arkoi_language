@@ -12,7 +12,6 @@ using namespace arkoi::x86_64;
 using namespace arkoi;
 
 static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
-static constexpr std::string FUNCTION_PREFIX = "arkoi_";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
 
@@ -36,11 +35,17 @@ static bool is_wide_immediate(const Operand& operand, const sem::Type& type) {
     });
 }
 
-// The quotes allow names that the assembler reserves (e.g. "rax"), and the prefix the ones that the generator uses
-// itself (e.g. "_start"). Only functions of Arkoi have it, as all others must be found under their own name.
+// The quotes allow names that the assembler reserves (e.g. "rax"). Only functions of Arkoi get the prefix, as all
+// others must be found under their own name. The name resolver reports functions of C whose name the compiler uses
+// itself.
 static std::string symbol_name(const std::string& function_name, sem::CallingConvention convention) {
-    const auto& prefix = convention == sem::CallingConvention::Arkoi ? FUNCTION_PREFIX : "";
+    const auto& prefix = convention == sem::CallingConvention::Arkoi ? sem::ARKOI_SYMBOL_PREFIX : "";
     return std::format("\"{}{}\"", prefix, function_name);
+}
+
+// The labels of blocks and constants are local to the file, so they can't collide with the name of a function.
+static std::string local_symbol(const std::string& name) {
+    return LOCAL_LABEL_PREFIX + name;
 }
 
 static bool is_signed(const sem::Type& type) {
@@ -68,8 +73,8 @@ void Generator::_generate(il::Module& module) {
 
     // Several files can be linked together, but a program only has a single start.
     if (const auto main = module.main()) {
-        _directive(".global _start", _text);
-        _label("_start");
+        _directive(std::format(".global {}", sem::START_SYMBOL), _text);
+        _label(sem::START_SYMBOL);
         _call(symbol_name(main->name(), main->convention()));
         _mov(RDI, RAX);
         _mov(RAX, SYSCALL_EXIT);
@@ -114,7 +119,7 @@ void Generator::_generate(il::BasicBlock& block) {
         }
     } else {
         // Just a normal block.
-        _label(block.label());
+        _label(local_symbol(block.label()));
     }
 
     for (auto& instruction : block) {
@@ -828,12 +833,12 @@ void Generator::_generate(il::If& instruction) {
     }
 
     _test(condition, condition);
-    _jnz(instruction.branch());
-    _jmp(instruction.next());
+    _jnz(local_symbol(instruction.branch()));
+    _jmp(local_symbol(instruction.next()));
 }
 
 void Generator::_generate(il::Goto& instruction) {
-    _jmp(instruction.label());
+    _jmp(local_symbol(instruction.label()));
 }
 
 void Generator::_generate([[maybe_unused]] il::Unreachable& instruction) {
@@ -862,7 +867,7 @@ void Generator::_generate(il::Assign& instruction) {
 }
 
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
-    const auto name = std::format("int{}", _constants++);
+    const auto name = local_symbol(std::format("int{}", _constants++));
 
     const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
     _directive(std::format("\t{}: {}\t{}", name, directive, immediate), _data);
@@ -871,7 +876,7 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
 }
 
 std::string Generator::_local_label() {
-    return std::format("{}{}", LOCAL_LABEL_PREFIX, _labels++);
+    return local_symbol(std::format("{}", _labels++));
 }
 
 Operand Generator::_load(const il::Operand& operand) {
@@ -880,13 +885,13 @@ Operand Generator::_load(const il::Operand& operand) {
             // The floating-point values are written in their shortest form that is still read back
             // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
             if (std::holds_alternative<double>(immediate)) {
-                const auto name = std::format("float{}", _constants++);
+                const auto name = local_symbol(std::format("float{}", _constants++));
                 _directive(std::format("\t{}: .double\t{}", name, std::get<double>(immediate)), _data);
                 return Memory(Size::QWORD, name);
             }
 
             if (std::holds_alternative<float>(immediate)) {
-                auto name = std::format("float{}", _constants++);
+                auto name = local_symbol(std::format("float{}", _constants++));
                 _directive(std::format("\t{}: .float\t{}", name, std::get<float>(immediate)), _data);
                 return Memory(Size::DWORD, name);
             }

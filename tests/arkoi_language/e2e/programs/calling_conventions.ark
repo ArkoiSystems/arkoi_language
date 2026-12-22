@@ -11,6 +11,12 @@ fun[c] main() @s32:
         return 5
     if countdown(5) != 15:
         return 6
+    if L1() != 7:
+        return 7
+    if float0() != 0.5:
+        return 8
+    if int0(9) != 3:
+        return 9
     return 0
 
 # Functions of both conventions call each other
@@ -40,3 +46,13 @@ fun arkoi_countdown(n @s32) @s32:
     if n == 0:
         return 0
     return n + countdown(n - 1)
+
+# A function of C can have the names of the labels for blocks and constants, as those are local to the file
+fun[c] L1() @s32:
+    return 7
+
+fun[c] float0() @f64:
+    return 0.5
+
+fun[c] int0(x @s64) @s64:
+    return x / 3

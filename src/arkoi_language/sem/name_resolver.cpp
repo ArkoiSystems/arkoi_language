@@ -28,14 +28,25 @@ void NameResolver::visit(ast::Program& node) {
 }
 
 void NameResolver::_visit_as_prototype(ast::Function& node) {
-    const auto is_main = node.name().value().span().substr() == MAIN_FUNCTION;
-    const auto default_convention = is_main ? CallingConvention::C : CallingConvention::Arkoi;
+    const auto& name = node.name().value();
+    const auto text = name.span().substr();
 
+    const auto default_convention = text == MAIN_FUNCTION ? CallingConvention::C : CallingConvention::Arkoi;
     const auto& written_convention = node.convention();
     const auto convention = written_convention ? written_convention->value : default_convention;
 
+    // The names of C functions appear in the assembly as they are, so they must not be one that the compiler uses.
+    if (convention == CallingConvention::C && (text == START_SYMBOL || text.starts_with(ARKOI_SYMBOL_PREFIX))) {
+        _diagnostics.report(reports::ReservedSymbol{
+            .name = {
+                .value = text,
+                .span = name.span(),
+            },
+        });
+    }
+
     // Always check nonexistence beforehand
-    _check_non_existence<Function>(node.name().value(), convention);
+    _check_non_existence<Function>(name, convention);
     node.name().accept(*this);
 }
 

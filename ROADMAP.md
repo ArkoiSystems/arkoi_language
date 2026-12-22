@@ -147,6 +147,7 @@ Each function selects how it's called, so that code can be shared with C. The en
   - Summary: Selects the convention with a syntax like `fun[c] add(a @s32, b @s32) @s32:`, where an unknown name is an error
   - Default: `arkoi`, which starts with the rules of `c`, but is documented as unstable so that it can be optimized later. `main` always uses `c`
   - Names: functions with `c` don't get the prefix `arkoi_` in the assembly, as C couldn't find them otherwise
+  - Reserved: a function with `c` can't be called `_start` or start with `arkoi_` (E3010), and the labels of blocks and constants are local (`.L`), so they can't collide with it
   - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
   - Done when: a C program can call a `c` function
 - [ ] External functions

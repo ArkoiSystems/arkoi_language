@@ -403,6 +403,20 @@ static const std::vector<Example> EXAMPLES{
         .labels = { "Expected c, but got arkoi" },
     },
     {
+        .name = "CFunctionNamedStart",
+        .code = "E3010",
+        .source = "fun[c] _start() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .message = "The name '_start' is reserved for the compiler",
+        .labels = { "A function of C can't have this name" },
+    },
+    {
+        .name = "CFunctionWithArkoiPrefix",
+        .code = "E3010",
+        .source = "fun[c] arkoi_add() @s32:\n    return 0\n\n" + in_main("x @s32 = 0"),
+        .message = "The name 'arkoi_add' is reserved for the compiler",
+        .labels = { "A function of C can't have this name" },
+    },
+    {
         .name = "MissingReturn",
         .code = "E3008",
         .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + in_main("x @s32 = f(1)"),
