@@ -22,41 +22,41 @@ TEST(Scanner, AcceptsSourcesWithoutStatements) {
     }
 }
 
-TEST(ScannerCharacters, AcceptsEscapeSequences) {
+TEST(Scanner, AcceptsEscapeSequences) {
     for (const auto* literal : { "'\\n'", "'\\t'", "'\\r'", "'\\0'", "'\\\\'", "'\\''" }) {
         EXPECT_THAT(literal_errors(literal), IsEmpty()) << literal;
     }
 }
 
-TEST(ScannerCharacters, ReportsUnknownEscapeSequence) {
+TEST(Scanner, ReportsAnUnknownEscapeSequence) {
     EXPECT_THAT(literal_errors("'\\q'"), ElementsAre("E1004"));
 }
 
-TEST(ScannerCharacters, ReportsUnescapedQuote) {
+TEST(Scanner, ReportsAnUnescapedQuote) {
     EXPECT_THAT(literal_errors("'''"), ElementsAre("E1004"));
 }
 
-TEST(ScannerCharacters, ReportsMissingClosingQuote) {
+TEST(Scanner, ReportsAMissingClosingQuote) {
     EXPECT_THAT(literal_errors("'a"), ElementsAre("E1004"));
 
     // The backslash escapes the closing quote, thus the literal is never closed
     EXPECT_THAT(literal_errors("'\\'"), ElementsAre("E1004"));
 }
 
-TEST(ScannerCharacters, ReportsEmptyLiteral) {
+TEST(Scanner, ReportsAnEmptyCharacterLiteral) {
     EXPECT_THAT(literal_errors("''"), ElementsAre("E1004"));
 }
 
-TEST(ScannerCharacters, ReportsMultipleCharacters) {
+TEST(Scanner, ReportsSeveralCharactersInALiteral) {
     EXPECT_THAT(literal_errors("'ab'"), ElementsAre("E1004"));
     EXPECT_THAT(literal_errors("'\\nn'"), ElementsAre("E1004"));
 }
 
-TEST(ScannerCharacters, ReportsNonAsciiCharacters) {
+TEST(Scanner, ReportsNonAsciiCharacters) {
     EXPECT_THAT(literal_errors("'ä'"), ElementsAre("E1004"));
 }
 
-TEST(ScannerCharacters, ContinuesAfterInvalidLiteral) {
+TEST(Scanner, ContinuesAfterAnInvalidCharacterLiteral) {
     // The rest of the line is still scanned after the malformed literal
     EXPECT_THAT(literal_errors("'ab' + 1"), ElementsAre("E1004"));
 }

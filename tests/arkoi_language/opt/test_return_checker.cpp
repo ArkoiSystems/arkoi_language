@@ -5,6 +5,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/opt/constant_propagation.hpp"
 #include "arkoi_language/opt/return_checker.hpp"

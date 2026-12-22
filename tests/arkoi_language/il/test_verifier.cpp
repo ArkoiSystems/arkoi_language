@@ -1,5 +1,6 @@
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -14,9 +15,8 @@ using testing::ElementsAre;
 using testing::IsEmpty;
 using namespace arkoi;
 
-/**
- * @brief Every test breaks this valid function in a different way, where the exit block selects the result of both
- * sides:
+/*
+ * Every test breaks this valid function in a different way, where the exit block selects the result of both sides:
  *
  *        [ main_entry ]
  *         /          \

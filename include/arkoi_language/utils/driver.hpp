@@ -163,11 +163,17 @@ private:
                         const LinkOptions& options,
                         pretty_diagnostics::DiagnosticSink& diagnostics);
 
+/** @brief The exit code of a program that can't be started, as a shell uses it. */
+static constexpr int32_t EXIT_COMMAND_NOT_FOUND = 127;
+
+/** @brief What a shell adds to the signal that terminated a program, to get its exit code. */
+static constexpr int32_t EXIT_SIGNAL_OFFSET = 128;
+
 /**
  * @brief Runs a program and waits until it has exited.
  *
- * Like in a shell, the result is 127 if the program can't be started, and 128 plus the signal if it was terminated by
- * one.
+ * Like in a shell, the result is `EXIT_COMMAND_NOT_FOUND` if the program can't be started, and `EXIT_SIGNAL_OFFSET`
+ * plus the signal if it was terminated by one.
  *
  * @param path The path of the program, which must be executable.
  * @param diagnostics Receives an error if the program can't be started or is terminated by a signal.

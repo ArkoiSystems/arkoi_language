@@ -16,38 +16,38 @@ using testing::Not;
 using testing::StartsWith;
 using namespace arkoi;
 
-static const std::string EXAMPLE = "example/hello_world/hello_world.ark";
+static const std::string PROGRAM_PATH = "source/main.ark";
 static const std::string EMPTY_PROGRAM = test::function_returning("main", "0");
 
-// Every test starts with the example of the documentation in its directory.
+// Every test starts with a program in a subdirectory, so the files next to it can be told apart from the others.
 class CommandLine : public test::CommandLineTest {
 protected:
     void SetUp() override {
         CommandLineTest::SetUp();
-        write(EXAMPLE, EMPTY_PROGRAM);
+        write(PROGRAM_PATH, EMPTY_PROGRAM);
     }
 };
 
 TEST_F(CommandLine, CreatesAnExecutable) {
-    EXPECT_EQ(compile(EXAMPLE), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH), 0);
     EXPECT_THAT(created_files(), ElementsAre("a.out"));
     EXPECT_EQ(run("./a.out"), 0);
 }
 
 TEST_F(CommandLine, OutputNamesTheExecutable) {
-    EXPECT_EQ(compile(EXAMPLE + " --output hello"), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --output hello"), 0);
     EXPECT_THAT(created_files(), ElementsAre("hello"));
     EXPECT_EQ(run("./hello"), 0);
 }
 
 TEST_F(CommandLine, OutputNamesTheAssembly) {
-    EXPECT_EQ(compile(EXAMPLE + " --compile-only --output hello.asm"), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --compile-only --output hello.asm"), 0);
     EXPECT_THAT(created_files(), ElementsAre("hello.asm"));
     EXPECT_THAT(read("hello.asm"), HasSubstr("\"main\":"));
 }
 
 TEST_F(CommandLine, OutputNamesTheObjectFile) {
-    EXPECT_EQ(compile(EXAMPLE + " --assemble-only --output hello.obj"), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --assemble-only --output hello.obj"), 0);
     EXPECT_THAT(created_files(), ElementsAre("hello.obj"));
 }
 
@@ -55,10 +55,40 @@ TEST_F(CommandLine, OutputCantNameSeveralFiles) {
     write("other.ark", test::function_returning("other", "0"));
 
     for (const std::string mode : { "--compile-only", "--assemble-only" }) {
-        EXPECT_EQ(compile(std::format("{} other.ark --output hello {}", EXAMPLE, mode)), 1);
+        EXPECT_EQ(compile(std::format("{} other.ark --output hello {}", PROGRAM_PATH, mode)), 1);
         EXPECT_THAT(read("output"), HasSubstr("--output can only name a single file"));
         EXPECT_THAT(created_files(), IsEmpty());
     }
+}
+
+TEST_F(CommandLine, CompileOnlyCreatesTheAssembly) {
+    EXPECT_EQ(compile(PROGRAM_PATH + " --compile-only"), 0);
+    EXPECT_THAT(created_files(), ElementsAre("source/main.s"));
+    EXPECT_THAT(read("source/main.s"), HasSubstr("\"main\":"));
+
+    EXPECT_EQ(compile(PROGRAM_PATH + " --compile-only --emit-asm"), 0);
+    EXPECT_THAT(created_files(), ElementsAre("source/main.s"));
+}
+
+TEST_F(CommandLine, AssembleOnlyCreatesTheObjectFile) {
+    EXPECT_EQ(compile(PROGRAM_PATH + " --assemble-only"), 0);
+    EXPECT_THAT(created_files(), ElementsAre("source/main.o"));
+}
+
+TEST_F(CommandLine, EmitsTheRequestedFiles) {
+    EXPECT_EQ(compile(PROGRAM_PATH + " --emit-il --emit-cfg"), 0);
+    EXPECT_THAT(created_files(), ElementsAre("a.out", "source/main.dot", "source/main.il"));
+
+    EXPECT_EQ(compile(PROGRAM_PATH + " --emit-asm"), 0);
+    EXPECT_THAT(read("source/main.s"), HasSubstr("\"main\":"));
+}
+
+// The assembly next to the source can be from an older version of it
+TEST_F(CommandLine, IgnoresExistingAssembly) {
+    write("source/main.s", "outdated");
+
+    EXPECT_EQ(compile(PROGRAM_PATH + " --run"), 0);
+    EXPECT_EQ(read("source/main.s"), "outdated");
 }
 
 TEST_F(CommandLine, NeverOverwritesAnInput) {
@@ -115,44 +145,13 @@ TEST_F(CommandLine, RunLeavesNoFiles) {
 TEST_F(CommandLine, RunKeepsAnExistingExecutable) {
     write("a.out", "from another program");
 
-    EXPECT_EQ(compile(EXAMPLE + " --run"), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --run"), 0);
     EXPECT_EQ(read("a.out"), "from another program");
 }
 
 TEST_F(CommandLine, RunKeepsTheNamedExecutable) {
-    EXPECT_EQ(compile(EXAMPLE + " --run --output hello"), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --run --output hello"), 0);
     EXPECT_THAT(created_files(), ElementsAre("hello"));
-}
-
-TEST_F(CommandLine, CompileOnlyCreatesTheAssembly) {
-    EXPECT_EQ(compile(EXAMPLE + " --compile-only"), 0);
-    EXPECT_THAT(created_files(), ElementsAre("example/hello_world/hello_world.s"));
-    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("\"main\":"));
-
-    EXPECT_EQ(compile(EXAMPLE + " --compile-only --emit-asm"), 0);
-    EXPECT_THAT(created_files(), ElementsAre("example/hello_world/hello_world.s"));
-}
-
-TEST_F(CommandLine, AssembleOnlyCreatesTheObjectFile) {
-    EXPECT_EQ(compile(EXAMPLE + " --assemble-only"), 0);
-    EXPECT_THAT(created_files(), ElementsAre("example/hello_world/hello_world.o"));
-}
-
-TEST_F(CommandLine, EmitsTheRequestedFiles) {
-    EXPECT_EQ(compile(EXAMPLE + " --emit-il --emit-cfg"), 0);
-    EXPECT_THAT(created_files(),
-                ElementsAre("a.out", "example/hello_world/hello_world.dot", "example/hello_world/hello_world.il"));
-
-    EXPECT_EQ(compile(EXAMPLE + " --emit-asm"), 0);
-    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("\"main\":"));
-}
-
-// The assembly next to the source can be from an older version of it
-TEST_F(CommandLine, IgnoresExistingAssembly) {
-    write("example/hello_world/hello_world.s", "outdated");
-
-    EXPECT_EQ(compile(EXAMPLE + " --run"), 0);
-    EXPECT_EQ(read("example/hello_world/hello_world.s"), "outdated");
 }
 
 TEST_F(CommandLine, AcceptsSeveralInputs) {
@@ -169,34 +168,6 @@ TEST_F(CommandLine, LinksSeveralInputs) {
 
     EXPECT_EQ(compile("main.ark other.ark --run"), 5);
     EXPECT_EQ(compile("other.ark main.ark --run"), 5);
-}
-
-TEST_F(CommandLine, OnlyGeneratesAStartWithoutLibc) {
-    write("other.ark", test::function_returning("other", "0"));
-
-    EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only"), 0);
-    EXPECT_THAT(read("example/hello_world/hello_world.s"), Not(HasSubstr("_start")));
-
-    EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only --no-libc"), 0);
-    EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("_start:"));
-    EXPECT_THAT(read("other.s"), Not(HasSubstr("_start")));
-}
-
-TEST_F(CommandLine, RunsWithoutLibc) {
-    write("main.ark", test::function_returning("main", "5"));
-    write("other.ark", test::function_returning("other", "0"));
-
-    EXPECT_EQ(compile("main.ark other.ark --run --no-libc"), 5);
-}
-
-TEST_F(CommandLine, LinksLibraries) {
-    EXPECT_EQ(compile(EXAMPLE + " -lm -l m --library m --library=m --run"), 0) << read("output");
-}
-
-TEST_F(CommandLine, ReportsAMissingLibrary) {
-    EXPECT_EQ(compile(EXAMPLE + " -lmissing_arkoi_library"), 1);
-    EXPECT_THAT(read("output"), HasSubstr("E0004"));
-    EXPECT_THAT(read("output"), HasSubstr("missing_arkoi_library"));
 }
 
 TEST_F(CommandLine, RequiresExactlyOneMain) {
@@ -220,15 +191,57 @@ TEST_F(CommandLine, AcceptsSpecialCharactersInPaths) {
     EXPECT_THAT(created_files(), IsEmpty());
 }
 
+TEST_F(CommandLine, OnlyGeneratesAStartWithoutLibc) {
+    write("other.ark", test::function_returning("other", "0"));
+
+    EXPECT_EQ(compile(PROGRAM_PATH + " other.ark --compile-only"), 0);
+    EXPECT_THAT(read("source/main.s"), Not(HasSubstr("_start")));
+
+    EXPECT_EQ(compile(PROGRAM_PATH + " other.ark --compile-only --no-libc"), 0);
+    EXPECT_THAT(read("source/main.s"), HasSubstr("_start:"));
+    EXPECT_THAT(read("other.s"), Not(HasSubstr("_start")));
+}
+
+TEST_F(CommandLine, RunsWithoutLibc) {
+    write("main.ark", test::function_returning("main", "5"));
+    write("other.ark", test::function_returning("other", "0"));
+
+    EXPECT_EQ(compile("main.ark other.ark --run --no-libc"), 5);
+}
+
+TEST_F(CommandLine, LinksLibraries) {
+    EXPECT_EQ(compile(PROGRAM_PATH + " -lm -l m --library m --library=m --run"), 0) << read("output");
+}
+
+TEST_F(CommandLine, ReportsAMissingLibrary) {
+    EXPECT_EQ(compile(PROGRAM_PATH + " -lmissing_arkoi_library"), 1);
+    EXPECT_THAT(read("output"), HasSubstr("E0004"));
+    EXPECT_THAT(read("output"), HasSubstr("missing_arkoi_library"));
+}
+
 TEST_F(CommandLine, ReportsMissingAndUnwritableFiles) {
     EXPECT_EQ(compile("missing.ark"), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0001"));
 
-    EXPECT_EQ(compile(EXAMPLE + " --output missing/hello"), 1);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --output missing/hello"), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
 
-    EXPECT_EQ(compile(EXAMPLE + " --output example"), 1);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --output source"), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
+}
+
+TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {
+    std::filesystem::remove(_directory.path() / "temporary");
+
+    EXPECT_EQ(compile(PROGRAM_PATH), 1);
+    EXPECT_THAT(read("output"), HasSubstr("E0002"));
+}
+
+TEST_F(CommandLine, ReportsWrongArgumentsAsText) {
+    for (const std::string arguments : { "--unknown", "--json --unknown" }) {
+        EXPECT_EQ(compile(arguments), 1) << arguments;
+        EXPECT_EQ(read("output"), "error: Unknown argument: --unknown\nUse --help to list all options\n") << arguments;
+    }
 }
 
 TEST_F(CommandLine, JsonDescribesAnError) {
@@ -241,13 +254,6 @@ TEST_F(CommandLine, JsonDescribesAnError) {
               R"("start":{"line":1,"column":11,"index":28},"end":{"line":1,"column":18,"index":35}}],)"
               R"("notes":[],"helps":[]})"
               "\n");
-}
-
-TEST_F(CommandLine, ReportsWrongArgumentsAsText) {
-    for (const std::string arguments : { "--unknown", "--json --unknown" }) {
-        EXPECT_EQ(compile(arguments), 1) << arguments;
-        EXPECT_EQ(read("output"), "error: Unknown argument: --unknown\nUse --help to list all options\n") << arguments;
-    }
 }
 
 TEST_F(CommandLine, JsonCanBeIndented) {
@@ -263,15 +269,8 @@ TEST_F(CommandLine, JsonCanBeIndented) {
 }
 
 TEST_F(CommandLine, JsonPrintsNothingOnSuccess) {
-    EXPECT_EQ(compile(EXAMPLE + " --json"), 0);
+    EXPECT_EQ(compile(PROGRAM_PATH + " --json"), 0);
     EXPECT_THAT(read("output"), IsEmpty());
-}
-
-TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {
-    std::filesystem::remove(_directory.path() / "temporary");
-
-    EXPECT_EQ(compile(EXAMPLE), 1);
-    EXPECT_THAT(read("output"), HasSubstr("E0002"));
 }
 
 //==============================================================================

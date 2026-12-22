@@ -2,6 +2,8 @@
 
 #include <tuple>
 
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
 

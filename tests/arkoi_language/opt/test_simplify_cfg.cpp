@@ -76,7 +76,7 @@ static il::Phi::Incoming exit_incoming(const il::Function& function) {
     return std::get<il::Phi>(function.exit()->instructions().front()).incoming();
 }
 
-TEST(SimplifyCFG, MergingABlockUpdatesThePhi) {
+TEST(SimplifyCFG, UpdatesThePhiWhenMergingABlock) {
     const auto function = simplify(create_function(true));
 
     EXPECT_FALSE(function.block_pool().contains("right_end"));
@@ -84,7 +84,7 @@ TEST(SimplifyCFG, MergingABlockUpdatesThePhi) {
                 UnorderedElementsAre(Pair("left", test::LEFT_RESULT), Pair("right", test::RIGHT_RESULT)));
 }
 
-TEST(SimplifyCFG, RemovingAProxyBlockUpdatesThePhi) {
+TEST(SimplifyCFG, UpdatesThePhiWhenRemovingAProxyBlock) {
     const auto function = simplify(create_function(false));
 
     EXPECT_FALSE(function.block_pool().contains("right_end"));
@@ -92,7 +92,7 @@ TEST(SimplifyCFG, RemovingAProxyBlockUpdatesThePhi) {
                 UnorderedElementsAre(Pair("left", test::LEFT_RESULT), Pair("right", test::RIGHT_RESULT)));
 }
 
-TEST(SimplifyCFG, RemovingAProxyBlockWithSeveralPredecessors) {
+TEST(SimplifyCFG, RemovesAProxyBlockWithSeveralPredecessors) {
     auto function = test::create_main(sem::S32_TYPE);
 
     auto* left = function.emplace_back("left");
@@ -161,7 +161,7 @@ TEST(SimplifyCFG, FoldsAConstantCondition) {
     }
 }
 
-TEST(SimplifyCFG, RemovesUnreachableLoop) {
+TEST(SimplifyCFG, RemovesAnUnreachableLoop) {
     auto function = test::create_main(sem::S32_TYPE);
     function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
 

@@ -1,12 +1,15 @@
+#include <string>
+
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
 #include "arkoi_language/utils/interference_graph.hpp"
 
+using testing::IsEmpty;
 using testing::UnorderedElementsAre;
 using namespace arkoi;
 
-TEST(InterferenceGraphTest, AddNodesAndEdges) {
+TEST(InterferenceGraph, ConnectsTheNodesOfEveryEdge) {
     utils::InterferenceGraph<std::string> graph;
 
     graph.add_node("a");
@@ -19,12 +22,10 @@ TEST(InterferenceGraphTest, AddNodesAndEdges) {
     EXPECT_TRUE(graph.is_interfering("a", "b"));
     EXPECT_TRUE(graph.is_interfering("a", "c"));
     EXPECT_FALSE(graph.is_interfering("b", "c"));
-
-    const auto interferences = graph.interferences("a");
-    EXPECT_THAT(interferences, UnorderedElementsAre("b", "c"));
+    EXPECT_THAT(graph.interferences("a"), UnorderedElementsAre("b", "c"));
 }
 
-TEST(InterferenceGraphTest, DuplicateAdditionsDontCrash) {
+TEST(InterferenceGraph, IgnoresNodesAndEdgesThatAlreadyExist) {
     utils::InterferenceGraph<std::string> graph;
 
     graph.add_node("x");
@@ -35,15 +36,15 @@ TEST(InterferenceGraphTest, DuplicateAdditionsDontCrash) {
 
     EXPECT_TRUE(graph.is_interfering("x", "y"));
     EXPECT_FALSE(graph.is_interfering("x", "z"));
+    EXPECT_THAT(graph.interferences("x"), UnorderedElementsAre("y"));
 }
 
-TEST(InterferenceGraphTest, IsolatedNodeHasNoNeighbors) {
+TEST(InterferenceGraph, KeepsANodeWithoutEdgesFreeOfInterferences) {
     utils::InterferenceGraph<std::string> graph;
 
     graph.add_node("u");
 
-    const auto interferences = graph.interferences("u");
-    EXPECT_TRUE(interferences.empty());
+    EXPECT_THAT(graph.interferences("u"), IsEmpty());
 }
 
 //==============================================================================

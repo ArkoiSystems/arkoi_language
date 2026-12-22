@@ -1,3 +1,6 @@
+#include <string>
+#include <vector>
+
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
@@ -6,10 +9,12 @@
 #include "support/il_builder.hpp"
 
 using testing::ElementsAre;
+using testing::IsEmpty;
+using testing::UnorderedElementsAre;
 using namespace arkoi;
 
-/**
- * @brief Creates a function without instructions whose blocks are connected like this:
+/*
+ * Creates a function without instructions whose blocks are connected like this:
  *
  *                  [   entry   ]
  *                 /            \
@@ -19,10 +24,8 @@ using namespace arkoi;
  *        \               |      /--/
  *         \-------\      |     /
  *                  [   exit   ]
- *
- * @return The created function.
  */
-il::Function create_example_cfg() {
+static il::Function create_example_cfg() {
     auto function = test::create_main(sem::S32_TYPE);
 
     auto* next_1_block = function.emplace_back("next_1");
@@ -39,108 +42,89 @@ il::Function create_example_cfg() {
     return function;
 }
 
-TEST(ControlFlowGraph, IteratorRightOrder) {
-    const il::Function function = create_example_cfg();
+template <typename Blocks>
+static std::vector<std::string> labels_of(const Blocks& blocks) {
+    std::vector<std::string> labels;
+    labels.reserve(blocks.size());
+    for (const auto* block : blocks) {
+        labels.push_back(block->label());
+    }
+
+    return labels;
+}
+
+static std::vector<std::string> traverse(const il::Function& function, il::BlockTraversal::DFSOrder order) {
+    return labels_of(il::BlockTraversal::build(function.entry(), order).blocks);
+}
+
+TEST(Function, IteratesOverTheBlocksInPreOrder) {
+    const auto function = create_example_cfg();
 
     std::vector<std::string> labels;
     for (const auto& block : function) {
         labels.push_back(block.label());
     }
 
-    ASSERT_EQ(labels.size(), 6);
     EXPECT_THAT(labels, ElementsAre("main_entry", "next_1", "next_2", "main_exit", "branch_2", "branch_1"));
 }
 
-TEST(ControlFlowGraph, IteratorPreOrder) {
+TEST(BlockTraversal, OrdersTheBlocksInPreOrder) {
     const auto function = create_example_cfg();
 
-    auto [_, blocks] = il::BlockTraversal::build(function.entry(), il::BlockTraversal::DFSOrder::PreOrder);
-    std::vector<std::string> labels;
-    std::ranges::transform(blocks, std::back_inserter(labels), [](const il::BasicBlock* block) {
-        return block->label();
-    });
-
-    ASSERT_EQ(labels.size(), 6);
-    EXPECT_THAT(labels, ElementsAre("main_entry", "next_1", "next_2", "main_exit", "branch_2", "branch_1"));
+    EXPECT_THAT(traverse(function, il::BlockTraversal::DFSOrder::PreOrder),
+                ElementsAre("main_entry", "next_1", "next_2", "main_exit", "branch_2", "branch_1"));
 }
 
-TEST(ControlFlowGraph, IteratorReversePreOrder) {
+TEST(BlockTraversal, OrdersTheBlocksInReversePreOrder) {
     const auto function = create_example_cfg();
 
-    auto [_, blocks] = il::BlockTraversal::build(function.entry(), il::BlockTraversal::DFSOrder::ReversePreOrder);
-    std::vector<std::string> labels;
-    std::ranges::transform(blocks, std::back_inserter(labels), [](const il::BasicBlock* block) {
-        return block->label();
-    });
-
-    ASSERT_EQ(labels.size(), 6);
-    EXPECT_THAT(labels, ElementsAre("branch_1", "branch_2", "main_exit", "next_2", "next_1", "main_entry"));
+    EXPECT_THAT(traverse(function, il::BlockTraversal::DFSOrder::ReversePreOrder),
+                ElementsAre("branch_1", "branch_2", "main_exit", "next_2", "next_1", "main_entry"));
 }
 
-TEST(ControlFlowGraph, IteratorPostOrder) {
+TEST(BlockTraversal, OrdersTheBlocksInPostOrder) {
     const auto function = create_example_cfg();
 
-    auto [_, blocks] = il::BlockTraversal::build(function.entry(), il::BlockTraversal::DFSOrder::PostOrder);
-    std::vector<std::string> labels;
-    std::ranges::transform(blocks, std::back_inserter(labels), [](const il::BasicBlock* block) {
-        return block->label();
-    });
-
-    ASSERT_EQ(labels.size(), 6);
-    EXPECT_THAT(labels, ElementsAre("main_exit", "next_2", "branch_2", "next_1", "branch_1", "main_entry"));
+    EXPECT_THAT(traverse(function, il::BlockTraversal::DFSOrder::PostOrder),
+                ElementsAre("main_exit", "next_2", "branch_2", "next_1", "branch_1", "main_entry"));
 }
 
-TEST(ControlFlowGraph, IteratorReversePostOrder) {
+TEST(BlockTraversal, OrdersTheBlocksInReversePostOrder) {
     const auto function = create_example_cfg();
 
-    auto [_, blocks] = il::BlockTraversal::build(function.entry(), il::BlockTraversal::DFSOrder::ReversePostOrder);
-    std::vector<std::string> labels;
-    std::ranges::transform(blocks, std::back_inserter(labels), [](const il::BasicBlock* block) {
-        return block->label();
-    });
-
-    ASSERT_EQ(labels.size(), 6);
-    EXPECT_THAT(labels, ElementsAre("main_entry", "branch_1", "next_1", "branch_2", "next_2", "main_exit"));
+    EXPECT_THAT(traverse(function, il::BlockTraversal::DFSOrder::ReversePostOrder),
+                ElementsAre("main_entry", "branch_1", "next_1", "branch_2", "next_2", "main_exit"));
 }
 
-TEST(DominatorTree, ImmediateDominators) {
+TEST(DominatorTree, ComputesTheImmediateDominators) {
     auto function = create_example_cfg();
-
     const auto immediates = il::DominatorTree::compute_immediates(function);
 
-    const auto get_immediate = [&](const std::string& label) -> const std::string& {
-        const auto target = function.block_pool()[label];
-        return immediates.at(target.get())->label();
+    const auto immediate_of = [&](const std::string& label) -> const std::string& {
+        return immediates.at(function.block_pool()[label].get())->label();
     };
 
-    EXPECT_EQ(get_immediate("branch_1"), "main_entry");
-    EXPECT_EQ(get_immediate("next_1"), "main_entry");
-    EXPECT_EQ(get_immediate("branch_2"), "next_1");
-    EXPECT_EQ(get_immediate("next_2"), "next_1");
-    EXPECT_EQ(get_immediate("main_exit"), "main_entry");
+    EXPECT_EQ(immediate_of("branch_1"), "main_entry");
+    EXPECT_EQ(immediate_of("next_1"), "main_entry");
+    EXPECT_EQ(immediate_of("branch_2"), "next_1");
+    EXPECT_EQ(immediate_of("next_2"), "next_1");
+    EXPECT_EQ(immediate_of("main_exit"), "main_entry");
 }
 
-TEST(DominatorTree, FrontierDominators) {
+TEST(DominatorTree, ComputesTheDominanceFrontiers) {
     auto function = create_example_cfg();
-
     const auto frontiers = il::DominatorTree::compute_frontiers(function);
 
-    const auto get_frontier = [&](const std::string& label) -> std::vector<std::string> {
-        const auto target = function.block_pool()[label];
-        const auto result = frontiers.at(target.get());
-        std::vector<std::string> labels;
-        std::ranges::transform(result, std::back_inserter(labels), [](const il::BasicBlock* block) {
-            return block->label();
-        });
-        return labels;
+    const auto frontier_of = [&](const std::string& label) {
+        return labels_of(frontiers.at(function.block_pool()[label].get()));
     };
 
-    EXPECT_THAT(get_frontier("main_entry"), ElementsAre());
-    EXPECT_THAT(get_frontier("next_1"), ElementsAre("main_exit"));
-    EXPECT_THAT(get_frontier("branch_1"), ElementsAre("main_exit"));
-    EXPECT_THAT(get_frontier("next_2"), ElementsAre("main_exit"));
-    EXPECT_THAT(get_frontier("branch_2"), ElementsAre("main_exit"));
-    EXPECT_THAT(get_frontier("main_exit"), ElementsAre());
+    EXPECT_THAT(frontier_of("main_entry"), IsEmpty());
+    EXPECT_THAT(frontier_of("next_1"), UnorderedElementsAre("main_exit"));
+    EXPECT_THAT(frontier_of("branch_1"), UnorderedElementsAre("main_exit"));
+    EXPECT_THAT(frontier_of("next_2"), UnorderedElementsAre("main_exit"));
+    EXPECT_THAT(frontier_of("branch_2"), UnorderedElementsAre("main_exit"));
+    EXPECT_THAT(frontier_of("main_exit"), IsEmpty());
 }
 
 //==============================================================================

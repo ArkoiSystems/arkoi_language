@@ -4,12 +4,14 @@
 
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
 #include "support/analyze.hpp"
 #include "support/programs.hpp"
 
 using namespace arkoi;
 
-struct Example final {
+struct Mistake final {
     std::string name;
     std::string code;
     std::string source;
@@ -19,8 +21,8 @@ struct Example final {
 
 // GoogleTest only finds this function under the name PrintTo
 // NOLINTNEXTLINE(readability-identifier-naming)
-static void PrintTo(const Example& example, std::ostream* os) {
-    *os << example.source;
+static void PrintTo(const Mistake& mistake, std::ostream* os) {
+    *os << mistake.source;
 }
 
 static std::vector<std::string> collect_labels(const pretty_diagnostics::Report& report) {
@@ -36,22 +38,22 @@ static std::vector<std::string> collect_labels(const pretty_diagnostics::Report&
     return labels;
 }
 
-class ErrorMessages : public testing::TestWithParam<Example> { };
+class ErrorMessage : public testing::TestWithParam<Mistake> { };
 
-TEST_P(ErrorMessages, DescribesTheMistake) {
-    const auto& example = GetParam();
+TEST_P(ErrorMessage, DescribesTheMistake) {
+    const auto& mistake = GetParam();
 
-    const auto reports = test::analyze(example.source);
+    const auto reports = test::analyze(mistake.source);
     ASSERT_FALSE(reports.empty());
 
     // The first error is the actual mistake, where others can follow from it.
     const auto& report = reports.front();
-    EXPECT_EQ(report.code(), example.code);
-    EXPECT_EQ(report.message(), example.message);
-    EXPECT_EQ(collect_labels(report), example.labels);
+    EXPECT_EQ(report.code(), mistake.code);
+    EXPECT_EQ(report.message(), mistake.message);
+    EXPECT_EQ(collect_labels(report), mistake.labels);
 }
 
-static const std::vector<Example> EXAMPLES{
+static const std::vector<Mistake> MISTAKES{
     // Scanner
     {
         .name = "Indentation",
@@ -475,8 +477,8 @@ static const std::vector<Example> EXAMPLES{
     },
 };
 
-INSTANTIATE_TEST_SUITE_P(Examples, ErrorMessages, testing::ValuesIn(EXAMPLES), [](const auto& example) {
-    return example.param.name;
+INSTANTIATE_TEST_SUITE_P(Mistakes, ErrorMessage, testing::ValuesIn(MISTAKES), [](const auto& mistake) {
+    return mistake.param.name;
 });
 
 //==============================================================================

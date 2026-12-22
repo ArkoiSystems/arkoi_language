@@ -12,9 +12,9 @@ using namespace arkoi;
 static const std::filesystem::path EXAMPLES = EXAMPLE_PATH;
 
 // Every example prints what the file next to it with the extension .out contains.
-class Examples : public test::CommandLineTest, public testing::WithParamInterface<std::filesystem::path> { };
+class Example : public test::CommandLineTest, public testing::WithParamInterface<std::filesystem::path> { };
 
-TEST_P(Examples, PrintTheirExpectedOutput) {
+TEST_P(Example, PrintsItsExpectedOutput) {
     const auto& program = GetParam();
 
     const auto expected = test::read_file(std::filesystem::path(program).replace_extension(".out"));
@@ -25,8 +25,8 @@ TEST_P(Examples, PrintTheirExpectedOutput) {
     }
 }
 
-INSTANTIATE_TEST_SUITE_P(Programs,
-                         Examples,
+INSTANTIATE_TEST_SUITE_P(Files,
+                         Example,
                          testing::ValuesIn(test::collect_files(EXAMPLES, ".ark")),
                          test::file_test_name);
 

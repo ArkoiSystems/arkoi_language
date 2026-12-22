@@ -6,6 +6,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
 #include "support/analyze.hpp"
 
 using testing::ElementsAre;

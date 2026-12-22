@@ -36,10 +36,6 @@ using namespace pretty_diagnostics;
 using namespace arkoi::utils;
 using namespace arkoi;
 
-// Exit codes of a shell, which are also used if a program couldn't be started or was terminated by a signal.
-static constexpr int32_t EXIT_COMMAND_NOT_FOUND = 127;
-static constexpr int32_t EXIT_SIGNAL_OFFSET = 128;
-
 // Long enough that two compilers never choose the same name for their temporary directory.
 static constexpr size_t RANDOM_NAME_LENGTH = 12;
 

@@ -1,5 +1,6 @@
 #include <filesystem>
 #include <format>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string>
@@ -23,7 +24,7 @@ static const std::string PROGRAM_FILES = TEST_PATH "/arkoi_language/e2e/programs
 
 using Parameters = std::tuple<std::filesystem::path, utils::OptimizationLevel>;
 
-static std::string test_name(const testing::TestParamInfo<Parameters>& info) {
+static std::string name_with_level(const testing::TestParamInfo<Parameters>& info) {
     const auto& [program_path, level] = info.param;
 
     switch (level) {
@@ -34,11 +35,11 @@ static std::string test_name(const testing::TestParamInfo<Parameters>& info) {
     std::unreachable();
 }
 
-class EndToEnd : public test::TemporaryDirectoryTest, public testing::WithParamInterface<Parameters> {
+class Program : public test::TemporaryDirectoryTest, public testing::WithParamInterface<Parameters> {
 protected:
     void SetUp() override { _diagnostics.set_filter(utils::hide_progress); }
 
-    void compile(std::string& assembly, utils::Runtime runtime) {
+    [[nodiscard]] std::optional<std::string> compile(utils::Runtime runtime) {
         const auto& [program_path, level] = GetParam();
         const auto source = pretty_diagnostics::load_source(program_path);
 
@@ -51,8 +52,7 @@ protected:
         };
 
         const auto result = utils::compile(source, options, _diagnostics);
-        ASSERT_TRUE(result);
-        assembly = *result->assembly;
+        return result ? result->assembly : std::nullopt;
     }
 
     void expect_success(const std::string& assembly, utils::Runtime runtime) {
@@ -93,26 +93,26 @@ static std::string check_alignment(const std::string& assembly) {
     return output.str();
 }
 
-TEST_P(EndToEnd, ExitsSuccessfully) {
-    std::string assembly;
-    ASSERT_NO_FATAL_FAILURE(compile(assembly, utils::Runtime::Libc));
+TEST_P(Program, ExitsSuccessfully) {
+    const auto assembly = compile(utils::Runtime::Libc);
+    ASSERT_TRUE(assembly);
 
-    expect_success(assembly, utils::Runtime::Libc);
+    expect_success(*assembly, utils::Runtime::Libc);
 }
 
-TEST_P(EndToEnd, ExitsSuccessfullyWithoutLibc) {
-    std::string assembly;
-    ASSERT_NO_FATAL_FAILURE(compile(assembly, utils::Runtime::None));
+TEST_P(Program, ExitsSuccessfullyWithoutLibc) {
+    const auto assembly = compile(utils::Runtime::None);
+    ASSERT_TRUE(assembly);
 
-    expect_success(assembly, utils::Runtime::None);
+    expect_success(*assembly, utils::Runtime::None);
 }
 
-TEST_P(EndToEnd, AlignsTheStackAtEveryCall) {
-    std::string assembly;
-    ASSERT_NO_FATAL_FAILURE(compile(assembly, utils::Runtime::Libc));
+TEST_P(Program, AlignsTheStackAtEveryCall) {
+    const auto assembly = compile(utils::Runtime::Libc);
+    ASSERT_TRUE(assembly);
 
-    const auto checked = check_alignment(assembly);
-    if (checked == assembly) {
+    const auto checked = check_alignment(*assembly);
+    if (checked == *assembly) {
         GTEST_SKIP() << "The program doesn't call any function";
     }
 
@@ -120,7 +120,7 @@ TEST_P(EndToEnd, AlignsTheStackAtEveryCall) {
 }
 
 // The compiled blocks and instructions have other addresses each time, which must not have an effect.
-TEST_P(EndToEnd, GeneratesTheSameOutputEveryTime) {
+TEST_P(Program, GeneratesTheSameOutputEveryTime) {
     static constexpr size_t REPETITIONS = 5;
 
     const auto& [program_path, level] = GetParam();
@@ -145,11 +145,11 @@ TEST_P(EndToEnd, GeneratesTheSameOutputEveryTime) {
 }
 
 INSTANTIATE_TEST_SUITE_P(
-    Programs,
-    EndToEnd,
+    Files,
+    Program,
     testing::Combine(testing::ValuesIn(test::collect_files(PROGRAM_FILES, ".ark")),
                      testing::Values(utils::OptimizationLevel::None, utils::OptimizationLevel::Common)),
-    test_name);
+    name_with_level);
 
 //==============================================================================
 // BSD 3-Clause License
