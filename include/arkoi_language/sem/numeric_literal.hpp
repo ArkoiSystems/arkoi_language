@@ -23,7 +23,7 @@ enum class NumericBase : uint8_t {
  * The magnitude and the sign are stored separately, so both the maximum of `u64` and the minimum of `s64` can be
  * represented. A character literal (e.g. `'a'`) is an integer as well, which is marked by `character`.
  */
-struct ResolvedInteger {
+struct ResolvedInteger final {
     uint64_t magnitude;
     NumericBase base;
     bool negative;
@@ -31,7 +31,7 @@ struct ResolvedInteger {
 };
 
 /** @brief The value of a floating-point literal, which is more precise than any type of the language. */
-struct ResolvedFloating {
+struct ResolvedFloating final {
     long double value;
 };
 

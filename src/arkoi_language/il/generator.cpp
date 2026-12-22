@@ -62,6 +62,11 @@ static Immediate make_floating_immediate(const long double value, const sem::Flo
     }
 }
 
+Module Generator::generate() {
+    visit(_program);
+    return std::move(_module);
+}
+
 void Generator::visit(ast::Program& node) {
     for (const auto& item : node.statements()) {
         item->accept(*this);
@@ -508,7 +513,7 @@ Operand Generator::_generate_operand(ast::Node& node) {
 }
 
 std::string Generator::_make_label_symbol() {
-    return "L" + to_string(_label_index++);
+    return std::format("L{}", _label_index++);
 }
 
 Variable Generator::_make_temporary(const sem::Type& type) {

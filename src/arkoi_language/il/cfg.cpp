@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cassert>
+#include <format>
 #include <ranges>
 #include <utility>
 
 using namespace arkoi::il;
+using namespace arkoi;
 
 void BasicBlock::set_branch(BasicBlock* target) {
     if (_branch == target) {
@@ -179,7 +181,8 @@ BasicBlock* DominatorTree::_intersect(BasicBlock* u,
     return u;
 }
 
-BlockIterator::BlockIterator(Function* function) :
+template <typename Block>
+BlockIterator<Block>::BlockIterator(const Function* function) :
     _function(function) {
     if (!_function || !_function->entry()) {
         return;
@@ -191,7 +194,8 @@ BlockIterator::BlockIterator(Function* function) :
     }
 }
 
-BlockIterator& BlockIterator::operator++() {
+template <typename Block>
+BlockIterator<Block>& BlockIterator<Block>::operator++() {
     if (!_current) {
         return *this;
     }
@@ -206,13 +210,15 @@ BlockIterator& BlockIterator::operator++() {
     return *this;
 }
 
-BlockIterator BlockIterator::operator++(int) {
+template <typename Block>
+BlockIterator<Block> BlockIterator<Block>::operator++(int) {
     BlockIterator temp = *this;
     std::ignore = ++(*this);
     return temp;
 }
 
-BlockIterator& BlockIterator::operator--() {
+template <typename Block>
+BlockIterator<Block>& BlockIterator<Block>::operator--() {
     if (_index > 0) {
         _index--;
         _current = _order.blocks[_index];
@@ -221,19 +227,25 @@ BlockIterator& BlockIterator::operator--() {
     return *this;
 }
 
-BlockIterator BlockIterator::operator--(int) {
+template <typename Block>
+BlockIterator<Block> BlockIterator<Block>::operator--(int) {
     BlockIterator temp = *this;
     std::ignore = --(*this);
     return temp;
 }
 
-BlockIterator::reference BlockIterator::operator[](const size_t index) const {
+template <typename Block>
+Block& BlockIterator<Block>::operator[](const size_t index) const {
     return *_order.blocks[_index + index];
 }
 
-ptrdiff_t BlockIterator::operator-(const BlockIterator& other) const {
+template <typename Block>
+ptrdiff_t BlockIterator<Block>::operator-(const BlockIterator& other) const {
     return static_cast<ptrdiff_t>(_index) - static_cast<ptrdiff_t>(other._index);
 }
+
+template class arkoi::il::BlockIterator<BasicBlock>;
+template class arkoi::il::BlockIterator<const BasicBlock>;
 
 Function::Function(const std::string& name,
                    std::vector<Variable> parameters,
@@ -290,6 +302,51 @@ std::optional<const Function&> Module::main() const {
     }
 
     return *found;
+}
+
+std::string Function::signature() const {
+    auto text = std::format("fun[{}] {}(", _convention, _name);
+
+    for (size_t index = 0; index < _parameters.size(); index++) {
+        const auto& parameter = _parameters[index];
+        text += std::format("{} @{}", parameter, parameter.type());
+
+        if (index != _parameters.size() - 1) {
+            text += ", ";
+        }
+    }
+
+    return text + std::format(") @{}", _type);
+}
+
+std::string il::to_string(const BasicBlock& block) {
+    auto text = std::format("{}:", block.label());
+
+    for (const auto& instruction : block.instructions()) {
+        text += std::format("\n  {}", instruction);
+    }
+
+    return text;
+}
+
+std::string il::to_string(const Function& function) {
+    auto text = std::format("{}:", function.signature());
+
+    for (const auto& block : function) {
+        text += std::format("\n{}", block);
+    }
+
+    return text;
+}
+
+std::string il::to_string(const Module& module) {
+    std::string text;
+
+    for (const auto& function : module) {
+        text += std::format("{}\n\n", function);
+    }
+
+    return text;
 }
 
 //==============================================================================

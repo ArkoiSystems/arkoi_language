@@ -6,6 +6,7 @@
 #include <cstring>
 #include <format>
 #include <optional>
+#include <print>
 #include <random>
 #include <spawn.h>
 #include <string_view>
@@ -15,9 +16,8 @@
 
 #include "arkoi_language/front/parser.hpp"
 #include "arkoi_language/front/scanner.hpp"
-#include "arkoi_language/il/cfg_printer.hpp"
+#include "arkoi_language/il/cfg_view.hpp"
 #include "arkoi_language/il/generator.hpp"
-#include "arkoi_language/il/il_printer.hpp"
 #include "arkoi_language/il/ssa.hpp"
 #include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/constant_folding.hpp"
@@ -43,7 +43,7 @@ static constexpr int32_t EXIT_SIGNAL_OFFSET = 128;
 // Long enough that two compilers never choose the same name for their temporary directory.
 static constexpr size_t RANDOM_NAME_LENGTH = 12;
 
-struct ToolResult {
+struct ToolResult final {
     std::string output;
     int32_t exit_code;
 };
@@ -170,7 +170,7 @@ bool utils::write_output(const std::filesystem::path& path,
         return false;
     }
 
-    output << contents;
+    std::print(output, "{}", contents);
     return true;
 }
 
@@ -201,8 +201,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
         .details = path,
     });
 
-    auto name_resolver = sem::NameResolver(diagnostics);
-    name_resolver.visit(program);
+    sem::NameResolver(program, diagnostics).resolve();
     if (diagnostics.has_errors()) {
         return std::nullopt;
     }
@@ -212,8 +211,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
         .details = path,
     });
 
-    auto type_resolver = sem::TypeResolver(diagnostics);
-    type_resolver.visit(program);
+    sem::TypeResolver(program, diagnostics).resolve();
     if (diagnostics.has_errors()) {
         return std::nullopt;
     }
@@ -222,9 +220,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
 }
 
 std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>& source,
-                                                   std::ostream* il_ostream,
-                                                   std::ostream* cfg_ostream,
-                                                   std::ostream* asm_ostream,
+                                                   const CompileOutputs& outputs,
                                                    const OptimizationLevel opt_level,
                                                    DiagnosticSink& diagnostics) {
     auto program = analyze(source, diagnostics);
@@ -239,10 +235,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         .details = path,
     });
 
-    auto il_generator = il::Generator();
-    il_generator.visit(*program);
-
-    auto module = il_generator.module();
+    auto module = il::Generator(*program).generate();
     il::verify_module(module, "the IL generation");
 
     diagnostics.report(reports::Progress{
@@ -251,8 +244,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
     });
 
     for (auto& function : module) {
-        auto ssa_promoter = il::SSAPromoter(function);
-        ssa_promoter.promote();
+        il::SSAPromoter(function).promote();
     }
 
     il::verify_module(module, "the SSA promotion");
@@ -286,24 +278,24 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         optimizations.run(module);
     }
 
-    if (il_ostream) {
+    CompileResult result{ };
+
+    if (outputs.il) {
         diagnostics.report(reports::Progress{
             .stage = "IL printing",
             .details = path,
         });
 
-        auto il_printer = il::ILPrinter(*il_ostream);
-        il_printer.visit(module);
+        result.il = il::to_string(module);
     }
 
-    if (cfg_ostream) {
+    if (outputs.cfg) {
         diagnostics.report(reports::Progress{
             .stage = "CFG printing",
             .details = path,
         });
 
-        auto cfg_printer = il::CFGPrinter(*cfg_ostream);
-        cfg_printer.visit(module);
+        result.cfg = il::to_string(il::CFGView(module));
     }
 
     diagnostics.report(reports::Progress{
@@ -312,8 +304,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
     });
 
     for (auto& function : module) {
-        const auto phi_lowerer = il::PhiLowerer(function);
-        phi_lowerer.lower();
+        il::PhiLowerer(function).lower();
     }
 
     std::unordered_map<il::Function*, x86_64::Resolver> resolvers;
@@ -325,35 +316,30 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = details,
         });
 
-        auto allocator = x86_64::RegisterAllocator(function);
-        allocator.run();
+        auto registers = x86_64::RegisterAllocator(function).allocate();
 
         diagnostics.report(reports::Progress{
             .stage = "operand resolution",
             .details = details,
         });
 
-        auto resolver = x86_64::Resolver(function);
-        resolver.run(allocator.assigned());
+        auto resolver = x86_64::Resolver(function, std::move(registers));
+        resolver.resolve();
 
         resolvers.emplace(&function, std::move(resolver));
     }
 
-    if (asm_ostream) {
+    if (outputs.assembly) {
         diagnostics.report(reports::Progress{
             .stage = "assembly generation",
             .details = path,
         });
 
-        auto asm_generator = x86_64::Generator(source, module, resolvers);
-        asm_generator.run();
-
-        *asm_ostream << asm_generator.output().str();
+        result.assembly = x86_64::to_string(x86_64::Generator(source, module, resolvers).generate());
     }
 
-    return CompileResult{
-        .has_main = module.main().has_value(),
-    };
+    result.has_main = module.main().has_value();
+    return result;
 }
 
 bool utils::assemble(const std::filesystem::path& input_path,

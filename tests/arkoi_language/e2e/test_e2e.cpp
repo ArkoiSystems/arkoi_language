@@ -63,9 +63,15 @@ protected:
         const auto& [program_path, level] = GetParam();
         const auto source = pretty_diagnostics::load_source(program_path);
 
-        std::ostringstream asm_ostream;
-        ASSERT_TRUE(utils::compile(source, nullptr, nullptr, &asm_ostream, level, _diagnostics));
-        assembly = asm_ostream.str();
+        const utils::CompileOutputs outputs{
+            .assembly = true,
+            .cfg = false,
+            .il = false,
+        };
+
+        const auto result = utils::compile(source, outputs, level, _diagnostics);
+        ASSERT_TRUE(result);
+        assembly = *result->assembly;
     }
 
     void expect_success(const std::string& assembly) {
@@ -125,16 +131,20 @@ TEST_P(EndToEnd, GeneratesTheSameOutputEveryTime) {
     const auto& [program_path, level] = GetParam();
     const auto source = pretty_diagnostics::load_source(program_path);
 
-    std::set<std::string> outputs;
+    const utils::CompileOutputs outputs{
+        .assembly = true,
+        .cfg = true,
+        .il = true,
+    };
+
+    std::set<std::string> texts;
     for (size_t index = 0; index < REPETITIONS; index++) {
-        std::ostringstream il;
-        std::ostringstream cfg;
-        std::ostringstream assembly;
-        ASSERT_TRUE(utils::compile(source, &il, &cfg, &assembly, level, _diagnostics));
-        outputs.insert(il.str() + cfg.str() + assembly.str());
+        const auto result = utils::compile(source, outputs, level, _diagnostics);
+        ASSERT_TRUE(result);
+        texts.insert(*result->il + *result->cfg + *result->assembly);
     }
 
-    EXPECT_EQ(outputs.size(), 1);
+    EXPECT_EQ(texts.size(), 1);
 }
 
 INSTANTIATE_TEST_SUITE_P(

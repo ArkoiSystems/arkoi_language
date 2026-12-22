@@ -2,15 +2,19 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
+#include <format>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
+
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::front {
 /**
  * @brief The smallest unit of the source code that has a meaning (e.g. an identifier, a keyword or an operator).
  */
-class Token {
+class Token final {
 public:
     /** @brief The kinds of tokens. */
     enum class Type {
@@ -124,23 +128,29 @@ private:
 };
 
 /**
- * @brief Prints the name of a token type.
+ * @brief Returns the name of a token type, where keywords are written as in the source.
  *
- * @param os The stream to print to.
- * @param type The type to print.
- * @return The given stream.
+ * @param type The token type to describe.
+ * @return The name of the token type (e.g. `if` or `LParent`).
  */
-std::ostream& operator<<(std::ostream& os, const Token::Type& type);
+std::string_view to_string(Token::Type type);
 
 /**
- * @brief Prints the type and the span of a token.
+ * @brief Returns a token with its type and span, as the snapshots of the scanner show it.
  *
- * @param os The stream to print to.
- * @param token The token to print.
- * @return The given stream.
+ * @param token The token to describe.
+ * @return The type and the span of the token (e.g. `Token(kind="if", span="Span(...)")`).
  */
-std::ostream& operator<<(std::ostream& os, const Token& token);
+std::string to_string(const Token& token);
 } // namespace arkoi::front
+
+namespace std {
+template <>
+struct formatter<arkoi::front::Token::Type> : TextFormatter<arkoi::front::Token::Type> { };
+
+template <>
+struct formatter<arkoi::front::Token> : TextFormatter<arkoi::front::Token> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

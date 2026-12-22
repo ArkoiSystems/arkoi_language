@@ -5,6 +5,8 @@
 #include <string>
 #include <string_view>
 
+#include "arkoi_language/sem/calling_convention.hpp"
+#include "arkoi_language/sem/type.hpp"
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
 /**
@@ -30,7 +32,7 @@ namespace arkoi::reports {
 struct [[
     =pretty_diagnostics::info("{stage}", "{details}"),
     =pretty_diagnostics::no_wrap()
-]] Progress {
+]] Progress final {
     std::string_view stage;   ///< The name of the stage (e.g. "linking").
     std::string_view details; ///< What the stage is working on (e.g. a path or the executed command).
 };
@@ -40,7 +42,7 @@ struct [[
     =pretty_diagnostics::bug("{message}"),
     =pretty_diagnostics::note("{details}"),
     =pretty_diagnostics::help("This is a bug in the compiler, not in your program")
-]] CompilerBug {
+]] CompilerBug final {
     std::string message;                   ///< What went wrong.
     std::optional<std::string> details{ }; ///< More about the bug (e.g. the output of the assembler).
 };
@@ -48,21 +50,21 @@ struct [[
 /** @brief An input file doesn't exist. */
 struct [[
     =pretty_diagnostics::error("E0001", "The file '{path}' doesn't exist")
-]] MissingFile {
+]] MissingFile final {
     std::string path; ///< The path of the missing file.
 };
 
 /** @brief An input file exists, but it can't be opened. */
 struct [[
     =pretty_diagnostics::error("E0001", "The file '{path}' can't be read")
-]] UnreadableFile {
+]] UnreadableFile final {
     std::string path; ///< The path of the input file.
 };
 
 /** @brief An output file can't be opened. */
 struct [[
     =pretty_diagnostics::error("E0002", "The file '{path}' can't be written")
-]] UnwritableFile {
+]] UnwritableFile final {
     std::string path; ///< The path of the output file.
 };
 
@@ -70,7 +72,7 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E0003", "The program '{name}' was not found"),
     =pretty_diagnostics::help("It's part of the GNU binutils, which must be installed")
-]] MissingTool {
+]] MissingTool final {
     std::string_view name; ///< The name of the program (e.g. "ld").
 };
 
@@ -78,7 +80,7 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E0004", "The linker failed"),
     =pretty_diagnostics::note("{output}")
-]] LinkerFailed {
+]] LinkerFailed final {
     std::string output; ///< Everything that was printed by the linker.
 };
 
@@ -86,7 +88,7 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E0005", "The program '{path}' can't be started"),
     =pretty_diagnostics::note("{reason}")
-]] StartFailed {
+]] StartFailed final {
     std::string path;   ///< The path of the compiled program.
     std::string reason; ///< Why it can't be started (e.g. "Permission denied").
 };
@@ -94,7 +96,7 @@ struct [[
 /** @brief The compiled program crashed. */
 struct [[
     =pretty_diagnostics::error("E0006", "The program was terminated by signal {signal} ({name})")
-]] TerminatedBySignal {
+]] TerminatedBySignal final {
     int32_t signal;        ///< The number of the signal (e.g. 11).
     std::string_view name; ///< The name of the signal (e.g. "Segmentation fault").
 };
@@ -102,7 +104,7 @@ struct [[
 /** @brief An output file is also an input file, which would be lost. */
 struct [[
     =pretty_diagnostics::error("E0007", "The output '{path}' would overwrite an input")
-]] OverwrittenInput {
+]] OverwrittenInput final {
     std::string path; ///< The path of the output file.
 };
 
@@ -110,12 +112,12 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E0008", "The program has no function 'main'"),
     =pretty_diagnostics::help("Every program starts there, so one of its files must contain it")
-]] MissingMain {};
+]] MissingMain final {};
 
 /** @brief A line doesn't start with a multiple of the required spaces. */
 struct [[
     =pretty_diagnostics::error("E1000", "The indentation is not a multiple of {step} spaces")
-]] InvalidIndentation { // NOLINT(cppcoreguidelines-pro-type-member-init): GCC only reports a missing step without it
+]] InvalidIndentation final { // NOLINT(cppcoreguidelines-pro-type-member-init): GCC only reports a missing step without it
     size_t step;                                  ///< The number of spaces that the indentation must be a multiple of.
 
     [[=pretty_diagnostics::label("This line is indented by {got}")]]
@@ -125,7 +127,7 @@ struct [[
 /** @brief A line ends in the middle of a token. */
 struct [[
     =pretty_diagnostics::error("E1001", "Unexpected end of the line")
-]] UnexpectedEndOfLine {
+]] UnexpectedEndOfLine final {
     [[=pretty_diagnostics::label("Expected {expected}")]]
     pretty_diagnostics::Spanned<std::string> expected; ///< What is missing at the end of the line (e.g. "a digit").
 };
@@ -133,7 +135,7 @@ struct [[
 /** @brief A token contains a character that doesn't belong there. */
 struct [[
     =pretty_diagnostics::error("E1002", "Unexpected {got}")
-]] UnexpectedChar {
+]] UnexpectedChar final {
     std::string got;                                   ///< The character that was found (e.g. "character '2'").
 
     [[=pretty_diagnostics::label("Expected {expected}")]]
@@ -143,7 +145,7 @@ struct [[
 /** @brief A character can't be the start of any token. */
 struct [[
     =pretty_diagnostics::error("E1003", "Unknown {got}")
-]] UnknownChar {
+]] UnknownChar final {
     [[=pretty_diagnostics::label("This character can't be used here")]]
     pretty_diagnostics::Spanned<std::string> got; ///< The character that was found (e.g. "character '$'").
 };
@@ -153,7 +155,7 @@ struct [[
     =pretty_diagnostics::error("E1004", "Invalid character literal"),
     =pretty_diagnostics::note("A character literal contains a single ASCII character or one of the "
                              "escape sequences \\n, \\t, \\r, \\0, \\\\, \\'")
-]] InvalidCharLiteral {
+]] InvalidCharLiteral final {
     [[=pretty_diagnostics::label("{reason}")]]
     pretty_diagnostics::Spanned<std::string> reason; ///< What is wrong, shown at the literal.
 };
@@ -162,7 +164,7 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E2001", "Unexpected {got}"),
     =pretty_diagnostics::note("{explanation}")
-]] UnexpectedToken {
+]] UnexpectedToken final {
     std::string got;                                   ///< The token that was found (e.g. "identifier 'foo'").
 
     [[=pretty_diagnostics::label("Expected {expected}")]]
@@ -174,7 +176,7 @@ struct [[
 /** @brief A name is defined twice in the same scope. */
 struct [[
     =pretty_diagnostics::error("E3001", "The identifier '{name}' is already taken")
-]] IdentifierAlreadyTaken {
+]] IdentifierAlreadyTaken final {
     std::string name;                     ///< The name that is defined twice.
 
     [[=pretty_diagnostics::label("This is the first definition")]]
@@ -187,7 +189,7 @@ struct [[
 /** @brief A name isn't defined in any visible scope. */
 struct [[
     =pretty_diagnostics::error("E3002", "The {kind} '{name}' was not found")
-]] IdentifierNotFound {
+]] IdentifierNotFound final {
     std::string_view kind;                         ///< What the name should have been (e.g. "variable").
 
     [[=pretty_diagnostics::label("No {kind} with this name is visible here")]]
@@ -197,7 +199,7 @@ struct [[
 /** @brief A numeric literal exceeds the range that is supported by the compiler. */
 struct [[
     =pretty_diagnostics::error("E3003", "The numeric literal '{literal}' is out of range")
-]] NumericLiteralOutOfRange {
+]] NumericLiteralOutOfRange final {
     std::string literal;                                  ///< The literal as it is written in the source.
 
     [[=pretty_diagnostics::label("{reason}")]]
@@ -206,12 +208,12 @@ struct [[
 
 /** @brief The type of a numeric literal can't represent its value. */
 struct [[
-    =pretty_diagnostics::error("E3004", "The numeric literal '{literal}' can't be represented as {type}"),
-    =pretty_diagnostics::note("{type} ranges from {range}")
-]] NumericLiteralNotRepresentable {
+    =pretty_diagnostics::error("E3004", "The numeric literal '{literal}' can't be represented as @{type}"),
+    =pretty_diagnostics::note("@{type} ranges from {range}")
+]] NumericLiteralNotRepresentable final {
     std::string literal;                             ///< The literal as it is written in the source.
 
-    std::string type;                                ///< The type that can't represent the literal (e.g. "@u8").
+    sem::Type type;                                  ///< The type that can't represent the literal.
     std::optional<std::string> range{ };             ///< The values that the type allows (e.g. "0 to 255").
 
     [[=pretty_diagnostics::label("{reason}")]]
@@ -221,7 +223,7 @@ struct [[
 /** @brief A function is called with too many or too few arguments. */
 struct [[
     =pretty_diagnostics::error("E3005", "Wrong number of arguments for the function '{name}'")
-]] WrongArgumentCount {
+]] WrongArgumentCount final {
     std::string name;                                  ///< The name of the called function.
 
     [[=pretty_diagnostics::label("Expected {expected}, but got {got}")]]
@@ -233,7 +235,7 @@ struct [[
 /** @brief The function that starts the program has parameters. */
 struct [[
     =pretty_diagnostics::error("E3006", "The function 'main' can't have parameters")
-]] MainWithParameters {
+]] MainWithParameters final {
     [[=pretty_diagnostics::label("Nothing is passed to 'main' when the program starts")]]
     pretty_diagnostics::Span parameters_span; ///< Where the parameters are.
 };
@@ -242,29 +244,29 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E3007", "The function 'main' must return an integer"),
     =pretty_diagnostics::note("The returned value is the exit code of the program")
-]] MainWithoutExitCode {
-    [[=pretty_diagnostics::label("Expected an integer type, but got {type}")]]
-    pretty_diagnostics::Spanned<std::string> type; ///< The return type that was found (e.g. "@f64").
+]] MainWithoutExitCode final {
+    [[=pretty_diagnostics::label("Expected an integer type, but got @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The return type that was found.
 };
 
 /** @brief The end of a function can be reached without returning a value. */
 struct [[
     =pretty_diagnostics::error("E3008", "The function '{name}' doesn't always return a value"),
     =pretty_diagnostics::help("Add a return at the end of the function")
-]] MissingReturn {
+]] MissingReturn final {
     std::string name;                              ///< The name of the function.
 
-    [[=pretty_diagnostics::label("Every path must return a value of the type {type}")]]
-    pretty_diagnostics::Spanned<std::string> type; ///< The return type of the function (e.g. "@s32").
+    [[=pretty_diagnostics::label("Every path must return a value of the type @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The return type of the function.
 };
 
 /** @brief The function that starts the program selects another calling convention than the one of C. */
 struct [[
     =pretty_diagnostics::error("E3009", "The function 'main' must use the calling convention c"),
     =pretty_diagnostics::note("The start of the program calls 'main' with the rules of C")
-]] MainWithoutCConvention {
+]] MainWithoutCConvention final {
     [[=pretty_diagnostics::label("Expected c, but got {convention}")]]
-    pretty_diagnostics::Spanned<std::string> convention; ///< The calling convention that was found (e.g. "arkoi").
+    pretty_diagnostics::Spanned<sem::CallingConvention> convention; ///< The calling convention that was found.
 };
 
 // NOLINTEND(readability-redundant-member-init)

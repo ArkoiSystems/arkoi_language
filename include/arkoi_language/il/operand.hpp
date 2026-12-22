@@ -1,9 +1,11 @@
 #pragma once
 
-#include <iostream>
+#include <format>
+#include <string_view>
 #include <variant>
 
 #include "arkoi_language/sem/type.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::il {
 /** @brief A place on the stack, which is created by an `Alloca`. */
@@ -136,40 +138,36 @@ struct Operand final : std::variant<Immediate, Variable, Memory> {
 };
 
 /**
- * @brief Prints a constant, where a `bool` is printed as 0 or 1.
+ * @brief Returns a constant as the IL writes it, where a `bool` becomes 0 or 1.
  *
- * @param os The stream to print to.
- * @param operand The constant to print.
- * @return The given stream.
+ * @param immediate The constant to describe.
+ * @return The value of the constant (e.g. `42`).
  */
-std::ostream& operator<<(std::ostream& os, const Immediate& operand);
+std::string to_string(const Immediate& immediate);
 
 /**
- * @brief Prints the name and the version of a variable (e.g. `$01.2`).
+ * @brief Returns a variable as the IL writes it, with its name and version.
  *
- * @param os The stream to print to.
- * @param operand The variable to print.
- * @return The given stream.
+ * @param variable The variable to describe.
+ * @return The name and the version of the variable (e.g. `$02.0`).
  */
-std::ostream& operator<<(std::ostream& os, const Variable& operand);
+std::string to_string(const Variable& variable);
 
 /**
- * @brief Prints the name of a place on the stack (e.g. `%01`).
+ * @brief Returns a place on the stack as the IL writes it.
  *
- * @param os The stream to print to.
- * @param operand The place to print.
- * @return The given stream.
+ * @param memory The place to describe.
+ * @return The name of the place (e.g. `%01`).
  */
-std::ostream& operator<<(std::ostream& os, const Memory& operand);
+std::string to_string(const Memory& memory);
 
 /**
- * @brief Prints an operand.
+ * @brief Returns an operand as the IL writes it, which is a constant, a variable or a place on the stack.
  *
- * @param os The stream to print to.
- * @param operand The operand to print.
- * @return The given stream.
+ * @param operand The operand to describe.
+ * @return The text of the constant, variable or place (e.g. `$02.0`).
  */
-std::ostream& operator<<(std::ostream& os, const Operand& operand);
+std::string to_string(const Operand& operand);
 } // namespace arkoi::il
 
 namespace std {
@@ -216,6 +214,18 @@ struct hash<arkoi::il::Operand> {
      */
     size_t operator()(const arkoi::il::Operand& operand) const noexcept;
 };
+
+template <>
+struct formatter<arkoi::il::Immediate> : TextFormatter<arkoi::il::Immediate> { };
+
+template <>
+struct formatter<arkoi::il::Variable> : TextFormatter<arkoi::il::Variable> { };
+
+template <>
+struct formatter<arkoi::il::Memory> : TextFormatter<arkoi::il::Memory> { };
+
+template <>
+struct formatter<arkoi::il::Operand> : TextFormatter<arkoi::il::Operand> { };
 } // namespace std
 
 //==============================================================================

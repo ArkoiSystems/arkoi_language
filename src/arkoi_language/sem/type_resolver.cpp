@@ -15,6 +15,10 @@ using namespace arkoi;
 
 static constexpr Integral BOOL_PROMOTED_INT_TYPE = S32_TYPE;
 
+void TypeResolver::resolve() {
+    visit(_program);
+}
+
 void TypeResolver::visit(ast::Program& node) {
     for (const auto& statement : node.statements()) {
         auto* function = dynamic_cast<ast::Function*>(statement.get());
@@ -46,7 +50,7 @@ void TypeResolver::_check_main(const ast::Function& node) {
     if (convention && convention->value != CallingConvention::C) {
         _diagnostics.report(reports::MainWithoutCConvention{
             .convention = {
-                .value = to_string(convention->value),
+                .value = convention->value,
                 .span = convention->span,
             },
         });
@@ -63,7 +67,7 @@ void TypeResolver::_check_main(const ast::Function& node) {
     if (!std::holds_alternative<Integral>(type.value)) {
         _diagnostics.report(reports::MainWithoutExitCode{
             .type = {
-                .value = "@" + to_string(type.value),
+                .value = type.value,
                 .span = type.span,
             },
         });
@@ -489,8 +493,7 @@ void TypeResolver::_require_conversion(const Type& from, const Type& to) {
         return;
     }
 
-    throw utils::InternalError("A type can't be converted",
-                               std::format("From @{} to @{}", to_string(from), to_string(to)));
+    throw utils::InternalError("A type can't be converted", std::format("From @{} to @{}", from, to));
 }
 
 std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to) {
@@ -505,25 +508,20 @@ std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node,
     return std::make_unique<ast::Cast>(std::move(node), from, spanned_to, span);
 }
 
-bool TypeResolver::_requires_type_hint(const ast::Node& node) {
-    if (const auto* immediate = dynamic_cast<const ast::Immediate*>(&node)) {
-        return immediate->kind() == ast::Immediate::Kind::Numeric;
-    }
+bool TypeResolver::_requires_type_hint(ast::Node& node) {
+    return node.visit(match{
+        [](const ast::Immediate& immediate) { return immediate.kind() == ast::Immediate::Kind::Numeric; },
+        [](const ast::Binary& binary) {
+            if (binary.is_comparison() || binary.is_logical()) {
+                return false;
+            }
 
-    if (const auto* binary = dynamic_cast<const ast::Binary*>(&node)) {
-        if (binary->is_comparison() || binary->is_logical()) {
-            return false;
-        }
-
-        return _requires_type_hint(*binary->left()) && _requires_type_hint(*binary->right());
-    }
-
-    if (const auto* unary = dynamic_cast<const ast::Unary*>(&node)) {
-        return _requires_type_hint(*unary->expression());
-    }
-
-    // Identifiers, calls, explicit casts, and boolean literals establish their own result type.
-    return false;
+            return _requires_type_hint(*binary.left()) && _requires_type_hint(*binary.right());
+        },
+        [](const ast::Unary& unary) { return _requires_type_hint(*unary.expression()); },
+        // Identifiers, calls, explicit casts, and boolean literals establish their own result type.
+        [](const auto&) { return false; },
+    });
 }
 
 //==============================================================================

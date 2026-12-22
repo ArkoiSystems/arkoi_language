@@ -1,5 +1,9 @@
 #pragma once
 
+#include <format>
+#include <optional>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 
 #include "arkoi_language/ast/visitor.hpp"
@@ -7,6 +11,7 @@
 #include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/sem/type.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
@@ -21,6 +26,31 @@ public:
 
     /** @brief Calls the `visit()` of the visitor that belongs to the actual type of this node. */
     virtual void accept(Visitor& visitor) = 0;
+
+    /**
+     * @brief Calls the lambda that belongs to the actual type of this node (e.g. `node.visit(match{ ... })`).
+     *
+     * @param callback The lambdas, usually combined with `match`, which need one for each type of node and must all
+     * return the same type.
+     * @return What the called lambda returns, or nothing if the lambdas return `void`.
+     */
+    template <typename Callback>
+    auto visit(const Callback& callback) {
+        using Result = std::invoke_result_t<const Callback&, Program&>;
+
+        if constexpr (std::is_void_v<Result>) {
+            CallbackVisitor visitor(callback);
+            accept(visitor);
+        } else {
+            std::optional<Result> result;
+            const auto store = [&](auto& node) { result = callback(node); };
+
+            CallbackVisitor visitor(store);
+            accept(visitor);
+
+            return std::move(result).value();
+        }
+    }
 
     /** @brief Returns the span of the node in the source. */
     [[nodiscard]] virtual pretty_diagnostics::Span span() const = 0;
@@ -144,22 +174,6 @@ public:
 
     /** @brief Returns what the name belongs to. */
     [[nodiscard]] auto& kind(this auto& self) { return self._kind; }
-
-    /**
-     * @brief Returns the name of a kind.
-     *
-     * @param kind The kind of an identifier.
-     * @return The name (e.g. "Function").
-     */
-    static const char* to_string(const Kind kind) {
-        switch (kind) {
-#define X(element) \
-    case Kind::element: return #element;
-            IDENTIFIER_KIND_TYPES
-#undef X
-        }
-        return "<unknown>";
-    }
 
 private:
     std::optional<std::shared_ptr<sem::Symbol>> _symbol;
@@ -550,22 +564,6 @@ public:
     /** @brief Sets the type of the literal. */
     void set_type(sem::Type type) { _type = type; }
 
-    /**
-     * @brief Returns the name of a kind.
-     *
-     * @param kind The kind of a literal.
-     * @return The name (e.g. "Numeric").
-     */
-    static const char* to_string(const Kind kind) {
-        switch (kind) {
-#define X(element) \
-    case Kind::element: return #element;
-            IMMEDIATE_KIND_TYPES
-#undef X
-        }
-        return "<unknown>";
-    }
-
 private:
     std::optional<sem::Type> _type;
     pretty_diagnostics::Span _span;
@@ -673,22 +671,6 @@ public:
     void set_result_type(sem::Type type) { _result_type = type; }
 
     /**
-     * @brief Returns the name of an operator.
-     *
-     * @param op The operator.
-     * @return The name (e.g. "Add").
-     */
-    [[nodiscard]] static const char* to_string(const Operator op) {
-        switch (op) {
-#define X(element, category) \
-    case Operator::element: return #element;
-            BINARY_OPERATOR_TYPES(X)
-#undef X
-        }
-        return "<unknown>";
-    }
-
-    /**
      * @brief Returns the category of an operator.
      *
      * @param op The operator.
@@ -773,20 +755,6 @@ public:
     /** @brief Sets the type of the result. */
     void set_result_type(sem::Type type) { _result_type = type; }
 
-    /**
-     * @brief Returns the name of an operator.
-     *
-     * @param op The operator.
-     * @return The name (e.g. "Negate").
-     */
-    [[nodiscard]] static const char* to_string(const Operator op) {
-        switch (op) {
-            case Operator::Negate: return "Negate";
-            case Operator::Plus: return "Plus";
-        }
-        return "<unknown>";
-    }
-
 private:
     std::optional<sem::Type> _result_type;
     std::unique_ptr<Node> _expression;
@@ -858,7 +826,53 @@ private:
     std::optional<sem::Type> _from;
     pretty_diagnostics::Span _span;
 };
+
+/**
+ * @brief Returns the name of a kind of identifier, as the `TreeView` shows it.
+ *
+ * @param kind The kind to describe.
+ * @return The name of the kind (e.g. `Function`).
+ */
+std::string_view to_string(Identifier::Kind kind);
+
+/**
+ * @brief Returns the name of a kind of literal, as the `TreeView` shows it.
+ *
+ * @param kind The kind to describe.
+ * @return The name of the kind (e.g. `Numeric`).
+ */
+std::string_view to_string(Immediate::Kind kind);
+
+/**
+ * @brief Returns the name of an operator with two operands, as the `TreeView` shows it.
+ *
+ * @param op The operator to describe.
+ * @return The name of the operator (e.g. `Add`).
+ */
+std::string_view to_string(Binary::Operator op);
+
+/**
+ * @brief Returns the name of an operator with one operand, as the `TreeView` shows it.
+ *
+ * @param op The operator to describe.
+ * @return The name of the operator (e.g. `Negate`).
+ */
+std::string_view to_string(Unary::Operator op);
 } // namespace arkoi::ast
+
+namespace std {
+template <>
+struct formatter<arkoi::ast::Identifier::Kind> : TextFormatter<arkoi::ast::Identifier::Kind> { };
+
+template <>
+struct formatter<arkoi::ast::Immediate::Kind> : TextFormatter<arkoi::ast::Immediate::Kind> { };
+
+template <>
+struct formatter<arkoi::ast::Binary::Operator> : TextFormatter<arkoi::ast::Binary::Operator> { };
+
+template <>
+struct formatter<arkoi::ast::Unary::Operator> : TextFormatter<arkoi::ast::Unary::Operator> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

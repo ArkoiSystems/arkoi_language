@@ -5,7 +5,6 @@
 #include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
-#include "arkoi_language/il/il_printer.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/calling_convention.hpp"
 
@@ -49,24 +48,16 @@ static bool is_signed(const sem::Type& type) {
     return integral && integral->sign();
 }
 
-void Generator::run() {
-    _module.accept(*this);
+Assembly Generator::generate() {
+    _generate(_module);
+
+    return {
+        .text = std::move(_text),
+        .data = std::move(_data),
+    };
 }
 
-std::stringstream Generator::output() const {
-    std::stringstream output;
-
-    for (const auto& item : this->_text) {
-        output << item << "\n";
-    }
-    for (const auto& item : this->_data) {
-        output << item << "\n";
-    }
-
-    return output;
-}
-
-void Generator::visit(il::Module& module) {
+void Generator::_generate(il::Module& module) {
     _directive(".section .data", _data);
 
     _directive(".intel_syntax noprefix", _text);
@@ -87,29 +78,29 @@ void Generator::visit(il::Module& module) {
     }
 
     for (auto& function : module) {
-        function.accept(*this);
+        _generate(function);
         _newline(_text);
     }
 }
 
-void Generator::visit(il::Function& function) {
+void Generator::_generate(il::Function& function) {
     _function = &function;
 
     const auto symbol = symbol_name(function.name(), function.convention());
 
-    _directive(".global " + symbol, _text);
+    _directive(std::format(".global {}", symbol), _text);
     _directive(std::format(".type {}, @function", symbol), _text);
 
     _label(symbol);
     for (auto& block : function) {
-        block.accept(*this);
+        _generate(block);
     }
 
 
     _directive(std::format(".size {0}, .-{0}", symbol), _text);
 }
 
-void Generator::visit(il::BasicBlock& block) {
+void Generator::_generate(il::BasicBlock& block) {
     // Reset the debug span every time a new basic block is generated.
     _debug_span = { };
 
@@ -127,18 +118,25 @@ void Generator::visit(il::BasicBlock& block) {
     }
 
     for (auto& instruction : block) {
-        std::stringstream output;
-        output << "\t# ";
-        il::ILPrinter printer(output);
-        instruction.accept(printer);
-
-        _directive(output.str(), _text);
+        _directive(std::format("\t# {}", instruction), _text);
 
         if (!(std::holds_alternative<il::Argument>(instruction) || std::holds_alternative<il::Alloca>(instruction))) {
             _debug_line(instruction);
         }
 
-        instruction.accept(*this);
+        instruction.visit(match{
+            [&](il::Return& ret) { _generate(ret); },
+            [&](il::Binary& binary) { _generate(binary); },
+            [&](il::Cast& cast) { _generate(cast); },
+            [&](il::Call& call) { _generate(call); },
+            [&](il::If& branch) { _generate(branch); },
+            [&](il::Goto& jump) { _generate(jump); },
+            [&](il::Unreachable& unreachable) { _generate(unreachable); },
+            [&](il::Store& store) { _generate(store); },
+            [&](il::Load& load) { _generate(load); },
+            [&](il::Assign& assign) { _generate(assign); },
+            [](const auto&) { },
+        });
 
         // Whenever a call instruction is generated, reset the debug span so a new debug line will
         // be created.
@@ -160,7 +158,7 @@ void Generator::visit(il::BasicBlock& block) {
     }
 }
 
-void Generator::visit(il::Binary& instruction) {
+void Generator::_generate(il::Binary& instruction) {
     const auto result = _load(instruction.result());
     const auto left = _load(instruction.left());
     const auto right = _load(instruction.right());
@@ -447,7 +445,7 @@ void Generator::_neq(const Operand& result, const Operand& left, const Operand& 
     }
 }
 
-void Generator::visit(il::Cast& instruction) {
+void Generator::_generate(il::Cast& instruction) {
     const auto result = _load(instruction.result());
     const auto source = _load(instruction.source());
 
@@ -782,7 +780,7 @@ void Generator::_bool_to_int(const Operand& result, Operand source, const sem::B
     }
 }
 
-void Generator::visit(il::Call& instruction) {
+void Generator::_generate(il::Call& instruction) {
     const auto& [arguments, stack_size] = _current_resolver().call_frames().at(&instruction);
 
     const auto result = _load(instruction.result());
@@ -807,7 +805,7 @@ void Generator::visit(il::Call& instruction) {
     _store(return_reg, result, type);
 }
 
-void Generator::visit(il::Return& instruction) {
+void Generator::_generate(il::Return& instruction) {
     const auto value = _load(instruction.value());
     const auto& type = _function->type();
     const auto& convention = CallingConvention::of(_function->convention());
@@ -820,7 +818,7 @@ void Generator::_generate_argument(il::Argument& argument) {
     _store(source, result, argument.result().type());
 }
 
-void Generator::visit(il::If& instruction) {
+void Generator::_generate(il::If& instruction) {
     auto condition = _load(instruction.condition());
 
     // The test instruction only works with reg:imm, mem:imm, reg:reg, mem:reg, thus we simply put the condition in a
@@ -834,29 +832,29 @@ void Generator::visit(il::If& instruction) {
     _jmp(instruction.next());
 }
 
-void Generator::visit(il::Goto& instruction) {
+void Generator::_generate(il::Goto& instruction) {
     _jmp(instruction.label());
 }
 
-void Generator::visit([[maybe_unused]] il::Unreachable& instruction) {
+void Generator::_generate([[maybe_unused]] il::Unreachable& instruction) {
     _ud2();
 }
 
-void Generator::visit(il::Store& instruction) {
+void Generator::_generate(il::Store& instruction) {
     const auto result = _load(instruction.result());
     const auto source = _load(instruction.source());
     const auto type = instruction.result().type();
     _store(source, result, type);
 }
 
-void Generator::visit(il::Load& instruction) {
+void Generator::_generate(il::Load& instruction) {
     const auto result = _load(instruction.result());
     const auto source = _load(instruction.source());
     const auto type = instruction.result().type();
     _store(source, result, type);
 }
 
-void Generator::visit(il::Assign& instruction) {
+void Generator::_generate(il::Assign& instruction) {
     const auto result = _load(instruction.result());
     const auto immediate = _load(instruction.value());
     const auto type = instruction.result().type();
@@ -864,16 +862,16 @@ void Generator::visit(il::Assign& instruction) {
 }
 
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
-    const auto name = "int" + std::to_string(_constants++);
+    const auto name = std::format("int{}", _constants++);
 
     const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
-    _directive(std::format("\t{}: {}\t{}", name, directive, to_string(immediate)), _data);
+    _directive(std::format("\t{}: {}\t{}", name, directive, immediate), _data);
 
     return { size, name };
 }
 
 std::string Generator::_local_label() {
-    return LOCAL_LABEL_PREFIX + std::to_string(_labels++);
+    return std::format("{}{}", LOCAL_LABEL_PREFIX, _labels++);
 }
 
 Operand Generator::_load(const il::Operand& operand) {
@@ -882,13 +880,13 @@ Operand Generator::_load(const il::Operand& operand) {
             // The floating-point values are written in their shortest form that is still read back
             // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
             if (std::holds_alternative<double>(immediate)) {
-                const auto name = "float" + std::to_string(_constants++);
+                const auto name = std::format("float{}", _constants++);
                 _directive(std::format("\t{}: .double\t{}", name, std::get<double>(immediate)), _data);
                 return Memory(Size::QWORD, name);
             }
 
             if (std::holds_alternative<float>(immediate)) {
-                auto name = "float" + std::to_string(_constants++);
+                auto name = std::format("float{}", _constants++);
                 _directive(std::format("\t{}: .float\t{}", name, std::get<float>(immediate)), _data);
                 return Memory(Size::DWORD, name);
             }

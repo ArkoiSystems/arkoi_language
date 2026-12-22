@@ -80,12 +80,12 @@ Checklist convention:
 - [x] IL verifier
   - Summary: Finds invalid IL after the generator and after every pass, which is only enabled for debug builds
   - Files: include/il/verifier.hpp, src/il/verifier.cpp
-- [x] ILPrinter
-  - Summary: Textual IL pretty-printer for inspection and debugging
-  - Files: include/il/il_printer.hpp, src/il/il_printer.cpp
-- [x] CFGPrinter
-  - Summary: Graphviz DOT exporter for CFG visualization
-  - Files: include/il/cfg_printer.hpp, src/il/cfg_printer.cpp
+- [x] IL as text
+  - Summary: Formatters for modules, functions, blocks and instructions, which write the IL for inspection and debugging
+  - Files: include/il/cfg.hpp, src/il/cfg.cpp, include/il/instruction.hpp, src/il/instruction.cpp
+- [x] CFG view
+  - Summary: Graphviz DOT view of the CFG, with the live operands of each block
+  - Files: include/il/cfg_view.hpp, src/il/cfg_view.cpp
 
 ## 3. Optimizations
 - [x] Pass manager

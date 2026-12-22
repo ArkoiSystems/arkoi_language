@@ -1,6 +1,10 @@
 #pragma once
 
-#include <sstream>
+#include <format>
+#include <optional>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 
 /**
  * @brief Combines several lambdas into one, where the type of the argument decides which of them is called.
@@ -9,8 +13,8 @@
  * @code
  * std::variant<int, float> value = 10;
  * value.visit(match{
- *     [](int number) { std::cout << "int: " << number; },
- *     [](float number) { std::cout << "float: " << number; },
+ *     [](int number) { std::println("int: {}", number); },
+ *     [](float number) { std::println("float: {}", number); },
  * });
  * @endcode
  *
@@ -100,18 +104,30 @@ template <typename T, typename U>
 ScopedValue(T&, U&&) -> ScopedValue<T>;
 
 /**
- * @brief Converts a value to a string by printing it.
+ * @brief The base of the `std::formatter` of every type that is turned into text by a `to_string()`.
  *
- * @tparam T The type of the value, which must have an `operator<<`.
- * @param value The value to convert.
- * @return The printed value.
+ * The `to_string()` is declared in the namespace of the type, where the call finds it. Each type then only needs one
+ * line, which also keeps format options such as `{:>6}` working:
+ * @code
+ * template <>
+ * struct std::formatter<arkoi::Size> : TextFormatter<arkoi::Size> { };
+ * @endcode
+ *
+ * @tparam Type The type to format.
  */
-template <typename T>
-std::string to_string(const T& value) {
-    std::ostringstream ss;
-    ss << value;
-    return ss.str();
-}
+template <typename Type>
+struct TextFormatter : std::formatter<std::string_view> {
+    /**
+     * @brief Formats the text that the `to_string()` of the value returns.
+     *
+     * @param value The value to format.
+     * @param context The context that receives the text.
+     * @return The position behind the written text.
+     */
+    auto format(const Type& value, auto& context) const {
+        return std::formatter<std::string_view>::format(to_string(value), context);
+    }
+};
 
 //==============================================================================
 // BSD 3-Clause License

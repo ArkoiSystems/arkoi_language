@@ -88,7 +88,7 @@ concept DataflowPassConcept = requires {
  * @tparam Pass The analysis to run.
  */
 template <DataflowPassConcept Pass>
-class DataflowAnalysis {
+class DataflowAnalysis final {
 public:
     /** @brief What a state belongs to, which is either a block or an instruction. */
     using Key = std::conditional_t<Pass::GRANULARITY == DataflowGranularity::Block, BasicBlock*, Instruction*>;

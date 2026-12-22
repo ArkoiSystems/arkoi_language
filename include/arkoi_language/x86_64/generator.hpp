@@ -1,7 +1,5 @@
 #pragma once
 
-#include <sstream>
-
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/x86_64/assembly.hpp"
 #include "arkoi_language/x86_64/resolver.hpp"
@@ -13,7 +11,7 @@ namespace arkoi::x86_64 {
  * The places of all operands must already be determined by the `Resolver`. `R10`, `R11`, `XMM10` and `XMM11` are never
  * assigned to a variable, so they are used as temporary registers.
  */
-class Generator final : il::Visitor {
+class Generator final {
 public:
     /**
      * @brief Constructs a `Generator`.
@@ -29,18 +27,19 @@ public:
         _source(source),
         _module(module) { }
 
-    /** @brief Translates the whole module. */
-    void run();
-
-    /** @brief Returns the generated code, followed by its constants. */
-    [[nodiscard]] std::stringstream output() const;
+    /**
+     * @brief Translates the whole module, which is only done once.
+     *
+     * @return The code and the constants that it uses.
+     */
+    [[nodiscard]] Assembly generate();
 
 private:
     /** @brief Generates all functions, and the start of the program if one of them is `main`. */
-    void visit(il::Module& module) override;
+    void _generate(il::Module& module);
 
     /** @brief Generates the label and all blocks of the function that can be reached. */
-    void visit(il::Function& function) override;
+    void _generate(il::Function& function);
 
     /**
      * @brief Generates the instructions of the block.
@@ -48,13 +47,13 @@ private:
      * The entry also creates the stack frame and saves the registers that belong to the caller, and the exit restores
      * both. There is no stack frame if the function can use the red zone.
      */
-    void visit(il::BasicBlock& block) override;
+    void _generate(il::BasicBlock& block);
 
     /** @brief Moves the value into the register for the result, as the exit block generates the actual return. */
-    void visit(il::Return& instruction) override;
+    void _generate(il::Return& instruction);
 
     /** @brief Generates the operation for the operator. */
-    void visit(il::Binary& instruction) override;
+    void _generate(il::Binary& instruction);
 
     /**
      * @brief Adds two integers or floating-point numbers.
@@ -169,7 +168,7 @@ private:
     void _neq(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /** @brief Generates the conversion for the two types. */
-    void visit(il::Cast& instruction) override;
+    void _generate(il::Cast& instruction);
 
     /**
      * @brief Converts between `f32` and `f64`.
@@ -275,11 +274,8 @@ private:
      */
     void _bool_to_int(const Operand& result, Operand source, const sem::Boolean& from, const sem::Integral& to);
 
-    /** @brief Does nothing, as the `il::Call` generates its arguments. */
-    void visit([[maybe_unused]] il::Argument& instruction) override { }
-
     /** @brief Generates the arguments and the call, then moves the returned value to its place. */
-    void visit(il::Call& instruction) override;
+    void _generate(il::Call& instruction);
 
     /**
      * @brief Moves an argument into its register or onto the stack.
@@ -289,28 +285,22 @@ private:
     void _generate_argument(il::Argument& argument);
 
     /** @brief Generates a jump to one of the two blocks. */
-    void visit(il::If& instruction) override;
+    void _generate(il::If& instruction);
 
     /** @brief Generates a jump to the block. */
-    void visit(il::Goto& instruction) override;
+    void _generate(il::Goto& instruction);
 
     /** @brief Generates an invalid instruction, which stops the program instead of executing what follows. */
-    void visit(il::Unreachable& instruction) override;
-
-    /** @brief Does nothing, as the memory is part of the stack frame. */
-    void visit([[maybe_unused]] il::Alloca& instruction) override { }
+    void _generate(il::Unreachable& instruction);
 
     /** @brief Moves the value to its place in the memory. */
-    void visit(il::Store& instruction) override;
+    void _generate(il::Store& instruction);
 
     /** @brief Moves the value from its place in the memory. */
-    void visit(il::Load& instruction) override;
-
-    /** @brief Does nothing, as the `il::PhiLowerer` has already replaced the instruction. */
-    void visit([[maybe_unused]] il::Phi& instruction) override { }
+    void _generate(il::Load& instruction);
 
     /** @brief Moves the value to the place of the variable. */
-    void visit(il::Assign& instruction) override;
+    void _generate(il::Assign& instruction);
 
     /**
      * @brief Returns the place of an operand, where a floating-point constant is added to the data section.

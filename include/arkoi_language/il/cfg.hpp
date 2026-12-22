@@ -1,8 +1,10 @@
 #pragma once
 
+#include <format>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -10,14 +12,17 @@
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/utils/ordered_set.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::il {
+class Function;
+
 /**
  * @brief A list of instructions that are always executed from the first to the last one.
  *
  * The last instruction determines which blocks can follow. These are the edges of the Control Flow Graph (CFG).
  */
-class BasicBlock {
+class BasicBlock final {
 public:
     using Predecessors = OrderedSet<BasicBlock*>;
     using Instructions = std::vector<Instruction>;
@@ -31,8 +36,6 @@ public:
     explicit BasicBlock(std::string label) :
         _label(std::move(label)) { }
 
-    /** @brief Calls the `visit()` of the visitor for a block. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
      * @brief Adds an instruction to the end of the block.
@@ -102,7 +105,7 @@ private:
 };
 
 /** @brief Determines the order in which a depth-first search visits the blocks of a function. */
-class BlockTraversal {
+class BlockTraversal final {
 public:
     /** @brief The orders of a depth-first search. */
     enum class DFSOrder {
@@ -152,7 +155,7 @@ private:
  *
  * A block dominates another one if every path from the entry to the other block leads through it.
  */
-class DominatorTree {
+class DominatorTree final {
 public:
     /** @brief Every block with its dominance frontier. */
     using Frontiers = std::unordered_map<BasicBlock*, std::unordered_set<BasicBlock*>>;
@@ -200,11 +203,14 @@ private:
  * @brief Iterates over the reachable blocks of a function in pre-order.
  *
  * The order is determined once at the start, so later changes of the edges have no effect on it.
+ *
+ * @tparam Block The type of the blocks, which is `const BasicBlock` for a function that can't be changed.
  */
-class BlockIterator {
+template <typename Block>
+class BlockIterator final {
 public:
     using iterator_category = std::random_access_iterator_tag;
-    using value_type = BasicBlock;
+    using value_type = Block;
     using reference = value_type&;
     using pointer = value_type*;
 
@@ -214,7 +220,7 @@ public:
      *
      * @param function The function to iterate over, or nullptr for the end iterator.
      */
-    explicit BlockIterator(Function* function);
+    explicit BlockIterator(const Function* function);
 
     /** @brief Returns the current block, which doesn't exist at the end. */
     [[nodiscard]] reference operator*() const { return *_current; }
@@ -288,14 +294,14 @@ public:
 
 private:
     BlockTraversal::BlockOrder _order;
-    Function* _function;
+    const Function* _function;
 
     pointer _current{ nullptr };
     size_t _index{ };
 };
 
 /** @brief A function, which consists of blocks with a single entry and a single exit. */
-class Function {
+class Function final {
 public:
     /**
      * @brief Constructs a `Function`, where the labels of the entry and the exit are derived from its name.
@@ -327,8 +333,6 @@ public:
              const std::string& entry_label,
              const std::string& exit_label);
 
-    /** @brief Calls the `visit()` of the visitor for a function. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
      * @brief Adds an empty block to the function.
@@ -373,12 +377,26 @@ public:
     /** @brief Returns the parameters of the function. */
     [[nodiscard]] auto& parameters(this auto& self) { return self._parameters; }
 
+    /**
+     * @brief Returns the signature as the IL writes it, which `to_string()` puts in front of the blocks.
+     *
+     * @return The convention, the name, the parameters and the return type (e.g. `fun[c] add($a.0 @s32) @s32`).
+     */
+    [[nodiscard]] std::string signature() const;
+
     /** @brief Returns an iterator to the entry, which only visits the reachable blocks. */
-    [[nodiscard]] BlockIterator begin() { return BlockIterator(this); }
+    [[nodiscard]] BlockIterator<BasicBlock> begin() { return BlockIterator<BasicBlock>(this); }
+
+    /** @brief Returns an iterator to the entry, which only visits the reachable blocks and can't change them. */
+    [[nodiscard]] BlockIterator<const BasicBlock> begin() const { return BlockIterator<const BasicBlock>(this); }
 
     /** @brief Returns the iterator behind the last block. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
-    [[nodiscard]] BlockIterator end() { return BlockIterator(nullptr); }
+    [[nodiscard]] BlockIterator<BasicBlock> end() { return BlockIterator<BasicBlock>(nullptr); }
+
+    /** @brief Returns the iterator behind the last block, for a function that can't be changed. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] BlockIterator<const BasicBlock> end() const { return BlockIterator<const BasicBlock>(nullptr); }
 
 private:
     sem::CallingConvention _convention;
@@ -392,15 +410,13 @@ private:
 };
 
 /** @brief All functions of a source. */
-class Module {
+class Module final {
 public:
     using Functions = std::vector<Function>;
 
 public:
     Module() = default;
 
-    /** @brief Calls the `visit()` of the visitor for a module. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
      * @brief Adds a function to the module.
@@ -425,8 +441,45 @@ private:
     Functions _functions;
 };
 
+/**
+ * @brief Returns a block as the IL writes it, with its label and its instructions.
+ *
+ * @param block The block to describe.
+ * @return The label and one indented line for each instruction (e.g. `L1:` and `  goto L2`), without a line break at
+ * the end.
+ */
+std::string to_string(const BasicBlock& block);
+
+/**
+ * @brief Returns a function as the IL writes it, with its signature and all blocks that can be reached.
+ *
+ * @param function The function to describe.
+ * @return The signature and the blocks in pre-order (e.g. `fun[c] main() @s32:` and the block `L0:`), without a line
+ * break at the end.
+ */
+std::string to_string(const Function& function);
+
+/**
+ * @brief Returns a module as the IL writes it, which is the text that `--emit-il` writes to a file.
+ *
+ * @param module The module to describe.
+ * @return All functions, each one followed by an empty line.
+ */
+std::string to_string(const Module& module);
+
 #include "arkoi_language/il/cfg.tpp"
 } // namespace arkoi::il
+
+namespace std {
+template <>
+struct formatter<arkoi::il::BasicBlock> : TextFormatter<arkoi::il::BasicBlock> { };
+
+template <>
+struct formatter<arkoi::il::Function> : TextFormatter<arkoi::il::Function> { };
+
+template <>
+struct formatter<arkoi::il::Module> : TextFormatter<arkoi::il::Module> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

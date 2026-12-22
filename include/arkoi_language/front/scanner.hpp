@@ -16,7 +16,7 @@ namespace arkoi::front {
  * Blocks are recognized by their indentation, which becomes an `Indentation` token at the start of a block and a
  * `Dedentation` token at its end.
  */
-class Scanner {
+class Scanner final {
 public:
     /**
      * @brief Constructs a `Scanner`.

@@ -69,7 +69,7 @@ public:
 };
 
 /** @brief Runs several passes on a module. */
-class PassManager {
+class PassManager final {
 public:
     /**
      * @brief Runs all passes in the order in which they were added, and repeats this until none of them changes

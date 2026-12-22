@@ -43,7 +43,7 @@ il::Function create_example_cfg() {
 }
 
 TEST(ControlFlowGraph, IteratorRightOrder) {
-    il::Function function = create_example_cfg();
+    const il::Function function = create_example_cfg();
 
     std::vector<std::string> labels;
     for (const auto& block : function) {

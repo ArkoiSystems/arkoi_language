@@ -14,7 +14,7 @@ namespace arkoi::il {
  * at this place. Where several versions meet, a `Phi` selects the one of the executed predecessor. The `Alloca`
  * instructions aren't needed anymore and get removed.
  */
-class SSAPromoter {
+class SSAPromoter final {
 public:
     /**
      * @brief Constructs an `SSAPromoter` and collects the variables that can be promoted.
@@ -70,7 +70,7 @@ private:
  *
  * Every predecessor assigns its own value to the result of the `Phi` before it jumps to the block.
  */
-class PhiLowerer {
+class PhiLowerer final {
 public:
     /**
      * @brief Constructs a `PhiLowerer`.

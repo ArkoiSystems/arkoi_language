@@ -1,7 +1,11 @@
 #pragma once
 
-#include <iostream>
+#include <format>
+#include <string_view>
 
+#include "arkoi_language/utils/utils.hpp"
+
+namespace arkoi {
 /** @brief The size of a type or a register, where the value is the number of bytes. */
 enum class Size : size_t {
     BYTE = 1,  ///< 1 byte or 8 bits.
@@ -27,13 +31,18 @@ size_t size_to_bytes(const Size& size);
 size_t size_to_bits(const Size& size);
 
 /**
- * @brief Prints the name of a size (e.g. `DWORD`).
+ * @brief Returns the name of a size, as the assembly writes it in front of `PTR`.
  *
- * @param os The stream to print to.
- * @param size The size to print.
- * @return The given stream.
+ * @param size The size to describe.
+ * @return The name of the size (e.g. `DWORD`).
  */
-std::ostream& operator<<(std::ostream& os, const Size& size);
+std::string_view to_string(Size size);
+} // namespace arkoi
+
+namespace std {
+template <>
+struct formatter<arkoi::Size> : TextFormatter<arkoi::Size> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

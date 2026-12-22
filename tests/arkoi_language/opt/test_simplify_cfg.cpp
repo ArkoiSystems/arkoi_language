@@ -7,6 +7,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "../../support/print.hpp"
+
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/verifier.hpp"
 #include "arkoi_language/opt/simplify_cfg.hpp"
