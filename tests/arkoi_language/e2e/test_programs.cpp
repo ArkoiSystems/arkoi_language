@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <filesystem>
 #include <format>
 #include <optional>
@@ -16,6 +17,7 @@
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/driver.hpp"
 
+#include "support/environment.hpp"
 #include "support/files.hpp"
 #include "support/snapshot.hpp"
 #include "support/temporary_directory.hpp"
@@ -130,12 +132,16 @@ TEST_P(Program, AlignsTheStackAtEveryCall) {
     expect_success(checked, utils::Runtime::Libc);
 }
 
-// The compiled blocks and instructions have other addresses each time, which must not have an effect.
+// The compiled blocks and instructions have other addresses each time, which must not have an effect. Two compilations
+// already show a difference, while the nightly run sets the variable to compile each program many more times.
 TEST_P(Program, GeneratesTheSameOutputEveryTime) {
-    static constexpr size_t REPETITIONS = 5;
+    static constexpr std::string_view REPETITIONS_VARIABLE = "ARKOI_REPETITIONS";
+    static constexpr uint32_t DEFAULT_REPETITIONS = 2;
+
+    const auto repetitions = test::from_environment(REPETITIONS_VARIABLE, DEFAULT_REPETITIONS);
 
     std::set<std::string> texts;
-    for (size_t index = 0; index < REPETITIONS; index++) {
+    for (uint32_t index = 0; index < repetitions; index++) {
         const auto result = compile({
             .opt_level = level(),
             .runtime = utils::Runtime::Libc,

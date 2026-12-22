@@ -34,8 +34,9 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # Compiles thousands of mutants of every e2e program with the sanitizers and the IL verifier, other ones each night
-  mutations:
+  # Runs the tests that take too long for every pull request with many more inputs, with the sanitizers and the IL
+  # verifier: thousands of mutants of every e2e program, other ones each night, and every program compiled many times.
+  intensive:
     needs: changes
     if: needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-24.04
@@ -43,6 +44,7 @@ jobs:
 
     env:
       ARKOI_MUTANTS: 5000
+      ARKOI_REPETITIONS: 50
       # Without it, undefined behavior only prints a message, which doesn't fail the test
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
 
@@ -64,4 +66,5 @@ jobs:
         run: |
           export ARKOI_MUTANT_SEED=$(( GITHUB_RUN_NUMBER * ARKOI_MUTANTS ))
           echo "First seed: $ARKOI_MUTANT_SEED"
-          ctest --preset debug --tests-regex '^Files/MutatedProgram\.' --parallel "$(nproc)" --timeout 3600
+          ctest --preset debug --tests-regex '^Files/(MutatedProgram\.|Program\.GeneratesTheSameOutputEveryTime/)' \
+            --parallel "$(nproc)" --timeout 3600

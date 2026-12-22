@@ -1,7 +1,6 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
-#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <optional>
@@ -18,6 +17,7 @@
 #include "arkoi_language/utils/driver.hpp"
 
 #include "support/analyze.hpp"
+#include "support/environment.hpp"
 #include "support/files.hpp"
 #include "support/report_collector.hpp"
 
@@ -129,11 +129,6 @@ static void apply(std::vector<std::string>& pieces, const Change change, std::mt
     }
 }
 
-static uint32_t from_environment(const std::string_view name, const uint32_t fallback) {
-    const char* value = std::getenv(std::string(name).c_str());
-    return value == nullptr ? fallback : static_cast<uint32_t>(std::stoul(value));
-}
-
 // Changes a source in one to `MOST_CHANGES` places, where the same seed always gives the same mutant.
 static std::string mutate(const std::string& source, const uint32_t seed) {
     std::mt19937 generator(seed);
@@ -157,8 +152,8 @@ class MutatedProgram : public testing::TestWithParam<std::filesystem::path> { };
 // Whatever a mistake in the source looks like, the compiler must report it instead of crashing.
 TEST_P(MutatedProgram, OnlyReportsDiagnostics) {
     const auto source = test::read_file(GetParam());
-    const auto first_seed = from_environment(FIRST_SEED_VARIABLE, DEFAULT_FIRST_SEED);
-    const auto mutants = from_environment(MUTANTS_VARIABLE, DEFAULT_MUTANTS);
+    const auto first_seed = test::from_environment(FIRST_SEED_VARIABLE, DEFAULT_FIRST_SEED);
+    const auto mutants = test::from_environment(MUTANTS_VARIABLE, DEFAULT_MUTANTS);
 
     for (uint32_t seed = first_seed; seed < first_seed + mutants; seed++) {
         const auto mutant = mutate(source, seed);

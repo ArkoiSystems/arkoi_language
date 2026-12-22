@@ -93,6 +93,9 @@ To build and run the Arkoi compiler, follow the steps below:
    ARKOI_MUTANT_SEED=1234 ARKOI_MUTANTS=1 ctest --test-dir build --output-on-failure -R MutatedProgram
    ```
 
+   Every program is also compiled twice to check that its output doesn't change, which the nightly workflow does 50
+   times. `ARKOI_REPETITIONS` sets how often.
+
 ---
 
 ## Usage
