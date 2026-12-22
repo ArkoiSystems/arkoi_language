@@ -6,7 +6,6 @@
 #include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
-#include "arkoi_language/il/il_printer.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/calling_convention.hpp"
 
@@ -50,12 +49,8 @@ static bool is_signed(const sem::Type& type) {
     return integral && integral->sign();
 }
 
-void Generator::run() {
+void Generator::print(std::ostream& output) {
     _module.accept(*this);
-}
-
-std::stringstream Generator::output() const {
-    std::stringstream output;
 
     for (const auto& item : this->_text) {
         std::println(output, "{}", item);
@@ -63,8 +58,6 @@ std::stringstream Generator::output() const {
     for (const auto& item : this->_data) {
         std::println(output, "{}", item);
     }
-
-    return output;
 }
 
 void Generator::visit(il::Module& module) {
@@ -98,7 +91,7 @@ void Generator::visit(il::Function& function) {
 
     const auto symbol = symbol_name(function.name(), function.convention());
 
-    _directive(".global " + symbol, _text);
+    _directive(std::format(".global {}", symbol), _text);
     _directive(std::format(".type {}, @function", symbol), _text);
 
     _label(symbol);
@@ -128,12 +121,7 @@ void Generator::visit(il::BasicBlock& block) {
     }
 
     for (auto& instruction : block) {
-        std::stringstream output;
-        std::print(output, "\t# ");
-        il::ILPrinter printer(output);
-        instruction.accept(printer);
-
-        _directive(output.str(), _text);
+        _directive(std::format("\t# {}", instruction), _text);
 
         if (!(std::holds_alternative<il::Argument>(instruction) || std::holds_alternative<il::Alloca>(instruction))) {
             _debug_line(instruction);
@@ -865,7 +853,7 @@ void Generator::visit(il::Assign& instruction) {
 }
 
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
-    const auto name = "int" + std::to_string(_constants++);
+    const auto name = std::format("int{}", _constants++);
 
     const auto* const directive = (size == Size::QWORD) ? ".quad" : ".long";
     _directive(std::format("\t{}: {}\t{}", name, directive, immediate), _data);
@@ -874,7 +862,7 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
 }
 
 std::string Generator::_local_label() {
-    return LOCAL_LABEL_PREFIX + std::to_string(_labels++);
+    return std::format("{}{}", LOCAL_LABEL_PREFIX, _labels++);
 }
 
 Operand Generator::_load(const il::Operand& operand) {
@@ -883,13 +871,13 @@ Operand Generator::_load(const il::Operand& operand) {
             // The floating-point values are written in their shortest form that is still read back
             // exactly (e.g. 1e-07), as std::to_string would only keep six decimal places.
             if (std::holds_alternative<double>(immediate)) {
-                const auto name = "float" + std::to_string(_constants++);
+                const auto name = std::format("float{}", _constants++);
                 _directive(std::format("\t{}: .double\t{}", name, std::get<double>(immediate)), _data);
                 return Memory(Size::QWORD, name);
             }
 
             if (std::holds_alternative<float>(immediate)) {
-                auto name = "float" + std::to_string(_constants++);
+                auto name = std::format("float{}", _constants++);
                 _directive(std::format("\t{}: .float\t{}", name, std::get<float>(immediate)), _data);
                 return Memory(Size::DWORD, name);
             }

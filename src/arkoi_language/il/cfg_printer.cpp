@@ -4,56 +4,43 @@
 
 using namespace arkoi::il;
 
-void CFGPrinter::visit(Module& module) {
-    std::print(_output, "digraph CFG {{\n");
+void CFGPrinter::print(Module& module) {
+    std::println(_output, "digraph CFG {{");
 
-    std::print(_output, "\tgraph [fontname = \"Monospace\"];\n");
-    std::print(_output, "\tnode  [fontname = \"Monospace\", shape=box, style=filled, margin=0.1];\n");
-    std::print(_output, "\tedge  [fontname = \"Monospace\"];\n");
+    std::println(_output, "\tgraph [fontname = \"Monospace\"];");
+    std::println(_output, "\tnode  [fontname = \"Monospace\", shape=box, style=filled, margin=0.1];");
+    std::println(_output, "\tedge  [fontname = \"Monospace\"];");
 
-    std::print(_output, "\tbgcolor = \"#f7f7f7\";\n");
-    std::print(_output, "\tsplines = false;\n\n");
+    std::println(_output, "\tbgcolor = \"#f7f7f7\";");
+    std::println(_output, "\tsplines = false;\n");
 
     for (auto& function : module) {
-        function.accept(*this);
+        _print(function);
     }
 
-    std::print(_output, "}}\n");
+    std::println(_output, "}}");
 }
 
-void CFGPrinter::visit(Function& function) {
+void CFGPrinter::_print(Function& function) {
     _current_function = &function;
     _liveness.run(function);
 
     for (auto& block : function) {
-        block.accept(*this);
+        _print(block);
     }
 }
 
-void CFGPrinter::visit(BasicBlock& block) {
+void CFGPrinter::_print(BasicBlock& block) {
     std::print(_output, "\t{} [label=\"", block.label());
 
     if (_current_function->entry() == &block) {
-        std::print(_output, "fun {}(", _current_function->name());
-
-        for (size_t index = 0; index < _current_function->parameters().size(); index++) {
-            auto& parameter = _current_function->parameters()[index];
-            std::print(_output, "{} @{}", parameter.name(), parameter.type());
-
-            if (index != _current_function->parameters().size() - 1) {
-                std::print(_output, ", ");
-            }
-        }
-
-        std::print(_output, ") @{}:\\l", _current_function->type());
+        std::print(_output, "{}:\\l", *_current_function);
     } else {
         std::print(_output, "{}:\\l", block.label());
     }
 
     for (auto& instruction : block.instructions()) {
-        std::print(_output, " ");
-        instruction.accept(*this);
-        std::print(_output, "\\l");
+        std::print(_output, " {}\\l", instruction);
     }
 
     std::print(_output, "\\l");
@@ -69,14 +56,14 @@ void CFGPrinter::visit(BasicBlock& block) {
     }
     std::print(_output, "}}\\l");
 
-    std::print(_output, "\"];\n");
+    std::println(_output, "\"];");
 
     if (block.next()) {
-        std::print(_output, "\t{} -> {} [label=\"Next\"];\n", block.label(), block.next()->label());
+        std::println(_output, "\t{} -> {} [label=\"Next\"];", block.label(), block.next()->label());
     }
 
     if (block.branch()) {
-        std::print(_output, "\t{} -> {} [label=\"Branch\"];\n", block.label(), block.branch()->label());
+        std::println(_output, "\t{} -> {} [label=\"Branch\"];", block.label(), block.branch()->label());
     }
 }
 

@@ -13,8 +13,8 @@
  * @code
  * std::variant<int, float> value = 10;
  * value.visit(match{
- *     [](int number) { std::cout << "int: " << number; },
- *     [](float number) { std::cout << "float: " << number; },
+ *     [](int number) { std::println("int: {}", number); },
+ *     [](float number) { std::println("float: {}", number); },
  * });
  * @endcode
  *

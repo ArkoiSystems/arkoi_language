@@ -1,10 +1,10 @@
 #pragma once
 
+#include <ostream>
+
 #include "arkoi_language/il/analyses.hpp"
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/dataflow.hpp"
-#include "arkoi_language/il/il_printer.hpp"
-#include "arkoi_language/il/visitor.hpp"
 
 namespace arkoi::il {
 /**
@@ -12,7 +12,7 @@ namespace arkoi::il {
  *
  * Every block is a node with its instructions and the operands that are live at its start and its end.
  */
-class CFGPrinter final : Visitor {
+class CFGPrinter final {
 public:
     /**
      * @brief Constructs a `CFGPrinter`.
@@ -20,63 +20,34 @@ public:
      * @param output The stream to print to.
      */
     explicit CFGPrinter(std::ostream& output) :
-        _output(output),
-        _printer(output) { }
+        _output(output) { }
 
-    /** @brief Prints a single graph that contains all functions. */
-    void visit(Module& module) override;
+    /**
+     * @brief Prints a single graph that contains all functions of a module.
+     *
+     * @param module The module to print.
+     */
+    void print(Module& module);
 
 private:
-    /** @brief Analyzes the live operands of the function and prints its reachable blocks. */
-    void visit(Function& function) override;
+    /**
+     * @brief Analyzes the live operands of a function and prints its reachable blocks.
+     *
+     * @param function The function to print.
+     */
+    void _print(Function& function);
 
-    /** @brief Prints the block as a node, followed by its outgoing edges. */
-    void visit(BasicBlock& block) override;
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Return& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Binary& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Cast& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Argument& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Call& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Goto& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Unreachable& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(If& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Alloca& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Store& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Load& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Phi& instruction) override { _printer.visit(instruction); }
-
-    /** @brief Prints the instruction with the `ILPrinter`. */
-    void visit(Assign& instruction) override { _printer.visit(instruction); }
+    /**
+     * @brief Prints a block as a node, followed by its outgoing edges.
+     *
+     * @param block The block to print.
+     */
+    void _print(BasicBlock& block);
 
 private:
     DataflowAnalysis<BlockLivenessAnalysis> _liveness;
     Function* _current_function{ nullptr };
     std::ostream& _output;
-    ILPrinter _printer;
 };
 } // namespace arkoi::il
 

@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cassert>
+#include <format>
 #include <ranges>
 #include <utility>
 
 using namespace arkoi::il;
+using namespace arkoi;
 
 void BasicBlock::set_branch(BasicBlock* target) {
     if (_branch == target) {
@@ -290,6 +292,21 @@ std::optional<const Function&> Module::main() const {
     }
 
     return *found;
+}
+
+std::string il::to_string(const Function& function) {
+    auto text = std::format("fun[{}] {}(", function.convention(), function.name());
+
+    for (size_t index = 0; index < function.parameters().size(); index++) {
+        const auto& parameter = function.parameters()[index];
+        text += std::format("{} @{}", parameter, parameter.type());
+
+        if (index != function.parameters().size() - 1) {
+            text += ", ";
+        }
+    }
+
+    return text + std::format(") @{}", function.type());
 }
 
 //==============================================================================

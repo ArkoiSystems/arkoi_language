@@ -306,9 +306,8 @@ sem::describe_not_representable(const front::Token& literal, const ResolvedNumer
         return report;
     }
 
-    const auto min = integral->sign() ? "-" + std::to_string(integral->max() + 1) : "0";
-    const auto max = std::to_string(integral->max());
-    report.range = std::format("{} to {}", min, max);
+    const auto min = integral->sign() ? std::format("-{}", integral->max() + 1) : "0";
+    report.range = std::format("{} to {}", min, integral->max());
 
     return report;
 }

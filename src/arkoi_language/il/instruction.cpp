@@ -66,6 +66,72 @@ std::string_view il::to_string(Binary::Operator op) {
     std::unreachable();
 }
 
+std::string il::to_string(const Instruction& instruction) {
+    return instruction.visit(match{
+        [](const Return& ret) { return std::format("ret {}", ret.value()); },
+        [](const Binary& binary) {
+            const auto& result = binary.result();
+            return std::format("{} @{} = {} @{} {}, {}",
+                               result,
+                               result.type(),
+                               binary.op(),
+                               binary.op_type(),
+                               binary.left(),
+                               binary.right());
+        },
+        [](const Cast& cast) {
+            const auto& result = cast.result();
+            return std::format("{} @{} = cast @{} {}", result, result.type(), cast.from(), cast.source());
+        },
+        [](const Argument& argument) { return std::format("arg @{} {}", argument.source().type(), argument.source()); },
+        [](const Call& call) {
+            const auto& result = call.result();
+            return std::format("{} @{} = call[{}] {}, {}",
+                               result,
+                               result.type(),
+                               call.convention(),
+                               call.name(),
+                               call.arguments().size());
+        },
+        [](const Goto& jump) { return std::format("goto {}", jump.label()); },
+        [](const Unreachable&) { return std::string("unreachable"); },
+        [](const If& branch) {
+            return std::format("if {} then {} else {}", branch.condition(), branch.branch(), branch.next());
+        },
+        [](const Alloca& allocation) {
+            const auto& result = allocation.result();
+            return std::format("{} @{} = alloca", result, result.type());
+        },
+        [](const Store& store) {
+            const auto& result = store.result();
+            return std::format("{} @{} = store {}", result, result.type(), store.source());
+        },
+        [](const Load& load) {
+            const auto& result = load.result();
+            return std::format("{} @{} = load {}", result, result.type(), load.source());
+        },
+        [](const Phi& phi) {
+            const auto& result = phi.result();
+            auto text = std::format("{} @{} = phi [ ", result, result.type());
+
+            for (auto it = phi.incoming().begin(); it != phi.incoming().end(); ++it) {
+                const auto& [block, value] = *it;
+                text += std::format("{}: {}", block, value);
+
+                if (std::next(it) != phi.incoming().end()) {
+                    text += ", ";
+                }
+            }
+
+            return text + " ]";
+        },
+        [](const Assign& assign) {
+            const auto& result = assign.result();
+            return std::format("{} @{} = {}", result, result.type(), assign.value());
+        },
+    });
+}
+
 //==============================================================================
 // BSD 3-Clause License
 //

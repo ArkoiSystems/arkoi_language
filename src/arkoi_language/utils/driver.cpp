@@ -293,8 +293,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = path,
         });
 
-        auto il_printer = il::ILPrinter(*il_ostream);
-        il_printer.visit(module);
+        il::ILPrinter(*il_ostream).print(module);
     }
 
     if (cfg_ostream) {
@@ -303,8 +302,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = path,
         });
 
-        auto cfg_printer = il::CFGPrinter(*cfg_ostream);
-        cfg_printer.visit(module);
+        il::CFGPrinter(*cfg_ostream).print(module);
     }
 
     diagnostics.report(reports::Progress{
@@ -346,10 +344,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = path,
         });
 
-        auto asm_generator = x86_64::Generator(source, module, resolvers);
-        asm_generator.run();
-
-        std::print(*asm_ostream, "{}", asm_generator.output().str());
+        x86_64::Generator(source, module, resolvers).print(*asm_ostream);
     }
 
     return CompileResult{

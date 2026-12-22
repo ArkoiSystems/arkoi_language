@@ -1,8 +1,10 @@
 #pragma once
 
+#include <format>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -10,6 +12,7 @@
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/utils/ordered_set.hpp"
+#include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::il {
 /**
@@ -425,8 +428,21 @@ private:
     Functions _functions;
 };
 
+/**
+ * @brief Returns the signature of a function as the IL writes it, without its blocks.
+ *
+ * @param function The function to describe.
+ * @return The convention, the name, the parameters and the return type (e.g. `fun[c] add($a.0 @s32) @s32`).
+ */
+std::string to_string(const Function& function);
+
 #include "arkoi_language/il/cfg.tpp"
 } // namespace arkoi::il
+
+namespace std {
+template <>
+struct formatter<arkoi::il::Function> : TextFormatter<arkoi::il::Function> { };
+} // namespace std
 
 //==============================================================================
 // BSD 3-Clause License

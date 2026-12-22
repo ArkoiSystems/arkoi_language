@@ -1,6 +1,6 @@
 #pragma once
 
-#include <sstream>
+#include <ostream>
 
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/x86_64/assembly.hpp"
@@ -29,11 +29,12 @@ public:
         _source(source),
         _module(module) { }
 
-    /** @brief Translates the whole module. */
-    void run();
-
-    /** @brief Returns the generated code, followed by its constants. */
-    [[nodiscard]] std::stringstream output() const;
+    /**
+     * @brief Translates the whole module and prints the code, followed by its constants.
+     *
+     * @param output The stream to print to.
+     */
+    void print(std::ostream& output);
 
 private:
     /** @brief Generates all functions, and the start of the program if one of them is `main`. */

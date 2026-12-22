@@ -677,11 +677,22 @@ struct Instruction final :
  * @return The short name of the operator (e.g. `add`).
  */
 std::string_view to_string(Binary::Operator op);
+
+/**
+ * @brief Returns an instruction as the IL writes it.
+ *
+ * @param instruction The instruction to describe.
+ * @return The text of the instruction (e.g. `$03.0 @s32 = add @s32 $01.0, $02.0`).
+ */
+std::string to_string(const Instruction& instruction);
 } // namespace arkoi::il
 
 namespace std {
 template <>
 struct formatter<arkoi::il::Binary::Operator> : TextFormatter<arkoi::il::Binary::Operator> { };
+
+template <>
+struct formatter<arkoi::il::Instruction> : TextFormatter<arkoi::il::Instruction> { };
 } // namespace std
 
 //==============================================================================

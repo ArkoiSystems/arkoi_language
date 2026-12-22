@@ -181,7 +181,7 @@ static std::vector<FileUnit> create_file_units(const Options& options, const std
     std::vector<FileUnit> file_units;
     for (const std::filesystem::path input_path : options.input_paths) {
         // Different inputs can have the same name, thus the temporary files are numbered.
-        const auto temporary_file = temporary_path / std::to_string(file_units.size());
+        const auto temporary_file = temporary_path / std::format("{}", file_units.size());
 
         const auto select_path = [&](const Stage stage, const bool is_requested, const std::string_view extension) {
             const auto is_result = options.last_stage == stage;

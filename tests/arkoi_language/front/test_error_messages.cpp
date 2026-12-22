@@ -15,8 +15,10 @@ struct Example {
     std::vector<std::string> labels;
 };
 
-static std::ostream& operator<<(std::ostream& os, const Example& example) {
-    return os << example.source;
+// GoogleTest only finds this function under the name PrintTo
+// NOLINTNEXTLINE(readability-identifier-naming)
+static void PrintTo(const Example& example, std::ostream* os) {
+    *os << example.source;
 }
 
 static std::vector<std::string> collect_labels(const pretty_diagnostics::Report& report) {

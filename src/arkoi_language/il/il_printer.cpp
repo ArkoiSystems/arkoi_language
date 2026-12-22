@@ -2,130 +2,32 @@
 
 #include <print>
 
-#include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/instruction.hpp"
 
 using namespace arkoi::il;
 
-void ILPrinter::visit(Module& module) {
+void ILPrinter::print(Module& module) {
     for (auto& function : module) {
-        function.accept(*this);
+        _print(function);
     }
 }
 
-void ILPrinter::visit(Function& function) {
-    std::print(_output, "fun[{}] {}(", function.convention(), function.name());
-
-    for (size_t index = 0; index < function.parameters().size(); index++) {
-        auto& parameter = function.parameters()[index];
-        std::print(_output, "${}.0 @{}", parameter.name(), parameter.type());
-
-        if (index != function.parameters().size() - 1) {
-            std::print(_output, ", ");
-        }
-    }
-
-    std::print(_output, ") @{}:\n", function.type());
+void ILPrinter::_print(Function& function) {
+    std::println(_output, "{}:", function);
 
     for (auto& block : function) {
-        block.accept(*this);
+        _print(block);
     }
 
-    std::print(_output, "\n");
+    std::println(_output);
 }
 
-void ILPrinter::visit(BasicBlock& block) {
-    std::print(_output, "{}:\n", block.label());
+void ILPrinter::_print(BasicBlock& block) {
+    std::println(_output, "{}:", block.label());
 
     for (auto& instruction : block.instructions()) {
-        std::print(_output, "  ");
-        instruction.accept(*this);
-        std::print(_output, "\n");
+        std::println(_output, "  {}", instruction);
     }
-}
-
-void ILPrinter::visit(Return& instruction) {
-    std::print(_output, "ret {}", instruction.value());
-}
-
-void ILPrinter::visit(Binary& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output,
-               "{} @{} = {} @{} {}, {}",
-               result,
-               result.type(),
-               instruction.op(),
-               instruction.op_type(),
-               instruction.left(),
-               instruction.right());
-}
-
-void ILPrinter::visit(Cast& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output, "{} @{} = cast @{} {}", result, result.type(), instruction.from(), instruction.source());
-}
-
-void ILPrinter::visit(Argument& argument) {
-    std::print(_output, "arg @{} {}", argument.source().type(), argument.source());
-}
-
-void ILPrinter::visit(Call& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output,
-               "{} @{} = call[{}] {}, {}",
-               result,
-               result.type(),
-               instruction.convention(),
-               instruction.name(),
-               instruction.arguments().size());
-}
-
-void ILPrinter::visit(Goto& instruction) {
-    std::print(_output, "goto {}", instruction.label());
-}
-
-void ILPrinter::visit([[maybe_unused]] Unreachable& instruction) {
-    std::print(_output, "unreachable");
-}
-
-void ILPrinter::visit(If& instruction) {
-    std::print(_output, "if {} then {} else {}", instruction.condition(), instruction.branch(), instruction.next());
-}
-
-void ILPrinter::visit(Alloca& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output, "{} @{} = alloca", result, result.type());
-}
-
-void ILPrinter::visit(Store& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output, "{} @{} = store {}", result, result.type(), instruction.source());
-}
-
-void ILPrinter::visit(Load& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output, "{} @{} = load {}", result, result.type(), instruction.source());
-}
-
-void ILPrinter::visit(Phi& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output, "{} @{} = phi [ ", result, result.type());
-
-    for (auto it = instruction.incoming().begin(); it != instruction.incoming().end(); ++it) {
-        const auto& [block, value] = *it;
-        std::print(_output, "{}: {}", block, value);
-
-        if (std::next(it) != instruction.incoming().end()) {
-            std::print(_output, ", ");
-        }
-    }
-
-    std::print(_output, " ]");
-}
-
-void ILPrinter::visit(Assign& instruction) {
-    const auto& result = instruction.result();
-    std::print(_output, "{} @{} = {}", result, result.type(), instruction.value());
 }
 
 //==============================================================================

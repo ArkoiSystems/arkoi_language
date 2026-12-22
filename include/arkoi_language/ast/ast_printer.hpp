@@ -1,7 +1,7 @@
 #pragma once
 
 #include <functional>
-#include <sstream>
+#include <ostream>
 #include <string>
 
 #include "arkoi_language/ast/nodes.hpp"
@@ -9,14 +9,14 @@
 
 namespace arkoi::ast {
 /** @brief Prints the AST as a tree, where lines connect the nodes with their children. */
-class ASTPrinter final : public Visitor {
+class ASTPrinter final : Visitor {
 public:
     /**
      * @brief Constructs an `ASTPrinter`.
      *
      * @param output The stream to print to.
      */
-    explicit ASTPrinter(std::stringstream& output) :
+    explicit ASTPrinter(std::ostream& output) :
         _output(output) { }
 
 public:
@@ -24,17 +24,17 @@ public:
      * @brief Prints a whole program.
      *
      * @param program The program to print.
-     * @return The stream with the printed tree.
      */
-    [[nodiscard]] static std::stringstream print(Program& program);
+    void print(Program& program);
 
+private:
     /**
      * @brief Prints a child one level deeper than the current node.
      *
      * @param callback Prints the child, usually by calling its `accept()`.
      * @param is_last True if no other child of the same parent follows, so the line to the next one is left out.
      */
-    void print_child(const std::function<void()>& callback, bool is_last);
+    void _print_child(const std::function<void()>& callback, bool is_last);
 
     /** @brief Prints all functions of the program. */
     void visit(Program& node) override;
@@ -81,11 +81,8 @@ public:
     /** @brief Prints the condition and the body. */
     void visit(While& node) override;
 
-    /** @brief Returns the stream that is printed to. */
-    [[nodiscard]] auto& output(this auto& self) { return self._output; }
-
 private:
-    std::stringstream& _output;
+    std::ostream& _output;
     std::string _indentation;
 };
 } // namespace arkoi::ast
