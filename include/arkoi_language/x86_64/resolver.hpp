@@ -28,17 +28,15 @@ public:
      * @brief Constructs a `Resolver`, where no place is known yet.
      *
      * @param function The function that contains the operands.
+     * @param registers The registers of the `RegisterAllocator`.
      */
-    explicit Resolver(il::Function& function) :
+    Resolver(il::Function& function, Mapping registers) :
         _function_convention(CallingConvention::of(function.convention())),
-        _function(function) { }
+        _function(function),
+        _registers(std::move(registers)) { }
 
-    /**
-     * @brief Determines the places of all operands.
-     *
-     * @param mapping The registers of the `RegisterAllocator`.
-     */
-    void run(const Mapping& mapping);
+    /** @brief Determines the places of all operands. */
+    void resolve();
 
     /** @brief Returns the place of every operand. */
     [[nodiscard]] auto& mappings(this auto& self) { return self._mappings; }
@@ -98,6 +96,7 @@ private:
 private:
     const CallingConvention& _function_convention;
     il::Function& _function;
+    Mapping _registers;
 
     std::unordered_map<il::Operand, Operand> _mappings;
     OrderedSet<il::Operand> _locals;

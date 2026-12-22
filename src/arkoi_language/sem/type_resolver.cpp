@@ -15,6 +15,10 @@ using namespace arkoi;
 
 static constexpr Integral BOOL_PROMOTED_INT_TYPE = S32_TYPE;
 
+void TypeResolver::resolve() {
+    visit(_program);
+}
+
 void TypeResolver::visit(ast::Program& node) {
     for (const auto& statement : node.statements()) {
         auto* function = dynamic_cast<ast::Function*>(statement.get());

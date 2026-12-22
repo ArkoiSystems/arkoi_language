@@ -6,7 +6,7 @@
 using namespace arkoi::x86_64;
 using namespace arkoi;
 
-void PreColorer::run() {
+PreColoring PreColorer::precolor() {
     ArgumentPlaces parameter_places(CallingConvention::of(_function.convention()));
     for (const auto& parameter : _function.parameters()) {
         _assign(parameter, parameter_places.next(parameter.type()));
@@ -26,6 +26,11 @@ void PreColorer::run() {
             });
         }
     }
+
+    return {
+        .on_stack = std::move(_on_stack),
+        .in_registers = std::move(_in_registers),
+    };
 }
 
 void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& place) {
@@ -36,11 +41,13 @@ void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& plac
     }
 }
 
-void RegisterAllocator::run() {
+Mapping RegisterAllocator::allocate() {
     _renumber();
     _build();
     _simplify();
     _select();
+
+    return std::move(_assigned);
 }
 
 void RegisterAllocator::_renumber() {
@@ -115,14 +122,13 @@ void RegisterAllocator::_build() {
         add_clique(defs);
     }
 
-    PreColorer pre_colorer(_function);
-    pre_colorer.run();
+    auto pre_coloring = PreColorer(_function).precolor();
 
-    for (const auto& [variable, color] : pre_colorer.in_registers()) {
+    for (const auto& [variable, color] : pre_coloring.in_registers) {
         _assigned.insert_or_assign(variable, color);
     }
 
-    _on_stack = pre_colorer.on_stack();
+    _on_stack = std::move(pre_coloring.on_stack);
 }
 
 void RegisterAllocator::_simplify() {

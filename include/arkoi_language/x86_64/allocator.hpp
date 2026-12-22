@@ -10,6 +10,12 @@ namespace arkoi::x86_64 {
 /** @brief The register of each variable, independent of the size that is accessed. */
 using Mapping = std::unordered_map<il::Variable, Register::Base>;
 
+/** @brief The places that the calling convention requires for the parameters and the arguments of a function. */
+struct PreColoring {
+    std::vector<il::Variable> on_stack; ///< The parameters and arguments that are passed on the stack.
+    Mapping in_registers;               ///< The parameters and arguments that are passed in registers.
+};
+
 /**
  * @brief Assigns the registers that the calling convention requires, before all others are allocated.
  *
@@ -26,14 +32,12 @@ public:
     explicit PreColorer(il::Function& function) :
         _function(function) { }
 
-    /** @brief Assigns the registers of the function. */
-    void run();
-
-    /** @brief Returns the parameters and arguments that are passed in registers. */
-    [[nodiscard]] auto& in_registers(this auto& self) { return self._in_registers; }
-
-    /** @brief Returns the parameters and arguments that are passed on the stack. */
-    [[nodiscard]] auto& on_stack(this auto& self) { return self._on_stack; }
+    /**
+     * @brief Assigns the registers of the parameters and the arguments, which is only done once.
+     *
+     * @return The parameters and arguments that are passed in registers or on the stack.
+     */
+    [[nodiscard]] PreColoring precolor();
 
 private:
     /**
@@ -67,11 +71,12 @@ public:
         _convention(CallingConvention::of(function.convention())),
         _function(function) { }
 
-    /** @brief Assigns the registers of the function. */
-    void run();
-
-    /** @brief Returns the assigned registers, which don't include the variables that didn't get one. */
-    [[nodiscard]] auto& assigned(this auto& self) { return self._assigned; }
+    /**
+     * @brief Assigns the registers of the function, which is only done once.
+     *
+     * @return The assigned registers, which don't include the variables that didn't get one.
+     */
+    [[nodiscard]] Mapping allocate();
 
 private:
     /** @brief Determines which variables are live at each instruction. */

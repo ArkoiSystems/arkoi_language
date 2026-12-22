@@ -5,6 +5,10 @@
 
 using namespace arkoi::sem;
 
+void NameResolver::resolve() {
+    visit(_program);
+}
+
 void NameResolver::visit(ast::Program& node) {
     _scopes.push(node.table());
 

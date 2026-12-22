@@ -18,8 +18,8 @@ static size_t align_stack(const size_t size, const size_t alignment) {
     return (size + alignment - 1) / alignment * alignment;
 }
 
-void Resolver::run(const Mapping& mapping) {
-    for (const auto& [variable, reg_base] : mapping) {
+void Resolver::resolve() {
+    for (const auto& [variable, reg_base] : _registers) {
         auto reg = Register(reg_base, variable.type().size());
         _mappings.insert_or_assign(variable, reg);
 

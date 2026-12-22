@@ -18,18 +18,23 @@ public:
     /**
      * @brief Constructs a `TypeResolver`.
      *
+     * @param program The program whose types are resolved.
      * @param diagnostics The sink that receives all errors.
      */
-    explicit TypeResolver(pretty_diagnostics::DiagnosticSink& diagnostics) :
-        _diagnostics(diagnostics) { }
+    TypeResolver(ast::Program& program, pretty_diagnostics::DiagnosticSink& diagnostics) :
+        _diagnostics(diagnostics),
+        _program(program) { }
 
+    /** @brief Resolves the types of all expressions in the program. */
+    void resolve();
+
+private:
     /**
      * @brief Resolves the signatures of all functions before their blocks, as they can be called before their
      * definition.
      */
     void visit(ast::Program& node) override;
 
-private:
     /**
      * @brief Sets the types of the parameters and the return type in the symbols of a function.
      *
@@ -177,6 +182,7 @@ private:
 
 private:
     pretty_diagnostics::DiagnosticSink& _diagnostics;
+    ast::Program& _program;
 
     std::optional<Type> _current_type;
     std::optional<Type> _return_type;

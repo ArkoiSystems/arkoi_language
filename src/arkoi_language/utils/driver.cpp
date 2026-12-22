@@ -201,8 +201,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
         .details = path,
     });
 
-    auto name_resolver = sem::NameResolver(diagnostics);
-    name_resolver.visit(program);
+    sem::NameResolver(program, diagnostics).resolve();
     if (diagnostics.has_errors()) {
         return std::nullopt;
     }
@@ -212,8 +211,7 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
         .details = path,
     });
 
-    auto type_resolver = sem::TypeResolver(diagnostics);
-    type_resolver.visit(program);
+    sem::TypeResolver(program, diagnostics).resolve();
     if (diagnostics.has_errors()) {
         return std::nullopt;
     }
@@ -246,8 +244,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
     });
 
     for (auto& function : module) {
-        auto ssa_promoter = il::SSAPromoter(function);
-        ssa_promoter.promote();
+        il::SSAPromoter(function).promote();
     }
 
     il::verify_module(module, "the SSA promotion");
@@ -307,8 +304,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
     });
 
     for (auto& function : module) {
-        const auto phi_lowerer = il::PhiLowerer(function);
-        phi_lowerer.lower();
+        il::PhiLowerer(function).lower();
     }
 
     std::unordered_map<il::Function*, x86_64::Resolver> resolvers;
@@ -320,16 +316,15 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
             .details = details,
         });
 
-        auto allocator = x86_64::RegisterAllocator(function);
-        allocator.run();
+        auto registers = x86_64::RegisterAllocator(function).allocate();
 
         diagnostics.report(reports::Progress{
             .stage = "operand resolution",
             .details = details,
         });
 
-        auto resolver = x86_64::Resolver(function);
-        resolver.run(allocator.assigned());
+        auto resolver = x86_64::Resolver(function, std::move(registers));
+        resolver.resolve();
 
         resolvers.emplace(&function, std::move(resolver));
     }
