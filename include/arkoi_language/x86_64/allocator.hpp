@@ -16,7 +16,7 @@ using Mapping = std::unordered_map<il::Variable, Register::Base>;
  * These are the registers of the function's parameters and of the arguments for every call. Values that don't fit into
  * the argument registers are collected instead, as they must not get a register at all.
  */
-class PreColorer final : il::Visitor {
+class PreColorer final {
 public:
     /**
      * @brief Constructs a `PreColorer`.
@@ -36,54 +36,6 @@ public:
     [[nodiscard]] auto& on_stack(this auto& self) { return self._on_stack; }
 
 private:
-    /** @brief Does nothing, as only a single function is processed. */
-    void visit([[maybe_unused]] il::Module& module) override { }
-
-    /** @brief Assigns the registers of the parameters, then visits all blocks that can be reached. */
-    void visit(il::Function& function) override;
-
-    /** @brief Visits all instructions of the block. */
-    void visit([[maybe_unused]] il::BasicBlock& block) override;
-
-    /** @brief Does nothing, as the generator moves the value to the required register. */
-    void visit([[maybe_unused]] il::Return& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Binary& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Cast& instruction) override { }
-
-    /** @brief Does nothing, as the registers are assigned for the whole call. */
-    void visit([[maybe_unused]] il::Argument& argument) override { }
-
-    /** @brief Assigns the registers of the arguments. */
-    void visit(il::Call& instruction) override;
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::If& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Goto& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Unreachable& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Alloca& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Store& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Load& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Phi& instruction) override { }
-
-    /** @brief Does nothing, as no specific register is required. */
-    void visit([[maybe_unused]] il::Assign& instruction) override { }
-
     /**
      * @brief Assigns the register of a variable, or remembers that it's passed on the stack.
      *

@@ -23,10 +23,6 @@ Binary::Operator Binary::node_to_instruction(const ast::Binary::Operator op) {
     std::unreachable();
 }
 
-void Instruction::accept(Visitor& visitor) {
-    std::visit([&](auto& item) { item.accept(visitor); }, *this);
-}
-
 std::vector<Operand> Instruction::defs() const {
     return std::visit([&](auto& item) { return item.defs(); }, *this);
 }

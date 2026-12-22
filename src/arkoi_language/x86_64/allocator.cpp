@@ -7,31 +7,24 @@ using namespace arkoi::x86_64;
 using namespace arkoi;
 
 void PreColorer::run() {
-    _function.accept(*this);
-}
-
-void PreColorer::visit(il::Function& function) {
-    ArgumentPlaces places(CallingConvention::of(function.convention()));
-    for (const auto& parameter : function.parameters()) {
-        _assign(parameter, places.next(parameter.type()));
+    ArgumentPlaces parameter_places(CallingConvention::of(_function.convention()));
+    for (const auto& parameter : _function.parameters()) {
+        _assign(parameter, parameter_places.next(parameter.type()));
     }
 
-    for (auto& block : function) {
-        block.accept(*this);
-    }
-}
-
-void PreColorer::visit(il::BasicBlock& block) {
-    for (auto& instruction : block) {
-        instruction.accept(*this);
-    }
-}
-
-void PreColorer::visit(il::Call& instruction) {
-    ArgumentPlaces places(CallingConvention::of(instruction.convention()));
-    for (const auto& argument : instruction.arguments()) {
-        const auto& variable = std::get<il::Variable>(argument);
-        _assign(variable, places.next(variable.type()));
+    for (auto& block : _function) {
+        for (auto& instruction : block) {
+            instruction.visit(match{
+                [&](const il::Call& call) {
+                    ArgumentPlaces argument_places(CallingConvention::of(call.convention()));
+                    for (const auto& argument : call.arguments()) {
+                        const auto& variable = std::get<il::Variable>(argument);
+                        _assign(variable, argument_places.next(variable.type()));
+                    }
+                },
+                [](const auto&) { },
+            });
+        }
     }
 }
 

@@ -15,6 +15,8 @@
 #include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::il {
+class Function;
+
 /**
  * @brief A list of instructions that are always executed from the first to the last one.
  *
@@ -34,8 +36,6 @@ public:
     explicit BasicBlock(std::string label) :
         _label(std::move(label)) { }
 
-    /** @brief Calls the `visit()` of the visitor for a block. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
      * @brief Adds an instruction to the end of the block.
@@ -333,8 +333,6 @@ public:
              const std::string& entry_label,
              const std::string& exit_label);
 
-    /** @brief Calls the `visit()` of the visitor for a function. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
      * @brief Adds an empty block to the function.
@@ -419,8 +417,6 @@ public:
 public:
     Module() = default;
 
-    /** @brief Calls the `visit()` of the visitor for a module. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /**
      * @brief Adds a function to the module.

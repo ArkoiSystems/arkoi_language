@@ -7,7 +7,6 @@
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/il/operand.hpp"
-#include "arkoi_language/il/visitor.hpp"
 #include "arkoi_language/sem/calling_convention.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
@@ -25,8 +24,6 @@ public:
         _span(std::move(span)),
         _label(std::move(label)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -66,8 +63,6 @@ public:
     explicit Unreachable(pretty_diagnostics::Span span) :
         _span(std::move(span)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -105,8 +100,6 @@ public:
         _next(std::move(next)),
         _condition(std::move(condition)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -164,8 +157,6 @@ public:
         _name(std::move(name)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -213,8 +204,6 @@ public:
         _span(std::move(span)),
         _value(std::move(value)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns nothing, as the instruction doesn't assign a value. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -279,8 +268,6 @@ public:
         _right(std::move(right)),
         _op(op) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -348,8 +335,6 @@ public:
         _source(std::move(source)),
         _from(from) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -392,8 +377,6 @@ public:
         _span(std::move(span)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -432,8 +415,6 @@ public:
         _result(std::move(result)),
         _source(std::move(source)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -475,8 +456,6 @@ public:
         _source(std::move(source)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns the operand that gets a new value. */
     [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
@@ -523,8 +502,6 @@ public:
         _result(std::move(result)),
         _source(std::move(source)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -570,8 +547,6 @@ public:
         _incoming(std::move(incoming)),
         _result(std::move(result)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
     // ReSharper disable once CppMemberFunctionMayBeStatic
@@ -616,8 +591,6 @@ public:
         _result(std::move(result)),
         _value(std::move(value)) { }
 
-    /** @brief Calls the `visit()` of the visitor that belongs to this instruction. */
-    void accept(Visitor& visitor) { visitor.visit(*this); }
 
     /** @brief Returns whether the value is a constant. */
     [[nodiscard]] bool is_constant() const { return std::holds_alternative<Immediate>(_value); }
@@ -651,8 +624,6 @@ struct Instruction final :
     std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Unreachable> {
     using variant::variant;
 
-    /** @brief Calls the `visit()` of the visitor that belongs to the actual instruction. */
-    void accept(Visitor& visitor);
 
     /** @brief Returns the operands that get a new value. */
     [[nodiscard]] std::vector<Operand> defs() const;
