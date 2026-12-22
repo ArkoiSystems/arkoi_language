@@ -20,11 +20,24 @@ void TypeResolver::resolve() {
 }
 
 void TypeResolver::visit(ast::Program& node) {
+    // At first all signatures are resolved, as functions can be called before their definition.
     for (const auto& statement : node.statements()) {
-        auto* function = dynamic_cast<ast::Function*>(statement.get());
-        if (function) {
-            _visit_as_prototype(*function);
-        }
+        statement->visit(match{
+            [&](ast::Function& function) {
+                _resolve_signature(function.signature());
+                if (function.signature().is_main()) {
+                    _check_main(function);
+                }
+            },
+            [&](ast::ExternFunction& function) {
+                _resolve_signature(function.signature());
+                if (function.signature().is_main()) {
+                    _check_main(function);
+                }
+            },
+            // The program only contains functions.
+            [](const auto&) { },
+        });
     }
 
     for (const auto& statement : node.statements()) {
@@ -32,17 +45,13 @@ void TypeResolver::visit(ast::Program& node) {
     }
 }
 
-void TypeResolver::_visit_as_prototype(ast::Function& node) {
-    for (auto& parameter : node.parameters()) {
+void TypeResolver::_resolve_signature(ast::Signature& signature) {
+    for (auto& parameter : signature.parameters()) {
         parameter.accept(*this);
     }
 
-    auto& function = std::get<Function>(*node.name().symbol());
-    function.set_return_type(node.type().value);
-
-    if (node.name().value().span().substr() == MAIN_FUNCTION) {
-        _check_main(node);
-    }
+    auto& function = std::get<Function>(*signature.name().symbol());
+    function.set_return_type(signature.type().value);
 }
 
 void TypeResolver::_check_main(const ast::Function& node) {
@@ -56,14 +65,14 @@ void TypeResolver::_check_main(const ast::Function& node) {
         });
     }
 
-    const auto& parameters = node.parameters();
+    const auto& parameters = node.signature().parameters();
     if (!parameters.empty()) {
         _diagnostics.report(reports::MainWithParameters{
             .parameters_span = parameters.front().span().join(parameters.back().span()),
         });
     }
 
-    const auto& type = node.type();
+    const auto& type = node.signature().type();
     if (!std::holds_alternative<Integral>(type.value)) {
         _diagnostics.report(reports::MainWithoutExitCode{
             .type = {
@@ -74,8 +83,14 @@ void TypeResolver::_check_main(const ast::Function& node) {
     }
 }
 
+void TypeResolver::_check_main(const ast::ExternFunction& node) {
+    _diagnostics.report(reports::ExternMain{
+        .span = node.span(),
+    });
+}
+
 void TypeResolver::visit(ast::Function& node) {
-    const auto& function = std::get<Function>(*node.name().symbol());
+    const auto& function = std::get<Function>(*node.signature().name().symbol());
     _return_type = function.return_type();
 
     node.block()->accept(*this);

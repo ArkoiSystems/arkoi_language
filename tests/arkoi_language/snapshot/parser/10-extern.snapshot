@@ -1,0 +1,20 @@
+Program
+└─ Statements
+   ├─ ExternFunction
+   │  ├─ Identifier[value=putchar, kind=Function]
+   │  └─ Parameters
+   │     └─ Parameter
+   │        └─ Identifier[value=c, kind=Variable]
+   ├─ ExternFunction
+   │  ├─ Identifier[value=rand, kind=Function]
+   │  └─ Parameters
+   └─ Function
+      ├─ Identifier[value=main, kind=Function]
+      ├─ Parameters
+      └─ Block
+         └─ Statements
+            └─ Return
+               └─ Call
+                  └─ Arguments
+                     └─ Call
+                        └─ Arguments

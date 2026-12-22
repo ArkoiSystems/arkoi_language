@@ -74,8 +74,8 @@ void Generator::_generate(il::Module& module) {
 
     _directive(".section .text", _text);
 
-    // Several files can be linked together, but a program only has a single start.
-    if (const auto main = module.main()) {
+    // Without libc, the start is generated, and only once, as several files can be linked together.
+    if (const auto main = module.main(); _own_start && main) {
         _directive(std::format(".global {}", sem::START_SYMBOL), _text);
         _label(sem::START_SYMBOL);
         _call(symbol_name(main->name(), main->convention()));

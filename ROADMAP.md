@@ -26,9 +26,11 @@ The steps build on each other. The entries of a step are independent wherever po
   - Design: `il::Function` and `il::Call` both store the convention, as the caller has to follow the one of the called function
   - Linking: constants are addressed relative to `rip` and the stack isn't executable (`.note.GNU-stack`), so an object file also works in a C program that GCC builds
   - Done when: a C program can call a `c` function, which `CommandLine.LinksWithAProgramInC` tests with `cc`
-- [ ] External functions
-  - Summary: Declares functions without a body with `extern` and links with libc, as the linked program has its own `_start` without libc today
-  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`
+- [x] External functions
+  - Summary: Declares functions without a body with `extern fun[c]`, where the convention is required, and links with libc through `cc`, whose start code calls `main`
+  - Libraries: `-l NAME` links another library, such as `-lm` for `sqrt`
+  - Errors: a missing convention and a block after `extern` are E2001, and `extern main` is E3011
+  - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`, which `CommandLine.CallsFunctionsOfC` tests
 - [ ] Text for C functions
   - Summary: Adds the pointer type `*u8` and text literals, which end with a zero byte and can only be passed to C functions at first
   - Done when: `puts("Hello world")` works
@@ -161,6 +163,9 @@ The steps build on each other. The entries of a step are independent wherever po
   - Needs: External functions
 - [ ] System calls
   - Summary: Calls the kernel directly, which has its own calling convention and uses `syscall` instead of `call`
+- [x] Without libc
+  - Summary: Links a program without libc with `--no-libc`, for which the compiler generates its own `_start` and passes `-nostdlib -static` to `cc`
+  - Done when: a program without libc exits with the result of `main`, which `EndToEnd.ExitsSuccessfullyWithoutLibc` tests for every program
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
 - [ ] Inlining

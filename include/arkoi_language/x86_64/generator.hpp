@@ -19,13 +19,16 @@ public:
      * @param source The source that the module was compiled from.
      * @param module The module to translate.
      * @param resolvers The places of the operands for each function.
+     * @param own_start Whether a module with `main` gets its own start, which calls it and exits without libc.
      */
     Generator(const std::shared_ptr<pretty_diagnostics::Source>& source,
               il::Module& module,
-              const std::unordered_map<il::Function*, Resolver>& resolvers) :
+              const std::unordered_map<il::Function*, Resolver>& resolvers,
+              bool own_start) :
         _mappings(resolvers),
         _source(source),
-        _module(module) { }
+        _module(module),
+        _own_start(own_start) { }
 
     /**
      * @brief Translates the whole module, which is only done once.
@@ -859,6 +862,7 @@ private:
 
     size_t _constants{ };
     size_t _labels{ };
+    bool _own_start;
 };
 } // namespace arkoi::x86_64
 

@@ -219,10 +219,8 @@ std::optional<ast::Program> utils::analyze(const std::shared_ptr<Source>& source
     return program;
 }
 
-std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>& source,
-                                                   const CompileOutputs& outputs,
-                                                   const OptimizationLevel opt_level,
-                                                   DiagnosticSink& diagnostics) {
+std::optional<utils::CompileResult>
+utils::compile(const std::shared_ptr<Source>& source, const CompileOptions& options, DiagnosticSink& diagnostics) {
     auto program = analyze(source, diagnostics);
     if (!program) {
         return std::nullopt;
@@ -263,7 +261,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         return std::nullopt;
     }
 
-    if (opt_level == OptimizationLevel::Common) {
+    if (options.opt_level == OptimizationLevel::Common) {
         diagnostics.report(reports::Progress{
             .stage = "optimization",
             .details = path,
@@ -280,7 +278,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
 
     CompileResult result{ };
 
-    if (outputs.il) {
+    if (options.emit_il) {
         diagnostics.report(reports::Progress{
             .stage = "IL printing",
             .details = path,
@@ -289,7 +287,7 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         result.il = il::to_string(module);
     }
 
-    if (outputs.cfg) {
+    if (options.emit_cfg) {
         diagnostics.report(reports::Progress{
             .stage = "CFG printing",
             .details = path,
@@ -329,13 +327,14 @@ std::optional<utils::CompileResult> utils::compile(const std::shared_ptr<Source>
         resolvers.emplace(&function, std::move(resolver));
     }
 
-    if (outputs.assembly) {
+    if (options.emit_assembly) {
         diagnostics.report(reports::Progress{
             .stage = "assembly generation",
             .details = path,
         });
 
-        result.assembly = x86_64::to_string(x86_64::Generator(source, module, resolvers).generate());
+        const auto own_start = options.runtime == Runtime::None;
+        result.assembly = x86_64::to_string(x86_64::Generator(source, module, resolvers, own_start).generate());
     }
 
     result.has_main = module.main().has_value();
@@ -365,17 +364,26 @@ bool utils::assemble(const std::filesystem::path& input_path,
 
 bool utils::link(const std::vector<std::filesystem::path>& object_paths,
                  const std::filesystem::path& output_path,
+                 const LinkOptions& options,
                  DiagnosticSink& diagnostics) {
     if (!open_output(output_path, diagnostics).is_open()) {
         return false;
     }
 
-    auto arguments = "-o " + quote_argument(output_path);
+    // Without libc, the start of the program comes from the compiler, and no shared library is loaded.
+    auto arguments = options.runtime == Runtime::None ? "-nostdlib -static " : std::string();
+    arguments += "-o " + quote_argument(output_path);
     for (const auto& object_path : object_paths) {
         arguments += " " + quote_argument(object_path);
     }
 
-    const auto result = run_tool("ld", "linking", arguments, diagnostics);
+    // The libraries come after the object files, as the linker only takes what the files before them need.
+    for (const auto& library : options.libraries) {
+        arguments += " -l" + quote_argument(library);
+    }
+
+    // The C compiler adds the start code and libc, which start the program and call main.
+    const auto result = run_tool("cc", "linking", arguments, diagnostics);
     if (!result) {
         return false;
     }

@@ -89,3 +89,27 @@ int main(void) {
 arkoi library.ark --assemble-only --output library.o
 cc main.c library.o -o program
 ```
+
+### Calling C functions
+
+A function of C, such as one of libc, is declared with `extern`. The declaration has the signature of the function, but no block, as the function is defined elsewhere. It always names its calling convention:
+
+```arkoi
+extern fun[c] putchar(c @s32) @s32
+extern fun[c] sqrt(x @f64) @f64
+
+fun[c] main() @s32:
+    if sqrt(16.0) != 4.0:
+        return 1
+    putchar('A')
+    putchar('\n')
+    return 0
+```
+
+Every program is linked with libc, so its functions can be called directly. Functions of other libraries need `-l` with the name of the library, such as `-lm` for the mathematical functions:
+
+```bash
+arkoi program.ark -lm --run
+```
+
+The compiler trusts the declaration: if the parameters or the return type don't match the function, the program behaves in an undefined way. A program built with [`--no-libc`](cli.md) can't call the functions of libc.

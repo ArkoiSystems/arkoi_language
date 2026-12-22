@@ -1,0 +1,21 @@
+# Calls functions of libc and libm, which are declared with extern
+
+extern fun[c] putchar(c @s32) @s32
+extern fun[c] abs(x @s32) @s32
+extern fun[c] sqrt(x @f64) @f64
+
+fun[c] main() @s32:
+    if abs(-42) != 42:
+        return 1
+    if sqrt(2.25) != 1.5:
+        return 2
+    if hypotenuse(3.0, 4.0) != 5.0:
+        return 3
+    putchar('H')
+    putchar('i')
+    putchar('\n')
+    return 0
+
+# An Arkoi function calls a C function with the arguments it got
+fun hypotenuse(a @f64, b @f64) @f64:
+    return sqrt(a * a + b * b)

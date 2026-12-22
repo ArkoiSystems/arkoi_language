@@ -20,7 +20,8 @@ This page records the rules that define Arkoi’s behavior.
 
 - A program needs the function `main`, which has no parameters and returns an integer.
 - `main` uses the calling convention `c`, and can't select another one.
-- A function with the calling convention `c` can't be called `_start` or start with `arkoi_`, as the compiler uses these names itself.
+- A function with the calling convention `c` can't be called `_start` or start with `arkoi_`, as these names belong to the start of the program and to the functions of Arkoi.
+- A function with `extern` must name its calling convention and has no block. `main` can't be declared with `extern`, as the program starts with it.
 - Functions can be called before they are defined.
 - A call needs exactly as many arguments as the function has parameters.
 

@@ -77,6 +77,10 @@ std::unique_ptr<ast::Node> Parser::_parse_program_statement() {
         return _parse_function(current);
     }
 
+    if (current.type() == Token::Type::Extern) {
+        return _parse_extern_function(current);
+    }
+
     throw utils::Error(reports::UnexpectedToken{
         .got = current.describe(),
         .expected = {
@@ -91,6 +95,7 @@ void Parser::_recover_program() {
         const auto& current = _current();
         switch (current.type()) {
             case Token::Type::Fun:
+            case Token::Type::Extern:
             case Token::Type::EndOfFile: return;
             default: _next();
         }
@@ -102,12 +107,7 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
 
     auto convention = _parse_convention();
 
-    const auto& name = _consume(Token::Type::Identifier);
-    const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
-
-    auto parameters = _parse_parameters();
-
-    const auto return_type = _parse_type();
+    auto signature = _parse_signature(own_scope);
 
     _consume(Token::Type::Colon);
 
@@ -119,13 +119,58 @@ std::unique_ptr<ast::Function> Parser::_parse_function(const Token& keyword) {
 
     const auto span = keyword.span().join(block->span());
 
-    return std::make_unique<ast::Function>(identifier,
-                                           std::move(convention),
-                                           std::move(parameters),
-                                           return_type,
-                                           std::move(block),
-                                           span,
-                                           own_scope);
+    return std::make_unique<ast::Function>(std::move(convention), std::move(signature), std::move(block), span);
+}
+
+std::unique_ptr<ast::ExternFunction> Parser::_parse_extern_function(const Token& keyword) {
+    _consume(Token::Type::Fun);
+
+    const auto own_scope = _enter_scope();
+
+    auto convention = _parse_convention();
+    if (!convention) {
+        throw utils::Error(reports::UnexpectedToken{
+            .got = _current().describe(),
+            .expected = {
+                .value = "the calling convention in brackets",
+                .span = _current().span(),
+            },
+            .explanation = "A function with extern must name its calling convention, such as extern fun[c]",
+        });
+    }
+
+    auto signature = _parse_signature(own_scope);
+
+    // The function is defined elsewhere, so the line ends after the return type.
+    if (_current().type() != Token::Type::Newline) {
+        throw utils::Error(reports::UnexpectedToken{
+            .got = _current().describe(),
+            .expected = {
+                .value = Token::describe_expected(Token::Type::Newline),
+                .span = _current().span(),
+            },
+            .explanation = "A function with extern has no block, as it's defined elsewhere",
+        });
+    }
+
+    _consume(Token::Type::Newline);
+
+    _exit_scope();
+
+    const auto span = keyword.span().join(signature.type().span);
+
+    return std::make_unique<ast::ExternFunction>(std::move(*convention), std::move(signature), span);
+}
+
+ast::Signature Parser::_parse_signature(std::shared_ptr<sem::SymbolTable> table) {
+    const auto& name = _consume(Token::Type::Identifier);
+    auto identifier = ast::Identifier(name, ast::Identifier::Kind::Function, name.span());
+
+    auto parameters = _parse_parameters();
+
+    auto return_type = _parse_type();
+
+    return { std::move(identifier), std::move(parameters), std::move(return_type), std::move(table) };
 }
 
 std::optional<Spanned<sem::CallingConvention>> Parser::_parse_convention() {

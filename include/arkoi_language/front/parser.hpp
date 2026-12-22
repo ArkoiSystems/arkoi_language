@@ -47,14 +47,15 @@ public:
 
 private:
     /**
-     * @brief Parses a statement outside of a function, which can only be a function definition.
+     * @brief Parses a statement outside of a function, which can only be a function definition or a declaration with
+     * `extern`.
      *
      * @return The parsed function.
-     * @throws utils::Error<reports::UnexpectedToken> If the statement doesn't start with `fun`.
+     * @throws utils::Error<reports::UnexpectedToken> If the statement doesn't start with `fun` or `extern`.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_program_statement();
 
-    /** @brief Skips all tokens up to the next `fun` or the end of the file. */
+    /** @brief Skips all tokens up to the next `fun`, `extern` or the end of the file. */
     void _recover_program();
 
     /**
@@ -64,6 +65,24 @@ private:
      * @return The parsed function.
      */
     [[nodiscard]] std::unique_ptr<ast::Function> _parse_function(const Token& keyword);
+
+    /**
+     * @brief Parses the declaration of a function after its `extern`, which has a calling convention and no block.
+     *
+     * @param keyword The `extern` that starts the declaration.
+     * @return The parsed declaration.
+     * @throws utils::Error<reports::UnexpectedToken> If the `fun` or the calling convention is missing, or if the line
+     *         doesn't end after the return type.
+     */
+    [[nodiscard]] std::unique_ptr<ast::ExternFunction> _parse_extern_function(const Token& keyword);
+
+    /**
+     * @brief Parses the name, the parameters and the return type of a function.
+     *
+     * @param table The scope of the function, in which the parameters are declared.
+     * @return The parsed signature.
+     */
+    [[nodiscard]] ast::Signature _parse_signature(std::shared_ptr<sem::SymbolTable> table);
 
     /**
      * @brief Parses the calling convention of a function between brackets (e.g. `[c]`), if there is one.

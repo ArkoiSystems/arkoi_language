@@ -209,12 +209,32 @@ TEST_F(CommandLine, LinksSeveralInputs) {
     EXPECT_EQ(compile("other.ark main.ark --run"), 5);
 }
 
-TEST_F(CommandLine, OnlyMainHasAStart) {
+TEST_F(CommandLine, OnlyGeneratesAStartWithoutLibc) {
     write("other.ark", "fun other() @s32:\n    return 0\n");
 
     EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only"), 0);
+    EXPECT_THAT(read("example/hello_world/hello_world.s"), Not(HasSubstr("_start")));
+
+    EXPECT_EQ(compile(EXAMPLE + " other.ark --compile-only --no-libc"), 0);
     EXPECT_THAT(read("example/hello_world/hello_world.s"), HasSubstr("_start:"));
     EXPECT_THAT(read("other.s"), Not(HasSubstr("_start")));
+}
+
+TEST_F(CommandLine, RunsWithoutLibc) {
+    write("main.ark", "fun main() @s32:\n    return 5\n");
+    write("other.ark", "fun other() @s32:\n    return 0\n");
+
+    EXPECT_EQ(compile("main.ark other.ark --run --no-libc"), 5);
+}
+
+TEST_F(CommandLine, LinksLibraries) {
+    EXPECT_EQ(compile(EXAMPLE + " -lm -l m --library m --library=m --run"), 0) << read("output");
+}
+
+TEST_F(CommandLine, ReportsAMissingLibrary) {
+    EXPECT_EQ(compile(EXAMPLE + " -lmissing_arkoi_library"), 1);
+    EXPECT_THAT(read("output"), HasSubstr("E0004"));
+    EXPECT_THAT(read("output"), HasSubstr("missing_arkoi_library"));
 }
 
 TEST_F(CommandLine, RequiresExactlyOneMain) {
@@ -290,6 +310,15 @@ TEST_F(CommandLine, ReportsAMissingTemporaryDirectory) {
 
     EXPECT_EQ(compile(EXAMPLE), 1);
     EXPECT_THAT(read("output"), HasSubstr("E0002"));
+}
+
+TEST_F(CommandLine, CallsFunctionsOfC) {
+    const auto program = (C_INTEROP / "c_functions.ark").string();
+
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("'{}' {} -lm --run", program, level)), 0) << read("output");
+        EXPECT_EQ(read("output"), "Hi\n") << level;
+    }
 }
 
 TEST_F(CommandLine, LinksWithAProgramInC) {

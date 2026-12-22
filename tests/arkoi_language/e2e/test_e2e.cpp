@@ -59,22 +59,24 @@ class EndToEnd : public TemporaryDirectoryTest, public testing::WithParamInterfa
 protected:
     void SetUp() override { _diagnostics.set_filter(utils::hide_progress); }
 
-    void compile(std::string& assembly) {
+    void compile(std::string& assembly, utils::Runtime runtime) {
         const auto& [program_path, level] = GetParam();
         const auto source = pretty_diagnostics::load_source(program_path);
 
-        const utils::CompileOutputs outputs{
-            .assembly = true,
-            .cfg = false,
-            .il = false,
+        const utils::CompileOptions options{
+            .opt_level = level,
+            .runtime = runtime,
+            .emit_assembly = true,
+            .emit_cfg = false,
+            .emit_il = false,
         };
 
-        const auto result = utils::compile(source, outputs, level, _diagnostics);
+        const auto result = utils::compile(source, options, _diagnostics);
         ASSERT_TRUE(result);
         assembly = *result->assembly;
     }
 
-    void expect_success(const std::string& assembly) {
+    void expect_success(const std::string& assembly, utils::Runtime runtime) {
         const auto asm_path = (_directory.path() / "program.s").string();
         std::ofstream(asm_path) << assembly;
 
@@ -82,7 +84,12 @@ protected:
         ASSERT_TRUE(utils::assemble(asm_path, obj_path, _diagnostics));
 
         const auto bin_path = (_directory.path() / "program.out").string();
-        ASSERT_TRUE(utils::link({ obj_path }, bin_path, _diagnostics));
+        const utils::LinkOptions options{
+            .libraries = { },
+            .runtime = runtime,
+        };
+
+        ASSERT_TRUE(utils::link({ obj_path }, bin_path, options, _diagnostics));
 
         EXPECT_EQ(0, utils::run_binary(bin_path, _diagnostics));
     }
@@ -109,19 +116,28 @@ static std::string check_alignment(const std::string& assembly) {
 
 TEST_P(EndToEnd, ExitsSuccessfully) {
     std::string assembly;
-    ASSERT_NO_FATAL_FAILURE(compile(assembly));
+    ASSERT_NO_FATAL_FAILURE(compile(assembly, utils::Runtime::Libc));
 
-    expect_success(assembly);
+    expect_success(assembly, utils::Runtime::Libc);
+}
+
+TEST_P(EndToEnd, ExitsSuccessfullyWithoutLibc) {
+    std::string assembly;
+    ASSERT_NO_FATAL_FAILURE(compile(assembly, utils::Runtime::None));
+
+    expect_success(assembly, utils::Runtime::None);
 }
 
 TEST_P(EndToEnd, AlignsTheStackAtEveryCall) {
     std::string assembly;
-    ASSERT_NO_FATAL_FAILURE(compile(assembly));
+    ASSERT_NO_FATAL_FAILURE(compile(assembly, utils::Runtime::Libc));
 
     const auto checked = check_alignment(assembly);
-    ASSERT_NE(assembly, checked);
+    if (checked == assembly) {
+        GTEST_SKIP() << "The program doesn't call any function";
+    }
 
-    expect_success(checked);
+    expect_success(checked, utils::Runtime::Libc);
 }
 
 // The compiled blocks and instructions have other addresses each time, which must not have an effect.
@@ -131,15 +147,17 @@ TEST_P(EndToEnd, GeneratesTheSameOutputEveryTime) {
     const auto& [program_path, level] = GetParam();
     const auto source = pretty_diagnostics::load_source(program_path);
 
-    const utils::CompileOutputs outputs{
-        .assembly = true,
-        .cfg = true,
-        .il = true,
+    const utils::CompileOptions options{
+        .opt_level = level,
+        .runtime = utils::Runtime::Libc,
+        .emit_assembly = true,
+        .emit_cfg = true,
+        .emit_il = true,
     };
 
     std::set<std::string> texts;
     for (size_t index = 0; index < REPETITIONS; index++) {
-        const auto result = utils::compile(source, outputs, level, _diagnostics);
+        const auto result = utils::compile(source, options, _diagnostics);
         ASSERT_TRUE(result);
         texts.insert(*result->il + *result->cfg + *result->assembly);
     }

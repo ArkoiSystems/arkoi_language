@@ -53,6 +53,7 @@ std::string Token::describe_expected(const Type type) {
         case Type::If:
         case Type::Else:
         case Type::Fun:
+        case Type::Extern:
         case Type::Return:
         case Type::U8:
         case Type::S8:
@@ -102,11 +103,12 @@ std::string Token::describe_expected(const Type type) {
 
 std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> KEYWORDS = {
-        { "if", Type::If },       { "else", Type::Else },   { "fun", Type::Fun },     { "return", Type::Return },
-        { "u8", Type::U8 },       { "s8", Type::S8 },       { "u16", Type::U16 },     { "s16", Type::S16 },
-        { "u32", Type::U32 },     { "s32", Type::S32 },     { "u64", Type::U64 },     { "s64", Type::S64 },
-        { "usize", Type::USize }, { "ssize", Type::SSize }, { "f64", Type::F64 },     { "f32", Type::F32 },
-        { "bool", Type::Bool },   { "true", Type::True },   { "false", Type::False }, { "while", Type::While },
+        { "if", Type::If },         { "else", Type::Else },   { "fun", Type::Fun },     { "return", Type::Return },
+        { "extern", Type::Extern }, { "u8", Type::U8 },       { "s8", Type::S8 },       { "u16", Type::U16 },
+        { "s16", Type::S16 },       { "u32", Type::U32 },     { "s32", Type::S32 },     { "u64", Type::U64 },
+        { "s64", Type::S64 },       { "usize", Type::USize }, { "ssize", Type::SSize }, { "f64", Type::F64 },
+        { "f32", Type::F32 },       { "bool", Type::Bool },   { "true", Type::True },   { "false", Type::False },
+        { "while", Type::While },
     };
 
     const auto keyword = KEYWORDS.find(value);
@@ -147,6 +149,7 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::If: return "if";
         case Token::Type::Else: return "else";
         case Token::Type::Fun: return "fun";
+        case Token::Type::Extern: return "extern";
         case Token::Type::Return: return "return";
         case Token::Type::U8: return "u8";
         case Token::Type::S8: return "s8";

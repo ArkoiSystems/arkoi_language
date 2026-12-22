@@ -56,7 +56,7 @@ To build and run the Arkoi compiler, follow the steps below:
 - GCC 16 or newer, as C++26 with reflection is used.
 - CMake 4.2 or newer.
 - Ninja, which the CMake presets use.
-- GNU binutils, as the compiler runs `as` and `ld`.
+- GNU binutils and a C compiler, as the compiler runs `as` and links through `cc` (e.g. GCC).
 
 ### Steps
 
