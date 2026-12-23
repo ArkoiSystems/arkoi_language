@@ -81,14 +81,9 @@ TEST(NumericLiteral, RejectsLiteralsBeyondTheSupportedRange) {
 }
 
 TEST(NumericLiteral, InfersDefaultTypes) {
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("127")), sem::Type(sem::S8_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(sem::S8_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("128")), sem::Type(sem::S16_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-129")), sem::Type(sem::S16_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("32767")), sem::Type(sem::S16_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-32768")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("0")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("32768")), sem::Type(sem::S32_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-32769")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483647")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483648")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483648")), sem::Type(sem::S64_TYPE));

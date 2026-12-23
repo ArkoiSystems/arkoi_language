@@ -72,6 +72,8 @@ public:
         DIVSS,
         IDIV,
         DIV,
+        CBW,
+        CWD,
         CDQ,
         CQO,
         UCOMISD,

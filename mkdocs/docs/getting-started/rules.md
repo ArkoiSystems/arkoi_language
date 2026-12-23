@@ -70,7 +70,7 @@ Operators with the same precedence are evaluated from left to right.
 
 ## Conversion
 
-Values are converted automatically if another type is expected. Numbers in the source code must be representable as their type instead. A text is never converted, and nothing is converted to a text. See [type conversion](types.md#type-conversion) for the details.
+Values are converted automatically if another type is expected and it can represent every value of them. Other conversions are written with the type, such as `@u8(value)`. Numbers in the source code must be representable as their type instead. A text is never converted, and nothing is converted to a text. See [type conversion](types.md#type-conversion) for the details.
 
 ## Style rules
 

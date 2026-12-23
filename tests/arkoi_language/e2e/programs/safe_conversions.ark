@@ -1,0 +1,77 @@
+fun main() @s32:
+    if small_integers() != 0:
+        return small_integers()
+    if mixed_comparisons() != 0:
+        return mixed_comparisons()
+    if small_divisions() != 0:
+        return small_divisions()
+    return 0
+
+# Integers below 32 bits are calculated in their own type, although the machine uses 32 bits for them
+fun small_integers() @s32:
+    a @u8 = 15
+    b @u8 = 17
+    product @u8 = a * b
+    if product != 255:
+        return 1
+    c @s8 = -100
+    if c / 3 != -33:
+        return 2
+    d @u16 = 255
+    if d * 257 != 65535:
+        return 3
+    e @s16 = -300
+    sum @s16 = e + c
+    if sum != -400:
+        return 4
+    flag @bool = true
+    if flag + a != 16:
+        return 5
+    # A number without an expected type is a s32, so it has enough bits for this
+    if 100 * 3 != 300:
+        return 9
+    return 0
+
+# A comparison always gives the right answer, also if the operands have different signs
+fun mixed_comparisons() @s32:
+    negative @s32 = -1
+    positive @u32 = 1
+    if negative >= positive:
+        return 6
+    small @s8 = -1
+    large @u8 = 200
+    if not small < large:
+        return 7
+    half @f32 = 0.5
+    whole @s32 = 1
+    if half >= whole:
+        return 8
+    return 0
+
+# The machine divides and multiplies 8 and 16 bits differently from the larger integers
+fun small_divisions() @s32:
+    a @u8 = 250
+    b @u8 = 7
+    if a / b != 35:
+        return 10
+    c @s16 = -30000
+    d @s16 = 7
+    if c / d != -4285:
+        return 11
+    e @u16 = 60000
+    f @u16 = 7
+    if e / f != 8571:
+        return 12
+    g @s8 = -5
+    h @s8 = 20
+    if g * h != -100:
+        return 13
+    i @s8 = -100
+    j @s8 = 7
+    if i / j != -14:
+        return 14
+    k @u8 = 200
+    l @u8 = 50
+    if k - l != 150:
+        return 15
+    return 0

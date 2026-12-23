@@ -348,7 +348,7 @@ void Generator::visit(ast::Unary& node) {
     const auto& type = node.result_type();
 
     switch (node.op()) {
-        // The plus only promotes its operand, which the type resolver already did with a cast.
+        // The plus only converts a boolean to an integer, which the type resolver already did with a cast.
         case ast::Unary::Operator::Plus: {
             _current_operand = expression;
             break;

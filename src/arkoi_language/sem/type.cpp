@@ -1,5 +1,6 @@
 #include "arkoi_language/sem/type.hpp"
 
+#include <bit>
 #include <limits>
 #include <utility>
 
@@ -26,12 +27,20 @@ uint64_t Integral::max() const {
     std::unreachable();
 }
 
+int Integral::digits() const {
+    return std::bit_width(max());
+}
+
 bool Floating::operator==(const Floating& other) const {
     return _size == other._size;
 }
 
 bool Floating::operator!=(const Floating& other) const {
     return !(other == *this);
+}
+
+int Floating::digits() const {
+    return _size == Size::QWORD ? std::numeric_limits<double>::digits : std::numeric_limits<float>::digits;
 }
 
 bool Boolean::operator==(const Boolean&) const {
@@ -59,6 +68,27 @@ Size Type::size() const {
 
 bool Type::is_arithmetic() const {
     return std::holds_alternative<Integral>(*this) || std::holds_alternative<Floating>(*this);
+}
+
+bool Type::is_scalar() const {
+    return is_arithmetic() || std::holds_alternative<Boolean>(*this);
+}
+
+bool Type::holds_all_values_of(const Type& other) const {
+    return std::visit(
+        match{
+            [](const Integral& source, const Integral& target) {
+                return (!source.sign() || target.sign()) && source.digits() <= target.digits();
+            },
+            [](const Integral& source, const Floating& target) { return source.digits() <= target.digits(); },
+            [](const Floating& source, const Floating& target) { return source.digits() <= target.digits(); },
+            // Until conditions are strict, a boolean is also a number, where false and true are 0 and 1
+            [](const Boolean&, const Integral&) { return true; },
+            [](const Boolean&, const Floating&) { return true; },
+            [&](const auto&, const auto&) { return other == *this; },
+        },
+        other,
+        *this);
 }
 
 std::string sem::to_string(const Integral& type) {

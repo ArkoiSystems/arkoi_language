@@ -186,34 +186,24 @@
 	# goto L21
 	jmp .LL21
 .LL21:
-	# $10.0 @s8 = 7
+	# $10.0 @s32 = 7
 	.loc 1 19 0
-	mov al, 7
-	# $11.0 @s32 = cast @s8 7
-	mov r10b, 7
-	movsx edx, r10b
-	# $12.0 @s8 = -2
-	mov al, -2
-	# $13.0 @s32 = cast @s8 -2
-	mov r10b, -2
-	movsx eax, r10b
-	# $14.0 @s32 = div @s32 $11.0, $13.0
+	mov eax, 7
+	# $11.0 @s32 = -2
+	mov eax, -2
+	# $12.0 @s32 = div @s32 7, -2
 	mov r10, rax
 	mov r11, rdx
-	mov eax, edx
+	mov eax, 7
 	cdq
-	idiv r10d
-	mov edx, eax
-	mov rax, r10
-	# $15.0 @s8 = -3
-	mov al, -3
-	# $16.0 @s32 = cast @s8 -3
-	mov r10b, -3
-	movsx eax, r10b
-	# $17.0 @bool = neq @s32 $14.0, $16.0
-	cmp edx, eax
+	idiv DWORD PTR [rip + .Lint1]
+	mov rdx, r11
+	# $13.0 @s32 = -3
+	mov edx, -3
+	# $14.0 @bool = neq @s32 $12.0, -3
+	cmp eax, -3
 	setne al
-	# if $17.0 then L22 else L23
+	# if $14.0 then L22 else L23
 	test al, al
 	jnz .LL22
 	jmp .LL23
@@ -221,28 +211,30 @@
 	# goto L24
 	jmp .LL24
 .LL24:
-	# $19.0 @s32 = $02.0
+	# $16.0 @s32 = $02.0
 	.loc 1 21 0
-	# $20.0 @s32 = -7
+	# $17.0 @s32 = -7
 	mov eax, -7
-	# $21.0 @s32 = div @s32 $19.0, -7
+	# $18.0 @s32 = div @s32 $16.0, -7
 	mov r10, rax
 	mov r11, rdx
 	mov eax, ecx
 	cdq
-	idiv DWORD PTR [rip + .Lint1]
+	idiv DWORD PTR [rip + .Lint2]
+	mov ecx, eax
+	mov rax, r10
 	mov rdx, r11
-	# $22.0 @s32 = 1
-	mov ecx, 1
-	# $23.0 @bool = neq @s32 $21.0, 1
-	cmp eax, 1
+	# $19.0 @s32 = 1
+	mov eax, 1
+	# $20.0 @bool = neq @s32 $18.0, 1
+	cmp ecx, 1
 	setne al
-	# if $23.0 then L25 else L26
+	# if $20.0 then L25 else L26
 	test al, al
 	jnz .LL25
 	jmp .LL26
 .LL26:
-	# $25.0 @s32 = 0
+	# $22.0 @s32 = 0
 	.loc 1 23 0
 	mov eax, 0
 	# $01.0 @s32 = 0
@@ -251,11 +243,11 @@
 	# goto L18
 	jmp .LL18
 .LL18:
-	# $26.0 @s32 = $01.3
-	# ret $26.0
+	# $23.0 @s32 = $01.3
+	# ret $23.0
 	ret
 .LL25:
-	# $24.0 @s32 = 3
+	# $21.0 @s32 = 3
 	.loc 1 22 0
 	mov eax, 3
 	# $01.1 @s32 = 3
@@ -264,7 +256,7 @@
 	# goto L18
 	jmp .LL18
 .LL22:
-	# $18.0 @s32 = 2
+	# $15.0 @s32 = 2
 	.loc 1 20 0
 	mov eax, 2
 	# $01.2 @s32 = 2
@@ -301,7 +293,7 @@
 	mov r11, rdx
 	mov eax, 4000000000
 	xor edx, edx
-	div DWORD PTR [rip + .Lint2]
+	div DWORD PTR [rip + .Lint3]
 	mov rdx, r11
 	# $07.0 @u32 = 2000000000
 	mov edx, 2000000000
@@ -386,7 +378,7 @@
 	mov r11, rdx
 	mov rax, 5000000000
 	cqo
-	idiv QWORD PTR [rip + .Lint3]
+	idiv QWORD PTR [rip + .Lint4]
 	mov rdx, rax
 	mov rax, r10
 	# $07.0 @s64 = 5
@@ -449,7 +441,7 @@
 	mov r11, rdx
 	mov rax, 18446744073709551615
 	xor rdx, rdx
-	div QWORD PTR [rip + .Lint4]
+	div QWORD PTR [rip + .Lint5]
 	mov rcx, rax
 	mov rax, r10
 	mov rdx, r11
@@ -538,7 +530,7 @@
 	mov r11, rdx
 	mov eax, 600
 	cdq
-	idiv DWORD PTR [rip + .Lint5]
+	idiv DWORD PTR [rip + .Lint6]
 	mov rdx, r11
 	# $10.0 @s32 = $13.0
 	mov edx, eax
@@ -605,50 +597,40 @@
 .global "arkoi_nested_division"
 .type "arkoi_nested_division", @function
 "arkoi_nested_division":
-	# $02.0 @s8 = 100
+	# $02.0 @s32 = 100
 	.loc 1 59 0
-	mov al, 100
-	# $03.0 @s32 = cast @s8 100
-	mov r10b, 100
-	movsx ecx, r10b
-	# $04.0 @s8 = 20
-	mov al, 20
-	# $05.0 @s32 = cast @s8 20
-	mov r10b, 20
-	movsx edx, r10b
-	# $06.0 @s8 = 3
-	mov al, 3
-	# $07.0 @s32 = cast @s8 3
-	mov r10b, 3
-	movsx eax, r10b
-	# $08.0 @s32 = div @s32 $05.0, $07.0
+	mov eax, 100
+	# $03.0 @s32 = 20
+	mov eax, 20
+	# $04.0 @s32 = 3
+	mov eax, 3
+	# $05.0 @s32 = div @s32 20, 3
 	mov r10, rax
 	mov r11, rdx
-	mov eax, edx
+	mov eax, 20
 	cdq
-	idiv r10d
+	idiv DWORD PTR [rip + .Lint7]
 	mov rdx, r11
-	# $09.0 @s32 = div @s32 $03.0, $08.0
+	# $06.0 @s32 = div @s32 100, $05.0
 	mov r10, rax
 	mov r11, rdx
-	mov eax, ecx
+	mov eax, 100
 	cdq
 	idiv r10d
+	mov ecx, eax
+	mov rax, r10
 	mov rdx, r11
-	# $10.0 @s8 = 16
-	mov cl, 16
-	# $11.0 @s32 = cast @s8 16
-	mov r10b, 16
-	movsx ecx, r10b
-	# $12.0 @bool = neq @s32 $09.0, $11.0
-	cmp eax, ecx
+	# $07.0 @s32 = 16
+	mov eax, 16
+	# $08.0 @bool = neq @s32 $06.0, 16
+	cmp ecx, 16
 	setne al
-	# if $12.0 then L54 else L55
+	# if $08.0 then L54 else L55
 	test al, al
 	jnz .LL54
 	jmp .LL55
 .LL55:
-	# $14.0 @s32 = 0
+	# $10.0 @s32 = 0
 	.loc 1 61 0
 	mov eax, 0
 	# $01.0 @s32 = 0
@@ -657,11 +639,11 @@
 	# goto L53
 	jmp .LL53
 .LL53:
-	# $15.0 @s32 = $01.1
-	# ret $15.0
+	# $11.0 @s32 = $01.1
+	# ret $11.0
 	ret
 .LL54:
-	# $13.0 @s32 = 10
+	# $09.0 @s32 = 10
 	.loc 1 60 0
 	mov eax, 10
 	# $01.2 @s32 = 10
@@ -673,8 +655,10 @@
 
 .section .data
 	.Lint0: .long	2
-	.Lint1: .long	-7
-	.Lint2: .long	2
-	.Lint3: .quad	1000000000
-	.Lint4: .quad	4294967295
-	.Lint5: .long	3
+	.Lint1: .long	-2
+	.Lint2: .long	-7
+	.Lint3: .long	2
+	.Lint4: .quad	1000000000
+	.Lint5: .quad	4294967295
+	.Lint6: .long	3
+	.Lint7: .long	3

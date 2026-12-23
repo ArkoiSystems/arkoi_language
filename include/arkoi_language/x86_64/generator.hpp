@@ -620,6 +620,12 @@ private:
      */
     void _udiv(const Operand& source);
 
+    /** @brief Adds a `CBW`, which extends `AL` with its sign to `AX`. */
+    void _cbw();
+
+    /** @brief Adds a `CWD`, which extends `AX` with its sign to `DX:AX`. */
+    void _cwd();
+
     /** @brief Adds a `CDQ`, which extends `EAX` with its sign to `EDX:EAX`. */
     void _cdq();
 

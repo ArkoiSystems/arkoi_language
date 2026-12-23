@@ -239,8 +239,8 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
     return parse_integer(literal, text);
 }
 
-static Integral smallest_integer_type(const ResolvedInteger& literal) {
-    for (const auto& type : { S8_TYPE, S16_TYPE, S32_TYPE, S64_TYPE }) {
+static Integral default_integer_type(const ResolvedInteger& literal) {
+    for (const auto& type : { S32_TYPE, S64_TYPE }) {
         if (fits_integral(literal, type)) {
             return type;
         }
@@ -256,7 +256,7 @@ Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
             if (value.character) {
                 return CHARACTER_TYPE;
             }
-            return smallest_integer_type(value);
+            return default_integer_type(value);
         },
         [](const ResolvedFloating&) -> Type { return F64_TYPE; },
     });

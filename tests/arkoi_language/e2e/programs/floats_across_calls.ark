@@ -90,11 +90,11 @@ fun compared(a @f64, b @f64) @s32:
     return 1
 
 fun converted(a @f64) @s32:
-    b @f32 = a
-    c @s32 = identity(a)
-    d @s32 = a
-    e @s32 = identity_f32(b)
-    f @s32 = b
+    b @f32 = @f32(a)
+    c @s32 = @s32(identity(a))
+    d @s32 = @s32(a)
+    e @s32 = @s32(identity_f32(b))
+    f @s32 = @s32(b)
     return c + d + e + f - 3
 
 fun half(x @f64) @f64:

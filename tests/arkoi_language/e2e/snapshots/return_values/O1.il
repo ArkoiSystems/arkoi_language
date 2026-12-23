@@ -67,9 +67,8 @@ L26:
   goto L27
 L27:
   $22.0 @bool = call[arkoi] yes, 0
-  $23.0 @s32 = cast @bool $22.0
-  $26.0 @bool = equ @s32 $23.0, 0
-  if $26.0 then L28 else L29
+  $24.0 @bool = equ @bool $22.0, 0
+  if $24.0 then L28 else L29
 L29:
   $01.0 @s32 = 0
   goto L12

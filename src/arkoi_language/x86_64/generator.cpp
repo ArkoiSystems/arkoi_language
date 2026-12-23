@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <format>
+#include <optional>
 #include <ranges>
 #include <utility>
 
@@ -305,9 +306,24 @@ void Generator::_mul(const Operand& result, Operand left, Operand right, const s
             right = _store_temp_2(right, type);
         }
 
+        // There is no imul with two 8-bit operands. But the lowest 8 bits of a product only depend on the lowest 8
+        // bits of both operands, so their 32-bit registers are multiplied instead, and the lowest 8 bits are stored.
+        Operand factor = left;
+        if (type.size() == Size::BYTE) {
+            factor = Register(std::get<Register>(left).base(), Size::DWORD);
+            right = right.visit(match{
+                [](const Register& reg) -> Operand { return Register(reg.base(), Size::DWORD); },
+                [&](const Memory& memory) -> Operand {
+                    const auto temp = _store_temp_2(memory, type);
+                    return Register(temp.base(), Size::DWORD);
+                },
+                [](const Immediate& immediate) -> Operand { return immediate; },
+            });
+        }
+
         // When discarding the upper part of the multiplication result, imul and mul are indistinguishable. Thus, just
         // imul is used as it also is easier to handle.
-        _imul(left, right);
+        _imul(factor, right);
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
@@ -330,22 +346,26 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
     } else {
-        // The div/idiv instruction divides D:A by its operand and writes the quotient to A and the remainder to D.
-        // Both registers might hold values that are still needed, thus they are saved in the temp registers. Pushing
-        // them isn't an option, as leaf functions address their locals relative to RSP (red zone).
+        // The div/idiv instruction divides D:A by its operand and writes the quotient to A and the remainder to D,
+        // except for 8 bits, where it only uses AX. Both registers might hold values that are still needed, thus the
+        // ones it uses are saved in the temp registers. Pushing them isn't an option, as leaf functions address their
+        // locals relative to RSP (red zone).
         const auto saved_a = _store_temp_1(RAX, sem::U64_TYPE);
-        const auto saved_d = _store_temp_2(RDX, sem::U64_TYPE);
+        std::optional<Register> saved_d;
+        if (type.size() != Size::BYTE) {
+            saved_d = _store_temp_2(RDX, sem::U64_TYPE);
+        }
 
-        // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or D, as both are
-        // overwritten before the division, thus their saved copies are used instead.
+        // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or a saved D, as both
+        // are overwritten before the division, thus their saved copies are used instead.
         right = right.visit(match{
             [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
             [&](const Register& reg) -> Operand {
                 if (reg.base() == Register::Base::A) {
                     return Register(saved_a.base(), reg.size());
                 }
-                if (reg.base() == Register::Base::D) {
-                    return Register(saved_d.base(), reg.size());
+                if (reg.base() == Register::Base::D && saved_d) {
+                    return Register(saved_d->base(), reg.size());
                 }
                 return reg;
             },
@@ -356,16 +376,19 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         const auto a_reg = Register(Register::Base::A, type.size());
         _store(left, a_reg, type);
 
-        // Extend the dividend into D:A, either by sign-extending it with cdq/cqo or by zeroing D. Other sizes aren't
-        // needed, as integral operands are always promoted to at least 32 bits (see _arithmetic_conversion).
+        // Extend the dividend to twice its size, either with its sign or with zeros. An 8-bit division divides AX,
+        // while all larger ones divide D:A.
         const auto* integral = std::get_if<sem::Integral>(&type);
         const auto is_signed = integral && integral->sign();
         if (is_signed) {
-            if (type.size() == Size::QWORD) {
-                _cqo();
-            } else {
-                _cdq();
+            switch (type.size()) {
+                case Size::BYTE: _cbw(); break;
+                case Size::WORD: _cwd(); break;
+                case Size::DWORD: _cdq(); break;
+                case Size::QWORD: _cqo(); break;
             }
+        } else if (type.size() == Size::BYTE) {
+            _movzx(Register(Register::Base::A, Size::DWORD), a_reg);
         } else {
             const auto d_reg = Register(Register::Base::D, type.size());
             _xor(d_reg, d_reg);
@@ -383,8 +406,8 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         if (!result_is(Register::Base::A)) {
             _store(saved_a, RAX, sem::U64_TYPE);
         }
-        if (!result_is(Register::Base::D)) {
-            _store(saved_d, RDX, sem::U64_TYPE);
+        if (saved_d && !result_is(Register::Base::D)) {
+            _store(*saved_d, RDX, sem::U64_TYPE);
         }
     }
 }
@@ -1128,6 +1151,14 @@ void Generator::_idiv(const Operand& source) {
 
 void Generator::_udiv(const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::DIV, { source }));
+}
+
+void Generator::_cbw() {
+    _text.emplace_back(Instruction(Instruction::Opcode::CBW, { }));
+}
+
+void Generator::_cwd() {
+    _text.emplace_back(Instruction(Instruction::Opcode::CWD, { }));
 }
 
 void Generator::_cdq() {

@@ -161,7 +161,7 @@
 	# goto L21
 	jmp .LL21
 .LL21:
-	# $14.0 @s32 = div @s32 7, -2
+	# $12.0 @s32 = div @s32 7, -2
 	.loc 1 19 0
 	mov r10, rax
 	mov r11, rdx
@@ -169,10 +169,10 @@
 	cdq
 	idiv DWORD PTR [rip + .Lint1]
 	mov rdx, r11
-	# $17.0 @bool = neq @s32 $14.0, -3
+	# $14.0 @bool = neq @s32 $12.0, -3
 	cmp eax, -3
 	setne al
-	# if $17.0 then L22 else L23
+	# if $14.0 then L22 else L23
 	test al, al
 	jnz .LL22
 	jmp .LL23
@@ -180,7 +180,7 @@
 	# goto L24
 	jmp .LL24
 .LL24:
-	# $21.0 @s32 = div @s32 $02.0, -7
+	# $18.0 @s32 = div @s32 $02.0, -7
 	.loc 1 21 0
 	mov r10, rax
 	mov r11, rdx
@@ -188,10 +188,10 @@
 	cdq
 	idiv DWORD PTR [rip + .Lint2]
 	mov rdx, r11
-	# $23.0 @bool = neq @s32 $21.0, 1
+	# $20.0 @bool = neq @s32 $18.0, 1
 	cmp eax, 1
 	setne al
-	# if $23.0 then L25 else L26
+	# if $20.0 then L25 else L26
 	test al, al
 	jnz .LL25
 	jmp .LL26
@@ -440,7 +440,7 @@
 .global "arkoi_nested_division"
 .type "arkoi_nested_division", @function
 "arkoi_nested_division":
-	# $08.0 @s32 = div @s32 20, 3
+	# $05.0 @s32 = div @s32 20, 3
 	.loc 1 59 0
 	mov r10, rax
 	mov r11, rdx
@@ -448,17 +448,17 @@
 	cdq
 	idiv DWORD PTR [rip + .Lint7]
 	mov rdx, r11
-	# $09.0 @s32 = div @s32 100, $08.0
+	# $06.0 @s32 = div @s32 100, $05.0
 	mov r10, rax
 	mov r11, rdx
 	mov eax, 100
 	cdq
 	idiv r10d
 	mov rdx, r11
-	# $12.0 @bool = neq @s32 $09.0, 16
+	# $08.0 @bool = neq @s32 $06.0, 16
 	cmp eax, 16
 	setne al
-	# if $12.0 then L54 else L55
+	# if $08.0 then L54 else L55
 	test al, al
 	jnz .LL54
 	jmp .LL55

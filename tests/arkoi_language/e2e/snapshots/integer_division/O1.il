@@ -63,15 +63,15 @@ L17:
 L20:
   goto L21
 L21:
-  $14.0 @s32 = div @s32 7, -2
-  $17.0 @bool = neq @s32 $14.0, -3
-  if $17.0 then L22 else L23
+  $12.0 @s32 = div @s32 7, -2
+  $14.0 @bool = neq @s32 $12.0, -3
+  if $14.0 then L22 else L23
 L23:
   goto L24
 L24:
-  $21.0 @s32 = div @s32 $02.0, -7
-  $23.0 @bool = neq @s32 $21.0, 1
-  if $23.0 then L25 else L26
+  $18.0 @s32 = div @s32 $02.0, -7
+  $20.0 @bool = neq @s32 $18.0, 1
+  if $20.0 then L25 else L26
 L26:
   $01.0 @s32 = 0
   goto L18
@@ -168,10 +168,10 @@ L49:
 
 fun[arkoi] nested_division() @s32:
 L52:
-  $08.0 @s32 = div @s32 20, 3
-  $09.0 @s32 = div @s32 100, $08.0
-  $12.0 @bool = neq @s32 $09.0, 16
-  if $12.0 then L54 else L55
+  $05.0 @s32 = div @s32 20, 3
+  $06.0 @s32 = div @s32 100, $05.0
+  $08.0 @bool = neq @s32 $06.0, 16
+  if $08.0 then L54 else L55
 L55:
   $01.0 @s32 = 0
   goto L53

@@ -31,7 +31,7 @@ fun is_prime(n @u32) @bool:
 fun print_number(n @u32) @s32:
     if n >= 10:
         print_number(n / 10)
-    return putchar('0' + remainder(n, 10))
+    return putchar(@s32('0' + remainder(n, 10)))
 
 # The remainder of the division, until Arkoi has the operator %
 fun remainder(a @u32, b @u32) @u32:

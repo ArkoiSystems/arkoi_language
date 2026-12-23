@@ -48,29 +48,29 @@ fun[arkoi] widened_sign() @s32:
 L14:
   $07.0 @s32 = -1
   $10.0 @s64 = -1
-  $17.0 @bool = neq @s32 -1, -1
-  if $17.0 then L16 else L17
+  $15.0 @bool = neq @s16 -1, -1
+  if $15.0 then L16 else L17
 L17:
   goto L18
 L18:
-  $21.0 @bool = neq @s32 $07.0, -1
-  if $21.0 then L19 else L20
+  $19.0 @bool = neq @s32 $07.0, -1
+  if $19.0 then L19 else L20
 L20:
   goto L21
 L21:
-  $25.0 @bool = neq @s64 $10.0, -1
-  if $25.0 then L22 else L23
+  $23.0 @bool = neq @s64 $10.0, -1
+  if $23.0 then L22 else L23
 L23:
   goto L24
 L24:
-  $29.0 @bool = goe @s64 $10.0, 0
-  if $29.0 then L25 else L26
+  $27.0 @bool = goe @s64 $10.0, 0
+  if $27.0 then L25 else L26
 L26:
   goto L27
 L27:
-  $33.0 @f64 = cast @s32 $07.0
-  $36.0 @bool = neq @f64 $33.0, -1
-  if $36.0 then L28 else L29
+  $31.0 @f64 = cast @s32 $07.0
+  $34.0 @bool = neq @f64 $31.0, -1
+  if $34.0 then L28 else L29
 L29:
   $01.0 @s32 = 0
   goto L15
@@ -126,15 +126,15 @@ L33:
 fun[arkoi] truncated() @s32:
 L42:
   $02.0 @s32 = 456
-  $11.0 @bool = neq @s32 200, 200
-  if $11.0 then L44 else L45
+  $09.0 @bool = neq @u8 200, 200
+  if $09.0 then L44 else L45
 L45:
   goto L46
 L46:
-  $15.0 @s8 = cast @s32 $02.0
-  $18.0 @s64 = cast @s8 $15.0
-  $21.0 @bool = neq @s64 $18.0, -56
-  if $21.0 then L47 else L48
+  $13.0 @s8 = cast @s32 $02.0
+  $16.0 @s64 = cast @s8 $13.0
+  $19.0 @bool = neq @s64 $16.0, -56
+  if $19.0 then L47 else L48
 L48:
   $01.0 @s32 = 0
   goto L43
@@ -157,24 +157,24 @@ L53:
   goto L54
 L54:
   $09.0 @s32 = 200
-  $16.0 @bool = neq @s32 200, 200
-  if $16.0 then L55 else L56
+  $14.0 @bool = neq @u8 200, 200
+  if $14.0 then L55 else L56
 L56:
   goto L57
 L57:
-  $19.0 @u8 = cast @s32 $09.0
-  $20.0 @s32 = cast @u8 $19.0
-  $22.0 @s32 = add @s32 $20.0, 1
-  $24.0 @bool = neq @s32 $22.0, 201
-  if $24.0 then L58 else L59
+  $17.0 @u8 = cast @s32 $09.0
+  $18.0 @s32 = cast @u8 $17.0
+  $20.0 @s32 = add @s32 $18.0, 1
+  $22.0 @bool = neq @s32 $20.0, 201
+  if $22.0 then L58 else L59
 L59:
   goto L60
 L60:
-  $27.0 @s32 = cast @f64 $02.0
-  $28.0 @f64 = cast @s32 $27.0
-  $30.0 @f64 = div @f64 $28.0, 4
-  $32.0 @bool = neq @f64 $30.0, 0.5
-  if $32.0 then L61 else L62
+  $25.0 @s32 = cast @f64 $02.0
+  $26.0 @f64 = cast @s32 $25.0
+  $28.0 @f64 = div @f64 $26.0, 4
+  $30.0 @bool = neq @f64 $28.0, 0.5
+  if $30.0 then L61 else L62
 L62:
   $01.0 @s32 = 0
   goto L51

@@ -177,14 +177,11 @@
 	# $22.0 @bool = call[arkoi] yes, 0
 	.loc 1 22 0
 	call "arkoi_yes"
-	# $23.0 @s32 = cast @bool $22.0
+	# $24.0 @bool = equ @bool $22.0, 0
 	.loc 1 22 0
-	movzx r10d, al
-	mov eax, r10d
-	# $26.0 @bool = equ @s32 $23.0, 0
-	cmp eax, 0
+	cmp al, 0
 	sete al
-	# if $26.0 then L28 else L29
+	# if $24.0 then L28 else L29
 	test al, al
 	jnz .LL28
 	jmp .LL29

@@ -51,7 +51,7 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
 /**
  * @brief Chooses the type of a literal if nothing else determines it.
  *
- * An integer gets the smallest signed type that can represent it, and `u64` if it's too large for `s64`. A character
+ * An integer gets `s32`, `s64` if it's too large for `s32`, and `u64` if it's too large for `s64`. A character
  * gets `u8` and a floating-point literal `f64`.
  *
  * An integer below the minimum of `s64` gets `s64` as well, although it doesn't fit. The result must therefore be

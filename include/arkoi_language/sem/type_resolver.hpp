@@ -29,6 +29,9 @@ public:
     void resolve();
 
 private:
+    /** @brief Chooses the type of an operation from the types of its operands, or std::nullopt if there is none. */
+    using CommonType = std::optional<Type> (*)(const Type& left, const Type& right);
+
     /**
      * @brief Resolves the signatures of all functions before their blocks, as they can be called before their
      * definition.
@@ -116,7 +119,8 @@ private:
     void _visit_logical(ast::Binary& node);
 
     /**
-     * @brief Converts both operands of a comparison to their common type, while the result is a `bool`.
+     * @brief Converts both operands of a comparison to a type that can represent every value of both, while the result
+     * is a `bool`.
      *
      * @param node The operation to resolve.
      */
@@ -131,8 +135,8 @@ private:
     void _visit_arithmetic(ast::Binary& node);
 
     /**
-     * @brief Promotes the operand like the ones of a binary operation (e.g. `u8` to `s32`), which is also the type of
-     * the result.
+     * @brief Takes the type of the operand, or `s32` for a boolean like in a calculation, which is also the type of the
+     * result.
      */
     void visit(ast::Unary& node) override;
 
@@ -171,38 +175,29 @@ private:
     void _resolve_boolean(std::unique_ptr<ast::Node>& node);
 
     /**
-     * @brief Resolves both operands of a comparison or an arithmetic operation, and converts them to their common type.
+     * @brief Resolves the types of both operands of an operation.
      *
-     * A literal takes the type of the other operand, such as the `5` in `5 + x`.
+     * A literal takes the type of the other operand, such as the `5` in `5 + x`, so that operand is resolved first.
+     *
+     * @param node The operation whose operands are resolved.
+     * @param hint The type that the context expects of the operands, or std::nullopt if there is none.
+     * @return The types of the left and the right operand.
+     */
+    std::pair<Type, Type> _resolve_operand_types(ast::Binary& node, const std::optional<Type>& hint);
+
+    /**
+     * @brief Resolves both operands of a comparison or an arithmetic operation, and converts them to a common type.
      *
      * @param node The operation whose operands are resolved, which are replaced by their conversions.
      * @param hint The type that the context expects of the operands, or std::nullopt if there is none.
-     * @return The common type, or std::nullopt if an operand can't be used with operators, which is reported.
+     * @param choose_type Chooses the common type of the operands, or std::nullopt if they have none.
+     * @return The common type, or std::nullopt if an operand can't be used with operators or there is no common type,
+     * which are reported.
      */
-    std::optional<Type> _resolve_operands(ast::Binary& node, const std::optional<Type>& hint);
+    std::optional<Type> _resolve_operands(ast::Binary& node, const std::optional<Type>& hint, CommonType choose_type);
 
     /**
-     * @brief Determines the common type of two operands, following the usual arithmetic conversions of C++.
-     *
-     * Booleans and integers below 32 bits are promoted to `s32`, also if both operands have the same type.
-     *
-     * @param left_type The type of the left operand.
-     * @param right_type The type of the right operand.
-     * @return The type that both operands have to be converted to.
-     */
-    static Type _arithmetic_conversion(const Type& left_type, const Type& right_type);
-
-    /**
-     * @brief Checks if a type can be converted to another one without an explicit cast.
-     *
-     * @param from The type to convert.
-     * @param destination The type to convert to.
-     * @return True if there is a conversion.
-     */
-    static bool _can_implicit_convert(const Type& from, const Type& destination);
-
-    /**
-     * @brief Checks that a type can be converted to another one, and reports an error otherwise.
+     * @brief Checks that a type is converted to another one by itself, and reports an error otherwise.
      *
      * @param from The type to convert.
      * @param to The type to convert to.

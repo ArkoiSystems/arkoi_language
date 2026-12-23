@@ -181,9 +181,9 @@ L58:
 L60:
   goto L61
 L61:
-  $34.0 @s32 = sub @s32 0, 5
-  $37.0 @bool = neq @s32 $34.0, -5
-  if $37.0 then L62 else L63
+  $33.0 @s32 = sub @s32 0, 5
+  $35.0 @bool = neq @s32 $33.0, -5
+  if $35.0 then L62 else L63
 L63:
   $01.0 @s32 = 0
   goto L49
@@ -231,8 +231,8 @@ L75:
 L77:
   goto L78
 L78:
-  $32.0 @bool = neq @s32 5, 5
-  if $32.0 then L79 else L80
+  $30.0 @bool = neq @s32 5, 5
+  if $30.0 then L79 else L80
 L80:
   $01.0 @s32 = 0
   goto L66
@@ -259,51 +259,48 @@ fun[arkoi] logical_not() @s32:
 L82:
   $02.0 @bool = 0
   $06.0 @bool = equ @bool 0, 0
-  $08.0 @s32 = cast @bool $06.0
-  $11.0 @bool = neq @s32 $08.0, 1
-  if $11.0 then L84 else L85
+  $09.0 @bool = neq @bool $06.0, 1
+  if $09.0 then L84 else L85
 L85:
   goto L86
 L86:
-  $14.0 @bool = equ @bool $02.0, 0
-  $15.0 @bool = equ @bool $14.0, 0
-  if $15.0 then L87 else L88
+  $12.0 @bool = equ @bool $02.0, 0
+  $13.0 @bool = equ @bool $12.0, 0
+  if $13.0 then L87 else L88
 L88:
   goto L89
 L89:
-  $22.0 @bool = equ @bool 0, 0
-  $24.0 @s32 = cast @bool $22.0
-  $27.0 @bool = neq @s32 $24.0, 1
-  if $27.0 then L90 else L91
+  $20.0 @bool = equ @bool 0, 0
+  $23.0 @bool = neq @bool $20.0, 1
+  if $23.0 then L90 else L91
 L91:
   goto L92
 L92:
-  $32.0 @bool = equ @bool 1, 0
-  if $32.0 then L93 else L94
+  $28.0 @bool = equ @bool 1, 0
+  if $28.0 then L93 else L94
 L94:
   goto L95
 L95:
-  $38.0 @bool = equ @bool 0, 0
-  $39.0 @bool = equ @bool $38.0, 0
-  if $39.0 then L96 else L97
+  $34.0 @bool = equ @bool 0, 0
+  $35.0 @bool = equ @bool $34.0, 0
+  if $35.0 then L96 else L97
 L97:
   goto L98
 L98:
-  $46.0 @bool = equ @s32 5, 1
-  $47.0 @bool = equ @bool $46.0, 0
-  $49.0 @s32 = cast @bool $47.0
-  $52.0 @bool = neq @s32 $49.0, 1
-  if $52.0 then L99 else L100
+  $42.0 @bool = equ @s32 5, 1
+  $43.0 @bool = equ @bool $42.0, 0
+  $46.0 @bool = neq @bool $43.0, 1
+  if $46.0 then L99 else L100
 L100:
   goto L101
 L101:
-  $56.0 @bool = 0
-  $59.0 @bool = 0
-  $61.0 @bool = equ @bool 1, 0
-  if $61.0 then L103 else L104
+  $50.0 @bool = 0
+  $53.0 @bool = 0
+  $55.0 @bool = equ @bool 1, 0
+  if $55.0 then L103 else L104
 L104:
-  $59.1 @bool = phi [ L102: $59.2, L103: $59.0, L101: $59.0 ]
-  if $59.1 then L105 else L106
+  $53.1 @bool = phi [ L102: $53.2, L103: $53.0, L101: $53.0 ]
+  if $53.1 then L105 else L106
 L106:
   $01.0 @s32 = 0
   goto L83
@@ -314,9 +311,9 @@ L105:
   $01.1 @s32 = 26
   goto L83
 L103:
-  if $56.0 then L102 else L104
+  if $50.0 then L102 else L104
 L102:
-  $59.2 @bool = 1
+  $53.2 @bool = 1
   goto L104
 L99:
   $01.2 @s32 = 25

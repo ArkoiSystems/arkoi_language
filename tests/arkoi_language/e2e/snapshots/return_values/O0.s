@@ -142,12 +142,13 @@
 	# $10.0 @s64 = call[arkoi] wide, 0
 	.loc 1 16 0
 	call "arkoi_wide"
+	mov rcx, rax
 	# $11.0 @s64 = -5000000000
 	.loc 1 16 0
-	mov rcx, -5000000000
+	mov rax, -5000000000
 	# $12.0 @bool = neq @s64 $10.0, -5000000000
 	mov r11, -5000000000
-	cmp rax, r11
+	cmp rcx, r11
 	setne al
 	# if $12.0 then L19 else L20
 	test al, al
@@ -160,12 +161,12 @@
 	# $14.0 @f64 = call[arkoi] half, 0
 	.loc 1 18 0
 	call "arkoi_half"
-	movsd xmm8, xmm0
+	movsd xmm9, xmm0
 	# $15.0 @f64 = 0.5
 	.loc 1 18 0
-	movsd xmm9, QWORD PTR [rip + .Lfloat0]
+	movsd xmm8, QWORD PTR [rip + .Lfloat0]
 	# $16.0 @bool = neq @f64 $14.0, 0.5
-	ucomisd xmm8, QWORD PTR [rip + .Lfloat1]
+	ucomisd xmm9, QWORD PTR [rip + .Lfloat1]
 	setne al
 	setp r10b
 	or al, r10b
@@ -200,25 +201,19 @@
 	# $22.0 @bool = call[arkoi] yes, 0
 	.loc 1 22 0
 	call "arkoi_yes"
-	# $23.0 @s32 = cast @bool $22.0
+	mov cl, al
+	# $23.0 @bool = 0
 	.loc 1 22 0
-	movzx r10d, al
-	mov eax, r10d
-	# $24.0 @bool = 0
-	mov cl, 0
-	# $25.0 @s32 = cast @bool 0
-	mov r10b, 0
-	movzx r10d, r10b
-	mov ecx, r10d
-	# $26.0 @bool = equ @s32 $23.0, $25.0
-	cmp eax, ecx
+	mov al, 0
+	# $24.0 @bool = equ @bool $22.0, 0
+	cmp cl, 0
 	sete al
-	# if $26.0 then L28 else L29
+	# if $24.0 then L28 else L29
 	test al, al
 	jnz .LL28
 	jmp .LL29
 .LL29:
-	# $28.0 @s32 = 0
+	# $26.0 @s32 = 0
 	.loc 1 24 0
 	mov eax, 0
 	# $01.0 @s32 = 0
@@ -227,12 +222,12 @@
 	# goto L12
 	jmp .LL12
 .LL12:
-	# $29.0 @s32 = $01.6
-	# ret $29.0
+	# $27.0 @s32 = $01.6
+	# ret $27.0
 	leave
 	ret
 .LL28:
-	# $27.0 @s32 = 6
+	# $25.0 @s32 = 6
 	.loc 1 23 0
 	mov eax, 6
 	# $01.1 @s32 = 6

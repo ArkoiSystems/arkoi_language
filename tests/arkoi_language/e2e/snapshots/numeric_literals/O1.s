@@ -57,15 +57,15 @@
 	# goto L10
 	jmp .LL10
 .LL10:
-	# $26.0 @s32 = add @s32 -1, 1
+	# $24.0 @s32 = add @s32 -1, 1
 	.loc 1 13 0
 	mov r10d, -1
 	add r10d, 1
 	mov eax, r10d
-	# $29.0 @bool = neq @s32 $26.0, 0
+	# $26.0 @bool = neq @s32 $24.0, 0
 	cmp eax, 0
 	setne al
-	# if $29.0 then L11 else L12
+	# if $26.0 then L11 else L12
 	test al, al
 	jnz .LL11
 	jmp .LL12
@@ -73,12 +73,12 @@
 	# goto L13
 	jmp .LL13
 .LL13:
-	# $35.0 @bool = neq @s32 101, 101
+	# $31.0 @bool = neq @s32 101, 101
 	.loc 1 16 0
 	mov r10d, 101
 	cmp r10d, 101
 	setne al
-	# if $35.0 then L14 else L15
+	# if $31.0 then L14 else L15
 	test al, al
 	jnz .LL14
 	jmp .LL15
@@ -86,12 +86,12 @@
 	# goto L16
 	jmp .LL16
 .LL16:
-	# $41.0 @bool = neq @s32 46, 46
+	# $36.0 @bool = neq @s32 46, 46
 	.loc 1 19 0
 	mov r10d, 46
 	cmp r10d, 46
 	setne al
-	# if $41.0 then L17 else L18
+	# if $36.0 then L17 else L18
 	test al, al
 	jnz .LL17
 	jmp .LL18
@@ -99,12 +99,12 @@
 	# goto L19
 	jmp .LL19
 .LL19:
-	# $47.0 @bool = neq @s32 69, 69
+	# $41.0 @bool = neq @s32 69, 69
 	.loc 1 22 0
 	mov r10d, 69
 	cmp r10d, 69
 	setne al
-	# if $47.0 then L20 else L21
+	# if $41.0 then L20 else L21
 	test al, al
 	jnz .LL20
 	jmp .LL21
@@ -112,12 +112,12 @@
 	# goto L22
 	jmp .LL22
 .LL22:
-	# $53.0 @bool = neq @u32 0, 0
+	# $47.0 @bool = neq @u32 0, 0
 	.loc 1 26 0
 	mov r10d, 0
 	cmp r10d, 0
 	setne al
-	# if $53.0 then L23 else L24
+	# if $47.0 then L23 else L24
 	test al, al
 	jnz .LL23
 	jmp .LL24
@@ -125,21 +125,23 @@
 	# goto L25
 	jmp .LL25
 .LL25:
-	# $59.0 @s32 = add @s32 255, 10
+	# $51.0 @s32 = add @s32 255, 10
 	.loc 1 29 0
 	mov r10d, 255
 	add r10d, 10
 	mov eax, r10d
-	# $62.0 @s32 = add @s32 $59.0, 15
-	add eax, 15
-	# $67.0 @s32 = sub @s32 1000, 720
+	# $53.0 @s32 = add @s32 $51.0, 15
+	mov r10d, eax
+	add r10d, 15
+	mov ecx, r10d
+	# $56.0 @s32 = sub @s32 1000, 720
 	mov r10d, 1000
 	sub r10d, 720
-	mov ecx, r10d
-	# $68.0 @bool = neq @s32 $62.0, $67.0
-	cmp eax, ecx
+	mov eax, r10d
+	# $57.0 @bool = neq @s32 $53.0, $56.0
+	cmp ecx, eax
 	setne al
-	# if $68.0 then L26 else L27
+	# if $57.0 then L26 else L27
 	test al, al
 	jnz .LL26
 	jmp .LL27
@@ -147,15 +149,15 @@
 	# goto L28
 	jmp .LL28
 .LL28:
-	# $75.0 @s32 = sub @s32 5, 1
+	# $62.0 @u8 = sub @u8 5, 1
 	.loc 1 32 0
-	mov r10d, 5
-	sub r10d, 1
-	mov eax, r10d
-	# $77.0 @bool = neq @s32 $75.0, 4
-	cmp eax, 4
+	mov r10b, 5
+	sub r10b, 1
+	mov al, r10b
+	# $64.0 @bool = neq @u8 $62.0, 4
+	cmp al, 4
 	setne al
-	# if $77.0 then L29 else L30
+	# if $64.0 then L29 else L30
 	test al, al
 	jnz .LL29
 	jmp .LL30
@@ -163,17 +165,17 @@
 	# goto L31
 	jmp .LL31
 .LL31:
-	# $81.0 @f64 = add @f64 0.1, 0.2
+	# $68.0 @f64 = add @f64 0.1, 0.2
 	.loc 1 36 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat0]
 	addsd xmm10, QWORD PTR [rip + .Lfloat1]
 	movsd xmm8, xmm10
-	# $83.0 @bool = equ @f64 $81.0, 0.3
+	# $70.0 @bool = equ @f64 $68.0, 0.3
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat2]
 	sete al
 	setnp r10b
 	and al, r10b
-	# if $83.0 then L32 else L33
+	# if $70.0 then L32 else L33
 	test al, al
 	jnz .LL32
 	jmp .LL33
@@ -181,63 +183,62 @@
 	# goto L34
 	jmp .LL34
 .LL34:
-	# $85.0 @bool = 0
+	# $72.0 @bool = 0
 	.loc 1 39 0
 	mov cl, 0
-	# $90.0 @bool = neq @s32 10, 10
+	# $76.0 @bool = neq @s32 10, 10
 	mov r10d, 10
 	cmp r10d, 10
 	setne al
-	# if $90.0 then L38 else L39
+	# if $76.0 then L38 else L39
 	test al, al
 	jnz .LL38
 	jmp .LL39
 .LL39:
-	# $95.0 @bool = neq @s32 0, 0
+	# $80.0 @bool = neq @s32 0, 0
 	.loc 1 39 0
 	mov r10d, 0
 	cmp r10d, 0
-	setne dl
-	# $85.1 @bool = $85.0
-	mov al, cl
-	# if $95.0 then L38 else L40
-	test dl, dl
+	setne al
+	# $72.1 @bool = $72.0
+	# if $80.0 then L38 else L40
+	test al, al
 	jnz .LL38
 	jmp .LL40
 .LL40:
-	# if $85.1 then L35 else L36
+	# if $72.1 then L35 else L36
 	.loc 1 39 0
-	test al, al
+	test cl, cl
 	jnz .LL35
 	jmp .LL36
 .LL36:
 	# goto L37
 	jmp .LL37
 .LL37:
-	# $98.0 @bool = 0
+	# $83.0 @bool = 0
 	.loc 1 42 0
 	mov cl, 0
-	# $103.0 @bool = neq @s32 92, 92
+	# $87.0 @bool = neq @s32 92, 92
 	mov r10d, 92
 	cmp r10d, 92
 	setne al
-	# if $103.0 then L44 else L45
+	# if $87.0 then L44 else L45
 	test al, al
 	jnz .LL44
 	jmp .LL45
 .LL45:
-	# $108.0 @bool = neq @s32 39, 39
+	# $91.0 @bool = neq @s32 39, 39
 	.loc 1 42 0
 	mov r10d, 39
 	cmp r10d, 39
 	setne al
-	# $98.1 @bool = $98.0
-	# if $108.0 then L44 else L46
+	# $83.1 @bool = $83.0
+	# if $91.0 then L44 else L46
 	test al, al
 	jnz .LL44
 	jmp .LL46
 .LL46:
-	# if $98.1 then L41 else L42
+	# if $83.1 then L41 else L42
 	.loc 1 42 0
 	test cl, cl
 	jnz .LL41
@@ -260,10 +261,10 @@
 	# goto L1
 	jmp .LL1
 .LL44:
-	# $98.2 @bool = 1
+	# $83.2 @bool = 1
 	.loc 1 42 0
 	mov al, 1
-	# $98.1 @bool = $98.2
+	# $83.1 @bool = $83.2
 	mov cl, al
 	# goto L46
 	jmp .LL46
@@ -275,10 +276,11 @@
 	# goto L1
 	jmp .LL1
 .LL38:
-	# $85.2 @bool = 1
+	# $72.2 @bool = 1
 	.loc 1 39 0
 	mov al, 1
-	# $85.1 @bool = $85.2
+	# $72.1 @bool = $72.2
+	mov cl, al
 	# goto L40
 	jmp .LL40
 .LL32:

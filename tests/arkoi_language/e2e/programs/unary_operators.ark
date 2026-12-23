@@ -20,9 +20,9 @@ fun integers() @s32:
     y @s64 = -9_000_000_000
     if -y != 9_000_000_000:
         return 3
-    # Narrow operands are promoted to s32 first, like in a binary operation
+    # A narrow operand keeps its type, so it's converted first to become negative
     z @u8 = 200
-    if -z != -200:
+    if -@s32(z) != -200:
         return 4
     if -true != -1:
         return 5
@@ -65,9 +65,9 @@ fun plus() @s32:
     x @s32 = -5
     if +x != -5:
         return 15
-    # Like the negation, the plus promotes its operand
+    # Like the negation, the plus keeps the type of its operand
     z @u8 = 200
-    if +z + 100 != 300:
+    if @s32(+z) + 100 != 300:
         return 16
     f @f64 = -1.5
     if +f != -1.5:

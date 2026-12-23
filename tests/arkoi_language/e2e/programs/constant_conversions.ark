@@ -39,7 +39,7 @@ fun widened_unsigned() @s32:
     if d != 4_000_000_000:
         return 7
     e @s32 = -1
-    f @u64 = e
+    f @u64 = @u64(e)
     if f != 0xFFFF_FFFF_FFFF_FFFF:
         return 8
     return 0
@@ -47,10 +47,10 @@ fun widened_unsigned() @s32:
 # Only the lower bits remain, where the target type decides about the sign
 fun truncated() @s32:
     a @s32 = 456
-    b @u8 = a
+    b @u8 = @u8(a)
     if b != 200:
         return 9
-    c @s8 = a
+    c @s8 = @s8(a)
     d @s64 = c
     if d != -56:
         return 10

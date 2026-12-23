@@ -67,7 +67,7 @@ total = total + 1
 
 If nothing determines the type, as in `300 == 300`, the number gets a default type:
 
-- an integer gets the smallest signed type that can represent it, or `@u64` if it's too large for `@s64`
+- an integer gets `@s32`, or `@s64` if it's too large for it, or `@u64` if it's too large for `@s64`
 - a floating-point number gets `@f64`
 - a character gets `@u8`
 
@@ -101,37 +101,55 @@ The type is the expected type of the value, like in a declaration. So a number i
 
 ## Type conversion
 
-Values are converted automatically if another type is expected, for example in a declaration, an assignment, an argument or a returned value:
+A value is converted by itself if another type is expected, for example in a declaration, an assignment, an argument or a returned value. This only happens if the expected type can represent every value of it:
 
 ```arkoi
-ratio @f64 = 2.9
-count @s32 = ratio # 2
+small @u8 = 200
+wide @s32 = small        # every @u8 fits into a @s32
+ratio @f64 = wide        # every @s32 fits into a @f64
+count @s32 = ratio       # error: a @f64 can lose its value as a @s32
+count @s32 = @s32(ratio) # written, so the fraction is removed
 ```
+
+| From | Converted by itself to |
+| --- | --- |
+| Unsigned integer | A larger integer, which can also be signed |
+| Signed integer | A larger signed integer |
+| Integer | `@f32` up to 16 bits, and `@f64` up to 32 bits, as larger ones can lose digits |
+| `@f32` | `@f64` |
+| `@bool` | Every number, where `true` is `1` and `false` is `0` |
+
+For now, every number is also a condition by itself, in `if` and `while` and as an operand of `and`, `or` and `not`. Zero is `false`, and everything else is `true`.
+
+Every other conversion between numbers and booleans has to be [written with the type](#conversions-with-a-type):
 
 | From | To | Result |
 | --- | --- | --- |
 | Integer | Smaller integer | Only the lowest bits are kept, so `300` becomes `44` as a `@u8` |
 | Integer | Floating-point | The nearest number that can be represented |
 | Floating-point | Integer | The fractional part is removed, so `-2.9` becomes `-2` |
+| Floating-point | Smaller floating-point | The nearest number that can be represented |
 | Number | `@bool` | `false` for zero, and `true` for everything else |
-| `@bool` | Number | `1` for `true` and `0` for `false` |
 
 !!! warning
-    The compiler doesn't warn if a conversion loses a part of the value. Only numbers in the source code are checked.
+    A written conversion doesn't check yet whether the value fits into the type.
 
 ## Types of operations
 
-The operands of an arithmetic operation or a comparison are converted to a common type:
+An arithmetic operation has the type of the operand that can represent every value of the other one, which is also the type of its result. So a `@u8` and a `@s32` are calculated as `@s32`, and two `@u8` as `@u8`. A boolean is calculated as the other operand, and two booleans as `@s32`.
 
-1. If one of them is a floating-point number, the other one is converted to it. `@f64` is preferred over `@f32`.
-2. Otherwise, `@bool` and integers with less than 32 bits become `@s32`.
-3. If both are signed or both are unsigned, the larger type is used.
-4. If only one is signed, the unsigned type is used, unless the signed type is larger.
+If neither type can represent every value of the other, such as `@s32` and `@u32`, one of them has to be converted:
+
+```arkoi
+total @s64 = @s64(signed) + unsigned
+```
 
 !!! warning
-    Because of the last rule, comparing a `@u32` with a negative `@s32` gives a surprising result: `-1` is converted to `4294967295`.
+    A result that doesn't fit into its type wraps around for now, so `200 + 100` is `44` as a `@u8`.
 
-An arithmetic operation has this common type as its result, and a comparison always has `@bool`. The result is only converted afterwards, so this is an integer division:
+A comparison uses the same type, or a larger one that can represent every value of both operands, so it always gives the right answer. A `@s32` and a `@u32` are compared as `@s64`, so `-1 < 1` is true for them. Only a `@s64` or `@ssize` can't be compared with a `@u64` or `@usize` yet, as there is no larger type.
+
+A comparison always has the result `@bool`. The result of an operation is only converted afterwards, so this is an integer division:
 
 ```arkoi
 half @f64 = 7 / @s32(2) # 3.0

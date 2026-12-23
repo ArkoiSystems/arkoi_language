@@ -32,5 +32,5 @@ fun signed_to_signed(value @s32) @s64:
     return result
 
 fun signed_to_unsigned(value @s32) @u64:
-    result @u64 = value
+    result @u64 = @u64(value)
     return result
