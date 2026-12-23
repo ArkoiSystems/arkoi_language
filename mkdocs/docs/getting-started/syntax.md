@@ -139,7 +139,7 @@ letter @u8 = 'a'
 newline @u8 = '\n'
 ```
 
-The escape sequences are `\n`, `\t`, `\r`, `\0`, `\\` and `\'`.
+The escape sequences are `\n`, `\t`, `\r`, `\0`, `\\`, `\'` and `\"`.
 
 ### Booleans
 

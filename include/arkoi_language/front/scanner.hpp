@@ -89,6 +89,17 @@ private:
     [[nodiscard]] Token _lex_char();
 
     /**
+     * @brief Scans a text literal (e.g. `"Hello\n"`), which ends at its closing quote on the same line.
+     *
+     * Every character of the source can be part of the text, except for a zero byte, as C would end the text there.
+     * Each invalid escape sequence and zero byte is reported where it is, and the literal is still returned as a token,
+     * so the parser doesn't report any follow-up errors.
+     *
+     * @return A `Text` token.
+     */
+    [[nodiscard]] Token _lex_text();
+
+    /**
      * @brief Scans an operator or another special character, where the longest match wins (e.g. `<=` over `<`).
      *
      * @return The token of the special character.
@@ -352,6 +363,15 @@ public:
      */
     [[nodiscard]] static std::optional<char> unescape(char input);
 
+    /**
+     * @brief Returns the bytes of a text literal that the scanner accepted.
+     *
+     * @param literal The literal as it is written in the source, including its quotes (e.g. `"a\n"`).
+     * @return The text without its quotes, where each escape sequence is replaced by its character.
+     * @throws utils::InternalError If the literal contains an escape sequence that the scanner wouldn't accept.
+     */
+    [[nodiscard]] static std::string unescape_text(std::string_view literal);
+
 private:
     std::shared_ptr<pretty_diagnostics::Source> _source;
     pretty_diagnostics::DiagnosticSink& _diagnostics;
@@ -359,6 +379,7 @@ private:
     std::optional<Token::Type> _previous_type;
     std::string _current_line;
     size_t _indentation{ };
+    size_t _line_start{ };
     size_t _row{ };
     size_t _column{ };
 };

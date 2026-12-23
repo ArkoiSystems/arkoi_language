@@ -154,10 +154,20 @@ struct [[
 struct [[
     =pretty_diagnostics::error("E1004", "Invalid character literal"),
     =pretty_diagnostics::note("A character literal contains a single ASCII character or one of the "
-                             "escape sequences \\n, \\t, \\r, \\0, \\\\, \\'")
+                             "escape sequences \\n, \\t, \\r, \\0, \\\\, \\', \\\"")
 ]] InvalidCharLiteral final {
     [[=pretty_diagnostics::label("{reason}")]]
     pretty_diagnostics::Spanned<std::string> reason; ///< What is wrong, shown at the literal.
+};
+
+/** @brief A text literal is malformed (e.g. `"abc` or `"\q"`). */
+struct [[
+    =pretty_diagnostics::error("E1005", "Invalid text literal"),
+    =pretty_diagnostics::note("A text literal ends at its closing quote on the same line, and can contain the "
+                             "escape sequences \\n, \\t, \\r, \\\\, \\', \\\"")
+]] InvalidTextLiteral final {
+    [[=pretty_diagnostics::label("{reason}")]]
+    pretty_diagnostics::Spanned<std::string> reason; ///< What is wrong, shown at the literal or the escape sequence.
 };
 
 /** @brief A token doesn't match the grammar. */

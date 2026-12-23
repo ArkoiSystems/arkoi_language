@@ -254,6 +254,13 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "Expected a statement" },
     },
     {
+        .name = "TextLiteral",
+        .code = "E2001",
+        .source = test::in_main(R"("a")"),
+        .message = R"(Unexpected text literal "a")",
+        .labels = { "Expected a statement" },
+    },
+    {
         .name = "Expression",
         .code = "E2001",
         .source = test::in_main("x @s32 = *"),
