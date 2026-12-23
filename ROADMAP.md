@@ -41,8 +41,9 @@ The steps build on each other. The entries of a step are independent wherever po
 
 **Goal:** existing programs look the way they will stay. It comes early, as it breaks existing programs.
 
-- [ ] Words for operators
+- [x] Words for operators
   - Summary: `and`, `or` and `not` replace `&&` and `||`
+  - Precedence: like in Python, `not` binds weaker than a comparison and stronger than `and`, so `not a == b` is `not (a == b)`
 - [ ] Fixed variables
   - Summary: Variables can only be changed if they are `@mut`
 - [ ] Inferred types

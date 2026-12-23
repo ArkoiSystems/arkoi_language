@@ -775,6 +775,7 @@ public:
     enum class Operator {
         Negate, ///< `-`
         Plus,   ///< `+`
+        Not,    ///< `not`
     };
 
 public:

@@ -7,6 +7,8 @@ fun main() @s32:
         return precedence()
     if plus() != 0:
         return plus()
+    if logical_not() != 0:
+        return logical_not()
     return 0
 
 fun integers() @s32:
@@ -74,4 +76,35 @@ fun plus() @s32:
         return 18
     if + 5 != 5:
         return 19
+    return 0
+
+fun logical_not() @s32:
+    ready @bool = false
+    flipped @bool = not ready
+    if flipped != true:
+        return 20
+    if not not ready:
+        return 21
+    # Like the operands of and and or, numbers are converted to booleans first
+    count @s32 = 0
+    empty @bool = not count
+    if empty != true:
+        return 22
+    count = 3
+    if not count:
+        return 23
+    zero @f64 = 0.0
+    if not not zero:
+        return 24
+    # The comparison binds tighter, so this is not (x == 1) and not (not x) == 1
+    x @s32 = 5
+    different @bool = not x == 1
+    if different != true:
+        return 25
+    # The and binds weaker, so this is (not yes) and no and not not (yes and no)
+    yes @bool = true
+    no @bool = false
+    both @bool = not yes and no
+    if both:
+        return 26
     return 0

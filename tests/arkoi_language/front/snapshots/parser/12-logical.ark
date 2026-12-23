@@ -1,0 +1,6 @@
+fun main(a @bool, b @bool, x @s32) @bool:
+    c @bool = a and b or not a
+    d @bool = not x == 1
+    e @bool = not a and b
+    f @bool = not not a
+    return a or b and x > 1

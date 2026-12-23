@@ -205,18 +205,25 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_expression();
 
     /**
-     * @brief Parses a chain of `||`, the operator that binds the weakest.
+     * @brief Parses a chain of `or`, the operator that binds the weakest.
      *
      * @return The parsed expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_logical_or();
 
     /**
-     * @brief Parses a chain of `&&`.
+     * @brief Parses a chain of `and`.
      *
      * @return The parsed expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_logical_and();
+
+    /**
+     * @brief Parses `not`, which binds weaker than a comparison, so `not a == b` is `not (a == b)`.
+     *
+     * @return The parsed expression.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_logical_not();
 
     /**
      * @brief Parses a chain of `==` and `!=`.

@@ -347,24 +347,41 @@ void Generator::visit(ast::Unary& node) {
     const auto expression = _generate_operand(*node.expression());
     const auto& type = node.result_type();
 
-    // The plus only promotes its operand, which the type resolver already did with a cast.
-    if (node.op() == ast::Unary::Operator::Plus) {
-        _current_operand = expression;
-        return;
+    switch (node.op()) {
+        // The plus only promotes its operand, which the type resolver already did with a cast.
+        case ast::Unary::Operator::Plus: {
+            _current_operand = expression;
+            break;
+        }
+
+        // There is no not instruction, thus it is generated as a comparison with false (e.g. x == false).
+        case ast::Unary::Operator::Not: {
+            auto temp = _make_temporary(type);
+            _current_block->emplace_back<Binary>(temp, expression, Binary::Operator::Equal, false, type, node.span());
+            _current_operand = temp;
+            break;
+        }
+
+        // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
+        case ast::Unary::Operator::Negate: {
+            const auto zero = type.visit(match{
+                [](const sem::Integral& integral) -> Immediate {
+                    return make_integral_immediate(INTEGER_ZERO, integral);
+                },
+                [](const sem::Floating& floating) -> Immediate {
+                    return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
+                },
+                [](const auto&) -> Immediate {
+                    throw utils::InternalError("Negation resolved to a type that isn't a number");
+                },
+            });
+
+            auto temp = _make_temporary(type);
+            _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
+            _current_operand = temp;
+            break;
+        }
     }
-
-    // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
-    const auto zero = type.visit(match{
-        [](const sem::Integral& integral) -> Immediate { return make_integral_immediate(INTEGER_ZERO, integral); },
-        [](const sem::Floating& floating) -> Immediate {
-            return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
-        },
-        [](const auto&) -> Immediate { throw utils::InternalError("Negation resolved to a type that isn't a number"); },
-    });
-
-    auto temp = _make_temporary(type);
-    _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
-    _current_operand = temp;
 }
 
 void Generator::visit(ast::Cast& node) {

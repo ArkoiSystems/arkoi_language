@@ -49,6 +49,9 @@ public:
         True,   ///< `true`
         False,  ///< `false`
         While,  ///< `while`
+        And,    ///< `and`
+        Or,     ///< `or`
+        Not,    ///< `not`
 
         // Special characters and operators
         LParent,      ///< `(`
@@ -68,8 +71,6 @@ public:
         LessEqual,    ///< `<=`
         Equal,        ///< `==`
         NotEqual,     ///< `!=`
-        And,          ///< `&&`
-        Or,           ///< `||`
         Colon,        ///< `:`
 
         EndOfFile, ///< The end of the source.

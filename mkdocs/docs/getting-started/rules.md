@@ -46,7 +46,8 @@ This page records the rules that define Arkoi’s behavior.
 
 - Arithmetic uses `+`, `-`, `*`, and `/`.
 - Comparisons use `<`, `<=`, `>`, `>=`, `==`, and `!=`.
-- Boolean logic uses `&&` and `||`. The right side is only evaluated if the left side doesn't decide the result.
+- Boolean logic uses `and`, `or` and `not`. The right side of `and` and `or` is only evaluated if the left side doesn't decide the result.
+- The operands of `and`, `or` and `not` are converted to booleans, so a number is `true` unless it's zero.
 - `-` and `+` can also be used in front of a single value.
 - Operators only work on numbers and booleans, not on texts.
 - Parentheses group expressions and control evaluation order.
@@ -61,8 +62,9 @@ From highest to lowest, operator precedence follows this order:
 4. Addition and subtraction
 5. Comparison
 6. Equality
-7. Boolean `&&`
-8. Boolean `||`
+7. Boolean `not`
+8. Boolean `and`
+9. Boolean `or`
 
 Operators with the same precedence are evaluated from left to right.
 

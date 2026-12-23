@@ -105,12 +105,30 @@ private:
     /** @brief Takes the type of the variable, or the return type of the function. */
     void visit(ast::Identifier& node) override;
 
-    /**
-     * @brief Casts both operands to their common type, or to `bool` if the operator is logical.
-     *
-     * A literal takes the type of the other operand. The result of a comparison or a logical operator is a `bool`.
-     */
+    /** @brief Resolves a binary operation, depending on whether its operator is arithmetic, a comparison or logical. */
     void visit(ast::Binary& node) override;
+
+    /**
+     * @brief Converts both operands of `and` or `or` to `bool`, which is also the type of the result.
+     *
+     * @param node The operation to resolve.
+     */
+    void _visit_logical(ast::Binary& node);
+
+    /**
+     * @brief Converts both operands of a comparison to their common type, while the result is a `bool`.
+     *
+     * @param node The operation to resolve.
+     */
+    void _visit_comparison(ast::Binary& node);
+
+    /**
+     * @brief Converts both operands of an arithmetic operation to their common type, which is also the type of the
+     * result.
+     *
+     * @param node The operation to resolve.
+     */
+    void _visit_arithmetic(ast::Binary& node);
 
     /**
      * @brief Promotes the operand like the ones of a binary operation (e.g. `u8` to `s32`), which is also the type of
@@ -143,6 +161,25 @@ private:
      * @throws utils::InternalError If the node has no type.
      */
     Type _resolve_type(ast::Node& operand, const std::optional<Type>& hint);
+
+    /**
+     * @brief Resolves an expression that has to be a boolean, such as a condition or an operand of `and`, `or` and
+     * `not`, and converts it to a boolean if it has another type.
+     *
+     * @param node The expression to resolve, which is replaced by its conversion if it isn't a boolean.
+     */
+    void _resolve_boolean(std::unique_ptr<ast::Node>& node);
+
+    /**
+     * @brief Resolves both operands of a comparison or an arithmetic operation, and converts them to their common type.
+     *
+     * A literal takes the type of the other operand, such as the `5` in `5 + x`.
+     *
+     * @param node The operation whose operands are resolved, which are replaced by their conversions.
+     * @param hint The type that the context expects of the operands, or std::nullopt if there is none.
+     * @return The common type, or std::nullopt if an operand can't be used with operators, which is reported.
+     */
+    std::optional<Type> _resolve_operands(ast::Binary& node, const std::optional<Type>& hint);
 
     /**
      * @brief Determines the common type of two operands, following the usual arithmetic conversions of C++.

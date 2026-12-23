@@ -522,6 +522,13 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "This has the type @*u8" },
     },
     {
+        .name = "TextWithNot",
+        .code = "E3012",
+        .source = test::in_main(R"(x @bool = not "a")"),
+        .message = "The type @*u8 can't be converted to @bool",
+        .labels = { "Expected @bool, but got @*u8" },
+    },
+    {
         .name = "MissingReturn",
         .code = "E3008",
         .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + test::in_main("x @s32 = f(1)"),

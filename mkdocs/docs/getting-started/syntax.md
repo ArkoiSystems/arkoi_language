@@ -61,7 +61,7 @@ The operators are:
 
 - Arithmetic: `+`, `-`, `*`, `/`
 - Comparison: `<`, `<=`, `>`, `>=`, `==`, `!=`
-- Boolean: `&&`, `||`
+- Boolean: `and`, `or`
 
 ### Unary operators
 
@@ -71,6 +71,13 @@ A `-` negates a value. A `+` is allowed as well and keeps the value.
 x @s32 = 5
 y @s32 = -x
 z @s32 = -(x + 1) * 2
+```
+
+A `not` turns `true` into `false` and the other way around. It binds weaker than a comparison, so `not x == 1` is `not (x == 1)`:
+
+```arkoi
+ready @bool = not finished
+other @bool = not x == 1
 ```
 
 Unary operators are applied before all other operators, so the last line negates the sum first and multiplies it afterwards.

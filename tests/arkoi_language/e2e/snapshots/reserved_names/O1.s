@@ -79,9 +79,9 @@
 	# goto L13
 	jmp .LL13
 .LL13:
-	# $18.0 @f64 = call[arkoi] and, 0
+	# $18.0 @f64 = call[arkoi] xor, 0
 	.loc 1 10 0
-	call "arkoi_and"
+	call "arkoi_xor"
 	movsd xmm8, xmm0
 	# $20.0 @bool = neq @f64 $18.0, 4.5
 	.loc 1 10 0
@@ -298,13 +298,13 @@
 	ret
 .size "arkoi_byte", .-"arkoi_byte"
 
-.global "arkoi_and"
-.type "arkoi_and", @function
-"arkoi_and":
+.global "arkoi_xor"
+.type "arkoi_xor", @function
+"arkoi_xor":
 	# ret 4.5
 	movsd xmm0, QWORD PTR [rip + .Lfloat14]
 	ret
-.size "arkoi_and", .-"arkoi_and"
+.size "arkoi_xor", .-"arkoi_xor"
 
 .global "arkoi_mod"
 .type "arkoi_mod", @function

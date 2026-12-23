@@ -209,87 +209,49 @@ void TypeResolver::visit(ast::Identifier& node) {
 }
 
 void TypeResolver::visit(ast::Binary& node) {
-    Type left = BOOL_TYPE;
-    Type right = BOOL_TYPE;
-    if (node.is_logical()) {
-        left = _resolve_type(*node.left(), BOOL_TYPE);
-        right = _resolve_type(*node.right(), BOOL_TYPE);
-    } else {
-        const auto left_required_hint = _requires_type_hint(*node.left());
-        const auto right_requires_hint = _requires_type_hint(*node.right());
-
-        if (left_required_hint && !right_requires_hint) {
-            right = _resolve_type(*node.right(), std::nullopt);
-            left = _resolve_type(*node.left(), right);
-        } else if (!left_required_hint && right_requires_hint) {
-            left = _resolve_type(*node.left(), std::nullopt);
-            right = _resolve_type(*node.right(), left);
-        } else {
-            auto target_type = _hint_type;
-
-            // A comparisons expected type describes its boolean result, never its operands
-            if (node.is_comparison()) {
-                target_type = std::nullopt;
-            }
-
-            left = _resolve_type(*node.left(), target_type);
-            right = _resolve_type(*node.right(), target_type);
-        }
-
-        const auto valid_left = _check_operand(left, node.left()->span());
-        const auto valid_right = _check_operand(right, node.right()->span());
-        if (!valid_left || !valid_right) {
-            const auto placeholder = node.is_comparison() ? Type(BOOL_TYPE) : _placeholder_type();
-            node.set_op_type(placeholder);
-            node.set_result_type(placeholder);
-            _current_type = placeholder;
-            return;
-        }
-    }
-
-    switch (node.op()) {
-        case ast::Binary::Operator::GreaterThan:
-        case ast::Binary::Operator::LessThan:
-        case ast::Binary::Operator::GreaterEqual:
-        case ast::Binary::Operator::LessEqual:
-        case ast::Binary::Operator::Equal:
-        case ast::Binary::Operator::NotEqual: {
-            const auto converted_type = _arithmetic_conversion(left, right);
-            node.set_op_type(converted_type);
-            node.set_result_type(BOOL_TYPE);
-            _current_type = BOOL_TYPE;
-            break;
-        }
-
-        case ast::Binary::Operator::And:
-        case ast::Binary::Operator::Or: {
-            node.set_op_type(BOOL_TYPE);
-            node.set_result_type(BOOL_TYPE);
-            _current_type = BOOL_TYPE;
-            break;
-        }
-
-        default: {
-            const auto converted_type = _arithmetic_conversion(left, right);
-            node.set_op_type(converted_type);
-            node.set_result_type(converted_type);
-            _current_type = converted_type;
-            break;
-        }
-    }
-
-    if (left != node.op_type()) {
-        auto casted_left = _cast(node.left(), left, node.op_type());
-        node.set_left(std::move(casted_left));
-    }
-
-    if (right != node.op_type()) {
-        auto casted_right = _cast(node.right(), right, node.op_type());
-        node.set_right(std::move(casted_right));
+    switch (ast::Binary::category(node.op())) {
+        case ast::Binary::OperatorCategory::Logical: return _visit_logical(node);
+        case ast::Binary::OperatorCategory::Comparison: return _visit_comparison(node);
+        case ast::Binary::OperatorCategory::Arithmetic: return _visit_arithmetic(node);
+        case ast::Binary::OperatorCategory::Unknown: throw utils::InternalError("This operator has no category");
     }
 }
 
+void TypeResolver::_visit_logical(ast::Binary& node) {
+    _resolve_boolean(node.left());
+    _resolve_boolean(node.right());
+
+    node.set_op_type(BOOL_TYPE);
+    node.set_result_type(BOOL_TYPE);
+    _current_type = BOOL_TYPE;
+}
+
+void TypeResolver::_visit_comparison(ast::Binary& node) {
+    // The expected type of a comparison describes its boolean result, never its operands
+    const auto type = _resolve_operands(node, std::nullopt).value_or(BOOL_TYPE);
+
+    node.set_op_type(type);
+    node.set_result_type(BOOL_TYPE);
+    _current_type = BOOL_TYPE;
+}
+
+void TypeResolver::_visit_arithmetic(ast::Binary& node) {
+    const auto type = _resolve_operands(node, _hint_type).value_or(_placeholder_type());
+
+    node.set_op_type(type);
+    node.set_result_type(type);
+    _current_type = type;
+}
+
 void TypeResolver::visit(ast::Unary& node) {
+    if (node.op() == ast::Unary::Operator::Not) {
+        _resolve_boolean(node.expression());
+
+        node.set_result_type(BOOL_TYPE);
+        _current_type = BOOL_TYPE;
+        return;
+    }
+
     const auto expression_type = _resolve_type(*node.expression(), _hint_type);
 
     if (!_check_operand(expression_type, node.expression()->span())) {
@@ -375,12 +337,7 @@ void TypeResolver::visit(ast::Call& node) {
 }
 
 void TypeResolver::visit(ast::If& node) {
-    const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
-
-    if (!std::holds_alternative<Boolean>(cond_type)) {
-        auto casted_condition = _cast(node.condition(), cond_type, BOOL_TYPE);
-        node.set_condition(std::move(casted_condition));
-    }
+    _resolve_boolean(node.condition());
 
     node.branch()->accept(*this);
 
@@ -390,12 +347,7 @@ void TypeResolver::visit(ast::If& node) {
 }
 
 void TypeResolver::visit(ast::While& node) {
-    const auto cond_type = _resolve_type(*node.condition(), BOOL_TYPE);
-
-    if (!std::holds_alternative<Boolean>(cond_type)) {
-        auto casted_condition = _cast(node.condition(), cond_type, BOOL_TYPE);
-        node.set_condition(std::move(casted_condition));
-    }
+    _resolve_boolean(node.condition());
 
     node.then()->accept(*this);
 }
@@ -577,6 +529,49 @@ bool TypeResolver::_check_operand(const Type& type, const pretty_diagnostics::Sp
     return false;
 }
 
+void TypeResolver::_resolve_boolean(std::unique_ptr<ast::Node>& node) {
+    const auto type = _resolve_type(*node, BOOL_TYPE);
+    if (type != Type(BOOL_TYPE)) {
+        node = _cast(node, type, BOOL_TYPE);
+    }
+}
+
+std::optional<Type> TypeResolver::_resolve_operands(ast::Binary& node, const std::optional<Type>& hint) {
+    const auto left_requires_hint = _requires_type_hint(*node.left());
+    const auto right_requires_hint = _requires_type_hint(*node.right());
+
+    // An operand that requires a hint is resolved after the other one and takes its type
+    Type left = BOOL_TYPE;
+    Type right = BOOL_TYPE;
+    if (left_requires_hint && !right_requires_hint) {
+        right = _resolve_type(*node.right(), std::nullopt);
+        left = _resolve_type(*node.left(), right);
+    } else if (!left_requires_hint && right_requires_hint) {
+        left = _resolve_type(*node.left(), std::nullopt);
+        right = _resolve_type(*node.right(), left);
+    } else {
+        left = _resolve_type(*node.left(), hint);
+        right = _resolve_type(*node.right(), hint);
+    }
+
+    const auto valid_left = _check_operand(left, node.left()->span());
+    const auto valid_right = _check_operand(right, node.right()->span());
+    if (!valid_left || !valid_right) {
+        return std::nullopt;
+    }
+
+    auto type = _arithmetic_conversion(left, right);
+    if (left != type) {
+        node.left() = _cast(node.left(), left, type);
+    }
+
+    if (right != type) {
+        node.right() = _cast(node.right(), right, type);
+    }
+
+    return type;
+}
+
 bool TypeResolver::_requires_type_hint(ast::Node& node) {
     return node.visit(match{
         [](const ast::Immediate& immediate) { return immediate.kind() == ast::Immediate::Kind::Numeric; },
@@ -587,7 +582,14 @@ bool TypeResolver::_requires_type_hint(ast::Node& node) {
 
             return _requires_type_hint(*binary.left()) && _requires_type_hint(*binary.right());
         },
-        [](const ast::Unary& unary) { return _requires_type_hint(*unary.expression()); },
+        [](const ast::Unary& unary) {
+            // Like and and or, not always results in a boolean
+            if (unary.op() == ast::Unary::Operator::Not) {
+                return false;
+            }
+
+            return _requires_type_hint(*unary.expression());
+        },
         // Identifiers, calls, explicit casts, and boolean literals establish their own result type.
         [](const auto&) { return false; },
     });

@@ -32,19 +32,19 @@ fun skipped_loop(n @s32) @s32:
 # The first condition with a logical operator is removed, but the others still need their own result
 fun removed_assignment(n @s32) @s32:
     if false:
-        if n > 1 || n == 2:
+        if n > 1 or n == 2:
             n = n + 100
     else:
-        while n < 2 && n != 3:
+        while n < 2 and n != 3:
             return n
-    if n > 4 || n == 2:
+    if n > 4 or n == 2:
         n = n + 1
     return n
 
 fun removed_loop(n @s32) @s32:
     while true:
         if false:
-            while n < 3 && n != 4:
+            while n < 3 and n != 4:
                 return n + 100
         while true:
             if n > 6:

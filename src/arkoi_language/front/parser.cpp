@@ -528,10 +528,10 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_or() {
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_logical_and() {
-    auto expression = _parse_equality();
+    auto expression = _parse_logical_not();
 
     while (const auto op = _try_consume(Token::Type::And)) {
-        auto rhs = _parse_equality();
+        auto rhs = _parse_logical_not();
 
         const auto span = expression->span().join(rhs->span());
 
@@ -540,6 +540,19 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_and() {
     }
 
     return expression;
+}
+
+std::unique_ptr<ast::Node> Parser::_parse_logical_not() {
+    const auto op = _try_consume(Token::Type::Not);
+    if (!op) {
+        return _parse_equality();
+    }
+
+    auto expression = _parse_logical_not();
+
+    const auto span = op->span().join(expression->span());
+
+    return std::make_unique<ast::Unary>(ast::Unary::Operator::Not, std::move(expression), span);
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_equality() {

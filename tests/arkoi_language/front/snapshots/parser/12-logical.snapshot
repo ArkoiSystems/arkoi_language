@@ -1,0 +1,46 @@
+Program
+└─ Statements
+   └─ Function
+      ├─ Identifier[value=main, kind=Function]
+      ├─ Parameters
+      │  ├─ Parameter
+      │  │  └─ Identifier[value=a, kind=Variable]
+      │  ├─ Parameter
+      │  │  └─ Identifier[value=b, kind=Variable]
+      │  └─ Parameter
+      │     └─ Identifier[value=x, kind=Variable]
+      └─ Block
+         └─ Statements
+            ├─ Variable
+            │  ├─ Identifier[value=c, kind=Variable]
+            │  └─ Binary[op=Or]
+            │     ├─ Binary[op=And]
+            │     │  ├─ Identifier[value=a, kind=Variable]
+            │     │  └─ Identifier[value=b, kind=Variable]
+            │     └─ Unary[op=Not]
+            │        └─ Identifier[value=a, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=d, kind=Variable]
+            │  └─ Unary[op=Not]
+            │     └─ Binary[op=Equal]
+            │        ├─ Identifier[value=x, kind=Variable]
+            │        └─ Immediate[value=1, kind=Numeric]
+            ├─ Variable
+            │  ├─ Identifier[value=e, kind=Variable]
+            │  └─ Binary[op=And]
+            │     ├─ Unary[op=Not]
+            │     │  └─ Identifier[value=a, kind=Variable]
+            │     └─ Identifier[value=b, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=f, kind=Variable]
+            │  └─ Unary[op=Not]
+            │     └─ Unary[op=Not]
+            │        └─ Identifier[value=a, kind=Variable]
+            └─ Return
+               └─ Binary[op=Or]
+                  ├─ Identifier[value=a, kind=Variable]
+                  └─ Binary[op=And]
+                     ├─ Identifier[value=b, kind=Variable]
+                     └─ Binary[op=GreaterThan]
+                        ├─ Identifier[value=x, kind=Variable]
+                        └─ Immediate[value=1, kind=Numeric]

@@ -28,7 +28,7 @@ L10:
 L12:
   goto L13
 L13:
-  $18.0 @f64 = call[arkoi] and, 0
+  $18.0 @f64 = call[arkoi] xor, 0
   $19.0 @f64 = 4.5
   $20.0 @bool = neq @f64 $18.0, 4.5
   if $20.0 then L14 else L15
@@ -144,7 +144,7 @@ L38:
   $03.0 @f64 = 3.5
   ret 3.5
 
-fun[arkoi] and() @f64:
+fun[arkoi] xor() @f64:
 L40:
   $02.0 @f64 = 4.5
   $01.0 @f64 = 4.5

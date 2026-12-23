@@ -38,9 +38,9 @@ fun other_types() @s32:
         return 9
     # The logical operators generate additional blocks while the arguments are evaluated
     a @s32 = 5
-    if select(42, 7, a > 1 && a < 9) != 42:
+    if select(42, 7, a > 1 and a < 9) != 42:
         return 10
-    if select(42, 7, a > 9 || a < 1) != 7:
+    if select(42, 7, a > 9 or a < 1) != 7:
         return 11
     return 0
 
