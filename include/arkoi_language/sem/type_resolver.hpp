@@ -195,6 +195,13 @@ private:
     bool _check_operand(const Type& type, const pretty_diagnostics::Span& span);
 
     /**
+     * @brief Returns the type of an operation that is kept after an error, so the rest of the program is still checked.
+     *
+     * @return The expected type, which avoids errors that only follow from the first one, or s32 if there is none.
+     */
+    [[nodiscard]] Type _placeholder_type() const;
+
+    /**
      * @brief Checks if the type of an expression depends on its context.
      *
      * This applies to numeric literals, and to arithmetic operations that only consist of them. Everything else

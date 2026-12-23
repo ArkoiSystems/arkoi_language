@@ -15,6 +15,9 @@ using namespace arkoi;
 
 static constexpr Integral BOOL_PROMOTED_INT_TYPE = S32_TYPE;
 
+// The type that is kept after an error if nothing better is expected, so the rest of the program is still checked
+static constexpr Integral PLACEHOLDER_TYPE = S32_TYPE;
+
 static Integral promote_to_integral(const Type& type) {
     return type.visit(match{
         [](const Integral& integral) -> Integral { return integral; },
@@ -134,7 +137,7 @@ void TypeResolver::_visit_numeric(ast::Immediate& node) {
     }
 
     // Only a placeholder that is kept after an error, so the rest of the program is still checked
-    auto type = hint.value_or(S32_TYPE);
+    auto type = hint.value_or(PLACEHOLDER_TYPE);
     try {
         const auto parsed = parse_numeric(node);
 
@@ -232,16 +235,11 @@ void TypeResolver::visit(ast::Binary& node) {
             left = _resolve_type(*node.left(), target_type);
             right = _resolve_type(*node.right(), target_type);
         }
-    }
 
-    // The operands of a logical operation are converted to booleans instead, which reports any other type
-    if (!node.is_logical()) {
         const auto valid_left = _check_operand(left, node.left()->span());
         const auto valid_right = _check_operand(right, node.right()->span());
-
-        // Only a placeholder that is kept after an error, so the rest of the program is still checked
         if (!valid_left || !valid_right) {
-            const auto placeholder = node.is_comparison() ? Type(BOOL_TYPE) : _hint_type.value_or(S32_TYPE);
+            const auto placeholder = node.is_comparison() ? Type(BOOL_TYPE) : _placeholder_type();
             node.set_op_type(placeholder);
             node.set_result_type(placeholder);
             _current_type = placeholder;
@@ -294,9 +292,8 @@ void TypeResolver::visit(ast::Binary& node) {
 void TypeResolver::visit(ast::Unary& node) {
     const auto expression_type = _resolve_type(*node.expression(), _hint_type);
 
-    // Only a placeholder that is kept after an error, so the rest of the program is still checked
     if (!_check_operand(expression_type, node.expression()->span())) {
-        const auto placeholder = _hint_type.value_or(S32_TYPE);
+        const auto placeholder = _placeholder_type();
         node.set_result_type(placeholder);
         _current_type = placeholder;
         return;
@@ -559,6 +556,10 @@ std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node,
     };
 
     return std::make_unique<ast::Cast>(std::move(node), from, spanned_to, span);
+}
+
+Type TypeResolver::_placeholder_type() const {
+    return _hint_type.value_or(PLACEHOLDER_TYPE);
 }
 
 bool TypeResolver::_check_operand(const Type& type, const pretty_diagnostics::Span& span) {

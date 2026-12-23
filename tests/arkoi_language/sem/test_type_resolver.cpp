@@ -1,12 +1,7 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#include "pretty_diagnostics/pretty_diagnostics.hpp"
-
-#include "arkoi_language/utils/driver.hpp"
-
 #include "support/analyze.hpp"
-#include "support/report_collector.hpp"
 
 using testing::IsEmpty;
 using namespace arkoi;
@@ -27,12 +22,7 @@ fun main() @s32:
     return show(greeting())
 )";
 
-    test::ReportCollector collector;
-    pretty_diagnostics::DiagnosticSink diagnostics(collector);
-    const auto program = utils::analyze(pretty_diagnostics::make_source(source), diagnostics);
-
-    EXPECT_TRUE(program.has_value());
-    EXPECT_THAT(test::error_codes(collector.reports()), IsEmpty());
+    EXPECT_THAT(test::error_codes(test::analyze(source)), IsEmpty());
 }
 
 //==============================================================================

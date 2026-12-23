@@ -913,19 +913,19 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
 }
 
 Memory Generator::_text_place(const std::string& bytes) {
-    if (const auto found = _text_labels.find(bytes); found != _text_labels.end()) {
-        return { Size::QWORD, found->second };
+    auto [entry, inserted] = _text_labels.try_emplace(bytes);
+    if (!inserted) {
+        return { Size::QWORD, entry->second };
     }
 
     if (_rodata.empty()) {
         _directive(".section .rodata", _rodata);
     }
 
-    const auto name = local_symbol(std::format("text{}", _constants++));
-    _directive(std::format("\t{}: .string\t{}", name, assembly_text(bytes)), _rodata);
-    _text_labels.emplace(bytes, name);
+    entry->second = local_symbol(std::format("text{}", _constants++));
+    _directive(std::format("\t{}: .string\t{}", entry->second, assembly_text(bytes)), _rodata);
 
-    return { Size::QWORD, name };
+    return { Size::QWORD, entry->second };
 }
 
 std::string Generator::_local_label() {
