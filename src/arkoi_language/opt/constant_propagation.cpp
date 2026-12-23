@@ -42,6 +42,7 @@ bool ConstantPropagation::_propagate(il::Instruction& target) {
         [&](il::Argument& instruction) { propagated |= _propagate(instruction.source()); },
         [&](il::Assign& instruction) { propagated |= _propagate(instruction.value()); },
         [&](il::Call&) { },
+        [&](il::Text&) { },
         [&](il::Alloca&) { },
         [&](il::Load&) { },
         [&](il::Goto&) { },

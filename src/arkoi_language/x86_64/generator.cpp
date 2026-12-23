@@ -1,5 +1,6 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
+#include <cctype>
 #include <format>
 #include <ranges>
 #include <utility>
@@ -49,6 +50,24 @@ static std::string local_symbol(const std::string& name) {
     return LOCAL_LABEL_PREFIX + name;
 }
 
+// The assembler reads a text like C, so quotes, backslashes and bytes that aren't printable ASCII are written as octal
+// escape sequences, which keeps the file valid for bytes of UTF-8 and control characters alike.
+static std::string assembly_text(const std::string& bytes) {
+    std::string text = "\"";
+    for (const auto byte : bytes) {
+        const auto value = static_cast<unsigned char>(byte);
+        if (value == '"' || value == '\\') {
+            text += '\\';
+            text += byte;
+        } else if (std::isprint(value)) {
+            text += byte;
+        } else {
+            text += std::format("\\{:03o}", value);
+        }
+    }
+    return text + "\"";
+}
+
 static bool is_signed(const sem::Type& type) {
     const auto* integral = std::get_if<sem::Integral>(&type);
     return integral && integral->sign();
@@ -60,6 +79,7 @@ Assembly Generator::generate() {
     return {
         .text = std::move(_text),
         .data = std::move(_data),
+        .rodata = std::move(_rodata),
     };
 }
 
@@ -144,6 +164,7 @@ void Generator::_generate(il::BasicBlock& block) {
             [&](il::Store& store) { _generate(store); },
             [&](il::Load& load) { _generate(load); },
             [&](il::Assign& assign) { _generate(assign); },
+            [&](il::Text& text) { _generate(text); },
             [](const auto&) { },
         });
 
@@ -871,6 +892,17 @@ void Generator::_generate(il::Assign& instruction) {
     _store(immediate, result, type);
 }
 
+void Generator::_generate(il::Text& instruction) {
+    const auto result = _load(instruction.result());
+    const auto type = instruction.result().type();
+
+    // Only lea moves an address, and only into a register.
+    const auto* result_register = std::get_if<Register>(&result);
+    const auto address = result_register ? *result_register : _temp_1_register(type);
+    _lea(address, _text_place(instruction.bytes()));
+    _store(address, result, type);
+}
+
 Memory Generator::_integral_constant(const Immediate& immediate, const Size size) {
     const auto name = local_symbol(std::format("int{}", _constants++));
 
@@ -878,6 +910,22 @@ Memory Generator::_integral_constant(const Immediate& immediate, const Size size
     _directive(std::format("\t{}: {}\t{}", name, directive, immediate), _data);
 
     return { size, name };
+}
+
+Memory Generator::_text_place(const std::string& bytes) {
+    if (const auto found = _text_labels.find(bytes); found != _text_labels.end()) {
+        return { Size::QWORD, found->second };
+    }
+
+    if (_rodata.empty()) {
+        _directive(".section .rodata", _rodata);
+    }
+
+    const auto name = local_symbol(std::format("text{}", _constants++));
+    _directive(std::format("\t{}: .string\t{}", name, assembly_text(bytes)), _rodata);
+    _text_labels.emplace(bytes, name);
+
+    return { Size::QWORD, name };
 }
 
 std::string Generator::_local_label() {
@@ -1016,6 +1064,10 @@ void Generator::_movsx(const Operand& destination, const Operand& source) {
 
 void Generator::_mov(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::MOV, { destination, source }));
+}
+
+void Generator::_lea(const Operand& destination, const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::LEA, { destination, source }));
 }
 
 void Generator::_push(const Operand& source) {

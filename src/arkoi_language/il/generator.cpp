@@ -5,6 +5,7 @@
 #include <limits>
 
 #include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/front/scanner.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
@@ -143,7 +144,7 @@ void Generator::visit(ast::Immediate& node) {
     switch (node.kind()) {
         case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
-        case ast::Immediate::Kind::Text: throw utils::InternalError("Texts can't be generated yet");
+        case ast::Immediate::Kind::Text: return _visit_text(node);
     }
 }
 
@@ -182,6 +183,12 @@ void Generator::_visit_boolean(const ast::Immediate& node) {
     auto temp = _make_temporary(node.type());
     auto immediate = (node.value().type() == front::Token::Type::True);
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
+    _current_operand = temp;
+}
+
+void Generator::_visit_text(const ast::Immediate& node) {
+    auto temp = _make_temporary(node.type());
+    _current_block->emplace_back<Text>(temp, front::Scanner::unescape_text(node.value().span().substr()), node.span());
     _current_operand = temp;
 }
 
