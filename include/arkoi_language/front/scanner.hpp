@@ -364,10 +364,10 @@ public:
     [[nodiscard]] static std::optional<char> unescape(char input);
 
     /**
-     * @brief Returns the bytes of a text literal that the scanner accepted.
+     * @brief Returns the bytes of a character or text literal that the scanner accepted.
      *
-     * @param literal The literal as it is written in the source, including its quotes (e.g. `"a\n"`).
-     * @return The text without its quotes, where each escape sequence is replaced by its character.
+     * @param literal The literal as it is written in the source, including its quotes (e.g. `'\n'` or `"a\n"`).
+     * @return The content without its quotes, where each escape sequence is replaced by its character.
      * @throws utils::InternalError If the literal contains an escape sequence that the scanner wouldn't accept.
      */
     [[nodiscard]] static std::string unescape_text(std::string_view literal);

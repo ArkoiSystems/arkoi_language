@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <format>
 #include <optional>
-#include <sstream>
 #include <string_view>
 #include <tuple>
 
@@ -49,41 +48,19 @@ static std::optional<std::string> char_literal_error(const std::string_view cont
     return "Only a single character is allowed";
 }
 
-static std::optional<std::string> text_escape_error(const char escaped) {
-    if (escaped == '0') {
-        return "A text can't contain a zero byte, as C would end the text there";
-    }
-
-    if (Scanner::is_escape(escaped)) {
-        return std::nullopt;
-    }
-
-    if (Scanner::is_ascii(escaped)) {
-        return std::format("Unknown escape sequence '\\{}'", escaped);
-    }
-
-    return "Unknown escape sequence";
-}
-
 std::vector<Token> Scanner::tokenize() {
     std::vector<Token> tokens;
 
     // The end of a block or the file has no characters, thus it's shown behind the last line with a statement
     auto last_line_end = Span(_source, 0, 0);
 
-    std::istringstream stream(_source->contents());
-    while (std::getline(stream, _current_line)) {
-        // The source doesn't count the carriage return of a Windows line ending to the line
-        if (_current_line.ends_with('\r')) {
-            _current_line.pop_back();
-        }
-
+    for (_row = 0; _row < _source->line_count(); _row++) {
+        _current_line = _source->line(_row);
         _line_start = _source->from_coords(_row, 0).index();
 
         // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
         const auto content = std::ranges::find_if_not(_current_line, is_space);
         if (content == _current_line.end()) {
-            _row++;
             continue;
         }
 
@@ -93,7 +70,6 @@ std::vector<Token> Scanner::tokenize() {
             tokens.push_back(_lex_comment());
 
             _column = _indentation;
-            _row++;
             continue;
         }
 
@@ -151,7 +127,6 @@ std::vector<Token> Scanner::tokenize() {
         tokens.emplace_back(Token::Type::Newline, last_line_end);
 
         _column = _indentation;
-        _row++;
     }
 
     while (_indentation) {
@@ -341,24 +316,37 @@ Token Scanner::_lex_text() {
     _consume('"');
 
     while (!_is_eol() && _current_char() != '"') {
-        const auto start = _current_location();
-        const auto character = _current_char();
+        // Only the column is kept, as the location is needed for an error alone
+        const auto start_column = _column;
+        auto character = _current_char();
         _next(1);
 
         // A backslash at the end of the line leaves the literal open, which is reported below
         std::optional<std::string> reason;
+        if (is_escape_marker(character) && !_is_eol()) {
+            const auto escaped = _current_char();
+            _next(1);
+
+            const auto unescaped = unescape(escaped);
+            if (unescaped) {
+                character = *unescaped;
+            } else if (is_ascii(escaped)) {
+                reason = std::format("Unknown escape sequence '\\{}'", escaped);
+            } else {
+                reason = "Unknown escape sequence";
+            }
+        }
+
+        // Whether it's written as `\0` or directly
         if (character == '\0') {
             reason = "A text can't contain a zero byte, as C would end the text there";
-        } else if (is_escape_marker(character) && !_is_eol()) {
-            reason = text_escape_error(_current_char());
-            _next(1);
         }
 
         if (reason.has_value()) {
             _diagnostics.report(reports::InvalidTextLiteral{
                 .reason = {
                     .value = reason.value(),
-                    .span = Span(_source, start, _current_location()),
+                    .span = Span(_source, _source->from_index(_line_start + start_column), _current_location()),
                 },
             });
         }

@@ -143,6 +143,7 @@ void Generator::visit(ast::Immediate& node) {
     switch (node.kind()) {
         case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
+        case ast::Immediate::Kind::Text: throw utils::InternalError("Texts can't be generated yet");
     }
 }
 
@@ -157,8 +158,8 @@ void Generator::_visit_numeric(const ast::Immediate& node) {
                                                           : static_cast<long double>(value.magnitude);
                     return make_floating_immediate(converted, type);
                 },
-                [](const sem::Boolean&) -> Immediate {
-                    throw utils::InternalError("Numeric literal resolved to a boolean type");
+                [](const auto&) -> Immediate {
+                    throw utils::InternalError("Numeric literal resolved to a type that isn't a number");
                 },
             });
         },
@@ -351,7 +352,7 @@ void Generator::visit(ast::Unary& node) {
         [](const sem::Floating& floating) -> Immediate {
             return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
         },
-        [](const sem::Boolean&) -> Immediate { throw utils::InternalError("Negation resolved to a boolean type"); },
+        [](const auto&) -> Immediate { throw utils::InternalError("Negation resolved to a type that isn't a number"); },
     });
 
     auto temp = _make_temporary(type);

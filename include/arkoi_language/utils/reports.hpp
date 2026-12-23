@@ -297,6 +297,26 @@ struct [[
     pretty_diagnostics::Span span; ///< The declaration of `main`.
 };
 
+/** @brief A value is used where a type is expected that it can't be converted to (e.g. a text as a number). */
+struct [[
+    =pretty_diagnostics::error("E3012", "The type @{from} can't be converted to @{to}"),
+    =pretty_diagnostics::note("Only numbers and booleans can be converted into each other")
+]] InvalidConversion final {
+    [[=pretty_diagnostics::label("Expected @{to}, but got @{from}")]]
+    pretty_diagnostics::Spanned<sem::Type> from; ///< The type of the value, shown at the value.
+
+    sem::Type to;                                ///< The type that is expected there.
+};
+
+/** @brief An operator is used on a value whose type has no operators (e.g. adding to a text). */
+struct [[
+    =pretty_diagnostics::error("E3013", "An operator can't be used on @{type}"),
+    =pretty_diagnostics::note("Only numbers and booleans can be used with operators")
+]] InvalidOperand final {
+    [[=pretty_diagnostics::label("This has the type @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The type of the operand, shown at the operand.
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 

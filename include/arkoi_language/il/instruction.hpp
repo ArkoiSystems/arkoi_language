@@ -262,7 +262,7 @@ public:
            sem::Type op_type,
            std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
-        _op_type(op_type),
+        _op_type(std::move(op_type)),
         _result(std::move(result)),
         _left(std::move(left)),
         _right(std::move(right)),
@@ -333,7 +333,7 @@ public:
         _span(std::move(span)),
         _result(std::move(result)),
         _source(std::move(source)),
-        _from(from) { }
+        _from(std::move(from)) { }
 
 
     /** @brief Returns the operand that gets a new value. */

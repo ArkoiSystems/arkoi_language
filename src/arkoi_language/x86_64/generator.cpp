@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/calling_convention.hpp"
 
@@ -468,6 +469,7 @@ void Generator::_generate(il::Cast& instruction) {
             [&](const sem::Boolean& from, const sem::Floating& to) { _bool_to_float(result, source, from, to); },
             [&](const sem::Boolean& from, const sem::Integral& to) { _bool_to_int(result, source, from, to); },
             [&](const sem::Boolean&, const sem::Boolean& to) { _store(source, result, to); },
+            [](const auto&, const auto&) { throw utils::InternalError("Only numbers and booleans can be converted"); },
         },
         instruction.from(),
         instruction.result().type());

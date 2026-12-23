@@ -1,5 +1,4 @@
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -25,8 +24,13 @@ static std::vector<std::string> literal_errors(const std::string& literal) {
     return test::error_codes(test::analyze(test::function_returning("main", literal)));
 }
 
+struct ScannedTexts final {
+    std::vector<std::string> texts;
+    std::vector<std::string> errors;
+};
+
 // Scans a source on its own and returns the texts of its text literals, together with the codes of the errors
-static std::tuple<std::vector<std::string>, std::vector<std::string>> scan_texts(const std::string& source) {
+static ScannedTexts scan_texts(const std::string& source) {
     test::ReportCollector collector;
     pretty_diagnostics::DiagnosticSink diagnostics(collector);
     const auto tokens = front::Scanner(pretty_diagnostics::make_source(source), diagnostics).tokenize();
@@ -38,7 +42,10 @@ static std::tuple<std::vector<std::string>, std::vector<std::string>> scan_texts
         }
     }
 
-    return { texts, test::error_codes(collector.reports()) };
+    return {
+        .texts = texts,
+        .errors = test::error_codes(collector.reports()),
+    };
 }
 
 TEST(Scanner, AcceptsSourcesWithoutStatements) {
@@ -100,27 +107,27 @@ TEST(Scanner, ScansATextLiteralAsOneToken) {
 
 TEST(Scanner, AcceptsTheEscapeSequencesOfTexts) {
     for (const auto* literal : { R"("\n")", R"("\t")", R"("\r")", R"("\\")", R"("\'")", R"("\"")" }) {
-        EXPECT_THAT(std::get<1>(scan_texts(literal)), IsEmpty()) << literal;
+        EXPECT_THAT(scan_texts(literal).errors, IsEmpty()) << literal;
     }
 }
 
 TEST(Scanner, ReportsEachUnknownEscapeSequenceInAText) {
-    EXPECT_THAT(std::get<1>(scan_texts(R"("\q")")), ElementsAre("E1005"));
-    EXPECT_THAT(std::get<1>(scan_texts(R"("\q and \x")")), ElementsAre("E1005", "E1005"));
+    EXPECT_THAT(scan_texts(R"("\q")").errors, ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts(R"("\q and \x")").errors, ElementsAre("E1005", "E1005"));
 }
 
 // C would end the text at the first zero byte, whether it is escaped or written directly
 TEST(Scanner, ReportsAZeroByteInAText) {
-    EXPECT_THAT(std::get<1>(scan_texts(R"("a\0b")")), ElementsAre("E1005"));
-    EXPECT_THAT(std::get<1>(scan_texts("\"a\0b\""s)), ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts(R"("a\0b")").errors, ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts("\"a\0b\""s).errors, ElementsAre("E1005"));
 }
 
 TEST(Scanner, ReportsAMissingClosingQuoteOfAText) {
     EXPECT_THAT(scan_texts(R"("abc)"), FieldsAre(ElementsAre(R"("abc)"), ElementsAre("E1005")));
 
     // The backslashes escape the quote or leave the line, thus the literal is never closed
-    EXPECT_THAT(std::get<1>(scan_texts(R"("abc\")")), ElementsAre("E1005"));
-    EXPECT_THAT(std::get<1>(scan_texts(R"("abc\)")), ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts(R"("abc\")").errors, ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts(R"("abc\)").errors, ElementsAre("E1005"));
 }
 
 TEST(Scanner, UnescapesATextLiteral) {

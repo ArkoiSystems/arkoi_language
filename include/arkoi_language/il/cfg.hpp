@@ -328,7 +328,7 @@ public:
      */
     Function(std::string name,
              std::vector<Variable> parameters,
-             const sem::Type& type,
+             sem::Type type,
              sem::CallingConvention convention,
              const std::string& entry_label,
              const std::string& exit_label);

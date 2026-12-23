@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <format>
+#include <memory>
 #include <string_view>
 #include <variant>
 
@@ -9,6 +10,8 @@
 #include "arkoi_language/utils/utils.hpp"
 
 namespace arkoi::sem {
+struct Type;
+
 /** @brief The type of signed and unsigned integers. */
 class Integral final {
 public:
@@ -110,8 +113,45 @@ public:
     bool operator!=(const Boolean& other) const;
 };
 
+/** @brief The type of an address, which knows the type of the value it points to (e.g. `*u8` for a text of C). */
+class Pointer final {
+public:
+    /**
+     * @brief Constructs the type of a pointer to values of another type.
+     *
+     * @param pointee The type of the values the pointer points to.
+     */
+    explicit Pointer(const Type& pointee);
+
+    /** @brief Returns the size of a pointer, which is always a quad word on x86-64. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] Size size() const { return Size::QWORD; }
+
+    /** @brief Returns the type of the values the pointer points to. */
+    [[nodiscard]] const Type& pointee() const { return *_pointee; }
+
+    /**
+     * @brief Compares two pointer types by the types they point to.
+     *
+     * @param other The type to compare with.
+     * @return True if both point to the same type.
+     */
+    bool operator==(const Pointer& other) const;
+
+    /**
+     * @brief Compares two pointer types by the types they point to.
+     *
+     * @param other The type to compare with.
+     * @return True if they point to different types.
+     */
+    bool operator!=(const Pointer& other) const;
+
+private:
+    std::shared_ptr<const Type> _pointee;
+};
+
 /** @brief Any type of the language. */
-struct Type final : std::variant<Integral, Floating, Boolean> {
+struct Type final : std::variant<Integral, Floating, Boolean, Pointer> {
     using variant::variant;
 
     /** @brief Returns the size of the type. */
@@ -160,6 +200,14 @@ std::string to_string(const Floating& type);
 std::string_view to_string(const Boolean& type);
 
 /**
+ * @brief Returns the name of a pointer type, without the `@` that the source puts in front of it.
+ *
+ * @param type The type to describe.
+ * @return The name of the type, which is an asterisk before the type it points to (e.g. `*u8`).
+ */
+std::string to_string(const Pointer& type);
+
+/**
  * @brief Returns the name of a type, without the `@` that the source puts in front of it.
  *
  * @param type The type to describe.
@@ -177,6 +225,9 @@ struct formatter<arkoi::sem::Floating> : TextFormatter<arkoi::sem::Floating> { }
 
 template <>
 struct formatter<arkoi::sem::Boolean> : TextFormatter<arkoi::sem::Boolean> { };
+
+template <>
+struct formatter<arkoi::sem::Pointer> : TextFormatter<arkoi::sem::Pointer> { };
 
 template <>
 struct formatter<arkoi::sem::Type> : TextFormatter<arkoi::sem::Type> { };

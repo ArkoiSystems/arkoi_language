@@ -1,0 +1,9 @@
+extern fun[c] puts(text @*u8) @s32
+
+fun greeting() @*u8:
+    return "Hello"
+
+fun main() @s32:
+    text @*u8 = greeting()
+    text = "Grüße\n"
+    return puts(text)

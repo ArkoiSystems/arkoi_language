@@ -1,0 +1,30 @@
+Program
+└─ Statements
+   ├─ ExternFunction
+   │  ├─ Identifier[value=puts, kind=Function]
+   │  └─ Parameters
+   │     └─ Parameter
+   │        └─ Identifier[value=text, kind=Variable]
+   ├─ Function
+   │  ├─ Identifier[value=greeting, kind=Function]
+   │  ├─ Parameters
+   │  └─ Block
+   │     └─ Statements
+   │        └─ Return
+   │           └─ Immediate[value="Hello", kind=Text]
+   └─ Function
+      ├─ Identifier[value=main, kind=Function]
+      ├─ Parameters
+      └─ Block
+         └─ Statements
+            ├─ Variable
+            │  ├─ Identifier[value=text, kind=Variable]
+            │  └─ Call
+            │     └─ Arguments
+            ├─ Assign
+            │  ├─ Identifier[value=text, kind=Variable]
+            │  └─ Immediate[value="Grüße\n", kind=Text]
+            └─ Return
+               └─ Call
+                  └─ Arguments
+                     └─ Identifier[value=text, kind=Variable]

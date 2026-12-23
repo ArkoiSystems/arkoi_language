@@ -127,20 +127,9 @@ static bool fits_floating(const ResolvedFloating& value, const Floating& target)
     }
 }
 
-static ResolvedInteger parse_char(std::string_view text) {
-    // The scanner already validated the literal, thus only the quotes need to be removed
-    text.remove_prefix(1);
-    text.remove_suffix(1);
-
-    auto value = text.front();
-    if (front::Scanner::is_escape_marker(value)) {
-        const auto escaped = front::Scanner::unescape(text[1]);
-        if (!escaped) {
-            throw utils::InternalError("The scanner accepted an invalid escape sequence");
-        }
-
-        value = *escaped;
-    }
+static ResolvedInteger parse_char(const std::string_view text) {
+    // The scanner already made sure that the literal is a single character
+    const auto value = front::Scanner::unescape_text(text).front();
 
     return ResolvedInteger{
         .magnitude = static_cast<unsigned char>(value),
@@ -279,7 +268,7 @@ bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
         [](const ResolvedInteger& literal, const Floating& type) { return fits_floating(literal, type); },
         [](const ResolvedFloating& literal, const Integral& type) { return fits_integral(literal, type); },
         [](const ResolvedFloating& literal, const Floating& type) { return fits_floating(literal, type); },
-        [](const auto&, const Boolean&) { return false; },
+        [](const auto&, const auto&) { return false; },
     };
 
     return std::visit(fits, value, target);

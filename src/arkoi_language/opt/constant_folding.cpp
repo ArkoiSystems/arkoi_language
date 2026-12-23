@@ -1,6 +1,7 @@
 #include "arkoi_language/opt/constant_folding.hpp"
 
 #include "arkoi_language/il/operand.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::opt;
@@ -60,6 +61,7 @@ il::Immediate ConstantFolding::_evaluate_cast(const sem::Type& to, auto expressi
             }
         },
         [&](const sem::Boolean&) -> il::Immediate { return static_cast<bool>(expression); },
+        [](const auto&) -> il::Immediate { throw utils::InternalError("Only numbers and booleans can be converted"); },
     });
 }
 

@@ -364,7 +364,7 @@ public:
     [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
     /** @brief Sets the return type of the function around the statement. */
-    void set_type(sem::Type type) { _type = type; }
+    void set_type(sem::Type type) { _type = std::move(type); }
 
     /** @brief Returns the value to return. */
     [[nodiscard]] auto& expression(this auto& self) { return self._expression; }
@@ -574,12 +574,13 @@ private:
     Identifier _name;
 };
 
-/** @brief A literal, which is a number, a character, `true` or `false`. */
+/** @brief A literal, which is a number, a character, a text, `true` or `false`. */
 class Immediate final : public Node {
 public:
 #define IMMEDIATE_KIND_TYPES \
     X(Numeric)               \
-    X(Boolean)
+    X(Boolean)               \
+    X(Text)
 
     /** @brief The kinds of literals, where a character is numeric. */
     enum class Kind {
@@ -621,7 +622,7 @@ public:
     [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
     /** @brief Sets the type of the literal. */
-    void set_type(sem::Type type) { _type = type; }
+    void set_type(sem::Type type) { _type = std::move(type); }
 
 private:
     std::optional<sem::Type> _type;
@@ -704,7 +705,7 @@ public:
     [[nodiscard]] auto& op_type(this auto& self) { return self._op_type.value(); }
 
     /** @brief Sets the type that both operands have. */
-    void set_op_type(sem::Type type) { _op_type = type; }
+    void set_op_type(sem::Type type) { _op_type = std::move(type); }
 
     /** @brief Returns the right operand. */
     [[nodiscard]] auto& right(this auto& self) { return self._right; }
@@ -727,7 +728,7 @@ public:
     [[nodiscard]] auto& result_type(this auto& self) { return self._result_type.value(); }
 
     /** @brief Sets the type of the result. */
-    void set_result_type(sem::Type type) { _result_type = type; }
+    void set_result_type(sem::Type type) { _result_type = std::move(type); }
 
     /**
      * @brief Returns the category of an operator.
@@ -812,7 +813,7 @@ public:
     [[nodiscard]] auto& result_type(this auto& self) { return self._result_type.value(); }
 
     /** @brief Sets the type of the result. */
-    void set_result_type(sem::Type type) { _result_type = type; }
+    void set_result_type(sem::Type type) { _result_type = std::move(type); }
 
 private:
     std::optional<sem::Type> _result_type;
@@ -874,7 +875,7 @@ public:
     [[nodiscard]] auto& from(this auto& self) { return self._from.value(); }
 
     /** @brief Sets the type of the value. */
-    void set_from(sem::Type type) { _from = type; }
+    void set_from(sem::Type type) { _from = std::move(type); }
 
     /** @brief Returns the type to convert to, with the span where it's written or else the one of the value. */
     [[nodiscard]] auto& to(this auto& self) { return self._to; }
