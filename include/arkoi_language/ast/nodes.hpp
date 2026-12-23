@@ -826,7 +826,7 @@ private:
 /**
  * @brief The conversion of a value to another type.
  *
- * It's either written in the source (e.g. `5@u8`) or inserted by the `sem::TypeResolver`.
+ * It's either written in the source (e.g. `@u8(value)`) or inserted by the `sem::TypeResolver`.
  */
 class Cast final : public Node {
 public:

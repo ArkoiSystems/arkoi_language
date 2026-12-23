@@ -1,0 +1,39 @@
+Program
+└─ Statements
+   └─ Function
+      ├─ Identifier[value=main, kind=Function]
+      ├─ Parameters
+      │  ├─ Parameter
+      │  │  └─ Identifier[value=x, kind=Variable]
+      │  └─ Parameter
+      │     └─ Identifier[value=ratio, kind=Variable]
+      └─ Block
+         └─ Statements
+            ├─ Variable
+            │  ├─ Identifier[value=a, kind=Variable]
+            │  └─ Cast
+            │     └─ Identifier[value=x, kind=Variable]
+            ├─ Variable
+            │  ├─ Identifier[value=b, kind=Variable]
+            │  └─ Binary[op=Div]
+            │     ├─ Cast
+            │     │  └─ Identifier[value=x, kind=Variable]
+            │     └─ Immediate[value=3, kind=Numeric]
+            ├─ Variable
+            │  ├─ Identifier[value=c, kind=Variable]
+            │  └─ Cast
+            │     └─ Binary[op=Add]
+            │        ├─ Cast
+            │        │  └─ Identifier[value=x, kind=Variable]
+            │        └─ Immediate[value=1, kind=Numeric]
+            ├─ Variable
+            │  ├─ Identifier[value=d, kind=Variable]
+            │  └─ Cast
+            │     └─ Immediate[value=5, kind=Numeric]
+            └─ Return
+               └─ Binary[op=Mul]
+                  ├─ Cast
+                  │  └─ Identifier[value=ratio, kind=Variable]
+                  └─ Unary[op=Negate]
+                     └─ Cast
+                        └─ Identifier[value=ratio, kind=Variable]

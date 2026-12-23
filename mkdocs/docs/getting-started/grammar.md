@@ -50,13 +50,15 @@ comparison    = term { ( "<" | "<=" | ">" | ">=" ) term } ;
 term          = factor { ( "+" | "-" ) factor } ;
 factor        = unary { ( "*" | "/" ) unary } ;
 unary         = ( "+" | "-" ) unary | primary ;
-primary       = number [ type_annotation ]
+primary       = conversion
+              | number
               | text
               | "true" | "false"
               | identifier
               | function_call
               | "(" expression ")" ;
 function_call = identifier "(" [ expression { "," expression } ] ")" ;
+conversion    = type_annotation "(" expression ")" ;
 ```
 
 ## Names, numbers and texts

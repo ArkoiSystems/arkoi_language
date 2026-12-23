@@ -1,0 +1,6 @@
+fun main(x @s32, ratio @f64) @s32:
+    a @u8 = @u8(x)
+    b @f64 = @f64(x) / 3
+    c @s32 = @s32(@u8(x) + 1)
+    d @u64 = @u64(5)
+    return @s32(ratio) * -@s32(ratio)

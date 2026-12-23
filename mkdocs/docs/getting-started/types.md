@@ -87,16 +87,17 @@ small @s8 = 1
 large @s32 = small + 128 # Error: 128 can't be represented as s8
 ```
 
-## Type suffixes
+## Conversions with a type
 
-A number can be followed by its type, which is then used instead of the expected one:
+A type followed by a value in parentheses converts the value to the type:
 
 ```arkoi
-large @s32 = small + 128@s32
-ratio @f64 = 1@f64 / 3
+large @s32 = small + @s32(128)
+third @f64 = @f64(1) / 3
+count @s32 = @s32(ratio)
 ```
 
-The suffix only selects the type of a number and never changes its value, so `300@u8` and `2.7@s32` are errors. Variables, calls and expressions in parentheses can't have a suffix.
+The type is the expected type of the value, like in a declaration. So a number in the parentheses gets the type directly and must fit into it: `@u8(300)` and `@s32(2.7)` are errors, and `@f64(7 / 2)` is `3.5`. Any other value is converted like described below.
 
 ## Type conversion
 
@@ -118,8 +119,6 @@ count @s32 = ratio # 2
 !!! warning
     The compiler doesn't warn if a conversion loses a part of the value. Only numbers in the source code are checked.
 
-There is no explicit conversion. Declare a variable with the wanted type instead.
-
 ## Types of operations
 
 The operands of an arithmetic operation or a comparison are converted to a common type:
@@ -135,5 +134,5 @@ The operands of an arithmetic operation or a comparison are converted to a commo
 An arithmetic operation has this common type as its result, and a comparison always has `@bool`. The result is only converted afterwards, so this is an integer division:
 
 ```arkoi
-half @f64 = 7 / 2@s32 # 3.0
+half @f64 = 7 / @s32(2) # 3.0
 ```

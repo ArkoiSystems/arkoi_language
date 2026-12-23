@@ -81,15 +81,15 @@ other @auto = move(text)         # text can't be used anymore
 ## Numbers
 
 ```arkoi
-small @u8 = u8(large)            # stops the program if it doesn't fit
-small @u8 = large.wrap(u8)       # cuts off bits
-small @?u8 = large.fit(u8)       # none if it doesn't fit
+small @u8 = @u8(large)           # stops the program if it doesn't fit
+small @u8 = large.wrap(@u8)      # cuts off bits
+small @?u8 = large.fit(@u8)      # none if it doesn't fit
 ```
 
-- Only conversions without loss happen by themselves, such as `u8` to `s32`. The type is a function for all others. It always checks the range, but cuts off a fraction, so `s32(2.9)` is `2`.
+- Only conversions without loss happen by themselves, such as `u8` to `s32`. All others are written as the type followed by the value in parentheses. It always checks the range, but cuts off a fraction, so `@s32(ratio)` is `2` if `ratio` is `2.9`.
 - If neither type fits into the other, such as `s32` and `u32`, they can be compared, but not calculated with. A comparison always gives the right answer.
 - Dividing two integers gives an integer, so `7 / 2` is `3`, and `-7 / 2` is `-3`.
-- Suffixes such as `5@u8` are removed, as `u8(5)` does the same. A literal that doesn't fit is still an error while compiling.
+- The type is the expected type of the value, so a literal gets it directly, and `@u8(300)` is an error while compiling.
 - A calculation that doesn't fit into its type stops the program with a message, at every optimization level. `+%`, `-%` and `*%` wrap around on purpose.
 
 A literal gets its type from the other operand:
@@ -104,7 +104,7 @@ e @auto = c + 300                # error: 300 doesn't fit into a u8
 
 g @s64 = 3
 h @auto = g * 1.5                # error: an s64 can lose digits as an f64
-h @auto = f64(g) * 1.5           # 4.5
+h @auto = @f64(g) * 1.5          # 4.5
 ```
 
 - A whole number gets the type of the other operand, and a number with a point becomes an `f64` next to an integer. The integer is then converted, which must be possible without loss.
@@ -124,7 +124,7 @@ limit @s32 = 10 if small else 100
 ```
 
 - `and`, `or` and `not` are used instead of `&&`, `||` and `!`. `else if` stays.
-- A condition must be a `bool`. Numbers, texts and lists are neither true nor false, and `true + 1` is an error. `s32(true)` is `1`.
+- A condition must be a `bool`. Numbers, texts and lists are neither true nor false, and `true + 1` is an error. `@s32(true)` is `1`.
 - `a if condition else b` chooses between two values. A normal `if` or `match` has no value.
 - `loop:` is the endless loop, with `break` and `continue`. `pass` is an empty block.
 - Ranges use dots, and don't include their end.

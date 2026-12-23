@@ -13,7 +13,7 @@ This page records the rules that define Arkoi’s behavior.
 - Function parameters carry explicit type annotations.
 - Variable declarations carry explicit type annotations.
 - Function return types carry explicit type annotations.
-- A number gets its type from its place in the program, or from a suffix such as `5@u8`.
+- A number gets its type from its place in the program, or from a conversion such as `@u8(5)`.
 - A text has the type `@*u8`, and is the only kind of pointer for now.
 - The page about [types](types.md) lists all types.
 

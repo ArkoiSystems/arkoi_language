@@ -134,7 +134,7 @@ TEST(NumericLiteral, AcceptsValidLiterals) {
 TEST(NumericLiteral, ReportsLiteralsThatDontFitTheirType) {
     EXPECT_THAT(test::error_codes(test::analyze(test::in_main("x @u8 = 256"))), ElementsAre("E3004"));
     EXPECT_THAT(test::error_codes(test::analyze(test::in_main("x @s32 = 1.5"))), ElementsAre("E3004"));
-    EXPECT_THAT(test::error_codes(test::analyze(test::function_returning("main", "300@u8"))), ElementsAre("E3004"));
+    EXPECT_THAT(test::error_codes(test::analyze(test::function_returning("main", "@u8(300)"))), ElementsAre("E3004"));
 }
 
 TEST(NumericLiteral, ReportsLiteralsOutOfRange) {
@@ -146,7 +146,7 @@ TEST(NumericLiteral, ContinuesAfterAnError) {
     const auto errors = test::error_codes(test::analyze("fun main() @s32:\n"
                                                         "    x @u8 = 256\n"
                                                         "    y @u64 = 99999999999999999999\n"
-                                                        "    return 2.5@s32\n"));
+                                                        "    return @s32(2.5)\n"));
     EXPECT_THAT(errors, ElementsAre("E3004", "E3003", "E3004"));
 }
 

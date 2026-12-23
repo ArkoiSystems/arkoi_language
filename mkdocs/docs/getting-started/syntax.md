@@ -163,16 +163,17 @@ Its type is `@*u8`, the address of its bytes, which end with a zero byte as C ex
 
 The two values of `@bool` are `true` and `false`.
 
-### Type suffixes
+### Conversions
 
-A number gets the type that is expected at its place. Another type can be selected with a suffix:
+A type followed by a value in parentheses converts the value to the type:
 
 ```arkoi
-wide @u64 = 5@u64
-ratio @f64 = 1@f64 / 3
+count @s32 = @s32(ratio)
+wide @u64 = @u64(5)
+third @f64 = @f64(1) / 3
 ```
 
-See [the type of a number](types.md#the-type-of-a-number) for the exact rules.
+The type is the expected type of the value, like in a declaration, so a number in the parentheses gets it directly. See [the type of a number](types.md#the-type-of-a-number) for the exact rules.
 
 ## Example shape
 

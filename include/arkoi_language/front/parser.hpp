@@ -261,14 +261,41 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_unary();
 
     /**
-     * @brief Parses a literal, variable, call or an expression in parentheses.
-     *
-     * A numeric literal can be followed by its type (e.g. `5@u8`), which results in an `ast::Cast`.
+     * @brief Parses a conversion, literal, variable, call or an expression in parentheses.
      *
      * @return The parsed expression.
      * @throws utils::Error<reports::UnexpectedToken> If the token doesn't start an expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_primary();
+
+    /**
+     * @brief Parses a conversion, which is a type followed by the value in parentheses (e.g. `@u8(value)`).
+     *
+     * @return The parsed conversion.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Cast> _parse_cast();
+
+    /**
+     * @brief Parses a numeric, boolean or text literal.
+     *
+     * @param kind The kind of the literal, which the current token decides.
+     * @return The parsed literal.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Immediate> _parse_immediate(ast::Immediate::Kind kind);
+
+    /**
+     * @brief Parses a variable, or a call if the name is followed by parentheses.
+     *
+     * @return The parsed variable or call.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_identifier();
+
+    /**
+     * @brief Parses an expression in parentheses, which only groups it.
+     *
+     * @return The parsed expression.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_group();
 
     /**
      * @brief Returns the innermost scope.

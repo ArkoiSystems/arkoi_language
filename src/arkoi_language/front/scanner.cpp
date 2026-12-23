@@ -502,21 +502,7 @@ bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
         case Token::Type::Text:
         case Token::Type::True:
         case Token::Type::False:
-        case Token::Type::RParent:
-        // Typed numeric literals end with their type (e.g. `5@u8 - 1`)
-        case Token::Type::U8:
-        case Token::Type::S8:
-        case Token::Type::U16:
-        case Token::Type::S16:
-        case Token::Type::U32:
-        case Token::Type::S32:
-        case Token::Type::U64:
-        case Token::Type::S64:
-        case Token::Type::USize:
-        case Token::Type::SSize:
-        case Token::Type::F32:
-        case Token::Type::F64:
-        case Token::Type::Bool: return true;
+        case Token::Type::RParent: return true;
         default: return false;
     }
 }

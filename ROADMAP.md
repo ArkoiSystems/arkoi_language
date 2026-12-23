@@ -51,7 +51,7 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Constants
   - Summary: `@const` for values that are known while compiling, also outside of functions
 - [ ] Safe conversions
-  - Summary: Only conversions without loss happen by themselves. Others are written as `u8(value)`, which replaces the suffix in `5@u8`
+  - Summary: Only conversions without loss happen by themselves. Others are written as `@u8(value)`, which replaces the suffix in `5@u8`
 - [ ] Literals next to a variable
   - Summary: A number with a point becomes an `f64` next to an integer, so `a * 1.5` works if `a` is a `@s32`
   - Needs: Safe conversions

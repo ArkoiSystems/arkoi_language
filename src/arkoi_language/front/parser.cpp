@@ -635,49 +635,59 @@ std::unique_ptr<ast::Node> Parser::_parse_unary() {
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_primary() {
+    switch (_current().type()) {
+        case Token::Type::At: return _parse_cast();
+        case Token::Type::Numeric: return _parse_immediate(ast::Immediate::Kind::Numeric);
+        case Token::Type::True:
+        case Token::Type::False: return _parse_immediate(ast::Immediate::Kind::Boolean);
+        case Token::Type::Text: return _parse_immediate(ast::Immediate::Kind::Text);
+        case Token::Type::Identifier: return _parse_identifier();
+        case Token::Type::LParent: return _parse_group();
+        default: {
+            const auto& consumed = _consume_any();
+            throw utils::Error(reports::UnexpectedToken{
+                .got = consumed.describe(),
+                .expected = {
+                    .value = "an expression",
+                    .span = consumed.span(),
+                },
+            });
+        }
+    }
+}
+
+std::unique_ptr<ast::Cast> Parser::_parse_cast() {
+    const auto type = _parse_type();
+
+    _consume(Token::Type::LParent);
+    auto expression = _parse_expression();
+    const auto& end = _consume(Token::Type::RParent);
+
+    const auto span = type.span.join(end.span());
+
+    return std::make_unique<ast::Cast>(std::move(expression), type, span);
+}
+
+std::unique_ptr<ast::Immediate> Parser::_parse_immediate(const ast::Immediate::Kind kind) {
     const auto& consumed = _consume_any();
-    if (consumed.type() == Token::Type::Numeric) {
-        auto node = std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Numeric, consumed.span());
-        if (_current().type() != Token::Type::At) {
-            return node;
-        }
+    return std::make_unique<ast::Immediate>(consumed, kind, consumed.span());
+}
 
-        const auto type = _parse_type();
-
-        const auto span = consumed.span().join(type.span);
-
-        return std::make_unique<ast::Cast>(std::move(node), type, span);
+std::unique_ptr<ast::Node> Parser::_parse_identifier() {
+    const auto& name = _consume(Token::Type::Identifier);
+    if (_current().type() == Token::Type::LParent) {
+        return _parse_call(name);
     }
 
-    if (consumed.type() == Token::Type::Identifier) {
-        if (_current().type() == Token::Type::LParent) {
-            return _parse_call(consumed);
-        }
+    return std::make_unique<ast::Identifier>(name, ast::Identifier::Kind::Variable, name.span());
+}
 
-        return std::make_unique<ast::Identifier>(consumed, ast::Identifier::Kind::Variable, consumed.span());
-    }
+std::unique_ptr<ast::Node> Parser::_parse_group() {
+    _consume(Token::Type::LParent);
+    auto expression = _parse_expression();
+    _consume(Token::Type::RParent);
 
-    if (consumed.type() == Token::Type::True || consumed.type() == Token::Type::False) {
-        return std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Boolean, consumed.span());
-    }
-
-    if (consumed.type() == Token::Type::Text) {
-        return std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Text, consumed.span());
-    }
-
-    if (consumed.type() == Token::Type::LParent) {
-        auto expression = _parse_expression();
-        _consume(Token::Type::RParent);
-        return expression;
-    }
-
-    throw utils::Error(reports::UnexpectedToken{
-        .got = consumed.describe(),
-        .expected = {
-            .value = "an expression",
-            .span = consumed.span(),
-        },
-    });
+    return expression;
 }
 
 std::shared_ptr<sem::SymbolTable> Parser::_current_scope() {

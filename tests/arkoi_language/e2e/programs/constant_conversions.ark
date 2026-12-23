@@ -5,6 +5,8 @@ fun main() @s32:
         return widened_unsigned()
     if truncated() != 0:
         return truncated()
+    if written() != 0:
+        return written()
     return 0
 
 # A negative constant stays negative when it is widened step by step
@@ -52,4 +54,18 @@ fun truncated() @s32:
     d @s64 = c
     if d != -56:
         return 10
+    return 0
+
+# A conversion can also be written as the type followed by the value
+fun written() @s32:
+    ratio @f64 = 2.9
+    if @s32(ratio) != 2:
+        return 11
+    a @s32 = 200
+    if @u8(a) != 200:
+        return 12
+    if @s32(@u8(a)) + 1 != 201:
+        return 13
+    if @f64(@s32(ratio)) / 4 != 0.5:
+        return 14
     return 0

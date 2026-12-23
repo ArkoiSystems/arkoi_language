@@ -219,6 +219,20 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "Expected 'u8'" },
     },
     {
+        .name = "ConversionWithoutParentheses",
+        .code = "E2001",
+        .source = test::function_returning("main", "@s32 5"),
+        .message = "Unexpected number '5'",
+        .labels = { "Expected '('" },
+    },
+    {
+        .name = "TypeSuffix",
+        .code = "E2001",
+        .source = test::in_main("x @u8 = 5@u8"),
+        .message = "Unexpected '@'",
+        .labels = { "Expected the end of the line" },
+    },
+    {
         .name = "CallingConvention",
         .code = "E2001",
         .source = "fun[pascal] main() @s32:\n    return 0\n",
@@ -489,7 +503,7 @@ static const std::vector<Mistake> MISTAKES{
     {
         .name = "NumberCastToText",
         .code = "E3012",
-        .source = test::in_main("x @*u8 = 0 @*u8"),
+        .source = test::in_main("x @*u8 = @*u8(0)"),
         .message = "The type @s8 can't be converted to @*u8",
         .labels = { "Expected @*u8, but got @s8" },
     },
