@@ -31,9 +31,11 @@ The steps build on each other. The entries of a step are independent wherever po
   - Libraries: `-l NAME` links another library, such as `-lm` for `sqrt`
   - Errors: a missing convention and a block after `extern` are E2001, and `extern main` is E3011
   - Done when: an Arkoi program calls `putchar`, `abs` and `sqrt`, which `CInterop.CallsFunctionsOfC` tests
-- [ ] Text for C functions
+- [x] Text for C functions
   - Summary: Adds the pointer type `*u8` and text literals, which end with a zero byte and can only be passed to C functions at first
-  - Done when: `puts("Hello world")` works
+  - Texts: can contain any UTF-8 and the escape sequences of characters, but no zero byte. They can be stored, passed and returned, but not used with operators or converted
+  - Temporary: a text literal only has the type `*u8` until `ref string` exists, and the parser only accepts pointers to `u8` until unsafe code adds the others
+  - Done when: `puts("Hello world")` works, which `CInterop.PassesTextsToC` and the example `hello_world` test
 
 ## Step 2: Final syntax of the basics
 

@@ -141,6 +141,17 @@ newline @u8 = '\n'
 
 The escape sequences are `\n`, `\t`, `\r`, `\0`, `\\`, `\'` and `\"`.
 
+### Texts
+
+A text is written between double quotes and ends at the closing quote on the same line. It can contain any UTF-8 and the same escape sequences as a character, except for `\0`:
+
+```arkoi
+greeting @*u8 = "Hello world"
+quoted @*u8 = "Grüße, \"Welt\"\n"
+```
+
+Its type is `@*u8`, the address of its bytes, which end with a zero byte as C expects. So a text can't contain a zero byte, as C would end it there. For now, texts are only meant for the [functions of C](functions.md#calling-c-functions).
+
 ### Booleans
 
 The two values of `@bool` are `true` and `false`.

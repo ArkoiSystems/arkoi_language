@@ -22,6 +22,16 @@ TEST_F(CInterop, CallsFunctionsOfC) {
     }
 }
 
+// C reads the bytes of each text up to its zero byte, as UTF-8 and with the escape sequences replaced.
+TEST_F(CInterop, PassesTextsToC) {
+    const auto program = (C_INTEROP / "texts.ark").string();
+
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("'{}' {} --run", program, level)), 0) << read("output");
+        EXPECT_EQ(read("output"), "Hello world\nTab\tquote \" backslash \\\nHallo\nGrüße\n") << level;
+    }
+}
+
 TEST_F(CInterop, LinksWithAProgramInC) {
     const auto library = (C_INTEROP / "library.ark").string();
     const auto program = (C_INTEROP / "main.c").string();
