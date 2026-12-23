@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <unordered_map>
+
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/x86_64/assembly.hpp"
 #include "arkoi_language/x86_64/resolver.hpp"
@@ -305,6 +308,9 @@ private:
     /** @brief Moves the value to the place of the variable. */
     void _generate(il::Assign& instruction);
 
+    /** @brief Moves the address of the text to the place of the variable. */
+    void _generate(il::Text& instruction);
+
     /**
      * @brief Returns the place of an operand, where a floating-point constant is added to the data section.
      *
@@ -321,6 +327,14 @@ private:
      * @return The place of the constant in the memory.
      */
     [[nodiscard]] Memory _integral_constant(const Immediate& immediate, Size size);
+
+    /**
+     * @brief Returns the place of a text, which is added to the read-only data section the first time it's used.
+     *
+     * @param bytes The bytes of the text, without the zero byte at the end.
+     * @return The place of the bytes in the memory, whose address is the value of the text.
+     */
+    [[nodiscard]] Memory _text_place(const std::string& bytes);
 
     /**
      * @brief Creates a label for jumps inside of a single IL instruction.
@@ -477,6 +491,14 @@ private:
      * @param source The value to move.
      */
     void _mov(const Operand& destination, const Operand& source);
+
+    /**
+     * @brief Adds a `LEA`, which moves the address of a place in the memory.
+     *
+     * @param destination The register that gets the address.
+     * @param source The place whose address is moved.
+     */
+    void _lea(const Operand& destination, const Operand& source);
 
     /**
      * @brief Adds a `PUSH`, which puts a value onto the stack.
@@ -857,8 +879,11 @@ private:
     std::optional<pretty_diagnostics::Span> _debug_span;
     il::Function* _function{ nullptr };
 
+    std::vector<AssemblyItem> _rodata;
     std::vector<AssemblyItem> _data;
     std::vector<AssemblyItem> _text;
+
+    std::unordered_map<std::string, std::string> _text_labels;
 
     size_t _constants{ };
     size_t _labels{ };

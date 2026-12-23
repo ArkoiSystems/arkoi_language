@@ -12,6 +12,24 @@ Arkoi uses explicit types in declarations, parameters, and return annotations. T
 | `@f32`, `@f64` | Floating-point numbers with 32 or 64 bits |
 | `@bool` | `true` or `false` |
 
+## Texts
+
+`@*u8` is a pointer to `u8`, the type of a [text](syntax.md#texts). It's the address of the bytes of the text, which end with a zero byte, just like a `const char*` in C:
+
+```arkoi
+extern fun[c] puts(text @*u8) @s32
+
+fun main() @s32:
+    greeting @*u8 = "Hello world"
+    puts(greeting)
+    return 0
+```
+
+A text can be stored in a variable, passed as an argument and returned, but it can't be used with operators or converted to another type. Other pointers don't exist yet.
+
+!!! note
+    `@*u8` is only the type of texts until Arkoi has its own type for them, which knows their length and is always valid UTF-8.
+
 ## Typed variables
 
 Variables declare their type next to the name.

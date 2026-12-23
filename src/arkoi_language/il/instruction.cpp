@@ -125,6 +125,10 @@ std::string il::to_string(const Instruction& instruction) {
             const auto& result = assign.result();
             return std::format("{} @{} = {}", result, result.type(), assign.value());
         },
+        [](const Text& text) {
+            const auto& result = text.result();
+            return std::format("{} @{} = {:?}", result, result.type(), text.bytes());
+        },
     });
 }
 

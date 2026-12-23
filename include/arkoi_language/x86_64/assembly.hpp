@@ -53,6 +53,7 @@ public:
     enum class Opcode {
         CALL,
         MOV,
+        LEA,
         SYSCALL,
         ENTER,
         LEAVE,
@@ -143,8 +144,9 @@ struct AssemblyItem final : std::variant<Label, Directive, Instruction> {
 
 /** @brief A whole assembly file, which is the result of the `Generator`. */
 struct Assembly final {
-    std::vector<AssemblyItem> text; ///< The lines of the code, which start with `.section .text`.
-    std::vector<AssemblyItem> data; ///< The lines of the constants, which start with `.section .data`.
+    std::vector<AssemblyItem> text;   ///< The lines of the code, which start with `.section .text`.
+    std::vector<AssemblyItem> data;   ///< The lines of the constants, which start with `.section .data`.
+    std::vector<AssemblyItem> rodata; ///< The lines of the texts, which start with `.section .rodata`, if any.
 };
 
 /**

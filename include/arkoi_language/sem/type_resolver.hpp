@@ -89,6 +89,13 @@ private:
      */
     void _visit_boolean(ast::Immediate& node);
 
+    /**
+     * @brief Sets the type of a text literal, which is always `*u8`, the type of a text for the functions of C.
+     *
+     * @param node The literal to resolve.
+     */
+    void _visit_text(ast::Immediate& node);
+
     /** @brief Sets the type in the symbol of the variable and casts the initial value to it. */
     void visit(ast::Variable& node) override;
 
@@ -158,27 +165,41 @@ private:
     static bool _can_implicit_convert(const Type& from, const Type& destination);
 
     /**
-     * @brief Ensures that a type can be converted to another one.
-     *
-     * Every type can be converted to every other one at the moment, so no program can cause the error. A new type that
-     * can't be converted must be reported as a mistake in the program instead.
+     * @brief Checks that a type can be converted to another one, and reports an error otherwise.
      *
      * @param from The type to convert.
      * @param to The type to convert to.
-     * @throws utils::InternalError If there is no conversion.
+     * @param span Where the value of the type is, which is shown in the error.
+     * @return True if there is a conversion.
      */
-    static void _require_conversion(const Type& from, const Type& to);
+    bool _check_conversion(const Type& from, const Type& to, const pretty_diagnostics::Span& span);
 
     /**
-     * @brief Wraps an expression in an `ast::Cast`.
+     * @brief Wraps an expression in an `ast::Cast`, or reports an error if its type can't be converted.
      *
      * @param node The expression to wrap, which is moved into the cast.
      * @param from The type of the expression.
      * @param to The type to convert to.
-     * @return The cast.
-     * @throws utils::InternalError If there is no conversion.
+     * @return The cast, or the expression itself if there is no conversion.
      */
-    static std::unique_ptr<ast::Node> _cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to);
+    std::unique_ptr<ast::Node> _cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to);
+
+    /**
+     * @brief Checks that operators can be used on the type of an operand, which are numbers and booleans, and reports
+     * an error otherwise.
+     *
+     * @param type The type of the operand.
+     * @param span Where the operand is, which is shown in the error.
+     * @return True if operators can be used on the type.
+     */
+    bool _check_operand(const Type& type, const pretty_diagnostics::Span& span);
+
+    /**
+     * @brief Returns the type of an operation that is kept after an error, so the rest of the program is still checked.
+     *
+     * @return The expected type, which avoids errors that only follow from the first one, or s32 if there is none.
+     */
+    [[nodiscard]] Type _placeholder_type() const;
 
     /**
      * @brief Checks if the type of an expression depends on its context.

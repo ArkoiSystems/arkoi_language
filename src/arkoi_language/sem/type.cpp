@@ -42,6 +42,17 @@ bool Boolean::operator!=(const Boolean&) const {
     return false;
 }
 
+Pointer::Pointer(const Type& pointee) :
+    _pointee(std::make_shared<const Type>(pointee)) { }
+
+bool Pointer::operator==(const Pointer& other) const {
+    return *_pointee == *other._pointee;
+}
+
+bool Pointer::operator!=(const Pointer& other) const {
+    return !(other == *this);
+}
+
 Size Type::size() const {
     return std::visit([](const auto& value) { return value.size(); }, *this);
 }
@@ -60,6 +71,10 @@ std::string sem::to_string(const Floating& type) {
 
 std::string_view sem::to_string(const Boolean&) {
     return "bool";
+}
+
+std::string sem::to_string(const Pointer& type) {
+    return std::format("*{}", type.pointee());
 }
 
 std::string sem::to_string(const Type& type) {

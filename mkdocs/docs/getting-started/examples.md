@@ -1,6 +1,6 @@
 # Examples
 
-The folder `example/` contains programs that show the language. Each one prints its result with `putchar` from libc, which it declares with [`extern`](functions.md#calling-c-functions). Run one with:
+The folder `example/` contains programs that show the language. Each one prints its result with `putchar` or `puts` from libc, which it declares with [`extern`](functions.md#calling-c-functions). Run one with:
 
 ```bash
 arkoi example/mandelbrot/mandelbrot.ark --run
@@ -10,16 +10,13 @@ Next to each program, a file with the extension `.out` holds what it prints, and
 
 ## Hello world
 
-`example/hello_world/hello_world.ark` prints `Hello world`. Until Arkoi has text literals, it prints one character at a time:
+`example/hello_world/hello_world.ark` prints `Hello world` with a [text](syntax.md#texts):
 
 ```arkoi
-extern fun[c] putchar(c @s32) @s32
+extern fun[c] puts(text @*u8) @s32
 
 fun main() @s32:
-    putchar('H')
-    putchar('e')
-    # ...
-    putchar('\n')
+    puts("Hello world")
     return 0
 ```
 

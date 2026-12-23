@@ -68,6 +68,13 @@ private:
      */
     void _visit_boolean(const ast::Immediate& node);
 
+    /**
+     * @brief Assigns a text literal to a temporary variable, with its escape sequences already replaced.
+     *
+     * @param node The literal to generate.
+     */
+    void _visit_text(const ast::Immediate& node);
+
     /** @brief Reserves memory for the variable and stores its initial value. */
     void visit(ast::Variable& node) override;
 

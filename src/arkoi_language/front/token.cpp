@@ -29,12 +29,16 @@ std::string Token::describe() const {
         return std::format("identifier '{}'", text);
     }
 
+    if (_type == Type::Text) {
+        return std::format("text literal {}", text);
+    }
+
     if (_type != Type::Numeric) {
         return std::format("'{}'", text);
     }
 
     if (text.starts_with('\'')) {
-        return "character literal " + text;
+        return std::format("character literal {}", text);
     }
 
     return std::format("number '{}'", text);
@@ -47,6 +51,7 @@ std::string Token::describe_expected(const Type type) {
         case Type::Newline: return "the end of the line";
 
         case Type::Numeric: return "a number";
+        case Type::Text: return "a text";
         case Type::Identifier: return "an identifier";
         case Type::Comment: return "a comment";
 
@@ -143,6 +148,7 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::Newline: return "Newline";
 
         case Token::Type::Numeric: return "Numeric";
+        case Token::Type::Text: return "Text";
         case Token::Type::Identifier: return "Identifier";
         case Token::Type::Comment: return "Comment";
 

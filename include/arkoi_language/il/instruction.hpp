@@ -262,7 +262,7 @@ public:
            sem::Type op_type,
            std::optional<pretty_diagnostics::Span> span) :
         _span(std::move(span)),
-        _op_type(op_type),
+        _op_type(std::move(op_type)),
         _result(std::move(result)),
         _left(std::move(left)),
         _right(std::move(right)),
@@ -333,7 +333,7 @@ public:
         _span(std::move(span)),
         _result(std::move(result)),
         _source(std::move(source)),
-        _from(from) { }
+        _from(std::move(from)) { }
 
 
     /** @brief Returns the operand that gets a new value. */
@@ -619,9 +619,48 @@ private:
     Operand _value;
 };
 
+/** @brief Assigns the address of a text to a variable, where the bytes are followed by a zero byte as C expects. */
+class Text final {
+public:
+    /**
+     * @brief Constructs a `Text`.
+     *
+     * @param result The variable that gets the address.
+     * @param bytes The bytes of the text, without the zero byte at the end.
+     * @param span The place in the source, or std::nullopt if there is none.
+     */
+    Text(Variable result, std::string bytes, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _bytes(std::move(bytes)) { }
+
+    /** @brief Returns false, as the address is only known once the program is linked. */
+    [[nodiscard]] bool is_constant() const { return false; }
+
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+    /** @brief Returns the operand that gets a new value. */
+    [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
+
+    /** @brief Returns no operands, as the bytes are part of the instruction. */
+    [[nodiscard]] std::vector<Operand> uses() const { return { }; }
+
+    /** @brief Returns the variable that gets the address. */
+    [[nodiscard]] auto& result(this auto& self) { return self._result; }
+
+    /** @brief Returns the bytes of the text, without the zero byte at the end. */
+    [[nodiscard]] auto& bytes(this auto& self) { return self._bytes; }
+
+private:
+    std::optional<pretty_diagnostics::Span> _span;
+    Variable _result;
+    std::string _bytes;
+};
+
 /** @brief Any instruction of the intermediate language. */
 struct Instruction final :
-    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Unreachable> {
+    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Text, Unreachable> {
     using variant::variant;
 
 

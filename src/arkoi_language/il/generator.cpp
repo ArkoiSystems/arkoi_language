@@ -5,6 +5,7 @@
 #include <limits>
 
 #include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/front/scanner.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
@@ -143,6 +144,7 @@ void Generator::visit(ast::Immediate& node) {
     switch (node.kind()) {
         case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
+        case ast::Immediate::Kind::Text: return _visit_text(node);
     }
 }
 
@@ -157,8 +159,8 @@ void Generator::_visit_numeric(const ast::Immediate& node) {
                                                           : static_cast<long double>(value.magnitude);
                     return make_floating_immediate(converted, type);
                 },
-                [](const sem::Boolean&) -> Immediate {
-                    throw utils::InternalError("Numeric literal resolved to a boolean type");
+                [](const auto&) -> Immediate {
+                    throw utils::InternalError("Numeric literal resolved to a type that isn't a number");
                 },
             });
         },
@@ -181,6 +183,12 @@ void Generator::_visit_boolean(const ast::Immediate& node) {
     auto temp = _make_temporary(node.type());
     auto immediate = (node.value().type() == front::Token::Type::True);
     _current_block->emplace_back<Assign>(temp, immediate, node.span());
+    _current_operand = temp;
+}
+
+void Generator::_visit_text(const ast::Immediate& node) {
+    auto temp = _make_temporary(node.type());
+    _current_block->emplace_back<Text>(temp, front::Scanner::unescape_text(node.value().span().substr()), node.span());
     _current_operand = temp;
 }
 
@@ -351,7 +359,7 @@ void Generator::visit(ast::Unary& node) {
         [](const sem::Floating& floating) -> Immediate {
             return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
         },
-        [](const sem::Boolean&) -> Immediate { throw utils::InternalError("Negation resolved to a boolean type"); },
+        [](const auto&) -> Immediate { throw utils::InternalError("Negation resolved to a type that isn't a number"); },
     });
 
     auto temp = _make_temporary(type);

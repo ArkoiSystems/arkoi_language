@@ -94,6 +94,7 @@ void Resolver::_resolve(il::Instruction& instruction) {
         [&](const il::Load& load) { _add_local(load.result()); },
         [&](const il::Phi& phi) { _add_local(phi.result()); },
         [&](const il::Assign& assign) { _add_local(assign.result()); },
+        [&](const il::Text& text) { _add_local(text.result()); },
         [](const auto&) { },
     });
 }

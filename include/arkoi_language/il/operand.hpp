@@ -2,6 +2,7 @@
 
 #include <format>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 #include "arkoi_language/sem/type.hpp"
@@ -19,7 +20,7 @@ public:
      */
     Memory(std::string name, sem::Type type) :
         _name(std::move(name)),
-        _type(type) { }
+        _type(std::move(type)) { }
 
     /**
      * @brief Compares the names of two places, so they can be sorted.
@@ -73,7 +74,7 @@ public:
     Variable(std::string name, sem::Type type, const size_t version = 0) :
         _name(std::move(name)),
         _version(version),
-        _type(type) { }
+        _type(std::move(type)) { }
 
     /**
      * @brief Compares the names and then the versions of two variables, so they can be sorted.

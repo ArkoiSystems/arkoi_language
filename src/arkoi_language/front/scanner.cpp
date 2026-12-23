@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <format>
 #include <optional>
-#include <sstream>
 #include <string_view>
 #include <tuple>
 
@@ -30,6 +29,7 @@ static std::optional<std::string> char_literal_error(const std::string_view cont
         if (content.size() == 2 && Scanner::is_escape(content[1])) {
             return std::nullopt;
         }
+
         if (content.size() == 2) {
             return std::format("Unknown escape sequence '{}'", content);
         }
@@ -40,6 +40,7 @@ static std::optional<std::string> char_literal_error(const std::string_view cont
     if (content.size() == 1 && Scanner::is_char_content(content.front())) {
         return std::nullopt;
     }
+
     if (!std::ranges::all_of(content, Scanner::is_ascii)) {
         return "Only ASCII characters are allowed";
     }
@@ -53,12 +54,13 @@ std::vector<Token> Scanner::tokenize() {
     // The end of a block or the file has no characters, thus it's shown behind the last line with a statement
     auto last_line_end = Span(_source, 0, 0);
 
-    std::istringstream stream(_source->contents());
-    while (std::getline(stream, _current_line)) {
+    for (_row = 0; _row < _source->line_count(); _row++) {
+        _current_line = _source->line(_row);
+        _line_start = _source->from_coords(_row, 0).index();
+
         // Blank lines carry no meaning, thus they must not change the indentation (e.g. inside a block)
         const auto content = std::ranges::find_if_not(_current_line, is_space);
         if (content == _current_line.end()) {
-            _row++;
             continue;
         }
 
@@ -68,7 +70,6 @@ std::vector<Token> Scanner::tokenize() {
             tokens.push_back(_lex_comment());
 
             _column = _indentation;
-            _row++;
             continue;
         }
 
@@ -126,7 +127,6 @@ std::vector<Token> Scanner::tokenize() {
         tokens.emplace_back(Token::Type::Newline, last_line_end);
 
         _column = _indentation;
-        _row++;
     }
 
     while (_indentation) {
@@ -154,6 +154,10 @@ Token Scanner::_next_token() {
 
     if (current == '\'') {
         return _lex_char();
+    }
+
+    if (current == '"') {
+        return _lex_text();
     }
 
     if (current == '#') {
@@ -306,6 +310,64 @@ Token Scanner::_lex_char() {
     return { Token::Type::Numeric, span };
 }
 
+Token Scanner::_lex_text() {
+    const auto start_location = _current_location();
+
+    _consume('"');
+
+    while (!_is_eol() && _current_char() != '"') {
+        // Only the column is kept, as the location is needed for an error alone
+        const auto start_column = _column;
+        auto character = _current_char();
+        _next(1);
+
+        // A backslash at the end of the line leaves the literal open, which is reported below
+        std::optional<std::string> reason;
+        if (is_escape_marker(character) && !_is_eol()) {
+            const auto escaped = _current_char();
+            _next(1);
+
+            const auto unescaped = unescape(escaped);
+            if (unescaped) {
+                character = *unescaped;
+            } else if (is_ascii(escaped)) {
+                reason = std::format("Unknown escape sequence '\\{}'", escaped);
+            } else {
+                reason = "Unknown escape sequence";
+            }
+        }
+
+        // Whether it's written as `\0` or directly
+        if (character == '\0') {
+            reason = "A text can't contain a zero byte, as C would end the text there";
+        }
+
+        if (reason.has_value()) {
+            _diagnostics.report(reports::InvalidTextLiteral{
+                .reason = {
+                    .value = reason.value(),
+                    .span = Span(_source, _source->from_index(_line_start + start_column), _current_location()),
+                },
+            });
+        }
+    }
+
+    if (_is_eol()) {
+        const auto span = Span(_source, start_location, _current_location());
+        _diagnostics.report(reports::InvalidTextLiteral{
+            .reason = {
+                .value = "The closing quote is missing",
+                .span = span,
+            },
+        });
+        return { Token::Type::Text, span };
+    }
+
+    _consume('"');
+
+    return { Token::Type::Text, Span(_source, start_location, _current_location()) };
+}
+
 Token Scanner::_lex_special() {
     const auto start_location = _current_location();
 
@@ -346,11 +408,13 @@ bool Scanner::_is_eol() const {
 }
 
 Location Scanner::_current_location() const {
-    return _source->from_coords(_row, _column);
+    // The column counts bytes, while the source counts characters as they are shown (e.g. `ü` is two bytes)
+    return _source->from_index(_line_start + _column);
 }
 
 Span Scanner::_current_span() const {
-    return { _source, _current_location(), _source->from_coords(_row, _column + 1) };
+    const auto location = _current_location();
+    return { _source, location, _source->from_coords(_row, location.column() + 1) };
 }
 
 std::optional<std::string_view> Scanner::_peek(const size_t count) const {
@@ -435,6 +499,7 @@ bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
     switch (type.value()) {
         case Token::Type::Identifier:
         case Token::Type::Numeric:
+        case Token::Type::Text:
         case Token::Type::True:
         case Token::Type::False:
         case Token::Type::RParent:
@@ -532,8 +597,34 @@ std::optional<char> Scanner::unescape(const char input) {
         case '0': return '\0';
         case '\\': return '\\';
         case '\'': return '\'';
+        case '"': return '"';
         default: return std::nullopt;
     }
+}
+
+std::string Scanner::unescape_text(std::string_view literal) {
+    // The scanner already validated the literal, thus only the quotes need to be removed
+    literal.remove_prefix(1);
+    literal.remove_suffix(1);
+
+    std::string text;
+    text.reserve(literal.size());
+    for (size_t index = 0; index < literal.size(); index++) {
+        if (!is_escape_marker(literal[index])) {
+            text += literal[index];
+            continue;
+        }
+
+        index++;
+        const auto escaped = unescape(literal[index]);
+        if (!escaped) {
+            throw utils::InternalError("The scanner accepted an invalid escape sequence");
+        }
+
+        text += *escaped;
+    }
+
+    return text;
 }
 
 //==============================================================================

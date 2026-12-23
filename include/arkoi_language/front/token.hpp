@@ -23,6 +23,7 @@ public:
         Newline,     ///< The end of a line.
 
         Numeric,    ///< A number or a character literal.
+        Text,       ///< A text literal (e.g. `"Hello"`).
         Identifier, ///< The name of a variable or function.
         Comment,    ///< A comment, which the parser ignores.
 

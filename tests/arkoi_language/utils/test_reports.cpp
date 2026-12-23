@@ -160,6 +160,27 @@ static const std::vector<Mistake> MISTAKES{
         .message = "Invalid character literal",
         .labels = { "Only ASCII characters are allowed" },
     },
+    {
+        .name = "UnknownEscapeSequenceInText",
+        .code = "E1005",
+        .source = test::in_main(R"(x @*u8 = "\q")"),
+        .message = "Invalid text literal",
+        .labels = { R"(Unknown escape sequence '\q')" },
+    },
+    {
+        .name = "ZeroByteInText",
+        .code = "E1005",
+        .source = test::in_main(R"(x @*u8 = "a\0b")"),
+        .message = "Invalid text literal",
+        .labels = { "A text can't contain a zero byte, as C would end the text there" },
+    },
+    {
+        .name = "UnclosedText",
+        .code = "E1005",
+        .source = test::in_main(R"(x @*u8 = "abc)"),
+        .message = "Invalid text literal",
+        .labels = { "The closing quote is missing" },
+    },
 
     // Parser
     {
@@ -189,6 +210,13 @@ static const std::vector<Mistake> MISTAKES{
         .source = "fun main() @s99:\n    return 0\n",
         .message = "Unexpected identifier 's99'",
         .labels = { "Expected the name of a type" },
+    },
+    {
+        .name = "PointerToAnotherType",
+        .code = "E2001",
+        .source = test::in_main("x @*s32 = 0"),
+        .message = "Unexpected 's32'",
+        .labels = { "Expected 'u8'" },
     },
     {
         .name = "CallingConvention",
@@ -251,6 +279,13 @@ static const std::vector<Mistake> MISTAKES{
         .code = "E2001",
         .source = test::in_main("'a'"),
         .message = "Unexpected character literal 'a'",
+        .labels = { "Expected a statement" },
+    },
+    {
+        .name = "TextLiteral",
+        .code = "E2001",
+        .source = test::in_main(R"("a")"),
+        .message = R"(Unexpected text literal "a")",
         .labels = { "Expected a statement" },
     },
     {
@@ -436,6 +471,55 @@ static const std::vector<Mistake> MISTAKES{
         .source = "extern fun[c] main() @s32\n",
         .message = "The function 'main' can't be extern",
         .labels = { "This declares it without a block" },
+    },
+    {
+        .name = "TextAsNumber",
+        .code = "E3012",
+        .source = test::in_main(R"(x @s32 = "a")"),
+        .message = "The type @*u8 can't be converted to @s32",
+        .labels = { "Expected @s32, but got @*u8" },
+    },
+    {
+        .name = "NumberAsText",
+        .code = "E3012",
+        .source = test::in_main("x @*u8 = 0"),
+        .message = "The type @s8 can't be converted to @*u8",
+        .labels = { "Expected @*u8, but got @s8" },
+    },
+    {
+        .name = "NumberCastToText",
+        .code = "E3012",
+        .source = test::in_main("x @*u8 = 0 @*u8"),
+        .message = "The type @s8 can't be converted to @*u8",
+        .labels = { "Expected @*u8, but got @s8" },
+    },
+    {
+        .name = "TextAsCondition",
+        .code = "E3012",
+        .source = test::in_main(R"(while "a": x @s32 = 0)"),
+        .message = "The type @*u8 can't be converted to @bool",
+        .labels = { "Expected @bool, but got @*u8" },
+    },
+    {
+        .name = "TextInArithmetic",
+        .code = "E3013",
+        .source = test::in_main(R"(x @s32 = "a" + 1)"),
+        .message = "An operator can't be used on @*u8",
+        .labels = { "This has the type @*u8" },
+    },
+    {
+        .name = "TextInComparison",
+        .code = "E3013",
+        .source = test::in_main(R"(x @bool = 1 == "a")"),
+        .message = "An operator can't be used on @*u8",
+        .labels = { "This has the type @*u8" },
+    },
+    {
+        .name = "NegatedText",
+        .code = "E3013",
+        .source = test::in_main(R"(x @s32 = -"a")"),
+        .message = "An operator can't be used on @*u8",
+        .labels = { "This has the type @*u8" },
     },
     {
         .name = "MissingReturn",

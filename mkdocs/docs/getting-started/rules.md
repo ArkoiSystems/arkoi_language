@@ -14,6 +14,7 @@ This page records the rules that define Arkoi’s behavior.
 - Variable declarations carry explicit type annotations.
 - Function return types carry explicit type annotations.
 - A number gets its type from its place in the program, or from a suffix such as `5@u8`.
+- A text has the type `@*u8`, and is the only kind of pointer for now.
 - The page about [types](types.md) lists all types.
 
 ## Functions
@@ -47,6 +48,7 @@ This page records the rules that define Arkoi’s behavior.
 - Comparisons use `<`, `<=`, `>`, `>=`, `==`, and `!=`.
 - Boolean logic uses `&&` and `||`. The right side is only evaluated if the left side doesn't decide the result.
 - `-` and `+` can also be used in front of a single value.
+- Operators only work on numbers and booleans, not on texts.
 - Parentheses group expressions and control evaluation order.
 
 ## Precedence
@@ -66,7 +68,7 @@ Operators with the same precedence are evaluated from left to right.
 
 ## Conversion
 
-Values are converted automatically if another type is expected. Numbers in the source code must be representable as their type instead. See [type conversion](types.md#type-conversion) for the details.
+Values are converted automatically if another type is expected. Numbers in the source code must be representable as their type instead. A text is never converted, and nothing is converted to a text. See [type conversion](types.md#type-conversion) for the details.
 
 ## Style rules
 

@@ -4,13 +4,14 @@ Prints the numbers from 1 to 30, where multiples of 3 become `Fizz`, multiples o
 
 ## How it works
 
-Arkoi has no standard library yet, so it prints with `putchar` from libc, which it declares with `extern`. Every program is linked with libc, so the declaration is all it needs:
+Arkoi has no standard library yet, so it prints with `putchar` and `puts` from libc, which it declares with `extern`. Every program is linked with libc, so the declarations are all it needs:
 
 ```arkoi
 extern fun[c] putchar(c @s32) @s32
+extern fun[c] puts(text @*u8) @s32
 ```
 
-A chain of `if`, `else if` and `else` decides what to print for each number. Multiples of 15 come first, as they are also multiples of 3 and 5. `print_fizz` and `print_buzz` print the words. Numbers are printed by `print_number`, which calls itself with the number divided by 10 before it prints the last digit, so the digits come out from left to right.
+A chain of `if`, `else if` and `else` decides what to print for each number. Multiples of 15 come first, as they are also multiples of 3 and 5. `puts` prints the words, such as `puts("Fizz")`, and ends the line itself. Numbers are printed by `print_number`, which calls itself with the number divided by 10 before it prints the last digit, so the digits come out from left to right.
 
 ## Running it
 
@@ -45,4 +46,4 @@ arkoi example/fizzbuzz/fizzbuzz.ark --compile-only --emit-il --emit-cfg
 - **No `%`:** the remainder is computed by `remainder(a, b)`, as `a - a / b * b`.
 - **No shared code between files:** files can't call each other's functions yet, so the example defines `print_number` and `remainder` itself, just like the other examples.
 - **Every function returns a value:** `print_number` returns the result of its last `putchar`, which the callers ignore.
-- **No text literals:** `print_fizz` and `print_buzz` print their words one character at a time.
+- **Numbers can't become texts:** there is no way yet to turn a number into a text, so `print_number` prints it digit by digit.

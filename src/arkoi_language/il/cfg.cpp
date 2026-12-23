@@ -255,14 +255,14 @@ Function::Function(const std::string& name,
 
 Function::Function(std::string name,
                    std::vector<Variable> parameters,
-                   const sem::Type& type,
+                   sem::Type type,
                    sem::CallingConvention convention,
                    const std::string& entry_label,
                    const std::string& exit_label) :
     _convention(convention),
     _parameters(std::move(parameters)),
     _name(std::move(name)),
-    _type(type) {
+    _type(std::move(type)) {
     _entry = emplace_back(entry_label);
     _exit = emplace_back(exit_label);
 }

@@ -15,7 +15,7 @@ extern_function     = "extern" "fun" "[" calling_convention "]" identifier "(" [
 calling_convention  = "arkoi" | "c" ;
 parameter_list      = parameter { "," parameter } ;
 parameter           = identifier type_annotation ;
-type_annotation     = "@" type_name ;
+type_annotation     = "@" ( type_name | "*" "u8" ) ;
 type_name           = "s8" | "u8" | "s16" | "u16" | "s32" | "u32" | "s64" | "u64"
                     | "ssize" | "usize" | "f32" | "f64" | "bool" ;
 block               = INDENT statement { statement } DEDENT ;
@@ -50,6 +50,7 @@ term          = factor { ( "+" | "-" ) factor } ;
 factor        = unary { ( "*" | "/" ) unary } ;
 unary         = ( "+" | "-" ) unary | primary ;
 primary       = number [ type_annotation ]
+              | text
               | "true" | "false"
               | identifier
               | function_call
@@ -57,7 +58,7 @@ primary       = number [ type_annotation ]
 function_call = identifier "(" [ expression { "," expression } ] ")" ;
 ```
 
-## Names and numbers
+## Names, numbers and texts
 
 There is no whitespace inside of these.
 
@@ -71,7 +72,8 @@ binary          = "0" ( "b" | "B" ) binary_digit { [ "_" ] binary_digit } ;
 digits          = digit { [ "_" ] digit } ;
 hex_digits      = hex_digit { [ "_" ] hex_digit } ;
 character       = "'" ( ascii_character | escape_sequence ) "'" ;
-escape_sequence = "\" ( "n" | "t" | "r" | "0" | "\" | "'" ) ;
+text            = '"' { text_character | escape_sequence } '"' ;
+escape_sequence = "\" ( "n" | "t" | "r" | "0" | "\" | "'" | '"' ) ;
 ```
 
 ## Notes
@@ -79,6 +81,7 @@ escape_sequence = "\" ( "n" | "t" | "r" | "0" | "\" | "'" ) ;
 - A function definition is the top-level unit of compilation.
 - Blocks group statements under functions and control-flow constructs. A block can't be empty.
 - A function always needs an indented block, while `if`, `else` and `while` can also be followed by a single statement. Only a function with `extern` has no block, as it's defined elsewhere.
+- A `text_character` is any character of UTF-8 except a double quote, a backslash and the end of the line. A text can't contain a zero byte, neither written directly nor as `\0`.
 - A sign directly in front of a digit belongs to the number, unless it follows an operand. So `-5` is a number, but `x-5` is a subtraction.
 - The names of types and the words `fun`, `extern`, `return`, `if`, `else`, `while`, `true` and `false` can't be used as identifiers.
 - `arkoi` and `c` only name a [calling convention](functions.md#calling-conventions) between the brackets, so they can still be used as identifiers.

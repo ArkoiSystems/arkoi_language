@@ -34,9 +34,11 @@ Small findings and bug fixes that are left after the stabilization. Remove a ste
   - Done when: a source with a Latin-1 name compiles, and the debug information contains the right path for it and for one with a control character.
 - [ ] **5. Handle UTF-8 safely in the scanner (tried)**
   - Problem: the scanner reads single bytes, so `ä` is reported twice and `€` three times, and only as a "non-ASCII character".
+  - A text literal can contain any byte, and `Token::describe` quotes it as written (e.g. "Unexpected text literal …"). An invalid byte makes such a message invalid UTF-8, and a control character reaches the terminal.
   - Fix:
     - Read the whole character with `pretty_diagnostics::utf8_size`, which returns 0 for an invalid one.
     - Show it with `std::format("{:?}", ...)`, which escapes invalid bytes. This replaces `describe_char`, but uses double quotes.
     - Skip the whole character after an error, instead of one byte.
+    - Escape invalid bytes and control characters in the text literal that `Token::describe` quotes, but keep its quotes and escape sequences as written.
   - A label for the whole character is drawn too wide (`╰┴─▶` for `ä`), so `pretty_diagnostics` must be fixed before the span can cover all bytes.
-  - Done when: `ä`, `€` and an invalid byte each give a single error, and the message is always valid UTF-8.
+  - Done when: `ä`, `€` and an invalid byte each give a single error, and the message is always valid UTF-8 without control characters, also for a text literal that contains them.

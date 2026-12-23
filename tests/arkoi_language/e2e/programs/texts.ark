@@ -1,0 +1,64 @@
+fun main() @s32:
+    if mixed_arguments() != 0:
+        return mixed_arguments()
+    if returned_texts() != 0:
+        return returned_texts()
+    if many_texts() != 0:
+        return many_texts()
+    return 0
+
+# A text takes an argument register or a place on the stack like any other value, without moving the numbers
+fun mixed_arguments() @s32:
+    if second("first", 42, "third") != 42:
+        return 1
+    if seventh("a", "b", "c", "d", "e", "f", 42, "h") != 42:
+        return 2
+    greeting @*u8 = "Hello world"
+    if second(greeting, 42, greeting) != 42:
+        return 3
+    return 0
+
+fun second(first @*u8, value @s32, third @*u8) @s32:
+    return value
+
+fun seventh(a @*u8, b @*u8, c @*u8, d @*u8, e @*u8, f @*u8, value @s32, h @*u8) @s32:
+    return value
+
+# A text can be returned and assigned, also from different branches
+fun returned_texts() @s32:
+    text @*u8 = choose(true)
+    text = choose(false)
+    if second(choose(true), 42, text) != 42:
+        return 4
+    return 0
+
+fun choose(first @bool) @*u8:
+    if first:
+        return "Grüße, \"Welt\"\t\\"
+    return "Hello world"
+
+# More texts are alive at once than there are registers, so some of them are kept on the stack
+fun many_texts() @s32:
+    a @*u8 = "a"
+    b @*u8 = "b"
+    c @*u8 = "c"
+    d @*u8 = "d"
+    e @*u8 = "e"
+    f @*u8 = "f"
+    g @*u8 = "g"
+    h @*u8 = "h"
+    i @*u8 = "i"
+    j @*u8 = "j"
+    k @*u8 = "k"
+    l @*u8 = "l"
+    m @*u8 = "m"
+    n @*u8 = "n"
+    o @*u8 = "o"
+    p @*u8 = "p"
+    if seventh(a, b, c, d, e, f, 42, g) != 42:
+        return 5
+    if seventh(h, i, j, k, l, m, 42, n) != 42:
+        return 6
+    if seventh(o, p, a, b, c, d, 42, e) != 42:
+        return 7
+    return 0

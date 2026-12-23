@@ -19,6 +19,7 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::ADD: return "add";
         case Instruction::Opcode::CALL: return "call";
         case Instruction::Opcode::MOV: return "mov";
+        case Instruction::Opcode::LEA: return "lea";
         case Instruction::Opcode::SYSCALL: return "syscall";
         case Instruction::Opcode::ENTER: return "enter";
         case Instruction::Opcode::LEAVE: return "leave";
@@ -99,11 +100,10 @@ std::string x86_64::to_string(const AssemblyItem& item) {
 std::string x86_64::to_string(const Assembly& assembly) {
     std::string text;
 
-    for (const auto& item : assembly.text) {
-        text += std::format("{}\n", item);
-    }
-    for (const auto& item : assembly.data) {
-        text += std::format("{}\n", item);
+    for (const auto* section : { &assembly.text, &assembly.data, &assembly.rodata }) {
+        for (const auto& item : *section) {
+            text += std::format("{}\n", item);
+        }
     }
 
     return text;

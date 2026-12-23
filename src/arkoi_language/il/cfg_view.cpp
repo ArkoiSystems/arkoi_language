@@ -8,6 +8,20 @@
 using namespace arkoi::il;
 using namespace arkoi;
 
+// A label of DOT ends at its next quote and reads backslashes as escape sequences, so both are escaped in each line,
+// which then ends with \l to align it to the left.
+static std::string dot_line(const std::string& line) {
+    std::string escaped;
+    escaped.reserve(line.size());
+    for (const auto character : line) {
+        if (character == '"' || character == '\\') {
+            escaped += '\\';
+        }
+        escaped += character;
+    }
+    return escaped + "\\l";
+}
+
 static std::string operands_text(const BlockLivenessAnalysis::State& operands) {
     std::string text;
     for (const auto& operand : operands) {
@@ -21,18 +35,18 @@ block_text(const Function& function, BasicBlock& block, const DataflowAnalysis<B
     auto text = std::format("\t{} [label=\"", block.label());
 
     if (function.entry() == &block) {
-        text += std::format("{}:\\l", function.signature());
+        text += dot_line(std::format("{}:", function.signature()));
     } else {
-        text += std::format("{}:\\l", block.label());
+        text += dot_line(std::format("{}:", block.label()));
     }
 
     for (const auto& instruction : block.instructions()) {
-        text += std::format(" {}\\l", instruction);
+        text += dot_line(std::format(" {}", instruction));
     }
 
-    text += "\\l";
-    text += std::format("IN:  {{ {}}}\\l", operands_text(liveness.in().at(&block)));
-    text += std::format("OUT: {{ {}}}\\l", operands_text(liveness.out().at(&block)));
+    text += dot_line("");
+    text += dot_line(std::format("IN:  {{ {}}}", operands_text(liveness.in().at(&block))));
+    text += dot_line(std::format("OUT: {{ {}}}", operands_text(liveness.out().at(&block))));
     text += "\"];\n";
 
     if (block.next()) {

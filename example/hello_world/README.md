@@ -4,13 +4,13 @@ Prints `Hello world`.
 
 ## How it works
 
-Arkoi has no standard library yet, so it prints with `putchar` from libc, which it declares with `extern`. Every program is linked with libc, so the declaration is all it needs:
+Arkoi has no standard library yet, so it prints with `puts` from libc, which it declares with `extern`. Every program is linked with libc, so the declaration is all it needs:
 
 ```arkoi
-extern fun[c] putchar(c @s32) @s32
+extern fun[c] puts(text @*u8) @s32
 ```
 
-Without text literals, the text is printed one character at a time, with a character literal such as `'H'` for each.
+The text literal `"Hello world"` has the type `@*u8`, which is a `const char*` for C: the address of its bytes, which end with a zero byte. `puts` prints them and ends the line.
 
 ## Running it
 
@@ -42,4 +42,4 @@ arkoi example/hello_world/hello_world.ark --compile-only --emit-il --emit-cfg
 
 ## Limitations
 
-- **No text literals:** each character needs its own `putchar`. Text literals for C functions are the next step of the roadmap, which turns this into `puts("Hello world")`.
+- **Texts can only be passed on:** a text can go into a variable, an argument or a returned value, but Arkoi can't read its bytes, join it with another one or compare it yet. Its type `@*u8` only lasts until Arkoi has its own type for texts.

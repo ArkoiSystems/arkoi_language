@@ -52,7 +52,7 @@ public:
     [[nodiscard]] auto& type(this auto& self) { return self._type.value(); }
 
     /** @brief Sets the type of the variable. */
-    void set_type(Type type) { _type = type; }
+    void set_type(Type type) { _type = std::move(type); }
 
     /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
@@ -95,7 +95,7 @@ public:
     [[nodiscard]] auto& return_type(this auto& self) { return self._return_type.value(); }
 
     /** @brief Sets the return type of the function. */
-    void set_return_type(Type type) { _return_type = type; }
+    void set_return_type(Type type) { _return_type = std::move(type); }
 
     /** @brief Returns the calling convention of the function. */
     [[nodiscard]] auto& convention(this auto& self) { return self._convention; }

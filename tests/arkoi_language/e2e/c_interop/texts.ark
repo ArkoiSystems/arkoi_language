@@ -1,0 +1,22 @@
+# Passes texts to functions of libc, which read their bytes up to the zero byte at the end
+
+extern fun[c] puts(text @*u8) @s32
+extern fun[c] strlen(text @*u8) @u64
+
+fun[c] main() @s32:
+    if strlen("Grüße") != 7:
+        return 1
+    if strlen("") != 0:
+        return 2
+    puts("Hello world")
+    puts("Tab\tquote \" backslash \\")
+    greeting @*u8 = choose(false)
+    puts(greeting)
+    puts(choose(true))
+    return 0
+
+# A text can be returned like any other value
+fun choose(first @bool) @*u8:
+    if first:
+        return "Grüße"
+    return "Hallo"

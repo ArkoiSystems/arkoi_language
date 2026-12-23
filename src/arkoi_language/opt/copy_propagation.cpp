@@ -69,6 +69,7 @@ bool CopyPropagation::_propagate(il::Instruction& target) {
                 propagated |= _propagate(variable);
             }
         },
+        [&](il::Text&) { },
         [&](il::Alloca&) { },
         [&](il::Load&) { },
         [&](il::Goto&) { },

@@ -4,16 +4,48 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "pretty_diagnostics/pretty_diagnostics.hpp"
+
+#include "arkoi_language/front/scanner.hpp"
+#include "arkoi_language/front/token.hpp"
+
 #include "support/analyze.hpp"
 #include "support/programs.hpp"
+#include "support/report_collector.hpp"
 
 using testing::ElementsAre;
+using testing::FieldsAre;
 using testing::IsEmpty;
+using namespace std::string_literals;
 using namespace arkoi;
 
 // Analyzes the literal in a program, so follow-up errors of the parser are included as well
 static std::vector<std::string> literal_errors(const std::string& literal) {
     return test::error_codes(test::analyze(test::function_returning("main", literal)));
+}
+
+struct ScannedTexts final {
+    std::vector<std::string> texts;
+    std::vector<std::string> errors;
+};
+
+// Scans a source on its own and returns the texts of its text literals, together with the codes of the errors
+static ScannedTexts scan_texts(const std::string& source) {
+    test::ReportCollector collector;
+    pretty_diagnostics::DiagnosticSink diagnostics(collector);
+    const auto tokens = front::Scanner(pretty_diagnostics::make_source(source), diagnostics).tokenize();
+
+    std::vector<std::string> texts;
+    for (const auto& token : tokens) {
+        if (token.type() == front::Token::Type::Text) {
+            texts.push_back(token.span().substr());
+        }
+    }
+
+    return {
+        .texts = texts,
+        .errors = test::error_codes(collector.reports()),
+    };
 }
 
 TEST(Scanner, AcceptsSourcesWithoutStatements) {
@@ -22,8 +54,12 @@ TEST(Scanner, AcceptsSourcesWithoutStatements) {
     }
 }
 
+TEST(Scanner, AcceptsWindowsLineEndings) {
+    EXPECT_THAT(test::error_codes(test::analyze("fun main() @s32:\r\n    return 0 # Grüße\r\n")), IsEmpty());
+}
+
 TEST(Scanner, AcceptsEscapeSequences) {
-    for (const auto* literal : { "'\\n'", "'\\t'", "'\\r'", "'\\0'", "'\\\\'", "'\\''" }) {
+    for (const auto* literal : { "'\\n'", "'\\t'", "'\\r'", "'\\0'", "'\\\\'", "'\\''", "'\\\"'" }) {
         EXPECT_THAT(literal_errors(literal), IsEmpty()) << literal;
     }
 }
@@ -59,6 +95,44 @@ TEST(Scanner, ReportsNonAsciiCharacters) {
 TEST(Scanner, ContinuesAfterAnInvalidCharacterLiteral) {
     // The rest of the line is still scanned after the malformed literal
     EXPECT_THAT(literal_errors("'ab' + 1"), ElementsAre("E1004"));
+}
+
+// Comments, quotes of characters and characters outside of ASCII are part of the text
+TEST(Scanner, ScansATextLiteralAsOneToken) {
+    const auto [texts, errors] = scan_texts(R"(x = "Grüße # 'a' \" b" + 1)");
+
+    EXPECT_THAT(texts, ElementsAre(R"("Grüße # 'a' \" b")"));
+    EXPECT_THAT(errors, IsEmpty());
+}
+
+TEST(Scanner, AcceptsTheEscapeSequencesOfTexts) {
+    for (const auto* literal : { R"("\n")", R"("\t")", R"("\r")", R"("\\")", R"("\'")", R"("\"")" }) {
+        EXPECT_THAT(scan_texts(literal).errors, IsEmpty()) << literal;
+    }
+}
+
+TEST(Scanner, ReportsEachUnknownEscapeSequenceInAText) {
+    EXPECT_THAT(scan_texts(R"("\q")").errors, ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts(R"("\q and \x")").errors, ElementsAre("E1005", "E1005"));
+}
+
+// C would end the text at the first zero byte, whether it is escaped or written directly
+TEST(Scanner, ReportsAZeroByteInAText) {
+    EXPECT_THAT(scan_texts(R"("a\0b")").errors, ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts("\"a\0b\""s).errors, ElementsAre("E1005"));
+}
+
+TEST(Scanner, ReportsAMissingClosingQuoteOfAText) {
+    EXPECT_THAT(scan_texts(R"("abc)"), FieldsAre(ElementsAre(R"("abc)"), ElementsAre("E1005")));
+
+    // The backslashes escape the quote or leave the line, thus the literal is never closed
+    EXPECT_THAT(scan_texts(R"("abc\")").errors, ElementsAre("E1005"));
+    EXPECT_THAT(scan_texts(R"("abc\)").errors, ElementsAre("E1005"));
+}
+
+TEST(Scanner, UnescapesATextLiteral) {
+    EXPECT_EQ(front::Scanner::unescape_text(R"("a\n\t\"b\" \\ ä")"), "a\n\t\"b\" \\ ä");
+    EXPECT_EQ(front::Scanner::unescape_text(R"("")"), "");
 }
 
 //==============================================================================

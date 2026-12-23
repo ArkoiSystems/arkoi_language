@@ -15,6 +15,19 @@ using namespace arkoi;
 
 static constexpr Integral BOOL_PROMOTED_INT_TYPE = S32_TYPE;
 
+// The type that is kept after an error if nothing better is expected, so the rest of the program is still checked
+static constexpr Integral PLACEHOLDER_TYPE = S32_TYPE;
+
+static Integral promote_to_integral(const Type& type) {
+    return type.visit(match{
+        [](const Integral& integral) -> Integral { return integral; },
+        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
+        [](const auto&) -> Integral {
+            throw utils::InternalError("Only integers and booleans can be promoted to an integer");
+        },
+    });
+}
+
 void TypeResolver::resolve() {
     visit(_program);
 }
@@ -111,6 +124,7 @@ void TypeResolver::visit(ast::Immediate& node) {
     switch (node.kind()) {
         case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
+        case ast::Immediate::Kind::Text: return _visit_text(node);
     }
 }
 
@@ -123,7 +137,7 @@ void TypeResolver::_visit_numeric(ast::Immediate& node) {
     }
 
     // Only a placeholder that is kept after an error, so the rest of the program is still checked
-    auto type = hint.value_or(S32_TYPE);
+    auto type = hint.value_or(PLACEHOLDER_TYPE);
     try {
         const auto parsed = parse_numeric(node);
 
@@ -145,6 +159,11 @@ void TypeResolver::_visit_numeric(ast::Immediate& node) {
 
 void TypeResolver::_visit_boolean(ast::Immediate& node) {
     node.set_type(BOOL_TYPE);
+    _current_type = node.type();
+}
+
+void TypeResolver::_visit_text(ast::Immediate& node) {
+    node.set_type(Pointer(U8_TYPE));
     _current_type = node.type();
 }
 
@@ -216,6 +235,16 @@ void TypeResolver::visit(ast::Binary& node) {
             left = _resolve_type(*node.left(), target_type);
             right = _resolve_type(*node.right(), target_type);
         }
+
+        const auto valid_left = _check_operand(left, node.left()->span());
+        const auto valid_right = _check_operand(right, node.right()->span());
+        if (!valid_left || !valid_right) {
+            const auto placeholder = node.is_comparison() ? Type(BOOL_TYPE) : _placeholder_type();
+            node.set_op_type(placeholder);
+            node.set_result_type(placeholder);
+            _current_type = placeholder;
+            return;
+        }
     }
 
     switch (node.op()) {
@@ -263,6 +292,13 @@ void TypeResolver::visit(ast::Binary& node) {
 void TypeResolver::visit(ast::Unary& node) {
     const auto expression_type = _resolve_type(*node.expression(), _hint_type);
 
+    if (!_check_operand(expression_type, node.expression()->span())) {
+        const auto placeholder = _placeholder_type();
+        node.set_result_type(placeholder);
+        _current_type = placeholder;
+        return;
+    }
+
     // Like the operands of a binary operation, the operand is promoted (e.g. a u8 or bool to a s32), which is also the
     // only effect of a plus.
     const auto result_type = _arithmetic_conversion(expression_type, expression_type);
@@ -281,7 +317,7 @@ void TypeResolver::visit(ast::Cast& node) {
     const auto expr_type = _resolve_type(*node.expression(), to_type);
     node.set_from(expr_type);
 
-    _require_conversion(expr_type, to_type);
+    _check_conversion(expr_type, to_type, node.expression()->span());
 
     _current_type = to_type;
 }
@@ -410,20 +446,8 @@ Type TypeResolver::_arithmetic_conversion(const Type& left_type, const Type& rig
     }
 
     // Stage 5: Both operands are converted to a common op C.
-    auto t1 = left_type.visit(match{
-        [](const Integral& type) -> Integral { return type; },
-        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-        [](const Floating&) -> Integral {
-            throw utils::InternalError("A floating-point type can't be promoted to an integer");
-        },
-    });
-    auto t2 = right_type.visit(match{
-        [](const Integral& type) -> Integral { return type; },
-        [](const Boolean&) -> Integral { return BOOL_PROMOTED_INT_TYPE; },
-        [](const Floating&) -> Integral {
-            throw utils::InternalError("A floating-point type can't be promoted to an integer");
-        },
-    });
+    auto t1 = promote_to_integral(left_type);
+    auto t2 = promote_to_integral(right_type);
 
     // Given the types T1 and T2 as the promoted op (under the rules of integral promotions) of the operands, the
     // following rules are applied to determine C:
@@ -503,16 +527,27 @@ bool TypeResolver::_can_implicit_convert(const Type& from, const Type& destinati
         destination);
 }
 
-void TypeResolver::_require_conversion(const Type& from, const Type& to) {
+bool TypeResolver::_check_conversion(const Type& from, const Type& to, const pretty_diagnostics::Span& span) {
     if (_can_implicit_convert(from, to)) {
-        return;
+        return true;
     }
 
-    throw utils::InternalError("A type can't be converted", std::format("From @{} to @{}", from, to));
+    _diagnostics.report(reports::InvalidConversion{
+        .from = {
+            .value = from,
+            .span = span,
+        },
+        .to = to,
+    });
+
+    return false;
 }
 
 std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node, const Type& from, const Type& to) {
-    _require_conversion(from, to);
+    // The expression is kept as it is after an error, as the program is never compiled anyway
+    if (!_check_conversion(from, to, node->span())) {
+        return std::move(node);
+    }
 
     const auto span = node->span();
     const pretty_diagnostics::Spanned<Type> spanned_to{
@@ -521,6 +556,25 @@ std::unique_ptr<ast::Node> TypeResolver::_cast(std::unique_ptr<ast::Node>& node,
     };
 
     return std::make_unique<ast::Cast>(std::move(node), from, spanned_to, span);
+}
+
+Type TypeResolver::_placeholder_type() const {
+    return _hint_type.value_or(PLACEHOLDER_TYPE);
+}
+
+bool TypeResolver::_check_operand(const Type& type, const pretty_diagnostics::Span& span) {
+    if (type.is_arithmetic() || std::holds_alternative<Boolean>(type)) {
+        return true;
+    }
+
+    _diagnostics.report(reports::InvalidOperand{
+        .type = {
+            .value = type,
+            .span = span,
+        },
+    });
+
+    return false;
 }
 
 bool TypeResolver::_requires_type_hint(ast::Node& node) {

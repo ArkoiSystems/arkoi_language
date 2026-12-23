@@ -262,6 +262,9 @@ ast::Parameter Parser::_parse_parameter() {
 Spanned<sem::Type> Parser::_parse_type() {
     const auto& start_token = _consume(Token::Type::At);
 
+    // A pointer has an asterisk before the type it points to (e.g. @*u8)
+    const auto asterisk = _try_consume(Token::Type::Asterisk);
+
     const auto token = _consume_any();
 
     const auto type = keyword_type(token.type());
@@ -272,13 +275,32 @@ Spanned<sem::Type> Parser::_parse_type() {
                 .value = "the name of a type",
                 .span = token.span(),
             },
-            .explanation = "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64 and bool",
+            .explanation = "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool and *u8",
+        });
+    }
+
+    const auto span = start_token.span().join(token.span());
+    if (!asterisk) {
+        return {
+            .value = *type,
+            .span = span,
+        };
+    }
+
+    if (token.type() != Token::Type::U8) {
+        throw utils::Error(reports::UnexpectedToken{
+            .got = token.describe(),
+            .expected = {
+                .value = Token::describe_expected(Token::Type::U8),
+                .span = token.span(),
+            },
+            .explanation = "For now, a pointer can only point to u8, which is a text for the functions of C",
         });
     }
 
     return {
-        .value = *type,
-        .span = start_token.span().join(token.span()),
+        .value = sem::Pointer(*type),
+        .span = span,
     };
 }
 
@@ -624,6 +646,10 @@ std::unique_ptr<ast::Node> Parser::_parse_primary() {
 
     if (consumed.type() == Token::Type::True || consumed.type() == Token::Type::False) {
         return std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Boolean, consumed.span());
+    }
+
+    if (consumed.type() == Token::Type::Text) {
+        return std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Text, consumed.span());
     }
 
     if (consumed.type() == Token::Type::LParent) {
