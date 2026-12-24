@@ -489,8 +489,7 @@
 .global "arkoi_other_types"
 .type "arkoi_other_types", @function
 "arkoi_other_types":
-	enter 8, 0
-	push rbx
+	enter 0, 0
 	# $02.0 @f64 = 50.5
 	.loc 1 35 0
 	movsd xmm8, QWORD PTR [rip + .Lfloat0]
@@ -559,14 +558,14 @@
 	.loc 1 40 0
 	mov eax, 5
 	# $22.0 @s32 = 5
-	mov ebx, 5
+	mov eax, 5
 	# $24.0 @s32 = 42
 	.loc 1 41 0
-	mov ecx, 42
+	mov eax, 42
 	# $25.0 @s32 = 7
-	mov edx, 7
+	mov eax, 7
 	# $26.0 @bool = 0
-	mov sil, 0
+	mov dl, 0
 	# $27.0 @s32 = 5
 	mov eax, 5
 	# $28.0 @s32 = 1
@@ -576,7 +575,7 @@
 	cmp r10d, 1
 	setg al
 	# $26.1 @bool = $26.0
-	mov dil, sil
+	mov cl, dl
 	# if $29.0 then L48 else L49
 	test al, al
 	jnz .LL48
@@ -584,13 +583,13 @@
 .LL49:
 	# $33.0 @bool = $26.1
 	.loc 1 41 0
-	mov al, dil
-	# arg @s32 $24.0
-	# arg @s32 $25.0
+	mov al, cl
+	# arg @s32 42
+	# arg @s32 7
 	# arg @bool $33.0
 	# $37.0 @s32 = call[arkoi] select, 3
-	mov edi, ecx
-	mov esi, edx
+	mov edi, 42
+	mov esi, 7
 	mov dl, al
 	call "arkoi_select"
 	# $38.0 @s32 = 42
@@ -609,46 +608,48 @@
 .LL46:
 	# $41.0 @s32 = 42
 	.loc 1 43 0
-	mov edx, 42
+	mov eax, 42
 	# $42.0 @s32 = 7
-	mov ecx, 7
+	mov eax, 7
 	# $43.0 @bool = 0
-	mov sil, 0
-	# $44.0 @s32 = $22.0
-	mov edi, ebx
+	mov dl, 0
+	# $44.0 @s32 = 5
+	mov eax, 5
 	# $45.0 @s32 = 9
 	mov eax, 9
-	# $46.0 @bool = gth @s32 $44.0, 9
-	cmp edi, 9
+	# $46.0 @bool = gth @s32 5, 9
+	mov r10d, 5
+	cmp r10d, 9
 	setg al
 	# if $46.0 then L53 else L54
 	test al, al
 	jnz .LL53
 	jmp .LL54
 .LL54:
-	# $47.0 @s32 = $22.0
+	# $47.0 @s32 = 5
 	.loc 1 43 0
-	mov edi, ebx
+	mov eax, 5
 	# $48.0 @s32 = 1
 	mov eax, 1
-	# $49.0 @bool = lth @s32 $47.0, 1
-	cmp edi, 1
-	setl dil
+	# $49.0 @bool = lth @s32 5, 1
+	mov r10d, 5
+	cmp r10d, 1
+	setl cl
 	# $43.1 @bool = $43.0
-	mov al, sil
+	mov al, dl
 	# if $49.0 then L53 else L55
-	test dil, dil
+	test cl, cl
 	jnz .LL53
 	jmp .LL55
 .LL55:
 	# $50.0 @bool = $43.1
 	.loc 1 43 0
-	# arg @s32 $41.0
-	# arg @s32 $42.0
+	# arg @s32 42
+	# arg @s32 7
 	# arg @bool $50.0
 	# $54.0 @s32 = call[arkoi] select, 3
-	mov edi, edx
-	mov esi, ecx
+	mov edi, 42
+	mov esi, 7
 	mov dl, al
 	call "arkoi_select"
 	# $55.0 @s32 = 7
@@ -673,7 +674,6 @@
 .LL37:
 	# $59.0 @s32 = $01.4
 	# ret $59.0
-	pop rbx
 	leave
 	ret
 .LL50:
@@ -702,16 +702,17 @@
 	# goto L37
 	jmp .LL37
 .LL48:
-	# $30.0 @s32 = $22.0
+	# $30.0 @s32 = 5
 	.loc 1 41 0
-	mov edi, ebx
+	mov eax, 5
 	# $31.0 @s32 = 9
 	mov eax, 9
-	# $32.0 @bool = lth @s32 $30.0, 9
-	cmp edi, 9
+	# $32.0 @bool = lth @s32 5, 9
+	mov r10d, 5
+	cmp r10d, 9
 	setl al
 	# $26.1 @bool = $26.0
-	mov dil, sil
+	mov cl, dl
 	# if $32.0 then L47 else L49
 	test al, al
 	jnz .LL47
@@ -721,7 +722,7 @@
 	.loc 1 41 0
 	mov al, 1
 	# $26.1 @bool = $26.2
-	mov dil, al
+	mov cl, al
 	# goto L49
 	jmp .LL49
 .LL41:

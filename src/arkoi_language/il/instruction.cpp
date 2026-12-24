@@ -1,5 +1,7 @@
 #include "arkoi_language/il/instruction.hpp"
 
+#include <utility>
+
 using namespace arkoi::il;
 using namespace arkoi;
 
@@ -37,7 +39,8 @@ bool Instruction::is_constant() const {
 
 bool Instruction::is_terminator() const {
     return std::holds_alternative<Goto>(*this) || std::holds_alternative<If>(*this) ||
-        std::holds_alternative<Return>(*this) || std::holds_alternative<Unreachable>(*this);
+        std::holds_alternative<Return>(*this) || std::holds_alternative<Unreachable>(*this) ||
+        std::holds_alternative<Stop>(*this);
 }
 
 std::optional<pretty_diagnostics::Span> Instruction::span() const {
@@ -91,6 +94,7 @@ std::string il::to_string(const Instruction& instruction) {
         },
         [](const Goto& jump) { return std::format("goto {}", jump.label()); },
         [](const Unreachable&) { return std::string("unreachable"); },
+        [](const Stop& stop) { return std::format("stop {:?}", stop.message()); },
         [](const If& branch) {
             return std::format("if {} then {} else {}", branch.condition(), branch.branch(), branch.next());
         },

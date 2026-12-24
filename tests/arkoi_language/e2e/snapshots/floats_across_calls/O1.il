@@ -343,39 +343,92 @@ L56:
 fun[arkoi] converted($a.0 @f64) @s32:
 L71:
   $02.0 @f64 = $a.0
-  $05.0 @f32 = cast @f64 $02.0
+  $04.0 @f64 = $02.0
+  $05.0 @bool = goe @f64 $02.0, 3.4028235677973366e+38
+  if $05.0 then L75 else L74
+L74:
+  $07.0 @bool = loe @f64 $04.0, -3.4028235677973366e+38
+  if $07.0 then L77 else L76
+L76:
+  $09.0 @f32 = cast @f64 $04.0
+  $03.0 @f32 = $09.0
   arg @f64 $02.0
-  $09.0 @f64 = call[arkoi] identity, 1
-  $10.0 @s32 = cast @f64 $09.0
-  $13.0 @s32 = cast @f64 $02.0
-  arg @f32 $05.0
-  $17.0 @f32 = call[arkoi] identity_f32, 1
-  $18.0 @s32 = cast @f32 $17.0
-  $21.0 @s32 = cast @f32 $05.0
-  $24.0 @s32 = add @s32 $10.0, $13.0
-  $26.0 @s32 = add @s32 $24.0, $18.0
-  $28.0 @s32 = add @s32 $26.0, $21.0
-  $30.0 @s32 = sub @s32 $28.0, 3
-  ret $30.0
+  $13.0 @f64 = call[arkoi] identity, 1
+  $14.0 @bool = lth @f64 $13.0, 2147483648
+  if $14.0 then L79 else L78
+L78:
+  stop "The value doesn't fit into @s32"
+L79:
+  $15.0 @bool = gth @f64 $13.0, -2147483649
+  if $15.0 then L80 else L78
+L80:
+  $16.0 @s32 = cast @f64 $13.0
+  $10.0 @s32 = $16.0
+  $18.0 @f64 = $02.0
+  $19.0 @bool = lth @f64 $02.0, 2147483648
+  if $19.0 then L82 else L81
+L81:
+  stop "The value doesn't fit into @s32"
+L82:
+  $20.0 @bool = gth @f64 $18.0, -2147483649
+  if $20.0 then L83 else L81
+L83:
+  $21.0 @s32 = cast @f64 $18.0
+  $17.0 @s32 = $21.0
+  arg @f32 $03.0
+  $25.0 @f32 = call[arkoi] identity_f32, 1
+  $26.0 @bool = lth @f32 $25.0, 2147483648
+  if $26.0 then L85 else L84
+L84:
+  stop "The value doesn't fit into @s32"
+L85:
+  $27.0 @bool = goe @f32 $25.0, -2147483648
+  if $27.0 then L86 else L84
+L86:
+  $28.0 @s32 = cast @f32 $25.0
+  $22.0 @s32 = $28.0
+  $30.0 @f32 = $03.0
+  $31.0 @bool = lth @f32 $03.0, 2147483648
+  if $31.0 then L88 else L87
+L87:
+  stop "The value doesn't fit into @s32"
+L88:
+  $32.0 @bool = goe @f32 $30.0, -2147483648
+  if $32.0 then L89 else L87
+L89:
+  $33.0 @s32 = cast @f32 $30.0
+  $36.0 @s32 = add @s32 $10.0, $17.0
+  $38.0 @s32 = add @s32 $36.0, $22.0
+  $40.0 @s32 = add @s32 $38.0, $33.0
+  $42.0 @s32 = sub @s32 $40.0, 3
+  ret $42.0
+L77:
+  $08.0 @bool = goe @f64 $04.0, -1.7976931348623157e+308
+  if $08.0 then L73 else L76
+L73:
+  stop "The value doesn't fit into @f32"
+L75:
+  $06.0 @bool = loe @f64 $04.0, 1.7976931348623157e+308
+  if $06.0 then L73 else L74
 
 fun[arkoi] half($x.0 @f64) @f64:
-L73:
+L90:
   $02.0 @f64 = $x.0
   $05.0 @f64 = mul @f64 $02.0, 0.5
   ret $05.0
 
 fun[arkoi] identity($x.0 @f64) @f64:
-L75:
+L92:
   $02.0 @f64 = $x.0
   ret $02.0
 
 fun[arkoi] identity_f32($x.0 @f32) @f32:
-L77:
+L94:
   $02.0 @f32 = $x.0
   ret $02.0
 
 fun[arkoi] identity_s32($x.0 @s32) @s32:
-L79:
+L96:
   $02.0 @s32 = $x.0
   ret $02.0
 

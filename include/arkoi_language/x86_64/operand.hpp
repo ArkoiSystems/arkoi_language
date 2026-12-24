@@ -197,6 +197,7 @@ static constexpr Register RBP(Register::Base::BP, Size::QWORD);
 static constexpr Register RAX(Register::Base::A, Size::QWORD);
 static constexpr Register RDX(Register::Base::D, Size::QWORD);
 static constexpr Register RDI(Register::Base::DI, Size::QWORD);
+static constexpr Register RSI(Register::Base::SI, Size::QWORD);
 
 /**
  * @brief Returns the name of a register for its size, in the Intel syntax.

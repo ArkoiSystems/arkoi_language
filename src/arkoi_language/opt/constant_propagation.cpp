@@ -8,10 +8,13 @@
 using namespace arkoi::opt;
 using namespace arkoi;
 
+bool ConstantPropagation::enter_function(il::Function&) {
+    _constants.clear();
+    return false;
+}
+
 bool ConstantPropagation::on_block(il::BasicBlock& block) {
     bool changed = false;
-
-    _constants.clear();
 
     for (auto& instruction : block.instructions()) {
         if (instruction.is_constant()) {
@@ -47,6 +50,7 @@ bool ConstantPropagation::_propagate(il::Instruction& target) {
         [&](il::Load&) { },
         [&](il::Goto&) { },
         [&](il::Unreachable&) { },
+        [&](il::Stop&) { },
         [&](il::Phi&) { },
     });
 

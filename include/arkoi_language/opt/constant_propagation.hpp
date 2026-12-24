@@ -6,8 +6,8 @@ namespace arkoi::opt {
 /**
  * @brief Replaces variables that contain a constant with the constant itself.
  *
- * For example, `$02.0 = $01.0` becomes `$02.0 = 5` after `$01.0 = 5`. This only applies to usages in the same block as
- * the assignment.
+ * For example, `$02.0 = $01.0` becomes `$02.0 = 5` after `$01.0 = 5`. After the SSA promotion, every variable has a
+ * single assignment that comes before all its usages, so a constant holds in every block of the function.
  */
 class ConstantPropagation final : public Pass {
 public:
@@ -20,8 +20,8 @@ public:
     /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
-    /** @brief Does nothing, as the pass has no work to do here. */
-    bool enter_function([[maybe_unused]] il::Function& function) override { return false; }
+    /** @brief Forgets the constants of the previous function. */
+    bool enter_function([[maybe_unused]] il::Function& function) override;
 
     /** @brief Does nothing, as the pass has no work to do here. */
     bool exit_function([[maybe_unused]] il::Function& function) override { return false; }

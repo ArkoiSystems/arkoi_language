@@ -373,8 +373,7 @@
 .global "arkoi_other_types"
 .type "arkoi_other_types", @function
 "arkoi_other_types":
-	enter 8, 0
-	push rbx
+	enter 0, 0
 	# arg @f64 50.5
 	# arg @f64 8.5
 	# $06.0 @f64 = call[arkoi] sub_float, 2
@@ -423,15 +422,8 @@
 	# goto L43
 	jmp .LL43
 .LL43:
-	# $22.0 @s32 = 5
-	.loc 1 40 0
-	mov ebx, 5
-	# $24.0 @s32 = 42
-	.loc 1 41 0
-	mov edi, 42
-	# $25.0 @s32 = 7
-	mov esi, 7
 	# $26.0 @bool = 0
+	.loc 1 41 0
 	mov al, 0
 	# $29.0 @bool = gth @s32 5, 1
 	mov r10d, 5
@@ -444,11 +436,13 @@
 	jnz .LL48
 	jmp .LL49
 .LL49:
-	# arg @s32 $24.0
-	# arg @s32 $25.0
+	# arg @s32 42
+	# arg @s32 7
 	# arg @bool $26.1
 	# $37.0 @s32 = call[arkoi] select, 3
 	.loc 1 41 0
+	mov edi, 42
+	mov esi, 7
 	call "arkoi_select"
 	# $39.0 @bool = neq @s32 $37.0, 42
 	.loc 1 41 0
@@ -462,24 +456,22 @@
 	# goto L46
 	jmp .LL46
 .LL46:
-	# $41.0 @s32 = 42
-	.loc 1 43 0
-	mov eax, 42
-	# $42.0 @s32 = 7
-	mov esi, 7
 	# $43.0 @bool = 0
-	mov dl, 0
-	# $46.0 @bool = gth @s32 $22.0, 9
-	cmp ebx, 9
+	.loc 1 43 0
+	mov al, 0
+	# $46.0 @bool = gth @s32 5, 9
+	mov r10d, 5
+	cmp r10d, 9
 	setg cl
 	# if $46.0 then L53 else L54
 	test cl, cl
 	jnz .LL53
 	jmp .LL54
 .LL54:
-	# $49.0 @bool = lth @s32 $22.0, 1
+	# $49.0 @bool = lth @s32 5, 1
 	.loc 1 43 0
-	cmp ebx, 1
+	mov r10d, 5
+	cmp r10d, 1
 	setl cl
 	# $43.1 @bool = $43.0
 	# if $49.0 then L53 else L55
@@ -487,12 +479,14 @@
 	jnz .LL53
 	jmp .LL55
 .LL55:
-	# arg @s32 $41.0
-	# arg @s32 $42.0
+	# arg @s32 42
+	# arg @s32 7
 	# arg @bool $43.1
 	# $54.0 @s32 = call[arkoi] select, 3
 	.loc 1 43 0
-	mov edi, eax
+	mov edi, 42
+	mov esi, 7
+	mov dl, al
 	call "arkoi_select"
 	# $56.0 @bool = neq @s32 $54.0, 7
 	.loc 1 43 0
@@ -511,7 +505,6 @@
 	jmp .LL37
 .LL37:
 	# ret $01.4
-	pop rbx
 	leave
 	ret
 .LL50:
@@ -524,9 +517,8 @@
 .LL53:
 	# $43.2 @bool = 1
 	.loc 1 43 0
-	mov cl, 1
+	mov al, 1
 	# $43.1 @bool = $43.2
-	mov dl, cl
 	# goto L55
 	jmp .LL55
 .LL44:
@@ -537,9 +529,10 @@
 	# goto L37
 	jmp .LL37
 .LL48:
-	# $32.0 @bool = lth @s32 $22.0, 9
+	# $32.0 @bool = lth @s32 5, 9
 	.loc 1 41 0
-	cmp ebx, 9
+	mov r10d, 5
+	cmp r10d, 9
 	setl cl
 	# $26.1 @bool = $26.0
 	mov dl, al

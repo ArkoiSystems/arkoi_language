@@ -1,10 +1,23 @@
 #pragma once
 
+#include <vector>
+
 #include "arkoi_language/il/cfg.hpp"
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/sem/type.hpp"
 
 namespace arkoi::il {
+/** @brief A comparison `value op bound`, which takes part in stopping the program if it holds. */
+struct StopCondition final {
+    Operand value;
+    Binary::Operator op{ };
+    Operand bound;
+    bool negated{ false };
+};
+
+/** @brief The conditions that all have to hold to stop the program. */
+using StopConditions = std::vector<StopCondition>;
+
 /**
  * @brief Translates the AST into the intermediate language.
  *
@@ -161,6 +174,38 @@ private:
      * @return The place, whose name is unique in the function.
      */
     [[nodiscard]] Memory _make_memory(const sem::Type& type);
+
+    /**
+     * @brief Stops the program if all conditions of one of the groups hold, and continues in a new block otherwise.
+     *
+     * Each comparison is only calculated if the ones before it in its group hold, and all groups share one block that
+     * stops.
+     *
+     * @param type The type of the values and bounds that the conditions compare.
+     * @param groups The groups of conditions, none of them empty.
+     * @param message The message that the program writes before it stops.
+     * @param span The place in the source, which the message names.
+     */
+    void _stop_if_any(const sem::Type& type,
+                      const std::vector<StopConditions>& groups,
+                      std::string message,
+                      const pretty_diagnostics::Span& span);
+
+    /**
+     * @brief Stops the program if a written conversion gets a value that doesn't fit into its new type.
+     *
+     * Nothing is checked if the new type holds every value of the old one. A smaller floating-point type only stops
+     * for a finite value, as infinity and NaN exist in both.
+     *
+     * @param value The value to convert.
+     * @param from The type of the value.
+     * @param to The type it's converted to.
+     * @param span The place of the conversion.
+     */
+    void _check_range(const Operand& value,
+                      const sem::Type& from,
+                      const sem::Type& to,
+                      const pretty_diagnostics::Span& span);
 
 private:
     std::unordered_map<std::shared_ptr<sem::Symbol>, Memory> _allocas;

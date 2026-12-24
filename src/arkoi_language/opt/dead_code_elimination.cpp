@@ -34,6 +34,7 @@ bool DeadCodeElimination::enter_function(il::Function& function) {
                 [&](il::Alloca&) { },
                 [&](il::Goto&) { },
                 [&](il::Unreachable&) { },
+                [&](il::Stop&) { },
             });
         }
     }
@@ -55,6 +56,7 @@ bool DeadCodeElimination::on_block(il::BasicBlock& block) {
             [&](il::Return&) { return false; },
             [&](il::Goto&) { return false; },
             [&](il::Unreachable&) { return false; },
+            [&](il::Stop&) { return false; },
             [&](il::Call&) { return false; },
             [&](il::Phi&) { return false; },
             [&](il::If&) { return false; },

@@ -1326,13 +1326,15 @@
 	# goto L98
 	jmp .LL98
 .LL93:
-	# $09.0 @s32 = $04.0
+	# $09.0 @s32 = 0
 	.loc 1 68 0
-	mov eax, ecx
+	mov eax, 0
 	# $10.0 @s32 = 1
-	mov ecx, 1
-	# $11.0 @s32 = add @s32 $09.0, 1
-	add eax, 1
+	mov eax, 1
+	# $11.0 @s32 = add @s32 0, 1
+	mov r10d, 0
+	add r10d, 1
+	mov eax, r10d
 	# $04.12 @s32 = $11.0
 	# $04.1 @s32 = $04.12
 	mov ecx, eax
@@ -1779,13 +1781,15 @@
 	# goto L125
 	jmp .LL125
 .LL120:
-	# $09.0 @s32 = $04.0
+	# $09.0 @s32 = 0
 	.loc 1 106 0
-	mov eax, ecx
+	mov eax, 0
 	# $10.0 @s32 = 1
-	mov ecx, 1
-	# $11.0 @s32 = add @s32 $09.0, 1
-	add eax, 1
+	mov eax, 1
+	# $11.0 @s32 = add @s32 0, 1
+	mov r10d, 0
+	add r10d, 1
+	mov eax, r10d
 	# $04.12 @s32 = $11.0
 	# $04.1 @s32 = $04.12
 	mov ecx, eax
@@ -2182,13 +2186,15 @@
 	# goto L150
 	jmp .LL150
 .LL145:
-	# $11.0 @s32 = $08.0
+	# $11.0 @s32 = 0
 	.loc 1 141 0
-	mov edi, r8d
+	mov edi, 0
 	# $12.0 @s32 = 1
-	mov r8d, 1
-	# $13.0 @s32 = add @s32 $11.0, 1
-	add edi, 1
+	mov edi, 1
+	# $13.0 @s32 = add @s32 0, 1
+	mov r10d, 0
+	add r10d, 1
+	mov edi, r10d
 	# $08.12 @s32 = $13.0
 	# $08.1 @s32 = $08.12
 	# goto L147

@@ -159,7 +159,7 @@
 	.loc 1 16 0
 	mov eax, -7
 	# $02.0 @s32 = -7
-	mov ecx, -7
+	mov eax, -7
 	# $04.0 @s32 = -7
 	.loc 1 17 0
 	mov eax, -7
@@ -171,12 +171,13 @@
 	mov eax, -7
 	cdq
 	idiv DWORD PTR [rip + .Lint0]
-	mov edx, eax
+	mov ecx, eax
 	mov rax, r10
+	mov rdx, r11
 	# $07.0 @s32 = -3
 	mov eax, -3
 	# $08.0 @bool = neq @s32 $06.0, -3
-	cmp edx, -3
+	cmp ecx, -3
 	setne al
 	# if $08.0 then L19 else L20
 	test al, al
@@ -199,7 +200,7 @@
 	idiv DWORD PTR [rip + .Lint1]
 	mov rdx, r11
 	# $13.0 @s32 = -3
-	mov edx, -3
+	mov ecx, -3
 	# $14.0 @bool = neq @s32 $12.0, -3
 	cmp eax, -3
 	setne al
@@ -211,14 +212,15 @@
 	# goto L24
 	jmp .LL24
 .LL24:
-	# $16.0 @s32 = $02.0
+	# $16.0 @s32 = -7
 	.loc 1 21 0
+	mov eax, -7
 	# $17.0 @s32 = -7
 	mov eax, -7
-	# $18.0 @s32 = div @s32 $16.0, -7
+	# $18.0 @s32 = div @s32 -7, -7
 	mov r10, rax
 	mov r11, rdx
-	mov eax, ecx
+	mov eax, -7
 	cdq
 	idiv DWORD PTR [rip + .Lint2]
 	mov ecx, eax
@@ -282,7 +284,7 @@
 	.loc 1 27 0
 	mov eax, 4000000000
 	# $02.0 @u32 = 4000000000
-	mov ecx, 4000000000
+	mov eax, 4000000000
 	# $04.0 @u32 = 4000000000
 	.loc 1 28 0
 	mov eax, 4000000000
@@ -296,7 +298,7 @@
 	div DWORD PTR [rip + .Lint3]
 	mov rdx, r11
 	# $07.0 @u32 = 2000000000
-	mov edx, 2000000000
+	mov ecx, 2000000000
 	# $08.0 @bool = neq @u32 $06.0, 2000000000
 	cmp eax, 2000000000
 	setne al
@@ -308,15 +310,17 @@
 	# goto L32
 	jmp .LL32
 .LL32:
-	# $10.0 @u32 = $02.0
+	# $10.0 @u32 = 4000000000
 	.loc 1 30 0
-	mov eax, ecx
-	# $11.0 @u32 = $02.0
-	# $12.0 @u32 = div @u32 $10.0, $11.0
+	mov eax, 4000000000
+	# $11.0 @u32 = 4000000000
+	mov eax, 4000000000
+	# $12.0 @u32 = div @u32 4000000000, 4000000000
 	mov r10, rax
 	mov r11, rdx
+	mov eax, 4000000000
 	xor edx, edx
-	div ecx
+	div DWORD PTR [rip + .Lint4]
 	mov rdx, r11
 	# $13.0 @u32 = 1
 	mov ecx, 1
@@ -367,7 +371,7 @@
 	.loc 1 35 0
 	mov rax, 5000000000
 	# $02.0 @s64 = 5000000000
-	mov rcx, 5000000000
+	mov rax, 5000000000
 	# $04.0 @s64 = 5000000000
 	.loc 1 36 0
 	mov rax, 5000000000
@@ -378,13 +382,14 @@
 	mov r11, rdx
 	mov rax, 5000000000
 	cqo
-	idiv QWORD PTR [rip + .Lint4]
-	mov rdx, rax
+	idiv QWORD PTR [rip + .Lint5]
+	mov rcx, rax
 	mov rax, r10
+	mov rdx, r11
 	# $07.0 @s64 = 5
 	mov rax, 5
 	# $08.0 @bool = neq @s64 $06.0, 5
-	cmp rdx, 5
+	cmp rcx, 5
 	setne al
 	# if $08.0 then L38 else L39
 	test al, al
@@ -402,14 +407,14 @@
 	# $12.0 @s64 = -9000000000
 	.loc 1 39 0
 	mov rax, -9000000000
-	# $13.0 @s64 = $02.0
-	mov rax, rcx
-	# $14.0 @s64 = div @s64 -9000000000, $13.0
+	# $13.0 @s64 = 5000000000
+	mov rax, 5000000000
+	# $14.0 @s64 = div @s64 -9000000000, 5000000000
 	mov r10, rax
 	mov r11, rdx
 	mov rax, -9000000000
 	cqo
-	idiv r10
+	idiv QWORD PTR [rip + .Lint6]
 	mov rcx, rax
 	mov rax, r10
 	mov rdx, r11
@@ -441,7 +446,7 @@
 	mov r11, rdx
 	mov rax, 18446744073709551615
 	xor rdx, rdx
-	div QWORD PTR [rip + .Lint5]
+	div QWORD PTR [rip + .Lint7]
 	mov rcx, rax
 	mov rax, r10
 	mov rdx, r11
@@ -530,7 +535,7 @@
 	mov r11, rdx
 	mov eax, 600
 	cdq
-	idiv DWORD PTR [rip + .Lint6]
+	idiv DWORD PTR [rip + .Lint8]
 	mov rdx, r11
 	# $10.0 @s32 = $13.0
 	mov edx, eax
@@ -609,7 +614,7 @@
 	mov r11, rdx
 	mov eax, 20
 	cdq
-	idiv DWORD PTR [rip + .Lint7]
+	idiv DWORD PTR [rip + .Lint9]
 	mov rdx, r11
 	# $06.0 @s32 = div @s32 100, $05.0
 	mov r10, rax
@@ -658,7 +663,9 @@
 	.Lint1: .long	-2
 	.Lint2: .long	-7
 	.Lint3: .long	2
-	.Lint4: .quad	1000000000
-	.Lint5: .quad	4294967295
-	.Lint6: .long	3
-	.Lint7: .long	3
+	.Lint4: .long	4000000000
+	.Lint5: .quad	1000000000
+	.Lint6: .quad	5000000000
+	.Lint7: .quad	4294967295
+	.Lint8: .long	3
+	.Lint9: .long	3

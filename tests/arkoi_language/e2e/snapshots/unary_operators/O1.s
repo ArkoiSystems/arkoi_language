@@ -139,9 +139,6 @@
 .global "arkoi_integers"
 .type "arkoi_integers", @function
 "arkoi_integers":
-	# $02.0 @s32 = 5
-	.loc 1 15 0
-	mov ecx, 5
 	# $05.0 @s32 = sub @s32 0, 5
 	.loc 1 16 0
 	mov r10d, 0
@@ -158,10 +155,10 @@
 	# goto L21
 	jmp .LL21
 .LL21:
-	# $10.0 @s32 = sub @s32 0, $02.0
+	# $10.0 @s32 = sub @s32 0, 5
 	.loc 1 18 0
 	mov r10d, 0
-	sub r10d, ecx
+	sub r10d, 5
 	mov eax, r10d
 	# $11.0 @s32 = sub @s32 0, $10.0
 	mov r10d, 0
@@ -385,71 +382,68 @@
 .global "arkoi_precedence"
 .type "arkoi_precedence", @function
 "arkoi_precedence":
-	# $02.0 @s32 = 3
-	.loc 1 49 0
-	mov eax, 3
 	# $05.0 @s32 = sub @s32 0, 3
 	.loc 1 51 0
 	mov r10d, 0
 	sub r10d, 3
-	mov ecx, r10d
+	mov eax, r10d
 	# $07.0 @s32 = mul @s32 $05.0, 2
-	imul ecx, 2
+	imul eax, 2
 	# $09.0 @bool = neq @s32 $07.0, -6
-	cmp ecx, -6
-	setne cl
+	cmp eax, -6
+	setne al
 	# if $09.0 then L50 else L51
-	test cl, cl
+	test al, al
 	jnz .LL50
 	jmp .LL51
 .LL51:
 	# goto L52
 	jmp .LL52
 .LL52:
-	# $13.0 @s32 = sub @s32 0, $02.0
+	# $13.0 @s32 = sub @s32 0, 3
 	.loc 1 53 0
 	mov r10d, 0
-	sub r10d, eax
-	mov ecx, r10d
+	sub r10d, 3
+	mov eax, r10d
 	# $14.0 @s32 = mul @s32 2, $13.0
 	mov r10d, 2
-	imul r10d, ecx
-	mov ecx, r10d
+	imul r10d, eax
+	mov eax, r10d
 	# $16.0 @bool = neq @s32 $14.0, -6
-	cmp ecx, -6
-	setne cl
+	cmp eax, -6
+	setne al
 	# if $16.0 then L53 else L54
-	test cl, cl
+	test al, al
 	jnz .LL53
 	jmp .LL54
 .LL54:
 	# goto L55
 	jmp .LL55
 .LL55:
-	# $20.0 @s32 = add @s32 $02.0, 1
+	# $20.0 @s32 = add @s32 3, 1
 	.loc 1 55 0
-	mov r10d, eax
+	mov r10d, 3
 	add r10d, 1
-	mov ecx, r10d
+	mov eax, r10d
 	# $21.0 @s32 = sub @s32 0, $20.0
 	mov r10d, 0
-	sub r10d, ecx
-	mov ecx, r10d
+	sub r10d, eax
+	mov eax, r10d
 	# $23.0 @bool = neq @s32 $21.0, -4
-	cmp ecx, -4
-	setne cl
+	cmp eax, -4
+	setne al
 	# if $23.0 then L56 else L57
-	test cl, cl
+	test al, al
 	jnz .LL56
 	jmp .LL57
 .LL57:
 	# goto L58
 	jmp .LL58
 .LL58:
-	# $27.0 @s32 = sub @s32 0, $02.0
+	# $27.0 @s32 = sub @s32 0, 3
 	.loc 1 57 0
 	mov r10d, 0
-	sub r10d, eax
+	sub r10d, 3
 	mov eax, r10d
 	# $28.0 @s32 = sub @s32 10, $27.0
 	mov r10d, 10
@@ -528,9 +522,6 @@
 .global "arkoi_plus"
 .type "arkoi_plus", @function
 "arkoi_plus":
-	# $02.0 @s32 = -5
-	.loc 1 65 0
-	mov ecx, -5
 	# $06.0 @bool = neq @s32 -5, -5
 	.loc 1 66 0
 	mov r10d, -5
@@ -575,10 +566,10 @@
 	# goto L75
 	jmp .LL75
 .LL75:
-	# $24.0 @s32 = sub @s32 0, $02.0
+	# $24.0 @s32 = sub @s32 0, -5
 	.loc 1 75 0
 	mov r10d, 0
-	sub r10d, ecx
+	sub r10d, -5
 	mov eax, r10d
 	# $26.0 @bool = neq @s32 $24.0, 5
 	cmp eax, 5
@@ -650,9 +641,6 @@
 .global "arkoi_logical_not"
 .type "arkoi_logical_not", @function
 "arkoi_logical_not":
-	# $02.0 @bool = 0
-	.loc 1 82 0
-	mov cl, 0
 	# $06.0 @bool = equ @bool 0, 0
 	.loc 1 83 0
 	mov r10b, 0
@@ -670,9 +658,10 @@
 	# goto L86
 	jmp .LL86
 .LL86:
-	# $12.0 @bool = equ @bool $02.0, 0
+	# $12.0 @bool = equ @bool 0, 0
 	.loc 1 86 0
-	cmp cl, 0
+	mov r10b, 0
+	cmp r10b, 0
 	sete al
 	# $13.0 @bool = equ @bool $12.0, 0
 	cmp al, 0
@@ -751,26 +740,23 @@
 	# goto L101
 	jmp .LL101
 .LL101:
-	# $50.0 @bool = 0
-	.loc 1 106 0
-	mov dl, 0
 	# $53.0 @bool = 0
 	.loc 1 107 0
-	mov al, 0
+	mov cl, 0
 	# $55.0 @bool = equ @bool 1, 0
 	mov r10b, 1
 	cmp r10b, 0
-	sete sil
+	sete dl
 	# $53.1 @bool = $53.0
-	mov cl, al
+	mov al, cl
 	# if $55.0 then L103 else L104
-	test sil, sil
+	test dl, dl
 	jnz .LL103
 	jmp .LL104
 .LL104:
 	# if $53.1 then L105 else L106
 	.loc 1 108 0
-	test cl, cl
+	test al, al
 	jnz .LL105
 	jmp .LL106
 .LL106:
@@ -792,19 +778,9 @@
 	jmp .LL83
 .LL103:
 	# $53.1 @bool = $53.0
-	mov cl, al
-	# if $50.0 then L102 else L104
-	.loc 1 107 0
-	test dl, dl
-	jnz .LL102
-	jmp .LL104
-.LL102:
-	# $53.2 @bool = 1
-	.loc 1 107 0
-	mov al, 1
-	# $53.1 @bool = $53.2
-	mov cl, al
+	mov al, cl
 	# goto L104
+	.loc 1 107 0
 	jmp .LL104
 .LL99:
 	# $01.2 @s32 = 25

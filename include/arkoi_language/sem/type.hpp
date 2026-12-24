@@ -47,6 +47,9 @@ public:
     /** @brief Returns the largest value that the type can represent. */
     [[nodiscard]] uint64_t max() const;
 
+    /** @brief Returns the smallest value that the type can represent, which is 0 for an unsigned type. */
+    [[nodiscard]] int64_t min() const;
+
     /** @brief Returns the number of binary digits of a value, without its sign (e.g. 7 for `s8`). */
     [[nodiscard]] int digits() const;
 
@@ -93,6 +96,9 @@ public:
      * at most as many digits can be represented.
      */
     [[nodiscard]] int digits() const;
+
+    /** @brief Returns the exponent of the first power of two that is too large to be finite (e.g. 128 for `f32`). */
+    [[nodiscard]] int max_exponent() const;
 
 private:
     Size _size;

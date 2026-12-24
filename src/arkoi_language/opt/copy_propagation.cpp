@@ -74,6 +74,7 @@ bool CopyPropagation::_propagate(il::Instruction& target) {
         [&](il::Load&) { },
         [&](il::Goto&) { },
         [&](il::Unreachable&) { },
+        [&](il::Stop&) { },
     });
 
     return propagated;

@@ -1,19 +1,18 @@
 fun[c] main() @s32:
 L0:
-  $02.0 @s32 = 41
   $06.0 @s32 = add @s32 41, 1
   $08.0 @bool = neq @s32 $06.0, 42
   if $08.0 then L2 else L3
 L3:
   goto L4
 L4:
-  $12.0 @s32 = sub @s32 $02.0, 1
+  $12.0 @s32 = sub @s32 41, 1
   $14.0 @bool = neq @s32 $12.0, 40
   if $14.0 then L5 else L6
 L6:
   goto L7
 L7:
-  $18.0 @s32 = sub @s32 $02.0, -1
+  $18.0 @s32 = sub @s32 41, -1
   $20.0 @bool = neq @s32 $18.0, 42
   if $20.0 then L8 else L9
 L9:

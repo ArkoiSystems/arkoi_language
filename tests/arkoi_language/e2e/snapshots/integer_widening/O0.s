@@ -116,18 +116,18 @@
 	# goto L16
 	jmp .LL16
 .LL16:
-	# $32.0 @s32 = -1
+	# $32.0 @s32 = 2147483647
 	.loc 1 15 0
-	mov eax, -1
-	# arg @s32 -1
+	mov eax, 2147483647
+	# arg @s32 2147483647
 	# $34.0 @u64 = call[arkoi] signed_to_unsigned, 1
-	mov edi, -1
+	mov edi, 2147483647
 	call "arkoi_signed_to_unsigned"
-	# $35.0 @u64 = 18446744073709551615
+	# $35.0 @u64 = 2147483647
 	.loc 1 15 0
-	mov rcx, 18446744073709551615
-	# $36.0 @bool = neq @u64 $34.0, 18446744073709551615
-	cmp rax, 18446744073709551615
+	mov rcx, 2147483647
+	# $36.0 @bool = neq @u64 $34.0, 2147483647
+	cmp rax, 2147483647
 	setne al
 	# if $36.0 then L17 else L18
 	test al, al
@@ -296,15 +296,41 @@
 	mov eax, edi
 	# $04.0 @s32 = $02.0
 	.loc 1 35 0
-	# $05.0 @u64 = cast @s32 $04.0
-	movsxd rax, eax
-	# $03.0 @u64 = $05.0
-	# $06.0 @u64 = $03.0
+	mov ecx, eax
+	# $05.0 @bool = lth @s32 $04.0, 0
+	cmp ecx, 0
+	setl al
+	# if $05.0 then L31 else L32
+	test al, al
+	jnz .LL31
+	jmp .LL32
+.LL32:
+	# $06.0 @u64 = cast @s32 $04.0
+	.loc 1 35 0
+	movsxd rax, ecx
+	# $03.0 @u64 = $06.0
+	# $07.0 @u64 = $03.0
 	.loc 1 36 0
-	# $01.0 @u64 = $06.0
-	# $07.0 @u64 = $01.0
-	# ret $07.0
+	# $01.0 @u64 = $07.0
+	# $08.0 @u64 = $01.0
+	# ret $08.0
 	ret
+.LL31:
+	# stop "The value doesn't fit into @u64"
+	.loc 1 35 0
+	lea rsi, QWORD PTR [rip + .Ltext0]
+	mov rdx, 88
+	jmp .Lstop
 .size "arkoi_signed_to_unsigned", .-"arkoi_signed_to_unsigned"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
+.section .rodata
+	.Ltext0: .string	"arkoi_language/e2e/programs/integer_widening.ark:35:19: The value doesn't fit into @u64\012"

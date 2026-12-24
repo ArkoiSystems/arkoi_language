@@ -18,7 +18,15 @@ static constexpr std::string LOCAL_LABEL_PREFIX = ".L";
 
 static constexpr int64_t U64_HIGHEST_BIT = 63;
 
+static constexpr int32_t SYSCALL_WRITE = 1;
 static constexpr int32_t SYSCALL_EXIT = 60;
+static constexpr int32_t STDERR = 2;
+
+// The other local labels are numbers or name their constant, so this one can't collide with them.
+static constexpr std::string STOP_LABEL = "stop";
+
+// C's exit flushes the output that C still buffers, unlike the system call.
+static constexpr std::string C_EXIT_FUNCTION = "exit";
 
 // 2^63 is the first value that doesn't fit into a signed 64-bit integer anymore.
 static constexpr il::Immediate S64_LIMIT_F64(0x1p63);
@@ -111,6 +119,10 @@ void Generator::_generate(il::Module& module) {
         _generate(function);
         _newline(_text);
     }
+
+    if (_stops) {
+        _generate_stop();
+    }
 }
 
 void Generator::_generate(il::Function& function) {
@@ -162,6 +174,7 @@ void Generator::_generate(il::BasicBlock& block) {
             [&](il::If& branch) { _generate(branch); },
             [&](il::Goto& jump) { _generate(jump); },
             [&](il::Unreachable& unreachable) { _generate(unreachable); },
+            [&](il::Stop& stop) { _generate(stop); },
             [&](il::Store& store) { _generate(store); },
             [&](il::Load& load) { _generate(load); },
             [&](il::Assign& assign) { _generate(assign); },
@@ -892,6 +905,44 @@ void Generator::_generate(il::Goto& instruction) {
 
 void Generator::_generate([[maybe_unused]] il::Unreachable& instruction) {
     _ud2();
+}
+
+void Generator::_generate(il::Stop& instruction) {
+    const auto span = instruction.span().value();
+    const auto start = span.start();
+    const auto message = std::format("{}:{}:{}: {}\n",
+                                     span.source()->path(),
+                                     start.row() + 1,
+                                     start.column() + 1,
+                                     instruction.message());
+
+    _lea(RSI, _text_place(message));
+    _mov(RDX, static_cast<int32_t>(message.size()));
+    _jmp(local_symbol(STOP_LABEL));
+
+    _stops = true;
+}
+
+void Generator::_generate_stop() {
+    _label(local_symbol(STOP_LABEL));
+
+    _mov(RDI, STDERR);
+    _mov(RAX, SYSCALL_WRITE);
+    _syscall();
+
+    _mov(RDI, STOP_EXIT_CODE);
+    if (_own_start) {
+        // Without libc, nothing buffers the output, so the system call can exit directly.
+        _mov(RAX, SYSCALL_EXIT);
+        _syscall();
+    } else {
+        // The stack must be aligned for a call, which a function without calls doesn't keep
+        const auto alignment = CallingConvention::of(sem::CallingConvention::C).stack_alignment;
+        _and(RSP, -static_cast<int32_t>(alignment));
+        _call(symbol_name(C_EXIT_FUNCTION, sem::CallingConvention::C));
+    }
+
+    _newline(_text);
 }
 
 void Generator::_generate(il::Store& instruction) {

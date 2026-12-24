@@ -24,7 +24,7 @@ file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS *.cpp)
 
 # The tests of the command line, C interop and the examples run the real compiler
 if(NOT BUILD_EXECUTABLE)
-    list(FILTER TEST_SOURCES EXCLUDE REGEX "(e2e/test_(cli|c_interop|examples)|support/command_line)\\.cpp$")
+    list(FILTER TEST_SOURCES EXCLUDE REGEX "(e2e/test_(cli|c_interop|examples|stops)|support/command_line)\\.cpp$")
 endif()
 
 # Define test executable

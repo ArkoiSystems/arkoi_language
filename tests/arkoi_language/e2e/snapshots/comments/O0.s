@@ -6,13 +6,12 @@
 .global "main"
 .type "main", @function
 "main":
-	enter 8, 0
-	push rbx
+	enter 0, 0
 	# $03.0 @s32 = 0
 	.loc 1 5 0
 	mov eax, 0
 	# $02.0 @s32 = 0
-	mov ebx, 0
+	mov eax, 0
 	# $04.0 @s32 = 1
 	.loc 1 6 0
 	mov eax, 1
@@ -58,10 +57,11 @@
 	jnz .LL5
 	jmp .LL6
 .LL6:
-	# $20.0 @s32 = $02.0
+	# $20.0 @s32 = 0
 	.loc 1 13 0
-	mov eax, ebx
-	# $02.1 @s32 = $20.0
+	mov eax, 0
+	# $02.1 @s32 = 0
+	mov eax, 0
 	# $02.2 @s32 = $02.1
 	# goto L7
 	jmp .LL7
@@ -101,7 +101,6 @@
 .LL1:
 	# $27.0 @s32 = $01.1
 	# ret $27.0
-	pop rbx
 	leave
 	ret
 .LL9:

@@ -36,14 +36,12 @@ L2:
 
 fun[arkoi] small_integers() @s32:
 L11:
-  $02.0 @u8 = 15
   $09.0 @u8 = mul @u8 15, 17
   $12.0 @bool = neq @u8 $09.0, 255
   if $12.0 then L13 else L14
 L14:
   goto L15
 L15:
-  $14.0 @s8 = -100
   $18.0 @s8 = div @s8 -100, 3
   $20.0 @bool = neq @s8 $18.0, -33
   if $20.0 then L16 else L17
@@ -56,14 +54,13 @@ L18:
 L20:
   goto L21
 L21:
-  $35.0 @s16 = cast @s8 $14.0
-  $36.0 @s16 = add @s16 -300, $35.0
+  $36.0 @s16 = add @s16 -300, -100
   $39.0 @bool = neq @s16 $36.0, -400
   if $39.0 then L22 else L23
 L23:
   goto L24
 L24:
-  $46.0 @u8 = add @u8 1, $02.0
+  $46.0 @u8 = add @u8 1, 15
   $48.0 @bool = neq @u8 $46.0, 16
   if $48.0 then L25 else L26
 L26:

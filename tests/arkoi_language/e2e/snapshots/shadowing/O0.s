@@ -263,22 +263,22 @@
 	.loc 1 30 0
 	mov eax, 10
 	# $03.0 @s32 = 10
-	mov edx, 10
+	mov eax, 10
 	# $06.0 @s32 = 0
 	.loc 1 31 0
 	mov eax, 0
 	# $05.0 @s32 = 0
 	mov eax, 0
 	# $05.1 @s32 = $05.0
-	mov edi, eax
+	mov esi, eax
 	# $02.1 @s32 = $02.0
-	mov esi, ecx
+	mov edx, ecx
 	# goto L26
 	jmp .LL26
 .LL26:
 	# $07.0 @s32 = $02.1
 	.loc 1 32 0
-	mov ecx, esi
+	mov ecx, edx
 	# $08.0 @s32 = 0
 	mov eax, 0
 	# $09.0 @bool = gth @s32 $07.0, 0
@@ -291,23 +291,25 @@
 .LL28:
 	# $20.0 @s32 = $05.1
 	.loc 1 36 0
-	mov eax, edi
+	mov eax, esi
 	# $01.0 @s32 = $20.0
 	# $21.0 @s32 = $01.0
 	# ret $21.0
 	ret
 .LL27:
-	# $11.0 @s32 = $03.0
+	# $11.0 @s32 = 10
 	.loc 1 33 0
-	mov eax, edx
+	mov eax, 10
 	# $12.0 @s32 = 1
-	mov ecx, 1
-	# $13.0 @s32 = add @s32 $11.0, 1
-	add eax, 1
+	mov eax, 1
+	# $13.0 @s32 = add @s32 10, 1
+	mov r10d, 10
+	add r10d, 1
+	mov eax, r10d
 	# $10.0 @s32 = $13.0
 	# $14.0 @s32 = $05.1
 	.loc 1 34 0
-	mov ecx, edi
+	mov ecx, esi
 	# $15.0 @s32 = $10.0
 	# $16.0 @s32 = add @s32 $14.0, $15.0
 	mov r10d, ecx
@@ -320,14 +322,14 @@
 	# $18.0 @s32 = 1
 	mov eax, 1
 	# $19.0 @s32 = sub @s32 $17.0, 1
-	mov r10d, esi
+	mov r10d, edx
 	sub r10d, 1
 	mov eax, r10d
 	# $02.2 @s32 = $19.0
 	# $05.1 @s32 = $05.2
-	mov edi, ecx
+	mov esi, ecx
 	# $02.1 @s32 = $02.2
-	mov esi, eax
+	mov edx, eax
 	# goto L26
 	jmp .LL26
 .size "arkoi_shadow_in_loop", .-"arkoi_shadow_in_loop"

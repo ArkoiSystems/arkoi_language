@@ -35,9 +35,9 @@ L13:
 L15:
   goto L16
 L16:
-  arg @s32 -1
+  arg @s32 2147483647
   $34.0 @u64 = call[arkoi] signed_to_unsigned, 1
-  $36.0 @bool = neq @u64 $34.0, 18446744073709551615
+  $36.0 @bool = neq @u64 $34.0, 2147483647
   if $36.0 then L17 else L18
 L18:
   goto L19
@@ -95,6 +95,12 @@ L27:
 fun[arkoi] signed_to_unsigned($value.0 @s32) @u64:
 L29:
   $02.0 @s32 = $value.0
-  $05.0 @u64 = cast @s32 $02.0
-  ret $05.0
+  $04.0 @s32 = $02.0
+  $05.0 @bool = lth @s32 $02.0, 0
+  if $05.0 then L31 else L32
+L32:
+  $06.0 @u64 = cast @s32 $04.0
+  ret $06.0
+L31:
+  stop "The value doesn't fit into @u64"
 

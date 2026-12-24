@@ -6,9 +6,6 @@
 .global "main"
 .type "main", @function
 "main":
-	# $02.0 @s32 = 41
-	.loc 1 2 0
-	mov ecx, 41
 	# $06.0 @s32 = add @s32 41, 1
 	.loc 1 4 0
 	mov r10d, 41
@@ -25,9 +22,9 @@
 	# goto L4
 	jmp .LL4
 .LL4:
-	# $12.0 @s32 = sub @s32 $02.0, 1
+	# $12.0 @s32 = sub @s32 41, 1
 	.loc 1 7 0
-	mov r10d, ecx
+	mov r10d, 41
 	sub r10d, 1
 	mov eax, r10d
 	# $14.0 @bool = neq @s32 $12.0, 40
@@ -41,9 +38,9 @@
 	# goto L7
 	jmp .LL7
 .LL7:
-	# $18.0 @s32 = sub @s32 $02.0, -1
+	# $18.0 @s32 = sub @s32 41, -1
 	.loc 1 10 0
-	mov r10d, ecx
+	mov r10d, 41
 	sub r10d, -1
 	mov eax, r10d
 	# $20.0 @bool = neq @s32 $18.0, 42

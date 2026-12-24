@@ -106,7 +106,7 @@
 	.loc 1 12 0
 	mov al, 15
 	# $02.0 @u8 = 15
-	mov dl, 15
+	mov al, 15
 	# $05.0 @u8 = 17
 	.loc 1 13 0
 	mov al, 17
@@ -141,7 +141,7 @@
 	.loc 1 17 0
 	mov al, -100
 	# $14.0 @s8 = -100
-	mov sil, -100
+	mov al, -100
 	# $16.0 @s8 = -100
 	.loc 1 18 0
 	mov al, -100
@@ -200,10 +200,11 @@
 	# $33.0 @s16 = -300
 	.loc 1 24 0
 	mov ax, -300
-	# $34.0 @s8 = $14.0
-	mov al, sil
-	# $35.0 @s16 = cast @s8 $34.0
-	movsx ax, al
+	# $34.0 @s8 = -100
+	mov al, -100
+	# $35.0 @s16 = cast @s8 -100
+	mov r10b, -100
+	movsx ax, r10b
 	# $36.0 @s16 = add @s16 -300, $35.0
 	mov r10w, -300
 	add r10w, ax
@@ -234,10 +235,10 @@
 	mov al, 1
 	# $44.0 @u8 = cast @bool 1
 	mov al, 1
-	# $45.0 @u8 = $02.0
-	mov cl, dl
-	# $46.0 @u8 = add @u8 $44.0, $45.0
-	add al, cl
+	# $45.0 @u8 = 15
+	mov cl, 15
+	# $46.0 @u8 = add @u8 $44.0, 15
+	add al, 15
 	# $47.0 @u8 = 16
 	mov cl, 16
 	# $48.0 @bool = neq @u8 $46.0, 16

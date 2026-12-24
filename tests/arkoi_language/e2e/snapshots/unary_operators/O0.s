@@ -162,29 +162,30 @@
 	mov eax, 5
 	# $04.0 @s32 = 5
 	.loc 1 16 0
-	mov ecx, 5
+	mov eax, 5
 	# $05.0 @s32 = sub @s32 0, 5
 	mov r10d, 0
 	sub r10d, 5
-	mov edx, r10d
+	mov ecx, r10d
 	# $06.0 @s32 = -5
-	mov ecx, -5
+	mov eax, -5
 	# $07.0 @bool = neq @s32 $05.0, -5
-	cmp edx, -5
-	setne cl
+	cmp ecx, -5
+	setne al
 	# if $07.0 then L19 else L20
-	test cl, cl
+	test al, al
 	jnz .LL19
 	jmp .LL20
 .LL20:
 	# goto L21
 	jmp .LL21
 .LL21:
-	# $09.0 @s32 = $02.0
+	# $09.0 @s32 = 5
 	.loc 1 18 0
-	# $10.0 @s32 = sub @s32 0, $09.0
+	mov eax, 5
+	# $10.0 @s32 = sub @s32 0, 5
 	mov r10d, 0
-	sub r10d, eax
+	sub r10d, 5
 	mov eax, r10d
 	# $11.0 @s32 = sub @s32 0, $10.0
 	mov r10d, 0
@@ -505,7 +506,7 @@
 	.loc 1 49 0
 	mov eax, 3
 	# $02.0 @s32 = 3
-	mov edx, 3
+	mov eax, 3
 	# $04.0 @s32 = 3
 	.loc 1 51 0
 	mov eax, 3
@@ -533,11 +534,11 @@
 	# $11.0 @s32 = 2
 	.loc 1 53 0
 	mov eax, 2
-	# $12.0 @s32 = $02.0
-	mov eax, edx
-	# $13.0 @s32 = sub @s32 0, $12.0
+	# $12.0 @s32 = 3
+	mov eax, 3
+	# $13.0 @s32 = sub @s32 0, 3
 	mov r10d, 0
-	sub r10d, eax
+	sub r10d, 3
 	mov eax, r10d
 	# $14.0 @s32 = mul @s32 2, $13.0
 	mov r10d, 2
@@ -556,13 +557,15 @@
 	# goto L55
 	jmp .LL55
 .LL55:
-	# $18.0 @s32 = $02.0
+	# $18.0 @s32 = 3
 	.loc 1 55 0
-	mov eax, edx
+	mov eax, 3
 	# $19.0 @s32 = 1
-	mov ecx, 1
-	# $20.0 @s32 = add @s32 $18.0, 1
-	add eax, 1
+	mov eax, 1
+	# $20.0 @s32 = add @s32 3, 1
+	mov r10d, 3
+	add r10d, 1
+	mov eax, r10d
 	# $21.0 @s32 = sub @s32 0, $20.0
 	mov r10d, 0
 	sub r10d, eax
@@ -583,11 +586,11 @@
 	# $25.0 @s32 = 10
 	.loc 1 57 0
 	mov eax, 10
-	# $26.0 @s32 = $02.0
-	mov eax, edx
-	# $27.0 @s32 = sub @s32 0, $26.0
+	# $26.0 @s32 = 3
+	mov eax, 3
+	# $27.0 @s32 = sub @s32 0, 3
 	mov r10d, 0
-	sub r10d, eax
+	sub r10d, 3
 	mov eax, r10d
 	# $28.0 @s32 = sub @s32 10, $27.0
 	mov r10d, 10
@@ -689,7 +692,7 @@
 	.loc 1 65 0
 	mov eax, -5
 	# $02.0 @s32 = -5
-	mov ecx, -5
+	mov eax, -5
 	# $04.0 @s32 = -5
 	.loc 1 66 0
 	mov eax, -5
@@ -717,15 +720,15 @@
 	mov al, 200
 	# $11.0 @s32 = cast @u8 200
 	mov r10b, 200
-	movzx edx, r10b
+	movzx ecx, r10b
 	# $12.0 @s32 = 100
 	mov eax, 100
 	# $13.0 @s32 = add @s32 $11.0, 100
-	add edx, 100
+	add ecx, 100
 	# $14.0 @s32 = 300
 	mov eax, 300
 	# $15.0 @bool = neq @s32 $13.0, 300
-	cmp edx, 300
+	cmp ecx, 300
 	setne al
 	# if $15.0 then L70 else L71
 	test al, al
@@ -759,12 +762,12 @@
 	# goto L75
 	jmp .LL75
 .LL75:
-	# $23.0 @s32 = $02.0
+	# $23.0 @s32 = -5
 	.loc 1 75 0
-	mov eax, ecx
-	# $24.0 @s32 = sub @s32 0, $23.0
+	mov eax, -5
+	# $24.0 @s32 = sub @s32 0, -5
 	mov r10d, 0
-	sub r10d, eax
+	sub r10d, -5
 	mov eax, r10d
 	# $25.0 @s32 = 5
 	mov ecx, 5
@@ -859,7 +862,7 @@
 	.loc 1 82 0
 	mov al, 0
 	# $02.0 @bool = 0
-	mov cl, 0
+	mov al, 0
 	# $05.0 @bool = 0
 	.loc 1 83 0
 	mov al, 0
@@ -870,11 +873,11 @@
 	# $04.0 @bool = $06.0
 	# $07.0 @bool = $04.0
 	.loc 1 84 0
-	mov dl, al
+	mov cl, al
 	# $08.0 @bool = 1
 	mov al, 1
 	# $09.0 @bool = neq @bool $07.0, 1
-	cmp dl, 1
+	cmp cl, 1
 	setne al
 	# if $09.0 then L84 else L85
 	test al, al
@@ -884,11 +887,12 @@
 	# goto L86
 	jmp .LL86
 .LL86:
-	# $11.0 @bool = $02.0
+	# $11.0 @bool = 0
 	.loc 1 86 0
-	mov al, cl
-	# $12.0 @bool = equ @bool $11.0, 0
-	cmp al, 0
+	mov al, 0
+	# $12.0 @bool = equ @bool 0, 0
+	mov r10b, 0
+	cmp r10b, 0
 	sete al
 	# $13.0 @bool = equ @bool $12.0, 0
 	cmp al, 0
@@ -1028,7 +1032,7 @@
 	.loc 1 106 0
 	mov al, 0
 	# $50.0 @bool = 0
-	mov sil, 0
+	mov al, 0
 	# $53.0 @bool = 0
 	.loc 1 107 0
 	mov al, 0
@@ -1037,17 +1041,17 @@
 	# $55.0 @bool = equ @bool 1, 0
 	mov r10b, 1
 	cmp r10b, 0
-	sete dl
+	sete cl
 	# $53.1 @bool = $53.0
-	mov cl, al
+	mov dl, al
 	# if $55.0 then L103 else L104
-	test dl, dl
+	test cl, cl
 	jnz .LL103
 	jmp .LL104
 .LL104:
 	# $57.0 @bool = $53.1
 	.loc 1 107 0
-	mov al, cl
+	mov al, dl
 	# $52.0 @bool = $57.0
 	# $58.0 @bool = $52.0
 	.loc 1 108 0
@@ -1078,21 +1082,11 @@
 	# goto L83
 	jmp .LL83
 .LL103:
-	# $56.0 @bool = $50.0
+	# $56.0 @bool = 0
 	.loc 1 107 0
-	mov dl, sil
+	mov cl, 0
 	# $53.1 @bool = $53.0
-	mov cl, al
-	# if $56.0 then L102 else L104
-	test dl, dl
-	jnz .LL102
-	jmp .LL104
-.LL102:
-	# $53.2 @bool = 1
-	.loc 1 107 0
-	mov al, 1
-	# $53.1 @bool = $53.2
-	mov cl, al
+	mov dl, al
 	# goto L104
 	jmp .LL104
 .LL99:

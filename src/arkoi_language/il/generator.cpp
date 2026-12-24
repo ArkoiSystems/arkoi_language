@@ -1,6 +1,7 @@
 #include "arkoi_language/il/generator.hpp"
 
 #include <cassert>
+#include <cmath>
 #include <format>
 #include <limits>
 
@@ -61,6 +62,18 @@ static Immediate make_floating_immediate(const long double value, const sem::Flo
         case Size::QWORD: return static_cast<double>(value);
         default: throw utils::InternalError("Invalid floating-point literal type");
     }
+}
+
+// Every bound is the smallest or largest value of a type other than u64, so it fits into an int64_t
+static Immediate make_integral_bound(const int64_t value, const sem::Integral& type) {
+    return make_integral_immediate(
+        {
+            .magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value),
+            .base = sem::NumericBase::Decimal,
+            .negative = value < 0,
+            .character = false,
+        },
+        type);
 }
 
 Module Generator::generate() {
@@ -387,6 +400,8 @@ void Generator::visit(ast::Unary& node) {
 void Generator::visit(ast::Cast& node) {
     const auto expression = _generate_operand(*node.expression());
 
+    _check_range(expression, node.from(), node.to().value, node.span());
+
     auto temp = _make_temporary(node.to().value);
     _current_block->emplace_back<Cast>(temp, expression, node.from(), node.span());
     _current_operand = temp;
@@ -509,6 +524,135 @@ void Generator::visit(ast::While& node) {
     }
 
     _current_block = after_block;
+}
+
+void Generator::_stop_if_any(const sem::Type& type,
+                             const std::vector<StopConditions>& groups,
+                             std::string message,
+                             const pretty_diagnostics::Span& span) {
+    auto* stop_block = _current_function->emplace_back(_make_label_symbol());
+    stop_block->emplace_back<Stop>(std::move(message), span);
+
+    for (const auto& conditions : groups) {
+        // As soon as one condition doesn't hold, the program goes on with the next group
+        auto* next_block = _current_function->emplace_back(_make_label_symbol());
+
+        for (const auto& condition : conditions) {
+            const auto is_last = &condition == &conditions.back();
+            auto* holds_block = is_last ? stop_block : _current_function->emplace_back(_make_label_symbol());
+
+            auto result = _make_temporary(sem::BOOL_TYPE);
+            _current_block->emplace_back<Binary>(result, condition.value, condition.op, condition.bound, type, span);
+
+            auto* true_block = condition.negated ? next_block : holds_block;
+            auto* false_block = condition.negated ? holds_block : next_block;
+            _current_block->emplace_back<If>(result, false_block->label(), true_block->label(), span);
+            _current_block->set_branch(true_block);
+            _current_block->set_next(false_block);
+
+            _current_block = holds_block;
+        }
+
+        _current_block = next_block;
+    }
+}
+
+void Generator::_check_range(const Operand& value,
+                             const sem::Type& from,
+                             const sem::Type& to,
+                             const pretty_diagnostics::Span& span) {
+    if (to.holds_all_values_of(from)) {
+        return;
+    }
+
+    const auto groups = std::visit(
+        match{
+            [&](const sem::Integral& source, const sem::Integral& target) {
+                std::vector<StopConditions> result;
+
+                if (source.min() < target.min()) {
+                    const auto minimum = make_integral_bound(target.min(), source);
+                    result.push_back({ { .value = value, .op = Binary::Operator::LessThan, .bound = minimum } });
+                }
+
+                if (source.max() > target.max()) {
+                    const auto maximum = make_integral_bound(static_cast<int64_t>(target.max()), source);
+                    result.push_back({ { .value = value, .op = Binary::Operator::GreaterThan, .bound = maximum } });
+                }
+
+                return result;
+            },
+            [&](const sem::Floating& source, const sem::Integral& target) {
+                // The fraction is cut off, so a value fits if it lies between the first values outside the range. Both
+                // comparisons are false for NaN, which stops too.
+                const auto limit = std::ldexp(1.0L, target.digits());
+
+                // The smallest value that fits is 0 or -2^digits. The value below it by one is the first one outside,
+                // if the floating-point type can represent it exactly, and otherwise the smallest value is the bound.
+                const auto minimum = target.sign() ? -limit : 0.0L;
+                const auto exact = !target.sign() || target.digits() < source.digits();
+                const auto lowest = exact ? minimum - 1 : minimum;
+                const auto above = exact ? Binary::Operator::GreaterThan : Binary::Operator::GreaterEqual;
+
+                const StopCondition below_limit{
+                    .value = value,
+                    .op = Binary::Operator::LessThan,
+                    .bound = make_floating_immediate(limit, source),
+                    .negated = true,
+                };
+                const StopCondition above_lowest{
+                    .value = value,
+                    .op = above,
+                    .bound = make_floating_immediate(lowest, source),
+                    .negated = true,
+                };
+                return std::vector<StopConditions>{ { below_limit }, { above_lowest } };
+            },
+            [&](const sem::Floating& source, const sem::Floating& target) {
+                // The largest f32 is 2^128 - 2^104, and every value from the middle to the next power of two,
+                // 2^128 - 2^103, rounds to 2^128, which is infinity as an f32. Infinity and NaN exist in both types, so
+                // only finite values stop.
+                const auto rounds_to_infinity = std::ldexp(1.0L, target.max_exponent()) -
+                    std::ldexp(1.0L, target.max_exponent() - target.digits() - 1);
+                const auto largest_finite =
+                    std::ldexp(1.0L, source.max_exponent()) - std::ldexp(1.0L, source.max_exponent() - source.digits());
+
+                const StopCondition too_large{
+                    .value = value,
+                    .op = Binary::Operator::GreaterEqual,
+                    .bound = make_floating_immediate(rounds_to_infinity, source),
+                };
+                const StopCondition below_infinity{
+                    .value = value,
+                    .op = Binary::Operator::LessEqual,
+                    .bound = make_floating_immediate(largest_finite, source),
+                };
+                const StopCondition too_small{
+                    .value = value,
+                    .op = Binary::Operator::LessEqual,
+                    .bound = make_floating_immediate(-rounds_to_infinity, source),
+                };
+                const StopCondition above_negative_infinity{
+                    .value = value,
+                    .op = Binary::Operator::GreaterEqual,
+                    .bound = make_floating_immediate(-largest_finite, source),
+                };
+                return std::vector<StopConditions>{
+                    { too_large, below_infinity },
+                    { too_small, above_negative_infinity },
+                };
+            },
+            // An integer always lies in the range of a floating-point number, and every number becomes a boolean
+            [](const auto&, const auto&) { return std::vector<StopConditions>{ }; },
+        },
+        from,
+        to);
+
+    if (groups.empty()) {
+        return;
+    }
+
+    _stop_if_any(from, groups, std::format("The value doesn't fit into @{}", to), span);
 }
 
 bool Generator::_is_terminated() const {

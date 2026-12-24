@@ -46,14 +46,12 @@ L2:
 
 fun[arkoi] u32_to_float() @s32:
 L14:
-  $02.0 @u32 = 4000000000
   $09.0 @bool = neq @f64 4e+09, 4e+09
   if $09.0 then L16 else L17
 L17:
   goto L18
 L18:
-  $13.0 @f32 = cast @u32 $02.0
-  $16.0 @bool = neq @f32 $13.0, 4e+09
+  $16.0 @bool = neq @f32 4e+09, 4e+09
   if $16.0 then L19 else L20
 L20:
   goto L21
@@ -83,14 +81,12 @@ L25:
 L28:
   goto L29
 L29:
-  $11.0 @u64 = 18446744073709551615
   $18.0 @bool = neq @f64 18446744073709551616, 18446744073709551616
   if $18.0 then L30 else L31
 L31:
   goto L32
 L32:
-  $22.0 @f32 = cast @u64 $11.0
-  $25.0 @bool = neq @f32 $22.0, 1.8446744e+19
+  $25.0 @bool = neq @f32 1.8446744e+19, 1.8446744e+19
   if $25.0 then L33 else L34
 L34:
   goto L35
@@ -126,61 +122,109 @@ L27:
 
 fun[arkoi] float_to_u32() @s32:
 L42:
-  $09.0 @bool = neq @u32 4000000000, 4000000000
-  if $09.0 then L44 else L45
+  $06.0 @bool = lth @f64 4e+09, 4294967296
+  if $06.0 then L45 else L44
+L44:
+  stop "The value doesn't fit into @u32"
 L45:
-  goto L46
+  $07.0 @bool = gth @f64 4e+09, -1
+  if $07.0 then L46 else L44
 L46:
-  $18.0 @bool = neq @u32 4000000000, 4000000000
-  if $18.0 then L47 else L48
+  $11.0 @bool = neq @u32 4000000000, 4000000000
+  if $11.0 then L47 else L48
 L48:
+  goto L49
+L49:
+  $17.0 @bool = lth @f32 4e+09, 4294967296
+  if $17.0 then L51 else L50
+L50:
+  stop "The value doesn't fit into @u32"
+L51:
+  $18.0 @bool = gth @f32 4e+09, -1
+  if $18.0 then L52 else L50
+L52:
+  $22.0 @bool = neq @u32 4000000000, 4000000000
+  if $22.0 then L53 else L54
+L54:
   $01.0 @s32 = 0
   goto L43
 L43:
-  $01.2 @s32 = phi [ L48: $01.0, L44: $01.3, L47: $01.1 ]
+  $01.2 @s32 = phi [ L54: $01.0, L47: $01.3, L53: $01.1 ]
   ret $01.2
-L47:
+L53:
   $01.1 @s32 = 10
   goto L43
-L44:
+L47:
   $01.3 @s32 = 9
   goto L43
 
 fun[arkoi] float_to_u64() @s32:
-L50:
-  $09.0 @bool = neq @u64 5, 5
-  if $09.0 then L52 else L53
-L53:
-  goto L54
-L54:
-  $18.0 @bool = neq @u64 9223372036854775808, 9223372036854775808
-  if $18.0 then L55 else L56
 L56:
+  $06.0 @bool = lth @f64 5.75, 18446744073709551616
+  if $06.0 then L59 else L58
+L58:
+  stop "The value doesn't fit into @u64"
+L59:
+  $07.0 @bool = gth @f64 5.75, -1
+  if $07.0 then L60 else L58
+L60:
+  $11.0 @bool = neq @u64 5, 5
+  if $11.0 then L61 else L62
+L62:
+  goto L63
+L63:
+  $17.0 @bool = lth @f64 9223372036854775808, 18446744073709551616
+  if $17.0 then L65 else L64
+L64:
+  stop "The value doesn't fit into @u64"
+L65:
+  $18.0 @bool = gth @f64 9223372036854775808, -1
+  if $18.0 then L66 else L64
+L66:
+  $22.0 @bool = neq @u64 9223372036854775808, 9223372036854775808
+  if $22.0 then L67 else L68
+L68:
+  goto L69
+L69:
+  $28.0 @bool = lth @f64 18446744073709549568, 18446744073709551616
+  if $28.0 then L71 else L70
+L70:
+  stop "The value doesn't fit into @u64"
+L71:
+  $29.0 @bool = gth @f64 18446744073709549568, -1
+  if $29.0 then L72 else L70
+L72:
+  $33.0 @bool = neq @u64 18446744073709549568, 18446744073709549568
+  if $33.0 then L73 else L74
+L74:
+  goto L75
+L75:
+  $39.0 @bool = lth @f32 1.3835058e+19, 1.8446744e+19
+  if $39.0 then L77 else L76
+L76:
+  stop "The value doesn't fit into @u64"
+L77:
+  $40.0 @bool = gth @f32 1.3835058e+19, -1
+  if $40.0 then L78 else L76
+L78:
+  $44.0 @bool = neq @u64 13835058055282163712, 13835058055282163712
+  if $44.0 then L79 else L80
+L80:
+  $01.0 @s32 = 0
   goto L57
 L57:
-  $27.0 @bool = neq @u64 18446744073709549568, 18446744073709549568
-  if $27.0 then L58 else L59
-L59:
-  goto L60
-L60:
-  $36.0 @bool = neq @u64 13835058055282163712, 13835058055282163712
-  if $36.0 then L61 else L62
-L62:
-  $01.0 @s32 = 0
-  goto L51
-L51:
-  $01.4 @s32 = phi [ L62: $01.0, L52: $01.5, L55: $01.3, L58: $01.2, L61: $01.1 ]
+  $01.4 @s32 = phi [ L80: $01.0, L61: $01.5, L67: $01.3, L73: $01.2, L79: $01.1 ]
   ret $01.4
-L61:
+L79:
   $01.1 @s32 = 14
-  goto L51
-L58:
+  goto L57
+L73:
   $01.2 @s32 = 13
-  goto L51
-L55:
+  goto L57
+L67:
   $01.3 @s32 = 12
-  goto L51
-L52:
+  goto L57
+L61:
   $01.5 @s32 = 11
-  goto L51
+  goto L57
 

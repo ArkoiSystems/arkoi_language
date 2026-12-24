@@ -199,9 +199,6 @@
 "arkoi_shadow_in_loop":
 	# $02.0 @s32 = $n.0
 	mov edx, edi
-	# $03.0 @s32 = 10
-	.loc 1 30 0
-	mov esi, 10
 	# $05.0 @s32 = 0
 	.loc 1 31 0
 	mov eax, 0
@@ -224,9 +221,9 @@
 	mov eax, ecx
 	ret
 .LL27:
-	# $13.0 @s32 = add @s32 $03.0, 1
+	# $13.0 @s32 = add @s32 10, 1
 	.loc 1 33 0
-	mov r10d, esi
+	mov r10d, 10
 	add r10d, 1
 	mov eax, r10d
 	# $16.0 @s32 = add @s32 $05.1, $13.0

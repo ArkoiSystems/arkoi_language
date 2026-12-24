@@ -125,14 +125,19 @@ Every other conversion between numbers and booleans has to be [written with the 
 
 | From | To | Result |
 | --- | --- | --- |
-| Integer | Smaller integer | Only the lowest bits are kept, so `300` becomes `44` as a `@u8` |
+| Integer | Smaller integer, or one with another sign | The same value, which must fit into the type |
 | Integer | Floating-point | The nearest number that can be represented |
-| Floating-point | Integer | The fractional part is removed, so `-2.9` becomes `-2` |
-| Floating-point | Smaller floating-point | The nearest number that can be represented |
+| Floating-point | Integer | The fractional part is removed, so `-2.9` becomes `-2`, and the rest must fit into the type |
+| Floating-point | Smaller floating-point | The nearest number that can be represented, which must not be too large for the type |
 | Number | `@bool` | `false` for zero, and `true` for everything else |
 
-!!! warning
-    A written conversion doesn't check yet whether the value fits into the type.
+If the value doesn't fit, the program stops. It writes where the conversion is to stderr and exits with the code `101`:
+
+```text
+main.ark:4:12: The value doesn't fit into @u8
+```
+
+So `@u8(value)` stops if `value` is `300` or `-1`, and `@s32(ratio)` stops if `ratio` is too large or NaN. Infinity and NaN fit into `@f32`, as both exist there too.
 
 ## Types of operations
 

@@ -56,14 +56,13 @@ L2:
 
 fun[arkoi] integers() @s32:
 L17:
-  $02.0 @s32 = 5
   $05.0 @s32 = sub @s32 0, 5
   $07.0 @bool = neq @s32 $05.0, -5
   if $07.0 then L19 else L20
 L20:
   goto L21
 L21:
-  $10.0 @s32 = sub @s32 0, $02.0
+  $10.0 @s32 = sub @s32 0, 5
   $11.0 @s32 = sub @s32 0, $10.0
   $13.0 @bool = neq @s32 $11.0, 5
   if $13.0 then L22 else L23
@@ -152,7 +151,6 @@ L39:
 
 fun[arkoi] precedence() @s32:
 L48:
-  $02.0 @s32 = 3
   $05.0 @s32 = sub @s32 0, 3
   $07.0 @s32 = mul @s32 $05.0, 2
   $09.0 @bool = neq @s32 $07.0, -6
@@ -160,21 +158,21 @@ L48:
 L51:
   goto L52
 L52:
-  $13.0 @s32 = sub @s32 0, $02.0
+  $13.0 @s32 = sub @s32 0, 3
   $14.0 @s32 = mul @s32 2, $13.0
   $16.0 @bool = neq @s32 $14.0, -6
   if $16.0 then L53 else L54
 L54:
   goto L55
 L55:
-  $20.0 @s32 = add @s32 $02.0, 1
+  $20.0 @s32 = add @s32 3, 1
   $21.0 @s32 = sub @s32 0, $20.0
   $23.0 @bool = neq @s32 $21.0, -4
   if $23.0 then L56 else L57
 L57:
   goto L58
 L58:
-  $27.0 @s32 = sub @s32 0, $02.0
+  $27.0 @s32 = sub @s32 0, 3
   $28.0 @s32 = sub @s32 10, $27.0
   $30.0 @bool = neq @s32 $28.0, 13
   if $30.0 then L59 else L60
@@ -208,7 +206,6 @@ L50:
 
 fun[arkoi] plus() @s32:
 L65:
-  $02.0 @s32 = -5
   $06.0 @bool = neq @s32 -5, -5
   if $06.0 then L67 else L68
 L68:
@@ -225,7 +222,7 @@ L72:
 L74:
   goto L75
 L75:
-  $24.0 @s32 = sub @s32 0, $02.0
+  $24.0 @s32 = sub @s32 0, -5
   $26.0 @bool = neq @s32 $24.0, 5
   if $26.0 then L76 else L77
 L77:
@@ -257,14 +254,13 @@ L67:
 
 fun[arkoi] logical_not() @s32:
 L82:
-  $02.0 @bool = 0
   $06.0 @bool = equ @bool 0, 0
   $09.0 @bool = neq @bool $06.0, 1
   if $09.0 then L84 else L85
 L85:
   goto L86
 L86:
-  $12.0 @bool = equ @bool $02.0, 0
+  $12.0 @bool = equ @bool 0, 0
   $13.0 @bool = equ @bool $12.0, 0
   if $13.0 then L87 else L88
 L88:
@@ -294,12 +290,11 @@ L98:
 L100:
   goto L101
 L101:
-  $50.0 @bool = 0
   $53.0 @bool = 0
   $55.0 @bool = equ @bool 1, 0
   if $55.0 then L103 else L104
 L104:
-  $53.1 @bool = phi [ L102: $53.2, L103: $53.0, L101: $53.0 ]
+  $53.1 @bool = phi [ L103: $53.0, L101: $53.0 ]
   if $53.1 then L105 else L106
 L106:
   $01.0 @s32 = 0
@@ -311,9 +306,6 @@ L105:
   $01.1 @s32 = 26
   goto L83
 L103:
-  if $50.0 then L102 else L104
-L102:
-  $53.2 @bool = 1
   goto L104
 L99:
   $01.2 @s32 = 25

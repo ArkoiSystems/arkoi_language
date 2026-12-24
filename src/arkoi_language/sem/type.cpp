@@ -27,6 +27,10 @@ uint64_t Integral::max() const {
     std::unreachable();
 }
 
+int64_t Integral::min() const {
+    return _sign ? -static_cast<int64_t>(max()) - 1 : 0;
+}
+
 int Integral::digits() const {
     return std::bit_width(max());
 }
@@ -41,6 +45,10 @@ bool Floating::operator!=(const Floating& other) const {
 
 int Floating::digits() const {
     return _size == Size::QWORD ? std::numeric_limits<double>::digits : std::numeric_limits<float>::digits;
+}
+
+int Floating::max_exponent() const {
+    return _size == Size::QWORD ? std::numeric_limits<double>::max_exponent : std::numeric_limits<float>::max_exponent;
 }
 
 bool Boolean::operator==(const Boolean&) const {

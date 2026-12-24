@@ -10,7 +10,7 @@
 	.loc 1 2 0
 	mov eax, 41
 	# $02.0 @s32 = 41
-	mov ecx, 41
+	mov eax, 41
 	# $04.0 @s32 = 41
 	.loc 1 4 0
 	mov eax, 41
@@ -21,7 +21,7 @@
 	add r10d, 1
 	mov eax, r10d
 	# $07.0 @s32 = 42
-	mov edx, 42
+	mov ecx, 42
 	# $08.0 @bool = neq @s32 $06.0, 42
 	cmp eax, 42
 	setne al
@@ -33,17 +33,17 @@
 	# goto L4
 	jmp .LL4
 .LL4:
-	# $10.0 @s32 = $02.0
+	# $10.0 @s32 = 41
 	.loc 1 7 0
-	mov edx, ecx
+	mov eax, 41
 	# $11.0 @s32 = 1
 	mov eax, 1
-	# $12.0 @s32 = sub @s32 $10.0, 1
-	mov r10d, edx
+	# $12.0 @s32 = sub @s32 41, 1
+	mov r10d, 41
 	sub r10d, 1
 	mov eax, r10d
 	# $13.0 @s32 = 40
-	mov edx, 40
+	mov ecx, 40
 	# $14.0 @bool = neq @s32 $12.0, 40
 	cmp eax, 40
 	setne al
@@ -55,13 +55,15 @@
 	# goto L7
 	jmp .LL7
 .LL7:
-	# $16.0 @s32 = $02.0
+	# $16.0 @s32 = 41
 	.loc 1 10 0
-	mov eax, ecx
+	mov eax, 41
 	# $17.0 @s32 = -1
-	mov ecx, -1
-	# $18.0 @s32 = sub @s32 $16.0, -1
-	sub eax, -1
+	mov eax, -1
+	# $18.0 @s32 = sub @s32 41, -1
+	mov r10d, 41
+	sub r10d, -1
+	mov eax, r10d
 	# $19.0 @s32 = 42
 	mov ecx, 42
 	# $20.0 @bool = neq @s32 $18.0, 42

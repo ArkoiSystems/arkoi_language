@@ -1,6 +1,5 @@
 fun[c] main() @s32:
 L0:
-  $02.0 @s32 = 0
   arg @s32 1
   arg @s32 2
   $08.0 @s32 = call[arkoi] add, 2
@@ -13,7 +12,7 @@ L3:
   $18.0 @bool = neq @s32 $16.0, 4
   if $18.0 then L5 else L6
 L6:
-  $02.1 @s32 = $02.0
+  $02.1 @s32 = 0
   goto L7
 L7:
   $02.2 @s32 = phi [ L5: $02.3, L6: $02.1 ]

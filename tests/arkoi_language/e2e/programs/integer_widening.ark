@@ -9,10 +9,10 @@ fun main() @s32:
     if unsigned_to_unsigned(4_294_967_295) != 4_294_967_295:
         return 4
 
-    # A negative integer is extended with its sign, even if the target is unsigned
+    # A negative integer is extended with its sign, while an unsigned target only gets values that fit
     if signed_to_signed(-1) != -1:
         return 5
-    if signed_to_unsigned(-1) != 0xFFFF_FFFF_FFFF_FFFF:
+    if signed_to_unsigned(2_147_483_647) != 2_147_483_647:
         return 6
     if signed_to_unsigned(1) != 1:
         return 7

@@ -56,7 +56,6 @@ L2:
 
 fun[arkoi] signed_division() @s32:
 L17:
-  $02.0 @s32 = -7
   $06.0 @s32 = div @s32 -7, 2
   $08.0 @bool = neq @s32 $06.0, -3
   if $08.0 then L19 else L20
@@ -69,7 +68,7 @@ L21:
 L23:
   goto L24
 L24:
-  $18.0 @s32 = div @s32 $02.0, -7
+  $18.0 @s32 = div @s32 -7, -7
   $20.0 @bool = neq @s32 $18.0, 1
   if $20.0 then L25 else L26
 L26:
@@ -90,14 +89,13 @@ L19:
 
 fun[arkoi] unsigned_division() @s32:
 L28:
-  $02.0 @u32 = 4000000000
   $06.0 @u32 = div @u32 4000000000, 2
   $08.0 @bool = neq @u32 $06.0, 2000000000
   if $08.0 then L30 else L31
 L31:
   goto L32
 L32:
-  $12.0 @u32 = div @u32 $02.0, $02.0
+  $12.0 @u32 = div @u32 4000000000, 4000000000
   $14.0 @bool = neq @u32 $12.0, 1
   if $14.0 then L33 else L34
 L34:
@@ -115,14 +113,13 @@ L30:
 
 fun[arkoi] wide_division() @s32:
 L36:
-  $02.0 @s64 = 5000000000
   $06.0 @s64 = div @s64 5000000000, 1000000000
   $08.0 @bool = neq @s64 $06.0, 5
   if $08.0 then L38 else L39
 L39:
   goto L40
 L40:
-  $14.0 @s64 = div @s64 -9000000000, $02.0
+  $14.0 @s64 = div @s64 -9000000000, 5000000000
   $16.0 @bool = neq @s64 $14.0, -1
   if $16.0 then L41 else L42
 L42:

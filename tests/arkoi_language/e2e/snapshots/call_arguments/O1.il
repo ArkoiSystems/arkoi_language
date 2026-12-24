@@ -171,16 +171,13 @@ L40:
 L42:
   goto L43
 L43:
-  $22.0 @s32 = 5
-  $24.0 @s32 = 42
-  $25.0 @s32 = 7
   $26.0 @bool = 0
   $29.0 @bool = gth @s32 5, 1
   if $29.0 then L48 else L49
 L49:
   $26.1 @bool = phi [ L47: $26.2, L48: $26.0, L43: $26.0 ]
-  arg @s32 $24.0
-  arg @s32 $25.0
+  arg @s32 42
+  arg @s32 7
   arg @bool $26.1
   $37.0 @s32 = call[arkoi] select, 3
   $39.0 @bool = neq @s32 $37.0, 42
@@ -188,18 +185,16 @@ L49:
 L45:
   goto L46
 L46:
-  $41.0 @s32 = 42
-  $42.0 @s32 = 7
   $43.0 @bool = 0
-  $46.0 @bool = gth @s32 $22.0, 9
+  $46.0 @bool = gth @s32 5, 9
   if $46.0 then L53 else L54
 L54:
-  $49.0 @bool = lth @s32 $22.0, 1
+  $49.0 @bool = lth @s32 5, 1
   if $49.0 then L53 else L55
 L55:
   $43.1 @bool = phi [ L53: $43.2, L54: $43.0 ]
-  arg @s32 $41.0
-  arg @s32 $42.0
+  arg @s32 42
+  arg @s32 7
   arg @bool $43.1
   $54.0 @s32 = call[arkoi] select, 3
   $56.0 @bool = neq @s32 $54.0, 7
@@ -220,7 +215,7 @@ L44:
   $01.2 @s32 = 10
   goto L37
 L48:
-  $32.0 @bool = lth @s32 $22.0, 9
+  $32.0 @bool = lth @s32 5, 9
   if $32.0 then L47 else L49
 L47:
   $26.2 @bool = 1

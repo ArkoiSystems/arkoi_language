@@ -67,15 +67,6 @@
 .global "arkoi_stored_on_stack"
 .type "arkoi_stored_on_stack", @function
 "arkoi_stored_on_stack":
-	# $02.0 @s64 = 5000000001
-	.loc 1 10 0
-	mov rsi, 5000000001
-	# $08.0 @s64 = 5000000004
-	.loc 1 13 0
-	mov rdx, 5000000004
-	# $18.0 @u64 = 4294967295
-	.loc 1 18 0
-	mov rcx, 4294967295
 	# $22.0 @s64 = add @s64 5000000001, 5000000002
 	.loc 1 19 0
 	mov r10, 5000000001
@@ -111,10 +102,11 @@
 	# goto L12
 	jmp .LL12
 .LL12:
-	# $40.0 @s64 = sub @s64 $08.0, $02.0
+	# $40.0 @s64 = sub @s64 5000000004, 5000000001
 	.loc 1 21 0
-	mov r10, rdx
-	sub r10, rsi
+	mov r10, 5000000004
+	mov r11, 5000000001
+	sub r10, r11
 	mov rax, r10
 	# $42.0 @bool = neq @s64 $40.0, 3
 	cmp rax, 3
@@ -127,9 +119,9 @@
 	# goto L15
 	jmp .LL15
 .LL15:
-	# $46.0 @u64 = add @u64 $18.0, 1
+	# $46.0 @u64 = add @u64 4294967295, 1
 	.loc 1 23 0
-	mov r10, rcx
+	mov r10, 4294967295
 	add r10, 1
 	mov rax, r10
 	# $48.0 @bool = neq @u64 $46.0, 4294967296
@@ -176,9 +168,6 @@
 .global "arkoi_used_in_instructions"
 .type "arkoi_used_in_instructions", @function
 "arkoi_used_in_instructions":
-	# $02.0 @s64 = 5000000000
-	.loc 1 29 0
-	mov rcx, 5000000000
 	# $06.0 @s64 = add @s64 5000000000, 5000000000
 	.loc 1 30 0
 	mov r10, 5000000000
@@ -197,9 +186,9 @@
 	# goto L23
 	jmp .LL23
 .LL23:
-	# $12.0 @s64 = sub @s64 $02.0, 6000000000
+	# $12.0 @s64 = sub @s64 5000000000, 6000000000
 	.loc 1 32 0
-	mov r10, rcx
+	mov r10, 5000000000
 	mov r11, 6000000000
 	sub r10, r11
 	mov rax, r10
@@ -232,10 +221,11 @@
 	# goto L29
 	jmp .LL29
 .LL29:
-	# $26.0 @bool = gth @s64 $02.0, 5000000000
+	# $26.0 @bool = gth @s64 5000000000, 5000000000
 	.loc 1 37 0
+	mov r10, 5000000000
 	mov r11, 5000000000
-	cmp rcx, r11
+	cmp r10, r11
 	setg al
 	# if $26.0 then L30 else L31
 	test al, al
@@ -245,10 +235,11 @@
 	# goto L32
 	jmp .LL32
 .LL32:
-	# $30.0 @bool = lth @s64 $02.0, -5000000000
+	# $30.0 @bool = lth @s64 5000000000, -5000000000
 	.loc 1 39 0
+	mov r10, 5000000000
 	mov r11, -5000000000
-	cmp rcx, r11
+	cmp r10, r11
 	setl al
 	# if $30.0 then L33 else L34
 	test al, al

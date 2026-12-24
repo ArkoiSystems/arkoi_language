@@ -6,11 +6,7 @@
 .global "main"
 .type "main", @function
 "main":
-	enter 8, 0
-	push rbx
-	# $02.0 @s32 = 0
-	.loc 1 5 0
-	mov ebx, 0
+	enter 0, 0
 	# arg @s32 1
 	# arg @s32 2
 	# $08.0 @s32 = call[arkoi] add, 2
@@ -43,9 +39,9 @@
 	jnz .LL5
 	jmp .LL6
 .LL6:
-	# $02.1 @s32 = $02.0
+	# $02.1 @s32 = 0
 	.loc 1 13 0
-	mov eax, ebx
+	mov eax, 0
 	# $02.2 @s32 = $02.1
 	# goto L7
 	jmp .LL7
@@ -78,7 +74,6 @@
 	jmp .LL1
 .LL1:
 	# ret $01.1
-	pop rbx
 	leave
 	ret
 .LL9:

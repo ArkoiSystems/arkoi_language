@@ -83,6 +83,42 @@ private:
     pretty_diagnostics::Span _span;
 };
 
+/** @brief Stops the program with a message, as it can't continue (e.g. a value doesn't fit into its new type). */
+class Stop final {
+public:
+    /**
+     * @brief Constructs a `Stop`.
+     *
+     * @param message The message that the program writes before it stops.
+     * @param span The place in the source, which the message names.
+     */
+    Stop(std::string message, pretty_diagnostics::Span span) :
+        _span(std::move(span)),
+        _message(std::move(message)) { }
+
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> defs() const { return { }; }
+
+    /** @brief Returns nothing, as the instruction doesn't read a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> uses() const { return { }; }
+
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] bool is_constant() const { return false; }
+
+    /** @brief Returns the message that the program writes before it stops. */
+    [[nodiscard]] const std::string& message() const { return _message; }
+
+    /** @brief Returns the place in the source, which is always known. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+private:
+    pretty_diagnostics::Span _span;
+    std::string _message;
+};
+
 /** @brief Jumps to one of two blocks, depending on a condition. */
 class If final {
 public:
@@ -660,7 +696,21 @@ private:
 
 /** @brief Any instruction of the intermediate language. */
 struct Instruction final :
-    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Text, Unreachable> {
+    std::variant<Goto,
+                 If,
+                 Cast,
+                 Call,
+                 Return,
+                 Binary,
+                 Alloca,
+                 Store,
+                 Load,
+                 Argument,
+                 Phi,
+                 Assign,
+                 Text,
+                 Unreachable,
+                 Stop> {
     using variant::variant;
 
 

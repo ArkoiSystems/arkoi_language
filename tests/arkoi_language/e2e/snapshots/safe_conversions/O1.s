@@ -91,9 +91,6 @@
 .global "arkoi_small_integers"
 .type "arkoi_small_integers", @function
 "arkoi_small_integers":
-	# $02.0 @u8 = 15
-	.loc 1 12 0
-	mov cl, 15
 	# $09.0 @u8 = mul @u8 15, 17
 	.loc 1 14 0
 	mov r10b, 15
@@ -111,9 +108,6 @@
 	# goto L15
 	jmp .LL15
 .LL15:
-	# $14.0 @s8 = -100
-	.loc 1 17 0
-	mov dl, -100
 	# $18.0 @s8 = div @s8 -100, 3
 	.loc 1 18 0
 	mov r10, rax
@@ -147,12 +141,10 @@
 	# goto L21
 	jmp .LL21
 .LL21:
-	# $35.0 @s16 = cast @s8 $14.0
+	# $36.0 @s16 = add @s16 -300, -100
 	.loc 1 24 0
-	movsx ax, dl
-	# $36.0 @s16 = add @s16 -300, $35.0
 	mov r10w, -300
-	add r10w, ax
+	add r10w, -100
 	mov ax, r10w
 	# $39.0 @bool = neq @s16 $36.0, -400
 	.loc 1 25 0
@@ -166,10 +158,10 @@
 	# goto L24
 	jmp .LL24
 .LL24:
-	# $46.0 @u8 = add @u8 1, $02.0
+	# $46.0 @u8 = add @u8 1, 15
 	.loc 1 28 0
 	mov r10b, 1
-	add r10b, cl
+	add r10b, 15
 	mov al, r10b
 	# $48.0 @bool = neq @u8 $46.0, 16
 	cmp al, 16

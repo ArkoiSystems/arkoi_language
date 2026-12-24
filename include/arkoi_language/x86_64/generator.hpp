@@ -8,6 +8,9 @@
 #include "arkoi_language/x86_64/resolver.hpp"
 
 namespace arkoi::x86_64 {
+/** @brief The exit code of a program that stops because it can't continue, such as with a value that doesn't fit. */
+static constexpr int STOP_EXIT_CODE = 101;
+
 /**
  * @brief Translates the intermediate language into x86-64 assembly for the GNU assembler.
  *
@@ -298,6 +301,17 @@ private:
 
     /** @brief Generates an invalid instruction, which stops the program instead of executing what follows. */
     void _generate(il::Unreachable& instruction);
+
+    /** @brief Loads the message with the place in the source, and jumps to the routine that writes it and stops. */
+    void _generate(il::Stop& instruction);
+
+    /**
+     * @brief Generates the routine that every `il::Stop` of the module jumps to, if there is one.
+     *
+     * It writes the message to stderr and exits with `STOP_EXIT_CODE`. With libc, it exits through C, so the output
+     * that C still buffers isn't lost.
+     */
+    void _generate_stop();
 
     /** @brief Moves the value to its place in the memory. */
     void _generate(il::Store& instruction);
@@ -892,6 +906,7 @@ private:
     std::unordered_map<std::string, std::string> _text_labels;
 
     size_t _constants{ };
+    bool _stops{ false };
     size_t _labels{ };
     bool _own_start;
 };
