@@ -153,6 +153,10 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Frees `r10`, `r11`, `xmm10` and `xmm11`, which the generator always uses, so no convention can use or preserve them
   - Design: arguments that have to swap their registers also need a temporary place
   - Done when: no register is reserved for the generator
+- [ ] Copies of parameters from the allocator
+  - Summary: Moves a parameter out of its argument register in the allocator, so copy propagation no longer has to keep copies of parameters for it
+  - Design: the pre-colorer binds a parameter to its argument register for its whole life, but a call overwrites that register and binds its own arguments to it. Splitting the live range of the parameter, or a copy that the allocator inserts, frees the register
+  - Done when: `CopyPropagation` doesn't know about parameters, and functions that use a parameter after a call give correct results at -O1
 - [ ] Calling convention of Windows
   - Summary: Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`
   - Design: functions must preserve `xmm10` and `xmm11`, and the caller has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet
