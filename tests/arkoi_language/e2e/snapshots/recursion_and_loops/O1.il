@@ -80,109 +80,151 @@ L23:
   $05.0 @bool = loe @s32 $02.0, 1
   if $05.0 then L25 else L26
 L26:
+  goto L27
+L27:
   $10.0 @s32 = sub @s32 $02.0, 1
+  $11.0 @bool = status overflow $10.0
+  if $11.0 then L28 else L29
+L29:
   arg @s32 $10.0
-  $12.0 @s32 = call[arkoi] factorial_recursive, 1
-  $13.0 @s32 = mul @s32 $02.0, $12.0
-  $01.0 @s32 = $13.0
+  $13.0 @s32 = call[arkoi] factorial_recursive, 1
+  $14.0 @s32 = mul @s32 $02.0, $13.0
   goto L24
 L24:
-  $01.1 @s32 = phi [ L26: $01.0, L25: $01.2 ]
+  $01.1 @s32 = phi [ L25: $01.2, L29: $14.0 ]
   ret $01.1
+L28:
+  stop "The difference doesn't fit into @s32"
 L25:
   $01.2 @s32 = 1
   goto L24
 
 fun[arkoi] factorial_while($n.0 @s32) @s32:
-L28:
+L30:
   $02.0 @s32 = $n.0
   $03.0 @s32 = 1
-  goto L30
-L30:
-  $03.1 @s32 = phi [ L31: $03.2, L28: $03.0 ]
-  $02.1 @s32 = phi [ L31: $02.2, L28: $02.0 ]
-  $07.0 @bool = gth @s32 $02.1, 1
-  if $07.0 then L31 else L32
+  goto L32
 L32:
+  $03.1 @s32 = phi [ L36: $03.2, L30: $03.0 ]
+  $02.1 @s32 = phi [ L36: $02.2, L30: $02.0 ]
+  $07.0 @bool = gth @s32 $02.1, 1
+  if $07.0 then L33 else L34
+L34:
   ret $03.1
-L31:
+L33:
   $10.0 @s32 = mul @s32 $03.1, $02.1
   $03.2 @s32 = $10.0
   $13.0 @s32 = sub @s32 $02.1, 1
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L35 else L36
+L36:
   $02.2 @s32 = $13.0
-  goto L30
+  goto L32
+L35:
+  stop "The difference doesn't fit into @s32"
 
 fun[arkoi] fibonacci($n.0 @s32) @s32:
-L33:
+L37:
   $02.0 @s32 = $n.0
   $05.0 @bool = loe @s32 $02.0, 1
-  if $05.0 then L35 else L36
-L36:
+  if $05.0 then L39 else L40
+L40:
+  goto L41
+L41:
   $09.0 @s32 = sub @s32 $02.0, 1
+  $10.0 @bool = status overflow $09.0
+  if $10.0 then L42 else L43
+L43:
   arg @s32 $09.0
-  $11.0 @s32 = call[arkoi] fibonacci, 1
-  $14.0 @s32 = sub @s32 $02.0, 2
-  arg @s32 $14.0
-  $16.0 @s32 = call[arkoi] fibonacci, 1
-  $17.0 @s32 = add @s32 $11.0, $16.0
-  $01.0 @s32 = $17.0
-  goto L34
-L34:
-  $01.1 @s32 = phi [ L36: $01.0, L35: $01.2 ]
+  $12.0 @s32 = call[arkoi] fibonacci, 1
+  $15.0 @s32 = sub @s32 $02.0, 2
+  $16.0 @bool = status overflow $15.0
+  if $16.0 then L44 else L45
+L45:
+  arg @s32 $15.0
+  $18.0 @s32 = call[arkoi] fibonacci, 1
+  $19.0 @s32 = add @s32 $12.0, $18.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L46 else L47
+L47:
+  goto L38
+L38:
+  $01.1 @s32 = phi [ L39: $01.2, L47: $19.0 ]
   ret $01.1
-L35:
+L46:
+  stop "The sum doesn't fit into @s32"
+L44:
+  stop "The difference doesn't fit into @s32"
+L42:
+  stop "The difference doesn't fit into @s32"
+L39:
   $01.2 @s32 = $02.0
-  goto L34
+  goto L38
 
 fun[arkoi] classify($n.0 @s32) @s32:
-L38:
+L48:
   $02.0 @s32 = $n.0
   $05.0 @bool = equ @s32 $02.0, 1
-  if $05.0 then L40 else L41
-L41:
+  if $05.0 then L50 else L51
+L51:
   $09.0 @bool = equ @s32 $02.0, 2
-  if $09.0 then L43 else L44
-L44:
+  if $09.0 then L53 else L54
+L54:
   $01.0 @s32 = 30
-  goto L39
-L39:
-  $01.2 @s32 = phi [ L40: $01.3, L43: $01.1, L44: $01.0 ]
+  goto L49
+L49:
+  $01.2 @s32 = phi [ L50: $01.3, L53: $01.1, L54: $01.0 ]
   ret $01.2
-L43:
+L53:
   $01.1 @s32 = 20
-  goto L39
-L40:
+  goto L49
+L50:
   $01.3 @s32 = 10
-  goto L39
+  goto L49
 
 fun[arkoi] sum_of_even($limit.0 @s32) @s32:
-L46:
+L56:
   $02.0 @s32 = $limit.0
   $03.0 @s32 = 0
   $05.0 @s32 = 0
-  goto L48
-L48:
-  $05.1 @s32 = phi [ L53: $05.2, L46: $05.0 ]
-  $03.1 @s32 = phi [ L53: $03.2, L46: $03.0 ]
+  goto L58
+L58:
+  $05.1 @s32 = phi [ L69: $05.2, L56: $05.0 ]
+  $03.1 @s32 = phi [ L69: $03.2, L56: $03.0 ]
   $09.0 @bool = loe @s32 $05.1, $02.0
-  if $09.0 then L49 else L50
-L50:
+  if $09.0 then L59 else L60
+L60:
   ret $03.1
-L49:
+L59:
   $13.0 @s32 = div @s32 $05.1, 2
   $15.0 @s32 = mul @s32 $13.0, 2
   $16.0 @s32 = sub @s32 $05.1, $15.0
-  $18.0 @bool = equ @s32 $16.0, 0
-  if $18.0 then L51 else L52
-L52:
-  goto L53
-L53:
-  $03.2 @s32 = phi [ L51: $03.3, L52: $03.1 ]
-  $24.0 @s32 = add @s32 $05.1, 1
-  $05.2 @s32 = $24.0
-  goto L48
-L51:
-  $21.0 @s32 = add @s32 $03.1, $05.1
-  $03.3 @s32 = $21.0
-  goto L53
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L64 else L65
+L65:
+  $19.0 @bool = equ @s32 $16.0, 0
+  if $19.0 then L61 else L62
+L62:
+  goto L63
+L63:
+  $03.2 @s32 = phi [ L67: $03.3, L62: $03.1 ]
+  $26.0 @s32 = add @s32 $05.1, 1
+  $27.0 @bool = status overflow $26.0
+  if $27.0 then L68 else L69
+L69:
+  $05.2 @s32 = $26.0
+  goto L58
+L68:
+  stop "The sum doesn't fit into @s32"
+L61:
+  $22.0 @s32 = add @s32 $03.1, $05.1
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L66 else L67
+L67:
+  $03.3 @s32 = $22.0
+  goto L63
+L66:
+  stop "The sum doesn't fit into @s32"
+L64:
+  stop "The difference doesn't fit into @s32"
 

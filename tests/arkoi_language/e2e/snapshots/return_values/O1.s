@@ -455,8 +455,21 @@
 	# $05.0 @s32 = add @s32 $02.0, 1
 	.loc 1 70 0
 	add eax, 1
+	# $06.0 @bool = status overflow $05.0
+	seto cl
+	# if $06.0 then L67 else L68
+	test cl, cl
+	jnz .LL67
+	jmp .LL68
+.LL68:
 	# ret $05.0
 	ret
+.LL67:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 70 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 83
+	jmp .Lstop
 .size "arkoi_increment", .-"arkoi_increment"
 
 .global "arkoi_returned_after_call"
@@ -484,6 +497,14 @@
 	ret
 .size "arkoi_returned_after_call", .-"arkoi_returned_after_call"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
 	.Lfloat0: .double	0.5
 	.Lfloat1: .float	0.5
@@ -492,3 +513,5 @@
 	.Lfloat4: .double	42.5
 	.Lfloat5: .double	0.5
 	.Lfloat6: .float	0.5
+.section .rodata
+	.Ltext7: .string	"arkoi_language/e2e/programs/return_values.ark:70:12: The sum doesn't fit into @s32\012"

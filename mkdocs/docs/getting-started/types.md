@@ -149,8 +149,16 @@ If neither type can represent every value of the other, such as `@s32` and `@u32
 total @s64 = @s64(signed) + unsigned
 ```
 
+If the result of an addition, a subtraction or a negation doesn't fit into its type, the program stops like with a conversion. So `a + b` stops if both are `200` as a `@u8`, and `-value` stops if `value` is the smallest `@s32`:
+
+```text
+main.ark:7:12: The sum doesn't fit into @u8
+```
+
+Floating-point numbers don't stop, as they become infinity instead.
+
 !!! warning
-    A result that doesn't fit into its type wraps around for now, so `200 + 100` is `44` as a `@u8`.
+    A product that doesn't fit into its type still wraps around for now, so `20 * 20` is `144` as a `@u8`, and a division by zero ends the program with a signal.
 
 A comparison uses the same type, or a larger one that can represent every value of both operands, so it always gives the right answer. A `@s32` and a `@u32` are compared as `@s64`, so `-1 < 1` is true for them. Only a `@s64` or `@ssize` can't be compared with a `@u64` or `@usize` yet, as there is no larger type.
 

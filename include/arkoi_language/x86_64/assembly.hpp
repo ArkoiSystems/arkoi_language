@@ -99,6 +99,8 @@ public:
         SETNE,
         SETNP,
         SETP,
+        SETC,
+        SETO,
         OR,
         XOR,
         AND,

@@ -196,34 +196,39 @@ L76:
   if $22.0 then L75 else L77
 L77:
   $26.0 @s32 = add @s32 200, 1
-  $28.0 @bool = neq @s32 $26.0, 201
-  if $28.0 then L72 else L73
+  $27.0 @bool = status overflow $26.0
+  if $27.0 then L78 else L79
+L79:
+  $29.0 @bool = neq @s32 $26.0, 201
+  if $29.0 then L72 else L73
 L73:
   goto L74
 L74:
-  $31.0 @bool = lth @f64 2.9, 2147483648
-  if $31.0 then L82 else L81
-L81:
-  stop "The value doesn't fit into @s32"
-L82:
-  $32.0 @bool = gth @f64 2.9, -2147483649
-  if $32.0 then L83 else L81
+  $32.0 @bool = lth @f64 2.9, 2147483648
+  if $32.0 then L84 else L83
 L83:
-  $36.0 @f64 = div @f64 2, 4
-  $38.0 @bool = neq @f64 $36.0, 0.5
-  if $38.0 then L78 else L79
-L79:
+  stop "The value doesn't fit into @s32"
+L84:
+  $33.0 @bool = gth @f64 2.9, -2147483649
+  if $33.0 then L85 else L83
+L85:
+  $37.0 @f64 = div @f64 2, 4
+  $39.0 @bool = neq @f64 $37.0, 0.5
+  if $39.0 then L80 else L81
+L81:
   $01.0 @s32 = 0
   goto L59
 L59:
-  $01.4 @s32 = phi [ L79: $01.0, L60: $01.5, L66: $01.3, L72: $01.2, L78: $01.1 ]
+  $01.4 @s32 = phi [ L81: $01.0, L60: $01.5, L66: $01.3, L72: $01.2, L80: $01.1 ]
   ret $01.4
-L78:
+L80:
   $01.1 @s32 = 14
   goto L59
 L72:
   $01.2 @s32 = 13
   goto L59
+L78:
+  stop "The sum doesn't fit into @s32"
 L75:
   stop "The value doesn't fit into @u8"
 L66:

@@ -216,30 +216,50 @@ L47:
   $14.0 @s32 = 1
   $15.0 @s32 = 2
   $16.0 @s32 = add @s32 1, 2
-  $17.0 @s32 = 3
-  $18.0 @s32 = add @s32 $16.0, 3
-  $19.0 @s32 = 600
-  $20.0 @s32 = add @s32 $18.0, 600
-  $21.0 @s32 = $10.0
-  $22.0 @s32 = add @s32 $20.0, $21.0
-  $23.0 @s32 = 806
-  $24.0 @bool = neq @s32 $22.0, 806
-  if $24.0 then L49 else L50
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L52 else L53
+L53:
+  $18.0 @s32 = 3
+  $19.0 @s32 = add @s32 $16.0, 3
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L54 else L55
+L55:
+  $21.0 @s32 = 600
+  $22.0 @s32 = add @s32 $19.0, 600
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L56 else L57
+L57:
+  $24.0 @s32 = $10.0
+  $25.0 @s32 = add @s32 $22.0, $24.0
+  $26.0 @bool = status overflow $25.0
+  if $26.0 then L58 else L59
+L59:
+  $27.0 @s32 = 806
+  $28.0 @bool = neq @s32 $25.0, 806
+  if $28.0 then L49 else L50
 L50:
-  $26.0 @s32 = 0
+  $30.0 @s32 = 0
   $01.0 @s32 = 0
   goto L48
 L48:
   $01.1 @s32 = phi [ L50: $01.0, L49: $01.2 ]
-  $27.0 @s32 = $01.1
-  ret $27.0
+  $31.0 @s32 = $01.1
+  ret $31.0
 L49:
-  $25.0 @s32 = 9
+  $29.0 @s32 = 9
   $01.2 @s32 = 9
   goto L48
+L58:
+  stop "The sum doesn't fit into @s32"
+L56:
+  stop "The sum doesn't fit into @s32"
+L54:
+  stop "The sum doesn't fit into @s32"
+L52:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] nested_division() @s32:
-L52:
+L60:
   $02.0 @s32 = 100
   $03.0 @s32 = 20
   $04.0 @s32 = 3
@@ -247,17 +267,17 @@ L52:
   $06.0 @s32 = div @s32 100, $05.0
   $07.0 @s32 = 16
   $08.0 @bool = neq @s32 $06.0, 16
-  if $08.0 then L54 else L55
-L55:
+  if $08.0 then L62 else L63
+L63:
   $10.0 @s32 = 0
   $01.0 @s32 = 0
-  goto L53
-L53:
-  $01.1 @s32 = phi [ L55: $01.0, L54: $01.2 ]
+  goto L61
+L61:
+  $01.1 @s32 = phi [ L63: $01.0, L62: $01.2 ]
   $11.0 @s32 = $01.1
   ret $11.0
-L54:
+L62:
   $09.0 @s32 = 10
   $01.2 @s32 = 10
-  goto L53
+  goto L61
 

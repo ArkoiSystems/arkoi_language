@@ -370,24 +370,24 @@
 .type "arkoi_return_after_loop_body", @function
 "arkoi_return_after_loop_body":
 	# $02.0 @s32 = $n.0
-	mov edx, edi
+	mov ecx, edi
 	# goto L39
 	jmp .LL39
 .LL39:
 	# $03.0 @s32 = $02.0
 	.loc 1 31 0
-	mov ecx, edx
+	mov edx, ecx
 	# $04.0 @s32 = 10
 	mov eax, 10
 	# $05.0 @bool = lth @s32 $03.0, 10
-	cmp ecx, 10
+	cmp edx, 10
 	setl al
 	# if $05.0 then L40 else L41
 	test al, al
 	jnz .LL40
 	jmp .LL41
 .LL41:
-	# $10.0 @s32 = 99
+	# $11.0 @s32 = 99
 	.loc 1 34 0
 	mov eax, 99
 	# $01.0 @s32 = 99
@@ -396,26 +396,41 @@
 	# goto L38
 	jmp .LL38
 .LL38:
-	# $11.0 @s32 = $01.1
-	# ret $11.0
+	# $12.0 @s32 = $01.1
+	# ret $12.0
 	ret
 .LL40:
 	# $06.0 @s32 = $02.0
 	.loc 1 32 0
-	mov ecx, edx
+	mov eax, ecx
 	# $07.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $08.0 @s32 = add @s32 $06.0, 1
-	mov r10d, ecx
+	mov r10d, eax
 	add r10d, 1
-	mov eax, r10d
+	mov ecx, r10d
+	# $09.0 @bool = status overflow $08.0
+	seto al
+	# if $09.0 then L42 else L43
+	test al, al
+	jnz .LL42
+	jmp .LL43
+.LL43:
 	# $02.1 @s32 = $08.0
-	# $09.0 @s32 = $02.1
+	.loc 1 32 0
+	mov eax, ecx
+	# $10.0 @s32 = $02.1
 	.loc 1 33 0
-	# $01.2 @s32 = $09.0
+	# $01.2 @s32 = $10.0
 	# $01.1 @s32 = $01.2
 	# goto L38
 	jmp .LL38
+.LL42:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 32 0
+	lea rsi, QWORD PTR [rip + .Ltext0]
+	mov rdx, 83
+	jmp .Lstop
 .size "arkoi_return_after_loop_body", .-"arkoi_return_after_loop_body"
 
 .global "arkoi_loop_in_branches"
@@ -427,90 +442,107 @@
 	.loc 1 38 0
 	mov eax, ecx
 	# $03.0 @s32 = $04.0
-	mov edx, eax
+	mov esi, eax
 	# $05.0 @s32 = $02.0
 	.loc 1 39 0
-	mov esi, ecx
+	mov eax, ecx
 	# $06.0 @s32 = 0
-	mov eax, 0
+	mov edx, 0
 	# $07.0 @bool = equ @s32 $05.0, 0
-	cmp esi, 0
+	cmp eax, 0
 	sete al
-	# if $07.0 then L44 else L45
+	# if $07.0 then L46 else L47
 	test al, al
-	jnz .LL44
-	jmp .LL45
-.LL45:
-	# $14.0 @s32 = $02.0
+	jnz .LL46
+	jmp .LL47
+.LL47:
+	# $15.0 @s32 = $02.0
 	.loc 1 42 0
-	# $15.0 @s32 = 1
-	mov eax, 1
-	# $16.0 @bool = equ @s32 $14.0, 1
-	cmp ecx, 1
+	mov eax, ecx
+	# $16.0 @s32 = 1
+	mov ecx, 1
+	# $17.0 @bool = equ @s32 $15.0, 1
+	cmp eax, 1
 	sete al
-	# if $16.0 then L50 else L51
-	test al, al
-	jnz .LL50
-	jmp .LL51
-.LL51:
-	# $03.1 @s32 = $03.0
-	mov eax, edx
-	# goto L52
-	jmp .LL52
-.LL52:
-	# $03.4 @s32 = $03.1
-	# goto L46
-	jmp .LL46
-.LL46:
-	# $23.0 @s32 = $03.4
-	.loc 1 45 0
-	# $01.0 @s32 = $23.0
-	# $24.0 @s32 = $01.0
-	# ret $24.0
-	ret
-.LL50:
-	# $03.2 @s32 = $03.0
-	# goto L53
-	jmp .LL53
-.LL53:
-	# $17.0 @s32 = $03.2
-	.loc 1 43 0
-	mov ecx, edx
-	# $18.0 @s32 = 20
-	mov eax, 20
-	# $19.0 @bool = lth @s32 $17.0, 20
-	cmp ecx, 20
-	setl al
-	# if $19.0 then L54 else L55
+	# if $17.0 then L54 else L55
 	test al, al
 	jnz .LL54
 	jmp .LL55
 .LL55:
+	# $03.1 @s32 = $03.0
+	mov eax, esi
+	# goto L56
+	jmp .LL56
+.LL56:
+	# $03.4 @s32 = $03.1
+	# goto L48
+	jmp .LL48
+.LL48:
+	# $25.0 @s32 = $03.4
+	.loc 1 45 0
+	# $01.0 @s32 = $25.0
+	# $26.0 @s32 = $01.0
+	# ret $26.0
+	ret
+.LL54:
+	# $03.2 @s32 = $03.0
+	mov edx, esi
+	# goto L57
+	jmp .LL57
+.LL57:
+	# $18.0 @s32 = $03.2
+	.loc 1 43 0
+	mov ecx, edx
+	# $19.0 @s32 = 20
+	mov eax, 20
+	# $20.0 @bool = lth @s32 $18.0, 20
+	cmp ecx, 20
+	setl al
+	# if $20.0 then L58 else L59
+	test al, al
+	jnz .LL58
+	jmp .LL59
+.LL59:
 	# $03.1 @s32 = $03.2
 	mov eax, edx
-	# goto L52
-	jmp .LL52
-.LL54:
-	# $20.0 @s32 = $03.2
+	# goto L56
+	jmp .LL56
+.LL58:
+	# $21.0 @s32 = $03.2
 	.loc 1 44 0
-	mov ecx, edx
-	# $21.0 @s32 = 1
-	mov eax, 1
-	# $22.0 @s32 = add @s32 $20.0, 1
-	mov r10d, ecx
+	mov eax, edx
+	# $22.0 @s32 = 1
+	mov ecx, 1
+	# $23.0 @s32 = add @s32 $21.0, 1
+	mov r10d, eax
 	add r10d, 1
-	mov eax, r10d
-	# $03.3 @s32 = $22.0
+	mov ecx, r10d
+	# $24.0 @bool = status overflow $23.0
+	seto al
+	# if $24.0 then L60 else L61
+	test al, al
+	jnz .LL60
+	jmp .LL61
+.LL61:
+	# $03.3 @s32 = $23.0
+	.loc 1 44 0
+	mov eax, ecx
 	# $03.2 @s32 = $03.3
 	mov edx, eax
-	# goto L53
-	jmp .LL53
-.LL44:
+	# goto L57
+	jmp .LL57
+.LL60:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 44 0
+	lea rsi, QWORD PTR [rip + .Ltext1]
+	mov rdx, 83
+	jmp .Lstop
+.LL46:
 	# $03.5 @s32 = $03.0
-	mov ecx, edx
-	# goto L47
-	jmp .LL47
-.LL47:
+	mov ecx, esi
+	# goto L49
+	jmp .LL49
+.LL49:
 	# $08.0 @s32 = $03.5
 	.loc 1 40 0
 	mov eax, ecx
@@ -519,239 +551,329 @@
 	# $10.0 @bool = lth @s32 $08.0, 10
 	cmp eax, 10
 	setl al
-	# if $10.0 then L48 else L49
+	# if $10.0 then L50 else L51
 	test al, al
-	jnz .LL48
-	jmp .LL49
-.LL49:
+	jnz .LL50
+	jmp .LL51
+.LL51:
 	# $03.4 @s32 = $03.5
 	mov eax, ecx
-	# goto L46
-	jmp .LL46
-.LL48:
+	# goto L48
+	jmp .LL48
+.LL50:
 	# $11.0 @s32 = $03.5
 	.loc 1 41 0
 	mov eax, ecx
 	# $12.0 @s32 = 1
 	mov ecx, 1
 	# $13.0 @s32 = add @s32 $11.0, 1
-	add eax, 1
+	mov r10d, eax
+	add r10d, 1
+	mov ecx, r10d
+	# $14.0 @bool = status overflow $13.0
+	seto al
+	# if $14.0 then L52 else L53
+	test al, al
+	jnz .LL52
+	jmp .LL53
+.LL53:
 	# $03.6 @s32 = $13.0
+	.loc 1 41 0
+	mov eax, ecx
 	# $03.5 @s32 = $03.6
 	mov ecx, eax
-	# goto L47
-	jmp .LL47
+	# goto L49
+	jmp .LL49
+.LL52:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 41 0
+	lea rsi, QWORD PTR [rip + .Ltext2]
+	mov rdx, 83
+	jmp .Lstop
 .size "arkoi_loop_in_branches", .-"arkoi_loop_in_branches"
 
 .global "arkoi_branch_ends_loop"
 .type "arkoi_branch_ends_loop", @function
 "arkoi_branch_ends_loop":
 	# $02.0 @s32 = $limit.0
-	mov edx, edi
+	mov ecx, edi
 	# $04.0 @s32 = 0
 	.loc 1 49 0
 	mov eax, 0
 	# $03.0 @s32 = 0
-	mov ecx, 0
+	mov esi, 0
 	# $06.0 @s32 = 0
 	.loc 1 50 0
 	mov eax, 0
 	# $05.0 @s32 = 0
 	mov eax, 0
 	# $05.1 @s32 = $05.0
-	mov esi, eax
+	mov edx, eax
 	# $03.1 @s32 = $03.0
-	# goto L58
-	jmp .LL58
-.LL58:
+	# goto L64
+	jmp .LL64
+.LL64:
 	# $07.0 @s32 = $05.1
 	.loc 1 51 0
-	mov edi, esi
+	mov edi, edx
 	# $08.0 @s32 = $02.0
-	mov eax, edx
+	mov eax, ecx
 	# $09.0 @bool = lth @s32 $07.0, $08.0
 	cmp edi, eax
 	setl al
-	# if $09.0 then L59 else L60
+	# if $09.0 then L65 else L66
 	test al, al
-	jnz .LL59
-	jmp .LL60
-.LL60:
-	# $23.0 @s32 = $03.1
+	jnz .LL65
+	jmp .LL66
+.LL66:
+	# $25.0 @s32 = $03.1
 	.loc 1 55 0
-	mov eax, ecx
-	# $01.0 @s32 = $23.0
-	# $24.0 @s32 = $01.0
-	# ret $24.0
+	mov eax, esi
+	# $01.0 @s32 = $25.0
+	# $26.0 @s32 = $01.0
+	# ret $26.0
 	ret
-.LL59:
+.LL65:
 	# $10.0 @s32 = $05.1
 	.loc 1 52 0
 	# $11.0 @s32 = 1
 	mov eax, 1
 	# $12.0 @s32 = add @s32 $10.0, 1
-	mov r10d, esi
-	add r10d, 1
-	mov eax, r10d
+	add edx, 1
+	# $13.0 @bool = status overflow $12.0
+	seto al
+	# if $13.0 then L67 else L68
+	test al, al
+	jnz .LL67
+	jmp .LL68
+.LL68:
 	# $05.2 @s32 = $12.0
-	mov esi, eax
-	# $13.0 @s32 = $05.2
+	.loc 1 52 0
+	# $14.0 @s32 = $05.2
 	.loc 1 53 0
-	mov edi, esi
-	# $14.0 @s32 = 2
+	mov edi, edx
+	# $15.0 @s32 = 2
 	mov eax, 2
-	# $15.0 @s32 = div @s32 $13.0, 2
+	# $16.0 @s32 = div @s32 $14.0, 2
 	mov r10, rax
 	mov r11, rdx
 	mov eax, edi
 	cdq
-	idiv DWORD PTR [rip + .Lint0]
+	idiv DWORD PTR [rip + .Lint3]
+	mov edi, eax
+	mov rax, r10
 	mov rdx, r11
-	# $16.0 @s32 = 2
-	mov edi, 2
-	# $17.0 @s32 = mul @s32 $15.0, 2
-	imul eax, 2
-	# $18.0 @s32 = $05.2
-	mov edi, esi
-	# $19.0 @bool = equ @s32 $17.0, $18.0
-	cmp eax, edi
+	# $17.0 @s32 = 2
+	mov eax, 2
+	# $18.0 @s32 = mul @s32 $16.0, 2
+	imul edi, 2
+	# $19.0 @s32 = $05.2
+	mov eax, edx
+	# $20.0 @bool = equ @s32 $18.0, $19.0
+	cmp edi, eax
 	sete al
-	# if $19.0 then L61 else L62
+	# if $20.0 then L69 else L70
 	test al, al
-	jnz .LL61
-	jmp .LL62
-.LL62:
+	jnz .LL69
+	jmp .LL70
+.LL70:
 	# $03.2 @s32 = $03.1
-	mov eax, ecx
-	# goto L63
-	jmp .LL63
-.LL63:
+	mov eax, esi
+	# goto L71
+	jmp .LL71
+.LL71:
 	# $05.1 @s32 = $05.2
 	# $03.1 @s32 = $03.2
-	mov ecx, eax
-	# goto L58
-	jmp .LL58
-.LL61:
-	# $20.0 @s32 = $03.1
+	mov esi, eax
+	# goto L64
+	jmp .LL64
+.LL69:
+	# $21.0 @s32 = $03.1
 	.loc 1 54 0
-	# $21.0 @s32 = 1
-	mov eax, 1
-	# $22.0 @s32 = add @s32 $20.0, 1
-	mov r10d, ecx
+	mov eax, esi
+	# $22.0 @s32 = 1
+	mov esi, 1
+	# $23.0 @s32 = add @s32 $21.0, 1
+	mov r10d, eax
 	add r10d, 1
-	mov eax, r10d
-	# $03.3 @s32 = $22.0
+	mov esi, r10d
+	# $24.0 @bool = status overflow $23.0
+	seto al
+	# if $24.0 then L72 else L73
+	test al, al
+	jnz .LL72
+	jmp .LL73
+.LL73:
+	# $03.3 @s32 = $23.0
+	.loc 1 54 0
+	mov eax, esi
 	# $03.2 @s32 = $03.3
-	# goto L63
-	jmp .LL63
+	# goto L71
+	jmp .LL71
+.LL72:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 54 0
+	lea rsi, QWORD PTR [rip + .Ltext4]
+	mov rdx, 83
+	jmp .Lstop
+.LL67:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 52 0
+	lea rsi, QWORD PTR [rip + .Ltext5]
+	mov rdx, 83
+	jmp .Lstop
 .size "arkoi_branch_ends_loop", .-"arkoi_branch_ends_loop"
 
 .global "arkoi_nested_loops"
 .type "arkoi_nested_loops", @function
 "arkoi_nested_loops":
 	# $02.0 @s32 = $n.0
-	mov edx, edi
+	mov esi, edi
 	# $04.0 @s32 = 0
 	.loc 1 58 0
 	mov eax, 0
 	# $03.0 @s32 = 0
-	mov esi, 0
+	mov ecx, 0
 	# $06.0 @s32 = 0
 	.loc 1 59 0
 	mov eax, 0
 	# $05.0 @s32 = 0
 	mov eax, 0
 	# $05.1 @s32 = $05.0
-	mov ecx, eax
+	mov edi, eax
 	# $03.1 @s32 = $03.0
-	mov edi, esi
-	# goto L66
-	jmp .LL66
-.LL66:
+	# goto L76
+	jmp .LL76
+.LL76:
 	# $07.0 @s32 = $05.1
 	.loc 1 60 0
-	mov esi, ecx
+	mov edx, edi
 	# $08.0 @s32 = $02.0
-	mov eax, edx
+	mov eax, esi
 	# $09.0 @bool = lth @s32 $07.0, $08.0
-	cmp esi, eax
+	cmp edx, eax
 	setl al
-	# if $09.0 then L67 else L68
+	# if $09.0 then L77 else L78
 	test al, al
-	jnz .LL67
-	jmp .LL68
-.LL68:
-	# $24.0 @s32 = $03.1
+	jnz .LL77
+	jmp .LL78
+.LL78:
+	# $27.0 @s32 = $03.1
 	.loc 1 66 0
-	mov eax, edi
-	# $01.0 @s32 = $24.0
-	# $25.0 @s32 = $01.0
-	# ret $25.0
+	mov eax, ecx
+	# $01.0 @s32 = $27.0
+	# $28.0 @s32 = $01.0
+	# ret $28.0
 	ret
-.LL67:
+.LL77:
 	# $10.0 @s32 = $05.1
 	.loc 1 61 0
+	mov edx, edi
 	# $11.0 @s32 = 1
 	mov eax, 1
 	# $12.0 @s32 = add @s32 $10.0, 1
+	add edx, 1
+	# $13.0 @bool = status overflow $12.0
+	seto al
+	# if $13.0 then L79 else L80
+	test al, al
+	jnz .LL79
+	jmp .LL80
+.LL80:
+	# $05.2 @s32 = $12.0
+	.loc 1 61 0
+	mov eax, edx
+	# $15.0 @s32 = 0
+	.loc 1 62 0
+	mov edx, 0
+	# $14.0 @s32 = 0
+	mov edx, 0
+	# $14.1 @s32 = $14.0
+	mov r8d, edx
+	# $03.2 @s32 = $03.1
+	mov edx, ecx
+	# goto L81
+	jmp .LL81
+.LL81:
+	# $16.0 @s32 = $14.1
+	.loc 1 63 0
+	mov edi, r8d
+	# $17.0 @s32 = 3
+	mov ecx, 3
+	# $18.0 @bool = lth @s32 $16.0, 3
+	cmp edi, 3
+	setl cl
+	# if $18.0 then L82 else L83
+	test cl, cl
+	jnz .LL82
+	jmp .LL83
+.LL83:
+	# $05.1 @s32 = $05.2
+	mov edi, eax
+	# $03.1 @s32 = $03.2
+	mov ecx, edx
+	# goto L76
+	jmp .LL76
+.LL82:
+	# $19.0 @s32 = $14.1
+	.loc 1 64 0
+	mov ecx, r8d
+	# $20.0 @s32 = 1
+	mov edi, 1
+	# $21.0 @s32 = add @s32 $19.0, 1
 	mov r10d, ecx
 	add r10d, 1
-	mov eax, r10d
-	# $05.2 @s32 = $12.0
-	mov esi, eax
-	# $14.0 @s32 = 0
-	.loc 1 62 0
-	mov eax, 0
-	# $13.0 @s32 = 0
-	mov eax, 0
-	# $13.1 @s32 = $13.0
-	mov ecx, eax
-	# $03.2 @s32 = $03.1
-	# goto L69
-	jmp .LL69
-.LL69:
-	# $15.0 @s32 = $13.1
-	.loc 1 63 0
-	mov eax, ecx
-	# $16.0 @s32 = 3
-	mov r8d, 3
-	# $17.0 @bool = lth @s32 $15.0, 3
-	cmp eax, 3
-	setl al
-	# if $17.0 then L70 else L71
-	test al, al
-	jnz .LL70
-	jmp .LL71
-.LL71:
-	# $05.1 @s32 = $05.2
-	mov ecx, esi
-	# $03.1 @s32 = $03.2
-	# goto L66
-	jmp .LL66
-.LL70:
-	# $18.0 @s32 = $13.1
+	mov edi, r10d
+	# $22.0 @bool = status overflow $21.0
+	seto cl
+	# if $22.0 then L84 else L85
+	test cl, cl
+	jnz .LL84
+	jmp .LL85
+.LL85:
+	# $14.2 @s32 = $21.0
 	.loc 1 64 0
-	mov eax, ecx
-	# $19.0 @s32 = 1
-	mov ecx, 1
-	# $20.0 @s32 = add @s32 $18.0, 1
-	add eax, 1
-	# $13.2 @s32 = $20.0
-	mov ecx, eax
-	# $21.0 @s32 = $03.2
+	mov ecx, edi
+	# $23.0 @s32 = $03.2
 	.loc 1 65 0
-	# $22.0 @s32 = 1
-	mov eax, 1
-	# $23.0 @s32 = add @s32 $21.0, 1
-	mov r10d, edi
-	add r10d, 1
-	mov eax, r10d
-	# $03.3 @s32 = $23.0
-	# $13.1 @s32 = $13.2
+	mov edi, edx
+	# $24.0 @s32 = 1
+	mov edx, 1
+	# $25.0 @s32 = add @s32 $23.0, 1
+	add edi, 1
+	# $26.0 @bool = status overflow $25.0
+	seto dl
+	# if $26.0 then L86 else L87
+	test dl, dl
+	jnz .LL86
+	jmp .LL87
+.LL87:
+	# $03.3 @s32 = $25.0
+	.loc 1 65 0
+	mov edx, edi
+	# $14.1 @s32 = $14.2
+	mov r8d, ecx
 	# $03.2 @s32 = $03.3
-	mov edi, eax
-	# goto L69
-	jmp .LL69
+	# goto L81
+	jmp .LL81
+.LL86:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 65 0
+	lea rsi, QWORD PTR [rip + .Ltext6]
+	mov rdx, 83
+	jmp .Lstop
+.LL84:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 64 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 83
+	jmp .Lstop
+.LL79:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 61 0
+	lea rsi, QWORD PTR [rip + .Ltext8]
+	mov rdx, 83
+	jmp .Lstop
 .size "arkoi_nested_loops", .-"arkoi_nested_loops"
 
 .global "arkoi_unreachable_code"
@@ -767,33 +889,50 @@
 	# $05.0 @bool = equ @s32 $03.0, 1
 	cmp ecx, 1
 	sete al
-	# if $05.0 then L74 else L75
+	# if $05.0 then L90 else L91
 	test al, al
-	jnz .LL74
-	jmp .LL75
-.LL75:
+	jnz .LL90
+	jmp .LL91
+.LL91:
 	# $07.0 @s32 = 20
 	.loc 1 73 0
 	mov eax, 20
 	# $01.0 @s32 = 20
 	mov eax, 20
 	# $01.1 @s32 = $01.0
-	# goto L73
-	jmp .LL73
-.LL73:
+	# goto L89
+	jmp .LL89
+.LL89:
 	# $08.0 @s32 = $01.1
 	# ret $08.0
 	ret
-.LL74:
+.LL90:
 	# $06.0 @s32 = 10
 	.loc 1 71 0
 	mov eax, 10
 	# $01.2 @s32 = 10
 	mov eax, 10
 	# $01.1 @s32 = $01.2
-	# goto L73
-	jmp .LL73
+	# goto L89
+	jmp .LL89
 .size "arkoi_unreachable_code", .-"arkoi_unreachable_code"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
-	.Lint0: .long	2
+	.Lint3: .long	2
+.section .rodata
+	.Ltext0: .string	"arkoi_language/e2e/programs/block_endings.ark:32:13: The sum doesn't fit into @s32\012"
+	.Ltext1: .string	"arkoi_language/e2e/programs/block_endings.ark:44:17: The sum doesn't fit into @s32\012"
+	.Ltext2: .string	"arkoi_language/e2e/programs/block_endings.ark:41:17: The sum doesn't fit into @s32\012"
+	.Ltext4: .string	"arkoi_language/e2e/programs/block_endings.ark:54:21: The sum doesn't fit into @s32\012"
+	.Ltext5: .string	"arkoi_language/e2e/programs/block_endings.ark:52:13: The sum doesn't fit into @s32\012"
+	.Ltext6: .string	"arkoi_language/e2e/programs/block_endings.ark:65:21: The sum doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/block_endings.ark:64:17: The sum doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/block_endings.ark:61:13: The sum doesn't fit into @s32\012"

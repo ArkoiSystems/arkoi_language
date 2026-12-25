@@ -200,22 +200,32 @@
 	jnz .LL25
 	jmp .LL26
 .LL26:
+	# goto L27
+	jmp .LL27
+.LL27:
 	# $10.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 21 0
 	mov r10d, ebx
 	sub r10d, 1
-	mov eax, r10d
+	mov ecx, r10d
+	# $11.0 @bool = status overflow $10.0
+	seto al
+	# if $11.0 then L28 else L29
+	test al, al
+	jnz .LL28
+	jmp .LL29
+.LL29:
 	# arg @s32 $10.0
-	# $12.0 @s32 = call[arkoi] factorial_recursive, 1
-	mov edi, eax
+	# $13.0 @s32 = call[arkoi] factorial_recursive, 1
+	.loc 1 21 0
+	mov edi, ecx
 	call "arkoi_factorial_recursive"
-	# $13.0 @s32 = mul @s32 $02.0, $12.0
+	# $14.0 @s32 = mul @s32 $02.0, $13.0
 	.loc 1 21 0
 	mov r10d, ebx
 	imul r10d, eax
 	mov eax, r10d
-	# $01.0 @s32 = $13.0
-	# $01.1 @s32 = $01.0
+	# $01.1 @s32 = $14.0
 	# goto L24
 	jmp .LL24
 .LL24:
@@ -223,6 +233,12 @@
 	pop rbx
 	leave
 	ret
+.LL28:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext0]
+	mov rdx, 96
+	jmp .Lstop
 .LL25:
 	# $01.2 @s32 = 1
 	.loc 1 20 0
@@ -236,47 +252,60 @@
 .type "arkoi_factorial_while", @function
 "arkoi_factorial_while":
 	# $02.0 @s32 = $n.0
-	mov edx, edi
+	mov ecx, edi
 	# $03.0 @s32 = 1
 	.loc 1 24 0
 	mov eax, 1
 	# $03.1 @s32 = $03.0
-	mov ecx, eax
+	mov edx, eax
 	# $02.1 @s32 = $02.0
-	# goto L30
-	jmp .LL30
-.LL30:
-	# $07.0 @bool = gth @s32 $02.1, 1
-	.loc 1 25 0
-	cmp edx, 1
-	setg al
-	# if $07.0 then L31 else L32
-	test al, al
-	jnz .LL31
+	# goto L32
 	jmp .LL32
 .LL32:
+	# $07.0 @bool = gth @s32 $02.1, 1
+	.loc 1 25 0
+	cmp ecx, 1
+	setg al
+	# if $07.0 then L33 else L34
+	test al, al
+	jnz .LL33
+	jmp .LL34
+.LL34:
 	# ret $03.1
-	mov eax, ecx
+	mov eax, edx
 	ret
-.LL31:
+.LL33:
 	# $10.0 @s32 = mul @s32 $03.1, $02.1
 	.loc 1 26 0
-	mov r10d, ecx
-	imul r10d, edx
+	mov r10d, edx
+	imul r10d, ecx
 	mov eax, r10d
 	# $03.2 @s32 = $10.0
-	mov ecx, eax
+	mov edx, eax
 	# $13.0 @s32 = sub @s32 $02.1, 1
 	.loc 1 27 0
-	mov r10d, edx
-	sub r10d, 1
-	mov eax, r10d
+	sub ecx, 1
+	# $14.0 @bool = status overflow $13.0
+	seto al
+	# if $14.0 then L35 else L36
+	test al, al
+	jnz .LL35
+	jmp .LL36
+.LL36:
 	# $02.2 @s32 = $13.0
+	.loc 1 27 0
+	mov eax, ecx
 	# $03.1 @s32 = $03.2
 	# $02.1 @s32 = $02.2
-	mov edx, eax
-	# goto L30
-	jmp .LL30
+	mov ecx, eax
+	# goto L32
+	jmp .LL32
+.LL35:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 27 0
+	lea rsi, QWORD PTR [rip + .Ltext1]
+	mov rdx, 96
+	jmp .Lstop
 .size "arkoi_factorial_while", .-"arkoi_factorial_while"
 
 .global "arkoi_fibonacci"
@@ -286,57 +315,101 @@
 	push rbx
 	push r12
 	# $02.0 @s32 = $n.0
-	mov r12d, edi
+	mov ebx, edi
 	# $05.0 @bool = loe @s32 $02.0, 1
 	.loc 1 31 0
-	cmp r12d, 1
+	cmp ebx, 1
 	setle al
-	# if $05.0 then L35 else L36
+	# if $05.0 then L39 else L40
 	test al, al
-	jnz .LL35
-	jmp .LL36
-.LL36:
+	jnz .LL39
+	jmp .LL40
+.LL40:
+	# goto L41
+	jmp .LL41
+.LL41:
 	# $09.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 33 0
-	mov r10d, r12d
+	mov r10d, ebx
 	sub r10d, 1
-	mov eax, r10d
+	mov ecx, r10d
+	# $10.0 @bool = status overflow $09.0
+	seto al
+	# if $10.0 then L42 else L43
+	test al, al
+	jnz .LL42
+	jmp .LL43
+.LL43:
 	# arg @s32 $09.0
-	# $11.0 @s32 = call[arkoi] fibonacci, 1
-	mov edi, eax
-	call "arkoi_fibonacci"
-	mov ebx, eax
-	# $14.0 @s32 = sub @s32 $02.0, 2
+	# $12.0 @s32 = call[arkoi] fibonacci, 1
 	.loc 1 33 0
-	mov r10d, r12d
-	sub r10d, 2
-	mov eax, r10d
-	# arg @s32 $14.0
-	# $16.0 @s32 = call[arkoi] fibonacci, 1
-	mov edi, eax
+	mov edi, ecx
 	call "arkoi_fibonacci"
-	# $17.0 @s32 = add @s32 $11.0, $16.0
+	mov r12d, eax
+	# $15.0 @s32 = sub @s32 $02.0, 2
 	.loc 1 33 0
 	mov r10d, ebx
+	sub r10d, 2
+	mov ecx, r10d
+	# $16.0 @bool = status overflow $15.0
+	seto al
+	# if $16.0 then L44 else L45
+	test al, al
+	jnz .LL44
+	jmp .LL45
+.LL45:
+	# arg @s32 $15.0
+	# $18.0 @s32 = call[arkoi] fibonacci, 1
+	.loc 1 33 0
+	mov edi, ecx
+	call "arkoi_fibonacci"
+	# $19.0 @s32 = add @s32 $12.0, $18.0
+	.loc 1 33 0
+	mov r10d, r12d
 	add r10d, eax
 	mov eax, r10d
-	# $01.0 @s32 = $17.0
-	# $01.1 @s32 = $01.0
-	# goto L34
-	jmp .LL34
-.LL34:
+	# $20.0 @bool = status overflow $19.0
+	seto cl
+	# if $20.0 then L46 else L47
+	test cl, cl
+	jnz .LL46
+	jmp .LL47
+.LL47:
+	# $01.1 @s32 = $19.0
+	# goto L38
+	.loc 1 33 0
+	jmp .LL38
+.LL38:
 	# ret $01.1
 	pop r12
 	pop rbx
 	leave
 	ret
-.LL35:
+.LL46:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 33 0
+	lea rsi, QWORD PTR [rip + .Ltext2]
+	mov rdx, 89
+	jmp .Lstop
+.LL44:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 33 0
+	lea rsi, QWORD PTR [rip + .Ltext3]
+	mov rdx, 96
+	jmp .Lstop
+.LL42:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 33 0
+	lea rsi, QWORD PTR [rip + .Ltext4]
+	mov rdx, 96
+	jmp .Lstop
+.LL39:
 	# $01.2 @s32 = $02.0
 	.loc 1 32 0
-	mov eax, r12d
+	mov eax, ebx
 	# $01.1 @s32 = $01.2
-	# goto L34
-	jmp .LL34
+	# goto L38
+	jmp .LL38
 .size "arkoi_fibonacci", .-"arkoi_fibonacci"
 
 .global "arkoi_classify"
@@ -348,43 +421,43 @@
 	.loc 1 37 0
 	cmp ecx, 1
 	sete al
-	# if $05.0 then L40 else L41
+	# if $05.0 then L50 else L51
 	test al, al
-	jnz .LL40
-	jmp .LL41
-.LL41:
+	jnz .LL50
+	jmp .LL51
+.LL51:
 	# $09.0 @bool = equ @s32 $02.0, 2
 	.loc 1 39 0
 	cmp ecx, 2
 	sete al
-	# if $09.0 then L43 else L44
+	# if $09.0 then L53 else L54
 	test al, al
-	jnz .LL43
-	jmp .LL44
-.LL44:
+	jnz .LL53
+	jmp .LL54
+.LL54:
 	# $01.0 @s32 = 30
 	.loc 1 42 0
 	mov eax, 30
 	# $01.2 @s32 = $01.0
-	# goto L39
-	jmp .LL39
-.LL39:
+	# goto L49
+	jmp .LL49
+.LL49:
 	# ret $01.2
 	ret
-.LL43:
+.LL53:
 	# $01.1 @s32 = 20
 	.loc 1 40 0
 	mov eax, 20
 	# $01.2 @s32 = $01.1
-	# goto L39
-	jmp .LL39
-.LL40:
+	# goto L49
+	jmp .LL49
+.LL50:
 	# $01.3 @s32 = 10
 	.loc 1 38 0
 	mov eax, 10
 	# $01.2 @s32 = $01.3
-	# goto L39
-	jmp .LL39
+	# goto L49
+	jmp .LL49
 .size "arkoi_classify", .-"arkoi_classify"
 
 .global "arkoi_sum_of_even"
@@ -394,78 +467,137 @@
 	mov ecx, edi
 	# $03.0 @s32 = 0
 	.loc 1 46 0
-	mov edx, 0
+	mov eax, 0
 	# $05.0 @s32 = 0
 	.loc 1 47 0
-	mov eax, 0
+	mov edx, 0
 	# $05.1 @s32 = $05.0
-	mov esi, eax
 	# $03.1 @s32 = $03.0
-	# goto L48
-	jmp .LL48
-.LL48:
+	mov esi, eax
+	# goto L58
+	jmp .LL58
+.LL58:
 	# $09.0 @bool = loe @s32 $05.1, $02.0
 	.loc 1 48 0
-	cmp esi, ecx
+	cmp edx, ecx
 	setle al
-	# if $09.0 then L49 else L50
+	# if $09.0 then L59 else L60
 	test al, al
-	jnz .LL49
-	jmp .LL50
-.LL50:
+	jnz .LL59
+	jmp .LL60
+.LL60:
 	# ret $03.1
-	mov eax, edx
+	mov eax, esi
 	ret
-.LL49:
+.LL59:
 	# $13.0 @s32 = div @s32 $05.1, 2
 	.loc 1 49 0
 	mov r10, rax
 	mov r11, rdx
-	mov eax, esi
+	mov eax, edx
 	cdq
-	idiv DWORD PTR [rip + .Lint0]
+	idiv DWORD PTR [rip + .Lint5]
 	mov rdx, r11
 	# $15.0 @s32 = mul @s32 $13.0, 2
 	imul eax, 2
 	# $16.0 @s32 = sub @s32 $05.1, $15.0
-	mov r10d, esi
+	mov r10d, edx
 	sub r10d, eax
 	mov eax, r10d
-	# $18.0 @bool = equ @s32 $16.0, 0
+	# $17.0 @bool = status overflow $16.0
+	seto dil
+	# if $17.0 then L64 else L65
+	test dil, dil
+	jnz .LL64
+	jmp .LL65
+.LL65:
+	# $19.0 @bool = equ @s32 $16.0, 0
+	.loc 1 49 0
 	cmp eax, 0
 	sete al
-	# if $18.0 then L51 else L52
+	# if $19.0 then L61 else L62
 	test al, al
-	jnz .LL51
-	jmp .LL52
-.LL52:
+	jnz .LL61
+	jmp .LL62
+.LL62:
 	# $03.2 @s32 = $03.1
-	# goto L53
-	jmp .LL53
-.LL53:
-	# $24.0 @s32 = add @s32 $05.1, 1
+	# goto L63
+	jmp .LL63
+.LL63:
+	# $26.0 @s32 = add @s32 $05.1, 1
 	.loc 1 51 0
-	mov r10d, esi
+	mov r10d, edx
 	add r10d, 1
 	mov eax, r10d
-	# $05.2 @s32 = $24.0
+	# $27.0 @bool = status overflow $26.0
+	seto dl
+	# if $27.0 then L68 else L69
+	test dl, dl
+	jnz .LL68
+	jmp .LL69
+.LL69:
+	# $05.2 @s32 = $26.0
+	.loc 1 51 0
 	# $05.1 @s32 = $05.2
-	mov esi, eax
-	# $03.1 @s32 = $03.2
-	# goto L48
-	jmp .LL48
-.LL51:
-	# $21.0 @s32 = add @s32 $03.1, $05.1
-	.loc 1 50 0
-	mov r10d, edx
-	add r10d, esi
-	mov eax, r10d
-	# $03.3 @s32 = $21.0
-	# $03.2 @s32 = $03.3
 	mov edx, eax
-	# goto L53
-	jmp .LL53
+	# $03.1 @s32 = $03.2
+	# goto L58
+	jmp .LL58
+.LL68:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 51 0
+	lea rsi, QWORD PTR [rip + .Ltext6]
+	mov rdx, 89
+	jmp .Lstop
+.LL61:
+	# $22.0 @s32 = add @s32 $03.1, $05.1
+	.loc 1 50 0
+	mov r10d, esi
+	add r10d, edx
+	mov eax, r10d
+	# $23.0 @bool = status overflow $22.0
+	seto sil
+	# if $23.0 then L66 else L67
+	test sil, sil
+	jnz .LL66
+	jmp .LL67
+.LL67:
+	# $03.3 @s32 = $22.0
+	.loc 1 50 0
+	# $03.2 @s32 = $03.3
+	mov esi, eax
+	# goto L63
+	jmp .LL63
+.LL66:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 50 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 89
+	jmp .Lstop
+.LL64:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 49 0
+	lea rsi, QWORD PTR [rip + .Ltext8]
+	mov rdx, 96
+	jmp .Lstop
 .size "arkoi_sum_of_even", .-"arkoi_sum_of_even"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
-	.Lint0: .long	2
+	.Lint5: .long	2
+.section .rodata
+	.Ltext0: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:21:36: The difference doesn't fit into @s32\012"
+	.Ltext1: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:27:13: The difference doesn't fit into @s32\012"
+	.Ltext2: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:33:12: The sum doesn't fit into @s32\012"
+	.Ltext3: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:33:41: The difference doesn't fit into @s32\012"
+	.Ltext4: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:33:22: The difference doesn't fit into @s32\012"
+	.Ltext6: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:51:13: The sum doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:19: The sum doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:12: The difference doesn't fit into @s32\012"

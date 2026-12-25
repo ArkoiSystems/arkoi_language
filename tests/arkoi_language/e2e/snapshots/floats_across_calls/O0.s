@@ -852,22 +852,22 @@
 .LL44:
 	# $09.0 @s32 = $07.1
 	.loc 1 59 0
-	mov ecx, r12d
+	mov eax, r12d
 	# $10.0 @s32 = $02.0
-	mov eax, ebx
+	mov ecx, ebx
 	# $11.0 @bool = lth @s32 $09.0, $10.0
-	cmp ecx, eax
+	cmp eax, ecx
 	setl al
 	# if $11.0 then L45 else L46
 	test al, al
 	jnz .LL45
 	jmp .LL46
 .LL46:
-	# $31.0 @f64 = $03.1
+	# $32.0 @f64 = $03.1
 	.loc 1 63 0
-	# $01.0 @f64 = $31.0
-	# $32.0 @f64 = $01.0
-	# ret $32.0
+	# $01.0 @f64 = $32.0
+	# $33.0 @f64 = $01.0
+	# ret $33.0
 	movsd xmm0, xmm8
 	pop r12
 	pop rbx
@@ -922,14 +922,23 @@
 	# $03.2 @f64 = $27.0
 	# $28.0 @s32 = $07.1
 	.loc 1 62 0
-	mov ecx, r12d
+	mov eax, r12d
 	# $29.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $30.0 @s32 = add @s32 $28.0, 1
-	mov r10d, ecx
+	mov r10d, eax
 	add r10d, 1
-	mov eax, r10d
+	mov ecx, r10d
+	# $31.0 @bool = status overflow $30.0
+	seto al
+	# if $31.0 then L47 else L48
+	test al, al
+	jnz .LL47
+	jmp .LL48
+.LL48:
 	# $07.2 @s32 = $30.0
+	.loc 1 62 0
+	mov eax, ecx
 	# $07.1 @s32 = $07.2
 	mov r12d, eax
 	# $05.1 @f64 = $05.2
@@ -937,6 +946,12 @@
 	# $03.1 @f64 = $03.2
 	# goto L44
 	jmp .LL44
+.LL47:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 62 0
+	lea rsi, QWORD PTR [rip + .Ltext76]
+	mov rdx, 89
+	jmp .Lstop
 .size "arkoi_in_loop", .-"arkoi_in_loop"
 
 .global "arkoi_factorial"
@@ -949,26 +964,26 @@
 	.loc 1 66 0
 	movsd xmm9, xmm12
 	# $04.0 @f64 = 1
-	movsd xmm8, QWORD PTR [rip + .Lfloat76]
+	movsd xmm8, QWORD PTR [rip + .Lfloat77]
 	# $05.0 @bool = loe @f64 $03.0, 1
-	movsd xmm10, QWORD PTR [rip + .Lfloat77]
+	movsd xmm10, QWORD PTR [rip + .Lfloat78]
 	ucomisd xmm10, xmm9
 	setae al
-	# if $05.0 then L49 else L50
+	# if $05.0 then L51 else L52
 	test al, al
-	jnz .LL49
-	jmp .LL50
-.LL50:
+	jnz .LL51
+	jmp .LL52
+.LL52:
 	# $07.0 @f64 = $02.0
 	.loc 1 68 0
 	movsd QWORD PTR [rbp - 8], xmm12
 	# $08.0 @f64 = $02.0
 	movsd xmm9, xmm12
 	# $09.0 @f64 = 1
-	movsd xmm8, QWORD PTR [rip + .Lfloat78]
+	movsd xmm8, QWORD PTR [rip + .Lfloat79]
 	# $10.0 @f64 = sub @f64 $08.0, 1
 	movsd xmm10, xmm9
-	subsd xmm10, QWORD PTR [rip + .Lfloat79]
+	subsd xmm10, QWORD PTR [rip + .Lfloat80]
 	movsd xmm8, xmm10
 	# arg @f64 $10.0
 	# $12.0 @f64 = call[arkoi] factorial, 1
@@ -982,23 +997,23 @@
 	movsd xmm8, xmm10
 	# $01.0 @f64 = $13.0
 	# $01.1 @f64 = $01.0
-	# goto L48
-	jmp .LL48
-.LL48:
+	# goto L50
+	jmp .LL50
+.LL50:
 	# $14.0 @f64 = $01.1
 	# ret $14.0
 	movsd xmm0, xmm8
 	leave
 	ret
-.LL49:
+.LL51:
 	# $06.0 @f64 = 1
 	.loc 1 67 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat80]
-	# $01.2 @f64 = 1
 	movsd xmm8, QWORD PTR [rip + .Lfloat81]
+	# $01.2 @f64 = 1
+	movsd xmm8, QWORD PTR [rip + .Lfloat82]
 	# $01.1 @f64 = $01.2
-	# goto L48
-	jmp .LL48
+	# goto L50
+	jmp .LL50
 .size "arkoi_factorial", .-"arkoi_factorial"
 
 .global "arkoi_mixed"
@@ -1076,9 +1091,9 @@
 	movsd xmm8, xmm0
 	# $28.0 @f64 = 2
 	.loc 1 74 0
-	movsd xmm9, QWORD PTR [rip + .Lfloat82]
+	movsd xmm9, QWORD PTR [rip + .Lfloat83]
 	# $29.0 @f64 = mul @f64 $27.0, 2
-	mulsd xmm8, QWORD PTR [rip + .Lfloat83]
+	mulsd xmm8, QWORD PTR [rip + .Lfloat84]
 	# $30.0 @f64 = add @f64 $24.0, $29.0
 	movsd xmm10, QWORD PTR [rbp - 24]
 	addsd xmm10, xmm8
@@ -1134,10 +1149,10 @@
 	movsd QWORD PTR [rbp - 32], xmm8
 	# $13.0 @f64 = 0
 	.loc 1 79 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat84]
+	movsd xmm8, QWORD PTR [rip + .Lfloat85]
 	# arg @f64 0
 	# $15.0 @f64 = call[arkoi] identity, 1
-	movsd xmm0, QWORD PTR [rip + .Lfloat85]
+	movsd xmm0, QWORD PTR [rip + .Lfloat86]
 	call "arkoi_identity"
 	movsd xmm8, xmm0
 	# $12.0 @f64 = $15.0
@@ -1153,14 +1168,14 @@
 	setne al
 	setp r10b
 	or al, r10b
-	# if $18.0 then L56 else L57
+	# if $18.0 then L58 else L59
 	test al, al
-	jnz .LL56
-	jmp .LL57
-.LL57:
-	# goto L58
-	jmp .LL58
-.LL58:
+	jnz .LL58
+	jmp .LL59
+.LL59:
+	# goto L60
+	jmp .LL60
+.LL60:
 	# $20.0 @f64 = $03.0
 	.loc 1 82 0
 	movsd xmm8, QWORD PTR [rbp - 16]
@@ -1169,14 +1184,14 @@
 	# $22.0 @bool = loe @f64 $20.0, $21.0
 	ucomisd xmm9, xmm8
 	setae al
-	# if $22.0 then L59 else L60
+	# if $22.0 then L61 else L62
 	test al, al
-	jnz .LL59
-	jmp .LL60
-.LL60:
-	# goto L61
-	jmp .LL61
-.LL61:
+	jnz .LL61
+	jmp .LL62
+.LL62:
+	# goto L63
+	jmp .LL63
+.LL63:
 	# $24.0 @f64 = $08.0
 	.loc 1 84 0
 	movsd xmm8, QWORD PTR [rbp - 32]
@@ -1185,14 +1200,14 @@
 	# $26.0 @bool = gth @f64 $24.0, $25.0
 	ucomisd xmm8, xmm9
 	seta al
-	# if $26.0 then L62 else L63
+	# if $26.0 then L64 else L65
 	test al, al
-	jnz .LL62
-	jmp .LL63
-.LL63:
-	# goto L64
-	jmp .LL64
-.LL64:
+	jnz .LL64
+	jmp .LL65
+.LL65:
+	# goto L66
+	jmp .LL66
+.LL66:
 	# $28.0 @f64 = $04.0
 	.loc 1 86 0
 	movsd xmm9, QWORD PTR [rbp - 24]
@@ -1201,14 +1216,14 @@
 	# $30.0 @bool = goe @f64 $28.0, $29.0
 	ucomisd xmm9, xmm8
 	setae al
-	# if $30.0 then L65 else L66
+	# if $30.0 then L67 else L68
 	test al, al
-	jnz .LL65
-	jmp .LL66
-.LL66:
-	# goto L67
-	jmp .LL67
-.LL67:
+	jnz .LL67
+	jmp .LL68
+.LL68:
+	# goto L69
+	jmp .LL69
+.LL69:
 	# $32.0 @f64 = $12.0
 	.loc 1 88 0
 	movsd xmm9, xmm12
@@ -1219,69 +1234,69 @@
 	sete al
 	setnp r10b
 	and al, r10b
-	# if $34.0 then L68 else L69
+	# if $34.0 then L70 else L71
 	test al, al
-	jnz .LL68
-	jmp .LL69
-.LL69:
+	jnz .LL70
+	jmp .LL71
+.LL71:
 	# $36.0 @s32 = 1
 	.loc 1 90 0
 	mov eax, 1
 	# $01.0 @s32 = 1
 	mov eax, 1
 	# $01.5 @s32 = $01.0
-	# goto L55
-	jmp .LL55
-.LL55:
+	# goto L57
+	jmp .LL57
+.LL57:
 	# $37.0 @s32 = $01.5
 	# ret $37.0
 	leave
 	ret
-.LL68:
+.LL70:
 	# $35.0 @s32 = 6
 	.loc 1 89 0
 	mov eax, 6
 	# $01.1 @s32 = 6
 	mov eax, 6
 	# $01.5 @s32 = $01.1
-	# goto L55
-	jmp .LL55
-.LL65:
+	# goto L57
+	jmp .LL57
+.LL67:
 	# $31.0 @s32 = 5
 	.loc 1 87 0
 	mov eax, 5
 	# $01.2 @s32 = 5
 	mov eax, 5
 	# $01.5 @s32 = $01.2
-	# goto L55
-	jmp .LL55
-.LL62:
+	# goto L57
+	jmp .LL57
+.LL64:
 	# $27.0 @s32 = 4
 	.loc 1 85 0
 	mov eax, 4
 	# $01.3 @s32 = 4
 	mov eax, 4
 	# $01.5 @s32 = $01.3
-	# goto L55
-	jmp .LL55
-.LL59:
+	# goto L57
+	jmp .LL57
+.LL61:
 	# $23.0 @s32 = 3
 	.loc 1 83 0
 	mov eax, 3
 	# $01.4 @s32 = 3
 	mov eax, 3
 	# $01.5 @s32 = $01.4
-	# goto L55
-	jmp .LL55
-.LL56:
+	# goto L57
+	jmp .LL57
+.LL58:
 	# $19.0 @s32 = 2
 	.loc 1 81 0
 	mov eax, 2
 	# $01.6 @s32 = 2
 	mov eax, 2
 	# $01.5 @s32 = $01.6
-	# goto L55
-	jmp .LL55
+	# goto L57
+	jmp .LL57
 .size "arkoi_compared", .-"arkoi_compared"
 
 .global "arkoi_converted"
@@ -1296,23 +1311,23 @@
 	.loc 1 93 0
 	movsd xmm8, QWORD PTR [rbp - 8]
 	# $05.0 @bool = goe @f64 $04.0, 3.4028235677973366e+38
-	ucomisd xmm8, QWORD PTR [rip + .Lfloat86]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat87]
 	setae al
-	# if $05.0 then L75 else L74
-	test al, al
-	jnz .LL75
-	jmp .LL74
-.LL74:
-	# $07.0 @bool = loe @f64 $04.0, -3.4028235677973366e+38
-	.loc 1 93 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat87]
-	ucomisd xmm10, xmm8
-	setae al
-	# if $07.0 then L77 else L76
+	# if $05.0 then L77 else L76
 	test al, al
 	jnz .LL77
 	jmp .LL76
 .LL76:
+	# $07.0 @bool = loe @f64 $04.0, -3.4028235677973366e+38
+	.loc 1 93 0
+	movsd xmm10, QWORD PTR [rip + .Lfloat88]
+	ucomisd xmm10, xmm8
+	setae al
+	# if $07.0 then L79 else L78
+	test al, al
+	jnz .LL79
+	jmp .LL78
+.LL78:
 	# $09.0 @f32 = cast @f64 $04.0
 	.loc 1 93 0
 	cvtsd2ss xmm8, xmm8
@@ -1328,29 +1343,29 @@
 	movsd xmm8, xmm0
 	# $14.0 @bool = lth @f64 $13.0, 2147483648
 	.loc 1 94 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat88]
+	movsd xmm10, QWORD PTR [rip + .Lfloat89]
 	ucomisd xmm10, xmm8
 	seta al
-	# if $14.0 then L79 else L78
+	# if $14.0 then L81 else L80
 	test al, al
-	jnz .LL79
-	jmp .LL78
-.LL78:
+	jnz .LL81
+	jmp .LL80
+.LL80:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 94 0
-	lea rsi, QWORD PTR [rip + .Ltext89]
+	lea rsi, QWORD PTR [rip + .Ltext90]
 	mov rdx, 91
 	jmp .Lstop
-.LL79:
+.LL81:
 	# $15.0 @bool = gth @f64 $13.0, -2147483649
 	.loc 1 94 0
-	ucomisd xmm8, QWORD PTR [rip + .Lfloat90]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat91]
 	seta al
-	# if $15.0 then L80 else L78
+	# if $15.0 then L82 else L80
 	test al, al
-	jnz .LL80
-	jmp .LL78
-.LL80:
+	jnz .LL82
+	jmp .LL80
+.LL82:
 	# $16.0 @s32 = cast @f64 $13.0
 	.loc 1 94 0
 	cvttsd2si r10d, xmm8
@@ -1361,29 +1376,29 @@
 	.loc 1 95 0
 	movsd xmm8, QWORD PTR [rbp - 8]
 	# $19.0 @bool = lth @f64 $18.0, 2147483648
-	movsd xmm10, QWORD PTR [rip + .Lfloat91]
+	movsd xmm10, QWORD PTR [rip + .Lfloat92]
 	ucomisd xmm10, xmm8
 	seta al
-	# if $19.0 then L82 else L81
+	# if $19.0 then L84 else L83
 	test al, al
-	jnz .LL82
-	jmp .LL81
-.LL81:
+	jnz .LL84
+	jmp .LL83
+.LL83:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 95 0
-	lea rsi, QWORD PTR [rip + .Ltext92]
+	lea rsi, QWORD PTR [rip + .Ltext93]
 	mov rdx, 91
 	jmp .Lstop
-.LL82:
+.LL84:
 	# $20.0 @bool = gth @f64 $18.0, -2147483649
 	.loc 1 95 0
-	ucomisd xmm8, QWORD PTR [rip + .Lfloat93]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat94]
 	seta al
-	# if $20.0 then L83 else L81
+	# if $20.0 then L85 else L83
 	test al, al
-	jnz .LL83
-	jmp .LL81
-.LL83:
+	jnz .LL85
+	jmp .LL83
+.LL85:
 	# $21.0 @s32 = cast @f64 $18.0
 	.loc 1 95 0
 	cvttsd2si r10d, xmm8
@@ -1400,29 +1415,29 @@
 	movss xmm8, xmm0
 	# $26.0 @bool = lth @f32 $25.0, 2147483648
 	.loc 1 96 0
-	movss xmm10, DWORD PTR [rip + .Lfloat94]
+	movss xmm10, DWORD PTR [rip + .Lfloat95]
 	ucomiss xmm10, xmm8
 	seta al
-	# if $26.0 then L85 else L84
+	# if $26.0 then L87 else L86
 	test al, al
-	jnz .LL85
-	jmp .LL84
-.LL84:
+	jnz .LL87
+	jmp .LL86
+.LL86:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 96 0
-	lea rsi, QWORD PTR [rip + .Ltext95]
+	lea rsi, QWORD PTR [rip + .Ltext96]
 	mov rdx, 91
 	jmp .Lstop
-.LL85:
+.LL87:
 	# $27.0 @bool = goe @f32 $25.0, -2147483648
 	.loc 1 96 0
-	ucomiss xmm8, DWORD PTR [rip + .Lfloat96]
+	ucomiss xmm8, DWORD PTR [rip + .Lfloat97]
 	setae al
-	# if $27.0 then L86 else L84
+	# if $27.0 then L88 else L86
 	test al, al
-	jnz .LL86
-	jmp .LL84
-.LL86:
+	jnz .LL88
+	jmp .LL86
+.LL88:
 	# $28.0 @s32 = cast @f32 $25.0
 	.loc 1 96 0
 	cvttss2si r10d, xmm8
@@ -1433,29 +1448,29 @@
 	.loc 1 97 0
 	movss xmm8, DWORD PTR [rbp - 12]
 	# $31.0 @bool = lth @f32 $30.0, 2147483648
-	movss xmm10, DWORD PTR [rip + .Lfloat97]
+	movss xmm10, DWORD PTR [rip + .Lfloat98]
 	ucomiss xmm10, xmm8
 	seta al
-	# if $31.0 then L88 else L87
+	# if $31.0 then L90 else L89
 	test al, al
-	jnz .LL88
-	jmp .LL87
-.LL87:
+	jnz .LL90
+	jmp .LL89
+.LL89:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 97 0
-	lea rsi, QWORD PTR [rip + .Ltext98]
+	lea rsi, QWORD PTR [rip + .Ltext99]
 	mov rdx, 91
 	jmp .Lstop
-.LL88:
+.LL90:
 	# $32.0 @bool = goe @f32 $30.0, -2147483648
 	.loc 1 97 0
-	ucomiss xmm8, DWORD PTR [rip + .Lfloat99]
+	ucomiss xmm8, DWORD PTR [rip + .Lfloat100]
 	setae al
-	# if $32.0 then L89 else L87
+	# if $32.0 then L91 else L89
 	test al, al
-	jnz .LL89
-	jmp .LL87
-.LL89:
+	jnz .LL91
+	jmp .LL89
+.LL91:
 	# $33.0 @s32 = cast @f32 $30.0
 	.loc 1 97 0
 	cvttss2si r10d, xmm8
@@ -1464,57 +1479,118 @@
 	mov edx, eax
 	# $34.0 @s32 = $10.0
 	.loc 1 98 0
-	mov ecx, ebx
+	mov eax, ebx
 	# $35.0 @s32 = $17.0
-	mov eax, r12d
+	mov ecx, r12d
 	# $36.0 @s32 = add @s32 $34.0, $35.0
-	add ecx, eax
-	# $37.0 @s32 = $22.0
+	mov r10d, eax
+	add r10d, ecx
+	mov ecx, r10d
+	# $37.0 @bool = status overflow $36.0
+	seto al
+	# if $37.0 then L92 else L93
+	test al, al
+	jnz .LL92
+	jmp .LL93
+.LL93:
+	# $38.0 @s32 = $22.0
+	.loc 1 98 0
 	mov eax, esi
-	# $38.0 @s32 = add @s32 $36.0, $37.0
-	add ecx, eax
-	# $39.0 @s32 = $29.0
-	mov eax, edx
-	# $40.0 @s32 = add @s32 $38.0, $39.0
+	# $39.0 @s32 = add @s32 $36.0, $38.0
 	mov r10d, ecx
 	add r10d, eax
 	mov eax, r10d
-	# $41.0 @s32 = 3
-	mov ecx, 3
-	# $42.0 @s32 = sub @s32 $40.0, 3
-	sub eax, 3
-	# $01.0 @s32 = $42.0
-	# $43.0 @s32 = $01.0
-	# ret $43.0
+	# $40.0 @bool = status overflow $39.0
+	seto cl
+	# if $40.0 then L94 else L95
+	test cl, cl
+	jnz .LL94
+	jmp .LL95
+.LL95:
+	# $41.0 @s32 = $29.0
+	.loc 1 98 0
+	mov ecx, edx
+	# $42.0 @s32 = add @s32 $39.0, $41.0
+	mov r10d, eax
+	add r10d, ecx
+	mov ecx, r10d
+	# $43.0 @bool = status overflow $42.0
+	seto al
+	# if $43.0 then L96 else L97
+	test al, al
+	jnz .LL96
+	jmp .LL97
+.LL97:
+	# $44.0 @s32 = 3
+	.loc 1 98 0
+	mov eax, 3
+	# $45.0 @s32 = sub @s32 $42.0, 3
+	sub ecx, 3
+	# $46.0 @bool = status overflow $45.0
+	seto al
+	# if $46.0 then L98 else L99
+	test al, al
+	jnz .LL98
+	jmp .LL99
+.LL99:
+	# $01.0 @s32 = $45.0
+	.loc 1 98 0
+	mov eax, ecx
+	# $47.0 @s32 = $01.0
+	# ret $47.0
 	pop r12
 	pop rbx
 	leave
 	ret
-.LL77:
+.LL98:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 98 0
+	lea rsi, QWORD PTR [rip + .Ltext101]
+	mov rdx, 96
+	jmp .Lstop
+.LL96:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 98 0
+	lea rsi, QWORD PTR [rip + .Ltext102]
+	mov rdx, 89
+	jmp .Lstop
+.LL94:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 98 0
+	lea rsi, QWORD PTR [rip + .Ltext102]
+	mov rdx, 89
+	jmp .Lstop
+.LL92:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 98 0
+	lea rsi, QWORD PTR [rip + .Ltext102]
+	mov rdx, 89
+	jmp .Lstop
+.LL79:
 	# $08.0 @bool = goe @f64 $04.0, -1.7976931348623157e+308
 	.loc 1 93 0
-	ucomisd xmm8, QWORD PTR [rip + .Lfloat100]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat103]
 	setae al
-	# if $08.0 then L73 else L76
+	# if $08.0 then L75 else L78
 	test al, al
-	jnz .LL73
-	jmp .LL76
-.LL73:
+	jnz .LL75
+	jmp .LL78
+.LL75:
 	# stop "The value doesn't fit into @f32"
 	.loc 1 93 0
-	lea rsi, QWORD PTR [rip + .Ltext101]
+	lea rsi, QWORD PTR [rip + .Ltext104]
 	mov rdx, 91
 	jmp .Lstop
-.LL75:
+.LL77:
 	# $06.0 @bool = loe @f64 $04.0, 1.7976931348623157e+308
 	.loc 1 93 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat102]
+	movsd xmm10, QWORD PTR [rip + .Lfloat105]
 	ucomisd xmm10, xmm8
 	setae al
-	# if $06.0 then L73 else L74
+	# if $06.0 then L75 else L76
 	test al, al
-	jnz .LL73
-	jmp .LL74
+	jnz .LL75
+	jmp .LL76
 .size "arkoi_converted", .-"arkoi_converted"
 
 .global "arkoi_half"
@@ -1525,9 +1601,9 @@
 	# $03.0 @f64 = $02.0
 	.loc 1 101 0
 	# $04.0 @f64 = 0.5
-	movsd xmm9, QWORD PTR [rip + .Lfloat103]
+	movsd xmm9, QWORD PTR [rip + .Lfloat106]
 	# $05.0 @f64 = mul @f64 $03.0, 0.5
-	mulsd xmm8, QWORD PTR [rip + .Lfloat104]
+	mulsd xmm8, QWORD PTR [rip + .Lfloat107]
 	# $01.0 @f64 = $05.0
 	# $06.0 @f64 = $01.0
 	# ret $06.0
@@ -1661,33 +1737,36 @@
 	.Lfloat73: .double	0.5
 	.Lfloat74: .double	0.5
 	.Lfloat75: .double	0.5
-	.Lfloat76: .double	1
 	.Lfloat77: .double	1
 	.Lfloat78: .double	1
 	.Lfloat79: .double	1
 	.Lfloat80: .double	1
 	.Lfloat81: .double	1
-	.Lfloat82: .double	2
+	.Lfloat82: .double	1
 	.Lfloat83: .double	2
-	.Lfloat84: .double	0
+	.Lfloat84: .double	2
 	.Lfloat85: .double	0
-	.Lfloat86: .double	3.4028235677973366e+38
-	.Lfloat87: .double	-3.4028235677973366e+38
-	.Lfloat88: .double	2147483648
-	.Lfloat90: .double	-2147483649
-	.Lfloat91: .double	2147483648
-	.Lfloat93: .double	-2147483649
-	.Lfloat94: .float	2147483648
-	.Lfloat96: .float	-2147483648
-	.Lfloat97: .float	2147483648
-	.Lfloat99: .float	-2147483648
-	.Lfloat100: .double	-1.7976931348623157e+308
-	.Lfloat102: .double	1.7976931348623157e+308
-	.Lfloat103: .double	0.5
-	.Lfloat104: .double	0.5
+	.Lfloat86: .double	0
+	.Lfloat87: .double	3.4028235677973366e+38
+	.Lfloat88: .double	-3.4028235677973366e+38
+	.Lfloat89: .double	2147483648
+	.Lfloat91: .double	-2147483649
+	.Lfloat92: .double	2147483648
+	.Lfloat94: .double	-2147483649
+	.Lfloat95: .float	2147483648
+	.Lfloat97: .float	-2147483648
+	.Lfloat98: .float	2147483648
+	.Lfloat100: .float	-2147483648
+	.Lfloat103: .double	-1.7976931348623157e+308
+	.Lfloat105: .double	1.7976931348623157e+308
+	.Lfloat106: .double	0.5
+	.Lfloat107: .double	0.5
 .section .rodata
-	.Ltext89: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:94:14: The value doesn't fit into @s32\012"
-	.Ltext92: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:95:14: The value doesn't fit into @s32\012"
-	.Ltext95: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:96:14: The value doesn't fit into @s32\012"
-	.Ltext98: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:97:14: The value doesn't fit into @s32\012"
-	.Ltext101: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:93:14: The value doesn't fit into @f32\012"
+	.Ltext76: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:62:17: The sum doesn't fit into @s32\012"
+	.Ltext90: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:94:14: The value doesn't fit into @s32\012"
+	.Ltext93: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:95:14: The value doesn't fit into @s32\012"
+	.Ltext96: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:96:14: The value doesn't fit into @s32\012"
+	.Ltext99: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:97:14: The value doesn't fit into @s32\012"
+	.Ltext101: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:98:12: The difference doesn't fit into @s32\012"
+	.Ltext102: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:98:12: The sum doesn't fit into @s32\012"
+	.Ltext104: .string	"arkoi_language/e2e/programs/floats_across_calls.ark:93:14: The value doesn't fit into @f32\012"

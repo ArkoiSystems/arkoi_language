@@ -218,9 +218,9 @@ L42:
   $07.0 @s32 = 0
   goto L44
 L44:
-  $07.1 @s32 = phi [ L45: $07.2, L42: $07.0 ]
-  $05.1 @f64 = phi [ L45: $05.2, L42: $05.0 ]
-  $03.1 @f64 = phi [ L45: $03.2, L42: $03.0 ]
+  $07.1 @s32 = phi [ L48: $07.2, L42: $07.0 ]
+  $05.1 @f64 = phi [ L48: $05.2, L42: $05.0 ]
+  $03.1 @f64 = phi [ L48: $03.2, L42: $03.0 ]
   $11.0 @bool = lth @s32 $07.1, $02.0
   if $11.0 then L45 else L46
 L46:
@@ -238,30 +238,34 @@ L45:
   $27.0 @f64 = add @f64 $23.0, $26.0
   $03.2 @f64 = $27.0
   $30.0 @s32 = add @s32 $07.1, 1
+  $31.0 @bool = status overflow $30.0
+  if $31.0 then L47 else L48
+L48:
   $07.2 @s32 = $30.0
   goto L44
+L47:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] factorial($n.0 @f64) @f64:
-L47:
+L49:
   $02.0 @f64 = $n.0
   $05.0 @bool = loe @f64 $02.0, 1
-  if $05.0 then L49 else L50
-L50:
+  if $05.0 then L51 else L52
+L52:
   $10.0 @f64 = sub @f64 $02.0, 1
   arg @f64 $10.0
   $12.0 @f64 = call[arkoi] factorial, 1
   $13.0 @f64 = mul @f64 $02.0, $12.0
-  $01.0 @f64 = $13.0
-  goto L48
-L48:
-  $01.1 @f64 = phi [ L50: $01.0, L49: $01.2 ]
+  goto L50
+L50:
+  $01.1 @f64 = phi [ L52: $13.0, L51: $01.2 ]
   ret $01.1
-L49:
+L51:
   $01.2 @f64 = 1
-  goto L48
+  goto L50
 
 fun[arkoi] mixed($a.0 @s32, $b.0 @f64) @f64:
-L52:
+L54:
   $02.0 @s32 = $a.0
   $03.0 @f64 = $b.0
   arg @s32 $02.0
@@ -284,151 +288,161 @@ L52:
   ret $33.0
 
 fun[arkoi] compared($a.0 @f64, $b.0 @f64) @s32:
-L54:
+L56:
   $02.0 @f64 = $a.0
   $03.0 @f64 = $b.0
   arg @f64 $02.0
   $07.0 @f64 = call[arkoi] identity, 1
-  $04.0 @f64 = $07.0
   arg @f64 $03.0
   $11.0 @f64 = call[arkoi] identity, 1
-  $08.0 @f64 = $11.0
   arg @f64 0
   $15.0 @f64 = call[arkoi] identity, 1
-  $12.0 @f64 = $15.0
   $18.0 @bool = neq @f64 $02.0, $07.0
-  if $18.0 then L56 else L57
-L57:
-  goto L58
-L58:
-  $22.0 @bool = loe @f64 $03.0, $02.0
-  if $22.0 then L59 else L60
-L60:
-  goto L61
-L61:
-  $26.0 @bool = gth @f64 $08.0, $03.0
-  if $26.0 then L62 else L63
-L63:
-  goto L64
-L64:
-  $30.0 @bool = goe @f64 $04.0, $08.0
-  if $30.0 then L65 else L66
-L66:
-  goto L67
-L67:
-  $34.0 @bool = equ @f64 $12.0, $02.0
-  if $34.0 then L68 else L69
-L69:
-  $01.0 @s32 = 1
-  goto L55
-L55:
-  $01.5 @s32 = phi [ L69: $01.0, L56: $01.6, L62: $01.3, L59: $01.4, L65: $01.2, L68: $01.1 ]
-  ret $01.5
-L68:
-  $01.1 @s32 = 6
-  goto L55
-L65:
-  $01.2 @s32 = 5
-  goto L55
-L62:
-  $01.3 @s32 = 4
-  goto L55
+  if $18.0 then L58 else L59
 L59:
+  goto L60
+L60:
+  $22.0 @bool = loe @f64 $03.0, $02.0
+  if $22.0 then L61 else L62
+L62:
+  goto L63
+L63:
+  $26.0 @bool = gth @f64 $11.0, $03.0
+  if $26.0 then L64 else L65
+L65:
+  goto L66
+L66:
+  $30.0 @bool = goe @f64 $07.0, $11.0
+  if $30.0 then L67 else L68
+L68:
+  goto L69
+L69:
+  $34.0 @bool = equ @f64 $15.0, $02.0
+  if $34.0 then L70 else L71
+L71:
+  $01.0 @s32 = 1
+  goto L57
+L57:
+  $01.5 @s32 = phi [ L71: $01.0, L58: $01.6, L64: $01.3, L67: $01.2, L70: $01.1, L61: $01.4 ]
+  ret $01.5
+L70:
+  $01.1 @s32 = 6
+  goto L57
+L67:
+  $01.2 @s32 = 5
+  goto L57
+L64:
+  $01.3 @s32 = 4
+  goto L57
+L61:
   $01.4 @s32 = 3
-  goto L55
-L56:
+  goto L57
+L58:
   $01.6 @s32 = 2
-  goto L55
+  goto L57
 
 fun[arkoi] converted($a.0 @f64) @s32:
-L71:
+L73:
   $02.0 @f64 = $a.0
-  $04.0 @f64 = $02.0
   $05.0 @bool = goe @f64 $02.0, 3.4028235677973366e+38
-  if $05.0 then L75 else L74
-L74:
-  $07.0 @bool = loe @f64 $04.0, -3.4028235677973366e+38
-  if $07.0 then L77 else L76
+  if $05.0 then L77 else L76
 L76:
-  $09.0 @f32 = cast @f64 $04.0
-  $03.0 @f32 = $09.0
+  $07.0 @bool = loe @f64 $02.0, -3.4028235677973366e+38
+  if $07.0 then L79 else L78
+L78:
+  $09.0 @f32 = cast @f64 $02.0
   arg @f64 $02.0
   $13.0 @f64 = call[arkoi] identity, 1
   $14.0 @bool = lth @f64 $13.0, 2147483648
-  if $14.0 then L79 else L78
-L78:
-  stop "The value doesn't fit into @s32"
-L79:
-  $15.0 @bool = gth @f64 $13.0, -2147483649
-  if $15.0 then L80 else L78
+  if $14.0 then L81 else L80
 L80:
-  $16.0 @s32 = cast @f64 $13.0
-  $10.0 @s32 = $16.0
-  $18.0 @f64 = $02.0
-  $19.0 @bool = lth @f64 $02.0, 2147483648
-  if $19.0 then L82 else L81
-L81:
   stop "The value doesn't fit into @s32"
+L81:
+  $15.0 @bool = gth @f64 $13.0, -2147483649
+  if $15.0 then L82 else L80
 L82:
-  $20.0 @bool = gth @f64 $18.0, -2147483649
-  if $20.0 then L83 else L81
+  $16.0 @s32 = cast @f64 $13.0
+  $19.0 @bool = lth @f64 $02.0, 2147483648
+  if $19.0 then L84 else L83
 L83:
-  $21.0 @s32 = cast @f64 $18.0
-  $17.0 @s32 = $21.0
-  arg @f32 $03.0
+  stop "The value doesn't fit into @s32"
+L84:
+  $20.0 @bool = gth @f64 $02.0, -2147483649
+  if $20.0 then L85 else L83
+L85:
+  $21.0 @s32 = cast @f64 $02.0
+  arg @f32 $09.0
   $25.0 @f32 = call[arkoi] identity_f32, 1
   $26.0 @bool = lth @f32 $25.0, 2147483648
-  if $26.0 then L85 else L84
-L84:
-  stop "The value doesn't fit into @s32"
-L85:
-  $27.0 @bool = goe @f32 $25.0, -2147483648
-  if $27.0 then L86 else L84
+  if $26.0 then L87 else L86
 L86:
-  $28.0 @s32 = cast @f32 $25.0
-  $22.0 @s32 = $28.0
-  $30.0 @f32 = $03.0
-  $31.0 @bool = lth @f32 $03.0, 2147483648
-  if $31.0 then L88 else L87
-L87:
   stop "The value doesn't fit into @s32"
+L87:
+  $27.0 @bool = goe @f32 $25.0, -2147483648
+  if $27.0 then L88 else L86
 L88:
-  $32.0 @bool = goe @f32 $30.0, -2147483648
-  if $32.0 then L89 else L87
+  $28.0 @s32 = cast @f32 $25.0
+  $31.0 @bool = lth @f32 $09.0, 2147483648
+  if $31.0 then L90 else L89
 L89:
-  $33.0 @s32 = cast @f32 $30.0
-  $36.0 @s32 = add @s32 $10.0, $17.0
-  $38.0 @s32 = add @s32 $36.0, $22.0
-  $40.0 @s32 = add @s32 $38.0, $33.0
-  $42.0 @s32 = sub @s32 $40.0, 3
-  ret $42.0
-L77:
-  $08.0 @bool = goe @f64 $04.0, -1.7976931348623157e+308
-  if $08.0 then L73 else L76
-L73:
-  stop "The value doesn't fit into @f32"
+  stop "The value doesn't fit into @s32"
+L90:
+  $32.0 @bool = goe @f32 $09.0, -2147483648
+  if $32.0 then L91 else L89
+L91:
+  $33.0 @s32 = cast @f32 $09.0
+  $36.0 @s32 = add @s32 $16.0, $21.0
+  $37.0 @bool = status overflow $36.0
+  if $37.0 then L92 else L93
+L93:
+  $39.0 @s32 = add @s32 $36.0, $28.0
+  $40.0 @bool = status overflow $39.0
+  if $40.0 then L94 else L95
+L95:
+  $42.0 @s32 = add @s32 $39.0, $33.0
+  $43.0 @bool = status overflow $42.0
+  if $43.0 then L96 else L97
+L97:
+  $45.0 @s32 = sub @s32 $42.0, 3
+  $46.0 @bool = status overflow $45.0
+  if $46.0 then L98 else L99
+L99:
+  ret $45.0
+L98:
+  stop "The difference doesn't fit into @s32"
+L96:
+  stop "The sum doesn't fit into @s32"
+L94:
+  stop "The sum doesn't fit into @s32"
+L92:
+  stop "The sum doesn't fit into @s32"
+L79:
+  $08.0 @bool = goe @f64 $02.0, -1.7976931348623157e+308
+  if $08.0 then L75 else L78
 L75:
-  $06.0 @bool = loe @f64 $04.0, 1.7976931348623157e+308
-  if $06.0 then L73 else L74
+  stop "The value doesn't fit into @f32"
+L77:
+  $06.0 @bool = loe @f64 $02.0, 1.7976931348623157e+308
+  if $06.0 then L75 else L76
 
 fun[arkoi] half($x.0 @f64) @f64:
-L90:
+L100:
   $02.0 @f64 = $x.0
   $05.0 @f64 = mul @f64 $02.0, 0.5
   ret $05.0
 
 fun[arkoi] identity($x.0 @f64) @f64:
-L92:
+L102:
   $02.0 @f64 = $x.0
   ret $02.0
 
 fun[arkoi] identity_f32($x.0 @f32) @f32:
-L94:
+L104:
   $02.0 @f32 = $x.0
   ret $02.0
 
 fun[arkoi] identity_s32($x.0 @s32) @s32:
-L96:
+L106:
   $02.0 @s32 = $x.0
   ret $02.0
 

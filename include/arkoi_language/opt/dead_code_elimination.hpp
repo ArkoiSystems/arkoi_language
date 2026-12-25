@@ -8,7 +8,8 @@ namespace arkoi::opt {
 /**
  * @brief Removes instructions whose result is never used in the function.
  *
- * Calls, their arguments, jumps and `il::Phi` instructions are always kept.
+ * Calls, their arguments and `il::Phi` instructions are always kept, as are instructions without a result, such as
+ * jumps.
  */
 class DeadCodeElimination final : public Pass {
 public:

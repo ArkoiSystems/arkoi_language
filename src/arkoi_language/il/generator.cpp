@@ -4,6 +4,7 @@
 #include <cmath>
 #include <format>
 #include <limits>
+#include <optional>
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/front/scanner.hpp"
@@ -256,7 +257,11 @@ void Generator::visit(ast::Binary& node) {
     const auto type = Binary::node_to_instruction(node.op());
 
     auto temp = _make_temporary(node.result_type());
-    _current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span());
+    const auto& calculation =
+        std::get<Binary>(_current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span()));
+    if (calculation.can_overflow()) {
+        _check_overflow(temp, result_name(type), node.span());
+    }
     _current_operand = temp;
 }
 
@@ -390,7 +395,11 @@ void Generator::visit(ast::Unary& node) {
             });
 
             auto temp = _make_temporary(type);
-            _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
+            const auto& negation = std::get<Binary>(
+                _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span()));
+            if (negation.can_overflow()) {
+                _check_overflow(temp, "negated value", node.span());
+            }
             _current_operand = temp;
             break;
         }
@@ -555,6 +564,27 @@ void Generator::_stop_if_any(const sem::Type& type,
 
         _current_block = next_block;
     }
+}
+
+void Generator::_stop_if(const Operand& condition, std::string message, const pretty_diagnostics::Span& span) {
+    auto* stop_block = _current_function->emplace_back(_make_label_symbol());
+    stop_block->emplace_back<Stop>(std::move(message), span);
+
+    auto* continue_block = _current_function->emplace_back(_make_label_symbol());
+    _current_block->emplace_back<If>(condition, continue_block->label(), stop_block->label(), span);
+    _current_block->set_branch(stop_block);
+    _current_block->set_next(continue_block);
+
+    _current_block = continue_block;
+}
+
+void Generator::_check_overflow(const Variable& result,
+                                const std::string_view name,
+                                const pretty_diagnostics::Span& span) {
+    // The status directly follows the calculation, which only it can ask about
+    auto overflowed = _make_temporary(sem::BOOL_TYPE);
+    _current_block->emplace_back<Status>(overflowed, Status::Kind::Overflow, result, span);
+    _stop_if(overflowed, std::format("The {} doesn't fit into @{}", name, result.type()), span);
 }
 
 void Generator::_check_range(const Operand& value,

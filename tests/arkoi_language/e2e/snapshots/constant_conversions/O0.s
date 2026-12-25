@@ -619,11 +619,11 @@
 	# $07.0 @s32 = cast @f64 2.9
 	.loc 1 63 0
 	cvttsd2si r10d, QWORD PTR [rip + .Lfloat13]
-	mov eax, r10d
+	mov ecx, r10d
 	# $08.0 @s32 = 2
-	mov ecx, 2
+	mov eax, 2
 	# $09.0 @bool = neq @s32 $07.0, 2
-	cmp eax, 2
+	cmp ecx, 2
 	setne al
 	# if $09.0 then L60 else L61
 	test al, al
@@ -711,12 +711,20 @@
 	mov r10d, eax
 	add r10d, 1
 	mov ecx, r10d
-	# $27.0 @s32 = 201
+	# $27.0 @bool = status overflow $26.0
+	seto al
+	# if $27.0 then L78 else L79
+	test al, al
+	jnz .LL78
+	jmp .LL79
+.LL79:
+	# $28.0 @s32 = 201
+	.loc 1 68 0
 	mov eax, 201
-	# $28.0 @bool = neq @s32 $26.0, 201
+	# $29.0 @bool = neq @s32 $26.0, 201
 	cmp ecx, 201
 	setne al
-	# if $28.0 then L72 else L73
+	# if $29.0 then L72 else L73
 	test al, al
 	jnz .LL72
 	jmp .LL73
@@ -724,58 +732,60 @@
 	# goto L74
 	jmp .LL74
 .LL74:
-	# $30.0 @f64 = 2.9
+	# $31.0 @f64 = 2.9
 	.loc 1 70 0
 	movsd xmm8, QWORD PTR [rip + .Lfloat14]
-	# $31.0 @bool = lth @f64 2.9, 2147483648
+	# $32.0 @bool = lth @f64 2.9, 2147483648
 	movsd xmm10, QWORD PTR [rip + .Lfloat16]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat15]
 	seta al
-	# if $31.0 then L82 else L81
+	# if $32.0 then L84 else L83
 	test al, al
-	jnz .LL82
-	jmp .LL81
-.LL81:
+	jnz .LL84
+	jmp .LL83
+.LL83:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 70 0
 	lea rsi, QWORD PTR [rip + .Ltext17]
 	mov rdx, 92
 	jmp .Lstop
-.LL82:
-	# $32.0 @bool = gth @f64 2.9, -2147483649
+.LL84:
+	# $33.0 @bool = gth @f64 2.9, -2147483649
 	.loc 1 70 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat18]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat19]
 	seta al
-	# if $32.0 then L83 else L81
+	# if $33.0 then L85 else L83
 	test al, al
-	jnz .LL83
-	jmp .LL81
-.LL83:
-	# $33.0 @s32 = cast @f64 2.9
+	jnz .LL85
+	jmp .LL83
+.LL85:
+	# $34.0 @s32 = cast @f64 2.9
 	.loc 1 70 0
 	cvttsd2si r10d, QWORD PTR [rip + .Lfloat20]
 	mov eax, r10d
-	# $34.0 @f64 = cast @s32 $33.0
+	# $35.0 @f64 = cast @s32 $34.0
 	cvtsi2sd xmm10, eax
+	movsd xmm8, xmm10
+	# $36.0 @f64 = 4
+	movsd xmm9, QWORD PTR [rip + .Lfloat21]
+	# $37.0 @f64 = div @f64 $35.0, 4
+	movsd xmm10, xmm8
+	divsd xmm10, QWORD PTR [rip + .Lfloat22]
 	movsd xmm9, xmm10
-	# $35.0 @f64 = 4
-	movsd xmm8, QWORD PTR [rip + .Lfloat21]
-	# $36.0 @f64 = div @f64 $34.0, 4
-	divsd xmm9, QWORD PTR [rip + .Lfloat22]
-	# $37.0 @f64 = 0.5
+	# $38.0 @f64 = 0.5
 	movsd xmm8, QWORD PTR [rip + .Lfloat23]
-	# $38.0 @bool = neq @f64 $36.0, 0.5
+	# $39.0 @bool = neq @f64 $37.0, 0.5
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat24]
 	setne al
 	setp r10b
 	or al, r10b
-	# if $38.0 then L78 else L79
+	# if $39.0 then L80 else L81
 	test al, al
-	jnz .LL78
-	jmp .LL79
-.LL79:
-	# $40.0 @s32 = 0
+	jnz .LL80
+	jmp .LL81
+.LL81:
+	# $41.0 @s32 = 0
 	.loc 1 72 0
 	mov eax, 0
 	# $01.0 @s32 = 0
@@ -784,11 +794,11 @@
 	# goto L59
 	jmp .LL59
 .LL59:
-	# $41.0 @s32 = $01.4
-	# ret $41.0
+	# $42.0 @s32 = $01.4
+	# ret $42.0
 	ret
-.LL78:
-	# $39.0 @s32 = 14
+.LL80:
+	# $40.0 @s32 = 14
 	.loc 1 71 0
 	mov eax, 14
 	# $01.1 @s32 = 14
@@ -797,7 +807,7 @@
 	# goto L59
 	jmp .LL59
 .LL72:
-	# $29.0 @s32 = 13
+	# $30.0 @s32 = 13
 	.loc 1 69 0
 	mov eax, 13
 	# $01.2 @s32 = 13
@@ -805,10 +815,16 @@
 	# $01.4 @s32 = $01.2
 	# goto L59
 	jmp .LL59
+.LL78:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 68 0
+	lea rsi, QWORD PTR [rip + .Ltext25]
+	mov rdx, 89
+	jmp .Lstop
 .LL75:
 	# stop "The value doesn't fit into @u8"
 	.loc 1 68 0
-	lea rsi, QWORD PTR [rip + .Ltext25]
+	lea rsi, QWORD PTR [rip + .Ltext26]
 	mov rdx, 91
 	jmp .Lstop
 .LL66:
@@ -823,7 +839,7 @@
 .LL69:
 	# stop "The value doesn't fit into @u8"
 	.loc 1 66 0
-	lea rsi, QWORD PTR [rip + .Ltext26]
+	lea rsi, QWORD PTR [rip + .Ltext27]
 	mov rdx, 90
 	jmp .Lstop
 .LL60:
@@ -872,5 +888,6 @@
 	.Ltext4: .string	"arkoi_language/e2e/programs/constant_conversions.ark:50:13: The value doesn't fit into @u8\012"
 	.Ltext10: .string	"arkoi_language/e2e/programs/constant_conversions.ark:63:8: The value doesn't fit into @s32\012"
 	.Ltext17: .string	"arkoi_language/e2e/programs/constant_conversions.ark:70:13: The value doesn't fit into @s32\012"
-	.Ltext25: .string	"arkoi_language/e2e/programs/constant_conversions.ark:68:13: The value doesn't fit into @u8\012"
-	.Ltext26: .string	"arkoi_language/e2e/programs/constant_conversions.ark:66:8: The value doesn't fit into @u8\012"
+	.Ltext25: .string	"arkoi_language/e2e/programs/constant_conversions.ark:68:8: The sum doesn't fit into @s32\012"
+	.Ltext26: .string	"arkoi_language/e2e/programs/constant_conversions.ark:68:13: The value doesn't fit into @u8\012"
+	.Ltext27: .string	"arkoi_language/e2e/programs/constant_conversions.ark:66:8: The value doesn't fit into @u8\012"

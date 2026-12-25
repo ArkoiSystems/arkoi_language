@@ -89,103 +89,141 @@ L26:
   $02.0 @s32 = $n.0
   goto L28
 L28:
-  $02.1 @s32 = phi [ L32: $02.2, L26: $02.0 ]
+  $02.1 @s32 = phi [ L34: $02.2, L26: $02.0 ]
   goto L29
 L29:
   $06.0 @s32 = add @s32 $02.1, 1
-  $02.2 @s32 = $06.0
-  $09.0 @bool = equ @s32 $06.0, 10
-  if $09.0 then L31 else L32
+  $07.0 @bool = status overflow $06.0
+  if $07.0 then L31 else L32
 L32:
+  $02.2 @s32 = $06.0
+  $10.0 @bool = equ @s32 $06.0, 10
+  if $10.0 then L33 else L34
+L34:
   goto L28
+L33:
+  ret $06.0
 L31:
-  ret $02.2
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] return_in_branches($n.0 @s32) @s32:
-L34:
-  $02.0 @s32 = $n.0
-  goto L36
 L36:
-  $02.1 @s32 = phi [ L40: $02.2, L34: $02.0 ]
-  goto L37
-L37:
-  $06.0 @bool = gth @s32 $02.1, 2
-  if $06.0 then L39 else L40
-L40:
-  $10.0 @s32 = add @s32 $02.1, 1
-  $02.2 @s32 = $10.0
-  goto L36
+  $02.0 @s32 = $n.0
+  goto L38
+L38:
+  $02.1 @s32 = phi [ L45: $02.2, L36: $02.0 ]
+  goto L39
 L39:
+  $06.0 @bool = gth @s32 $02.1, 2
+  if $06.0 then L41 else L42
+L42:
+  $10.0 @s32 = add @s32 $02.1, 1
+  $11.0 @bool = status overflow $10.0
+  if $11.0 then L44 else L45
+L45:
+  $02.2 @s32 = $10.0
+  goto L38
+L44:
+  stop "The sum doesn't fit into @s32"
+L41:
   ret $02.1
 
 fun[arkoi] return_in_inner_loop($n.0 @s32) @s32:
-L42:
+L46:
   $02.0 @s32 = $n.0
-  $02.1 @s32 = $02.0
-  goto L47
-L47:
-  $02.2 @s32 = phi [ L42: $02.1, L48: $02.3 ]
+  goto L51
+L51:
+  $02.2 @s32 = phi [ L46: $02.0, L55: $02.3 ]
   $06.0 @bool = lth @s32 $02.2, 6
-  if $06.0 then L48 else L49
-L49:
+  if $06.0 then L52 else L53
+L53:
   ret $02.2
-L48:
+L52:
   $09.0 @s32 = add @s32 $02.2, 1
+  $10.0 @bool = status overflow $09.0
+  if $10.0 then L54 else L55
+L55:
   $02.3 @s32 = $09.0
-  goto L47
+  goto L51
+L54:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] loop_in_branch($n.0 @s32) @s32:
-L53:
+L59:
   $02.0 @s32 = $n.0
   $05.0 @bool = equ @s32 $02.0, 1
-  if $05.0 then L55 else L56
-L56:
+  if $05.0 then L61 else L62
+L62:
   $09.0 @bool = equ @s32 $02.0, 2
-  if $09.0 then L58 else L59
-L59:
-  goto L64
-L64:
-  $02.1 @s32 = phi [ L64: $02.2, L59: $02.0 ]
+  if $09.0 then L64 else L65
+L65:
+  goto L70
+L70:
+  $02.1 @s32 = phi [ L74: $02.2, L65: $02.0 ]
+  goto L71
+L71:
   $15.0 @s32 = add @s32 $02.1, 1
+  $16.0 @bool = status overflow $15.0
+  if $16.0 then L73 else L74
+L74:
   $02.2 @s32 = $15.0
-  goto L64
-L58:
-  goto L61
+  goto L70
+L73:
+  stop "The sum doesn't fit into @s32"
+L64:
+  goto L67
+L67:
+  goto L67
 L61:
-  goto L61
-L55:
   ret $02.0
 
 fun[arkoi] immediate_return($n.0 @s32) @s32:
-L67:
+L75:
   $02.0 @s32 = $n.0
   ret $02.0
 
 fun[arkoi] literal_condition($n.0 @s32) @s32:
-L72:
+L80:
   $02.0 @s32 = $n.0
   ret $02.0
 
 fun[arkoi] loop_in_single_block($n.0 @s32) @s32:
-L77:
+L85:
   $02.0 @s32 = $n.0
   $03.0 @s32 = 1
   $05.0 @s32 = 2
   $09.0 @bool = equ @s32 $02.0, 0
-  if $09.0 then L79 else L80
-L80:
-  goto L82
-L82:
-  $05.1 @s32 = phi [ L82: $05.2, L80: $05.0 ]
-  $03.1 @s32 = phi [ L82: $03.2, L80: $03.0 ]
-  $02.1 @s32 = phi [ L82: $02.2, L80: $02.0 ]
+  if $09.0 then L87 else L88
+L88:
+  goto L90
+L90:
+  $05.1 @s32 = phi [ L88: $05.0, L98: $05.2 ]
+  $03.1 @s32 = phi [ L88: $03.0, L98: $03.2 ]
+  $02.1 @s32 = phi [ L88: $02.0, L98: $02.2 ]
+  goto L91
+L91:
   $14.0 @s32 = add @s32 $03.1, $05.1
+  $15.0 @bool = status overflow $14.0
+  if $15.0 then L93 else L94
+L94:
   $03.2 @s32 = $14.0
-  $17.0 @s32 = add @s32 $05.1, $02.1
-  $05.2 @s32 = $17.0
-  $20.0 @s32 = add @s32 $02.1, $14.0
-  $02.2 @s32 = $20.0
-  goto L82
-L79:
+  $18.0 @s32 = add @s32 $05.1, $02.1
+  $19.0 @bool = status overflow $18.0
+  if $19.0 then L95 else L96
+L96:
+  $05.2 @s32 = $18.0
+  $22.0 @s32 = add @s32 $02.1, $14.0
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L97 else L98
+L98:
+  $02.2 @s32 = $22.0
+  goto L90
+L97:
+  stop "The sum doesn't fit into @s32"
+L95:
+  stop "The sum doesn't fit into @s32"
+L93:
+  stop "The sum doesn't fit into @s32"
+L87:
   ret $02.0
 

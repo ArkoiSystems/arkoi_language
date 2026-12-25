@@ -246,13 +246,30 @@
 	.loc 1 18 0
 	mov ecx, ebx
 	# $07.0 @s32 = add @s32 $05.0, $06.0
-	add eax, ecx
+	mov r10d, eax
+	add r10d, ecx
+	mov ecx, r10d
+	# $08.0 @bool = status overflow $07.0
+	seto al
+	# if $08.0 then L22 else L23
+	test al, al
+	jnz .LL22
+	jmp .LL23
+.LL23:
 	# $01.0 @s32 = $07.0
-	# $08.0 @s32 = $01.0
-	# ret $08.0
+	.loc 1 18 0
+	mov eax, ecx
+	# $09.0 @s32 = $01.0
+	# ret $09.0
 	pop rbx
 	leave
 	ret
+.LL22:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 18 0
+	lea rsi, QWORD PTR [rip + .Ltext6]
+	mov rdx, 80
+	jmp .Lstop
 .size "arkoi_used_after_call", .-"arkoi_used_after_call"
 
 .global "arkoi_used_after_several_calls"
@@ -280,30 +297,70 @@
 	mov r10d, ecx
 	add r10d, eax
 	mov ebx, r10d
-	# $09.0 @s32 = 1
+	# $09.0 @bool = status overflow $08.0
+	seto al
+	# if $09.0 then L26 else L27
+	test al, al
+	jnz .LL26
+	jmp .LL27
+.LL27:
+	# $10.0 @s32 = 1
+	.loc 1 21 0
 	mov eax, 1
 	# arg @s32 1
-	# $11.0 @s32 = call[arkoi] identity, 1
+	# $12.0 @s32 = call[arkoi] identity, 1
 	mov edi, 1
 	call "arkoi_identity"
-	# $12.0 @s32 = add @s32 $08.0, $11.0
+	# $13.0 @s32 = add @s32 $08.0, $12.0
 	.loc 1 21 0
 	mov r10d, ebx
 	add r10d, eax
-	mov ecx, r10d
-	# $13.0 @s32 = $03.0
-	mov eax, r12d
-	# $14.0 @s32 = add @s32 $12.0, $13.0
-	mov r10d, ecx
-	add r10d, eax
 	mov eax, r10d
-	# $01.0 @s32 = $14.0
-	# $15.0 @s32 = $01.0
-	# ret $15.0
+	# $14.0 @bool = status overflow $13.0
+	seto cl
+	# if $14.0 then L28 else L29
+	test cl, cl
+	jnz .LL28
+	jmp .LL29
+.LL29:
+	# $15.0 @s32 = $03.0
+	.loc 1 21 0
+	mov ecx, r12d
+	# $16.0 @s32 = add @s32 $13.0, $15.0
+	add eax, ecx
+	# $17.0 @bool = status overflow $16.0
+	seto cl
+	# if $17.0 then L30 else L31
+	test cl, cl
+	jnz .LL30
+	jmp .LL31
+.LL31:
+	# $01.0 @s32 = $16.0
+	.loc 1 21 0
+	# $18.0 @s32 = $01.0
+	# ret $18.0
 	pop r12
 	pop rbx
 	leave
 	ret
+.LL30:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 80
+	jmp .Lstop
+.LL28:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 80
+	jmp .Lstop
+.LL26:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 80
+	jmp .Lstop
 .size "arkoi_used_after_several_calls", .-"arkoi_used_after_several_calls"
 
 .global "arkoi_reversed"
@@ -445,13 +502,26 @@
 	.loc 1 40 0
 	# $05.0 @s32 = $03.0
 	# $06.0 @s32 = sub @s32 $04.0, $05.0
-	mov r10d, ecx
-	sub r10d, eax
-	mov eax, r10d
+	sub ecx, eax
+	# $07.0 @bool = status overflow $06.0
+	seto al
+	# if $07.0 then L44 else L45
+	test al, al
+	jnz .LL44
+	jmp .LL45
+.LL45:
 	# $01.0 @s32 = $06.0
-	# $07.0 @s32 = $01.0
-	# ret $07.0
+	.loc 1 40 0
+	mov eax, ecx
+	# $08.0 @s32 = $01.0
+	# ret $08.0
 	ret
+.LL44:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 40 0
+	lea rsi, QWORD PTR [rip + .Ltext8]
+	mov rdx, 87
+	jmp .Lstop
 .size "arkoi_sub", .-"arkoi_sub"
 
 .global "arkoi_digits"
@@ -462,32 +532,61 @@
 	# $03.0 @s32 = $b.0
 	mov ecx, esi
 	# $04.0 @s32 = $c.0
-	mov esi, edx
 	# $05.0 @s32 = $02.0
 	.loc 1 43 0
+	mov esi, eax
 	# $06.0 @s32 = 100
-	mov edx, 100
+	mov eax, 100
 	# $07.0 @s32 = mul @s32 $05.0, 100
-	imul eax, 100
+	mov r10d, esi
+	imul r10d, 100
+	mov eax, r10d
 	# $08.0 @s32 = $03.0
 	# $09.0 @s32 = 10
-	mov edx, 10
+	mov esi, 10
 	# $10.0 @s32 = mul @s32 $08.0, 10
 	imul ecx, 10
 	# $11.0 @s32 = add @s32 $07.0, $10.0
+	add eax, ecx
+	# $12.0 @bool = status overflow $11.0
+	seto cl
+	# if $12.0 then L48 else L49
+	test cl, cl
+	jnz .LL48
+	jmp .LL49
+.LL49:
+	# $13.0 @s32 = $04.0
+	.loc 1 43 0
+	mov ecx, edx
+	# $14.0 @s32 = add @s32 $11.0, $13.0
 	mov r10d, eax
 	add r10d, ecx
 	mov ecx, r10d
-	# $12.0 @s32 = $04.0
-	mov eax, esi
-	# $13.0 @s32 = add @s32 $11.0, $12.0
-	mov r10d, ecx
-	add r10d, eax
-	mov eax, r10d
-	# $01.0 @s32 = $13.0
-	# $14.0 @s32 = $01.0
-	# ret $14.0
+	# $15.0 @bool = status overflow $14.0
+	seto al
+	# if $15.0 then L50 else L51
+	test al, al
+	jnz .LL50
+	jmp .LL51
+.LL51:
+	# $01.0 @s32 = $14.0
+	.loc 1 43 0
+	mov eax, ecx
+	# $16.0 @s32 = $01.0
+	# ret $16.0
 	ret
+.LL50:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext9]
+	mov rdx, 80
+	jmp .Lstop
+.LL48:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext9]
+	mov rdx, 80
+	jmp .Lstop
 .size "arkoi_digits", .-"arkoi_digits"
 
 .global "arkoi_sub_float"
@@ -511,6 +610,14 @@
 	ret
 .size "arkoi_sub_float", .-"arkoi_sub_float"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
 	.Lfloat0: .double	8.5
 	.Lfloat1: .double	50.5
@@ -518,3 +625,8 @@
 	.Lfloat3: .double	50.5
 	.Lfloat4: .double	42
 	.Lfloat5: .double	42
+.section .rodata
+	.Ltext6: .string	"arkoi_language/e2e/programs/parameters.ark:18:12: The sum doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/parameters.ark:21:12: The sum doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/parameters.ark:40:12: The difference doesn't fit into @s32\012"
+	.Ltext9: .string	"arkoi_language/e2e/programs/parameters.ark:43:12: The sum doesn't fit into @s32\012"

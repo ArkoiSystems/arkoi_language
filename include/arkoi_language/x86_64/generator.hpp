@@ -305,6 +305,9 @@ private:
     /** @brief Loads the message with the place in the source, and jumps to the routine that writes it and stops. */
     void _generate(il::Stop& instruction);
 
+    /** @brief Reads the status from the flags, which the calculation directly before has set. */
+    void _generate(il::Status& instruction);
+
     /**
      * @brief Generates the routine that every `il::Stop` of the module jumps to, if there is one.
      *
@@ -859,6 +862,20 @@ private:
      * @param destination The place that gets the result.
      */
     void _setp(const Operand& destination);
+
+    /**
+     * @brief Adds a `SETC`, which checks if the last calculation of unsigned values didn't fit into its type.
+     *
+     * @param destination The place that gets the result.
+     */
+    void _setc(const Operand& destination);
+
+    /**
+     * @brief Adds a `SETO`, which checks if the last calculation of signed values didn't fit into its type.
+     *
+     * @param destination The place that gets the result.
+     */
+    void _seto(const Operand& destination);
 
     /**
      * @brief Creates the stack frame of a function.

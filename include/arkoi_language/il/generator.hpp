@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string_view>
 #include <vector>
 
 #include "arkoi_language/il/cfg.hpp"
@@ -190,6 +191,24 @@ private:
                       const std::vector<StopConditions>& groups,
                       std::string message,
                       const pretty_diagnostics::Span& span);
+
+    /**
+     * @brief Stops the program if a condition that is already calculated holds, and continues in a new block otherwise.
+     *
+     * @param condition The condition, which has the type `@bool`.
+     * @param message The message that the program writes before it stops.
+     * @param span The place in the source, which the message names.
+     */
+    void _stop_if(const Operand& condition, std::string message, const pretty_diagnostics::Span& span);
+
+    /**
+     * @brief Stops the program if the calculation that was just generated doesn't fit into its type.
+     *
+     * @param result The variable that the calculation assigned, which has to be one that can overflow.
+     * @param name The name of the result in the message (e.g. `sum`).
+     * @param span The place of the calculation.
+     */
+    void _check_overflow(const Variable& result, std::string_view name, const pretty_diagnostics::Span& span);
 
     /**
      * @brief Stops the program if a written conversion gets a value that doesn't fit into its new type.

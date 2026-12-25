@@ -1,6 +1,7 @@
 #include <format>
 #include <ostream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "gtest/gtest.h"
@@ -94,6 +95,109 @@ TEST_P(ConversionRange, StopsOnlyIfTheValueDoesntFit) {
 INSTANTIATE_TEST_SUITE_P(Limits, ConversionRange, testing::ValuesIn(CONVERSIONS), [](const auto& conversion) {
     return conversion.param.name;
 });
+
+// A calculation that can overflow, and the name of its result in the message
+struct Calculation final {
+    std::string expression;
+    std::string result;
+};
+
+// The operands of a calculation, right at the limits of their type
+struct OperandLimit final {
+    std::string name;
+    std::string type;
+    std::string a;
+    std::string b{ "0" };
+    bool stops;
+};
+
+// GoogleTest only finds these functions under the name PrintTo
+// NOLINTNEXTLINE(readability-identifier-naming)
+static void PrintTo(const Calculation& calculation, std::ostream* os) {
+    *os << calculation.expression;
+}
+
+// NOLINTNEXTLINE(readability-identifier-naming)
+static void PrintTo(const OperandLimit& limit, std::ostream* os) {
+    *os << std::format("a = {} and b = {} as @{}", limit.a, limit.b, limit.type);
+}
+
+static const std::vector<OperandLimit> SUMS{
+    { .name = "U8Maximum", .type = "u8", .a = "254", .b = "1", .stops = false },
+    { .name = "U8AboveMaximum", .type = "u8", .a = "255", .b = "1", .stops = true },
+    { .name = "S8AboveMaximum", .type = "s8", .a = "127", .b = "1", .stops = true },
+    { .name = "S8BelowMinimum", .type = "s8", .a = "-128", .b = "-1", .stops = true },
+    { .name = "S8Opposites", .type = "s8", .a = "-128", .b = "127", .stops = false },
+    { .name = "U16AboveMaximum", .type = "u16", .a = "65535", .b = "1", .stops = true },
+    { .name = "S16AboveMaximum", .type = "s16", .a = "32767", .b = "1", .stops = true },
+    { .name = "U32AboveMaximum", .type = "u32", .a = "4294967295", .b = "1", .stops = true },
+    { .name = "S32AboveMaximum", .type = "s32", .a = "2147483647", .b = "1", .stops = true },
+    { .name = "U64AboveMaximum", .type = "u64", .a = "18446744073709551615", .b = "1", .stops = true },
+    { .name = "S64BelowMinimum", .type = "s64", .a = "-9223372036854775808", .b = "-1", .stops = true },
+};
+
+static const std::vector<OperandLimit> DIFFERENCES{
+    { .name = "U8Zero", .type = "u8", .a = "1", .b = "1", .stops = false },
+    { .name = "U8BelowZero", .type = "u8", .a = "0", .b = "1", .stops = true },
+    { .name = "S8BelowMinimum", .type = "s8", .a = "-128", .b = "1", .stops = true },
+    { .name = "S8AboveMaximum", .type = "s8", .a = "127", .b = "-1", .stops = true },
+    { .name = "U64BelowZero", .type = "u64", .a = "0", .b = "1", .stops = true },
+    { .name = "S64AboveMaximum", .type = "s64", .a = "9223372036854775807", .b = "-1", .stops = true },
+};
+
+static const std::vector<OperandLimit> NEGATIONS{
+    { .name = "S8Minimum", .type = "s8", .a = "-128", .stops = true },
+    { .name = "S32Maximum", .type = "s32", .a = "2147483647", .stops = false },
+    { .name = "S32Minimum", .type = "s32", .a = "-2147483648", .stops = true },
+    { .name = "S64Minimum", .type = "s64", .a = "-9223372036854775808", .stops = true },
+};
+
+// Calculates in a function, so the optimizer can't see the operands
+static std::string calculating_program(const Calculation& calculation, const OperandLimit& limit) {
+    const auto calculate =
+        std::format("fun calculate(a @{0}, b @{0}) @{0}:\n    return {1}\n", limit.type, calculation.expression);
+    return calculate + test::in_main(std::format("result @{} = calculate({}, {})", limit.type, limit.a, limit.b));
+}
+
+class CalculationRange :
+    public test::CommandLineTest,
+    public testing::WithParamInterface<std::tuple<Calculation, OperandLimit>> { };
+
+TEST_P(CalculationRange, StopsOnlyIfTheResultDoesntFit) {
+    const auto& [calculation, limit] = GetParam();
+    write("main.ark", calculating_program(calculation, limit));
+
+    const auto expected = limit.stops ? x86_64::STOP_EXIT_CODE : 0;
+    const auto message = limit.stops
+        ? std::format("main.ark:2:12: The {} doesn't fit into @{}\n", calculation.result, limit.type)
+        : std::string{ };
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("main.ark {} --run", level)), expected) << level << "\n" << read("output");
+        EXPECT_EQ(read("output"), message) << level;
+    }
+}
+
+static std::string limit_name(const testing::TestParamInfo<CalculationRange::ParamType>& info) {
+    return std::get<OperandLimit>(info.param).name;
+}
+
+INSTANTIATE_TEST_SUITE_P(Sums,
+                         CalculationRange,
+                         testing::Combine(testing::Values(Calculation{ .expression = "a + b", .result = "sum" }),
+                                          testing::ValuesIn(SUMS)),
+                         limit_name);
+
+INSTANTIATE_TEST_SUITE_P(Differences,
+                         CalculationRange,
+                         testing::Combine(testing::Values(Calculation{ .expression = "a - b", .result = "difference" }),
+                                          testing::ValuesIn(DIFFERENCES)),
+                         limit_name);
+
+INSTANTIATE_TEST_SUITE_P(Negations,
+                         CalculationRange,
+                         testing::Combine(testing::Values(Calculation{ .expression = "-a", .result = "negated value" }),
+                                          testing::ValuesIn(NEGATIONS)),
+                         limit_name);
 
 class Stop : public test::CommandLineTest { };
 

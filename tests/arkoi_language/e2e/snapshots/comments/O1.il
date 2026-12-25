@@ -45,9 +45,14 @@ L11:
   $02.0 @s32 = $left.0
   $03.0 @s32 = $right.0
   $06.0 @s32 = add @s32 $02.0, $03.0
+  $07.0 @bool = status overflow $06.0
+  if $07.0 then L13 else L14
+L14:
   ret $06.0
+L13:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] print_nothing() @s32:
-L13:
+L15:
   ret 0
 

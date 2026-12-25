@@ -547,36 +547,66 @@
 	# $16.0 @s32 = add @s32 1, 2
 	mov r10d, 1
 	add r10d, 2
-	mov eax, r10d
-	# $17.0 @s32 = 3
-	mov ecx, 3
-	# $18.0 @s32 = add @s32 $16.0, 3
-	mov r10d, eax
-	add r10d, 3
 	mov ecx, r10d
-	# $19.0 @s32 = 600
+	# $17.0 @bool = status overflow $16.0
+	seto al
+	# if $17.0 then L52 else L53
+	test al, al
+	jnz .LL52
+	jmp .LL53
+.LL53:
+	# $18.0 @s32 = 3
+	.loc 1 53 0
+	mov eax, 3
+	# $19.0 @s32 = add @s32 $16.0, 3
+	add ecx, 3
+	# $20.0 @bool = status overflow $19.0
+	seto al
+	# if $20.0 then L54 else L55
+	test al, al
+	jnz .LL54
+	jmp .LL55
+.LL55:
+	# $21.0 @s32 = 600
+	.loc 1 53 0
 	mov eax, 600
-	# $20.0 @s32 = add @s32 $18.0, 600
+	# $22.0 @s32 = add @s32 $19.0, 600
 	mov r10d, ecx
 	add r10d, 600
 	mov eax, r10d
-	# $21.0 @s32 = $10.0
+	# $23.0 @bool = status overflow $22.0
+	seto cl
+	# if $23.0 then L56 else L57
+	test cl, cl
+	jnz .LL56
+	jmp .LL57
+.LL57:
+	# $24.0 @s32 = $10.0
+	.loc 1 53 0
 	mov ecx, edx
-	# $22.0 @s32 = add @s32 $20.0, $21.0
+	# $25.0 @s32 = add @s32 $22.0, $24.0
 	mov r10d, eax
 	add r10d, ecx
 	mov ecx, r10d
-	# $23.0 @s32 = 806
+	# $26.0 @bool = status overflow $25.0
+	seto al
+	# if $26.0 then L58 else L59
+	test al, al
+	jnz .LL58
+	jmp .LL59
+.LL59:
+	# $27.0 @s32 = 806
+	.loc 1 53 0
 	mov eax, 806
-	# $24.0 @bool = neq @s32 $22.0, 806
+	# $28.0 @bool = neq @s32 $25.0, 806
 	cmp ecx, 806
 	setne al
-	# if $24.0 then L49 else L50
+	# if $28.0 then L49 else L50
 	test al, al
 	jnz .LL49
 	jmp .LL50
 .LL50:
-	# $26.0 @s32 = 0
+	# $30.0 @s32 = 0
 	.loc 1 55 0
 	mov eax, 0
 	# $01.0 @s32 = 0
@@ -585,11 +615,11 @@
 	# goto L48
 	jmp .LL48
 .LL48:
-	# $27.0 @s32 = $01.1
-	# ret $27.0
+	# $31.0 @s32 = $01.1
+	# ret $31.0
 	ret
 .LL49:
-	# $25.0 @s32 = 9
+	# $29.0 @s32 = 9
 	.loc 1 54 0
 	mov eax, 9
 	# $01.2 @s32 = 9
@@ -597,6 +627,30 @@
 	# $01.1 @s32 = $01.2
 	# goto L48
 	jmp .LL48
+.LL58:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 53 0
+	lea rsi, QWORD PTR [rip + .Ltext9]
+	mov rdx, 85
+	jmp .Lstop
+.LL56:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 53 0
+	lea rsi, QWORD PTR [rip + .Ltext9]
+	mov rdx, 85
+	jmp .Lstop
+.LL54:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 53 0
+	lea rsi, QWORD PTR [rip + .Ltext9]
+	mov rdx, 85
+	jmp .Lstop
+.LL52:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 53 0
+	lea rsi, QWORD PTR [rip + .Ltext9]
+	mov rdx, 85
+	jmp .Lstop
 .size "arkoi_live_values", .-"arkoi_live_values"
 
 .global "arkoi_nested_division"
@@ -614,7 +668,7 @@
 	mov r11, rdx
 	mov eax, 20
 	cdq
-	idiv DWORD PTR [rip + .Lint9]
+	idiv DWORD PTR [rip + .Lint10]
 	mov rdx, r11
 	# $06.0 @s32 = div @s32 100, $05.0
 	mov r10, rax
@@ -630,33 +684,41 @@
 	# $08.0 @bool = neq @s32 $06.0, 16
 	cmp ecx, 16
 	setne al
-	# if $08.0 then L54 else L55
+	# if $08.0 then L62 else L63
 	test al, al
-	jnz .LL54
-	jmp .LL55
-.LL55:
+	jnz .LL62
+	jmp .LL63
+.LL63:
 	# $10.0 @s32 = 0
 	.loc 1 61 0
 	mov eax, 0
 	# $01.0 @s32 = 0
 	mov eax, 0
 	# $01.1 @s32 = $01.0
-	# goto L53
-	jmp .LL53
-.LL53:
+	# goto L61
+	jmp .LL61
+.LL61:
 	# $11.0 @s32 = $01.1
 	# ret $11.0
 	ret
-.LL54:
+.LL62:
 	# $09.0 @s32 = 10
 	.loc 1 60 0
 	mov eax, 10
 	# $01.2 @s32 = 10
 	mov eax, 10
 	# $01.1 @s32 = $01.2
-	# goto L53
-	jmp .LL53
+	# goto L61
+	jmp .LL61
 .size "arkoi_nested_division", .-"arkoi_nested_division"
+
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
 
 .section .data
 	.Lint0: .long	2
@@ -668,4 +730,6 @@
 	.Lint6: .quad	5000000000
 	.Lint7: .quad	4294967295
 	.Lint8: .long	3
-	.Lint9: .long	3
+	.Lint10: .long	3
+.section .rodata
+	.Ltext9: .string	"arkoi_language/e2e/programs/integer_division.ark:53:8: The sum doesn't fit into @s32\012"

@@ -64,6 +64,8 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::SETNE: return "setne";
         case Instruction::Opcode::SETNP: return "setnp";
         case Instruction::Opcode::SETP: return "setp";
+        case Instruction::Opcode::SETC: return "setc";
+        case Instruction::Opcode::SETO: return "seto";
         case Instruction::Opcode::OR: return "or";
         case Instruction::Opcode::XOR: return "xor";
         case Instruction::Opcode::AND: return "and";

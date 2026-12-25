@@ -316,6 +316,13 @@ public:
         return std::holds_alternative<Immediate>(_left) && std::holds_alternative<Immediate>(_right);
     }
 
+    /**
+     * @brief Returns whether a `Status` can tell that the result doesn't fit into its type.
+     *
+     * Only a calculation of integers can overflow, as a floating-point number becomes infinity instead.
+     */
+    [[nodiscard]] bool can_overflow() const;
+
     /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
@@ -352,6 +359,69 @@ private:
     Operand _left;
     Operand _right;
     Operator _op;
+};
+
+/**
+ * @brief Gives a status of the calculation that assigned a variable, such as whether its result fits into its type.
+ *
+ * The status directly follows the calculation, as the processor only keeps it until the next one.
+ */
+class Status final {
+public:
+    /** @brief The statuses that a calculation can have. */
+    enum class Kind {
+        Overflow, ///< The result doesn't fit into its type, so it wrapped around.
+    };
+
+    /**
+     * @brief Constructs a `Status`.
+     *
+     * @param result The variable that gets whether the calculation has the status.
+     * @param kind The status to check.
+     * @param operand The variable that the calculation directly before assigned.
+     * @param span The place in the source, or std::nullopt if there is none.
+     */
+    Status(Variable result, const Kind kind, Variable operand, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _operand(std::move(operand)),
+        _kind(kind) { }
+
+    /** @brief Returns the operand that gets a new value. */
+    [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
+
+    /** @brief Returns the variable of the calculation, which stays alive as long as its status is needed. */
+    [[nodiscard]] std::vector<Operand> uses() const { return { _operand }; }
+
+    /** @brief Returns false, as only the calculation before knows the status. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] bool is_constant() const { return false; }
+
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+    /** @brief Returns the variable that gets whether the calculation has the status. */
+    [[nodiscard]] auto& result(this auto& self) { return self._result; }
+
+    /** @brief Returns the status to check. */
+    [[nodiscard]] Kind kind() const { return _kind; }
+
+    /** @brief Returns the variable that the calculation directly before assigned. */
+    [[nodiscard]] const Variable& operand() const { return _operand; }
+
+    /**
+     * @brief Returns whether this is a status of the calculation, which assigns its operand and can provide its kind.
+     *
+     * @param calculation The calculation directly before.
+     * @return True if the calculation has this status.
+     */
+    [[nodiscard]] bool belongs_to(const Binary& calculation) const;
+
+private:
+    std::optional<pretty_diagnostics::Span> _span;
+    Variable _result;
+    Variable _operand;
+    Kind _kind;
 };
 
 /** @brief Converts a value to another type. */
@@ -710,7 +780,8 @@ struct Instruction final :
                  Assign,
                  Text,
                  Unreachable,
-                 Stop> {
+                 Stop,
+                 Status> {
     using variant::variant;
 
 
@@ -739,6 +810,22 @@ struct Instruction final :
 std::string_view to_string(Binary::Operator op);
 
 /**
+ * @brief Returns the name of the result of a calculation, such as "sum" for `+`, which messages use.
+ *
+ * @param op The operator of the calculation, which mustn't be a comparison.
+ * @return The name of its result.
+ */
+std::string_view result_name(Binary::Operator op);
+
+/**
+ * @brief Returns the name of a status, as the IL writes it.
+ *
+ * @param kind The status to describe.
+ * @return The name of the status (e.g. `overflow`).
+ */
+std::string_view to_string(Status::Kind kind);
+
+/**
  * @brief Returns an instruction as the IL writes it.
  *
  * @param instruction The instruction to describe.
@@ -750,6 +837,9 @@ std::string to_string(const Instruction& instruction);
 namespace std {
 template <>
 struct formatter<arkoi::il::Binary::Operator> : TextFormatter<arkoi::il::Binary::Operator> { };
+
+template <>
+struct formatter<arkoi::il::Status::Kind> : TextFormatter<arkoi::il::Status::Kind> { };
 
 template <>
 struct formatter<arkoi::il::Instruction> : TextFormatter<arkoi::il::Instruction> { };

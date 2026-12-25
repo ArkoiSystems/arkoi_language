@@ -51,6 +51,7 @@ bool ConstantPropagation::_propagate(il::Instruction& target) {
         [&](il::Goto&) { },
         [&](il::Unreachable&) { },
         [&](il::Stop&) { },
+        [&](il::Status&) { },
         [&](il::Phi&) { },
     });
 

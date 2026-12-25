@@ -26,9 +26,9 @@ fun integers() @s32:
         return 4
     if -true != -1:
         return 5
-    # Unsigned values wrap around
-    u @u32 = 1
-    if -u != 0xFFFF_FFFF:
+    # The largest value of a signed type has a negative counterpart
+    m @s32 = 2_147_483_647
+    if -m != -2_147_483_647:
         return 6
     return 0
 

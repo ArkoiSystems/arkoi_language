@@ -175,6 +175,7 @@ void Generator::_generate(il::BasicBlock& block) {
             [&](il::Goto& jump) { _generate(jump); },
             [&](il::Unreachable& unreachable) { _generate(unreachable); },
             [&](il::Stop& stop) { _generate(stop); },
+            [&](il::Status& status) { _generate(status); },
             [&](il::Store& store) { _generate(store); },
             [&](il::Load& load) { _generate(load); },
             [&](il::Assign& assign) { _generate(assign); },
@@ -923,6 +924,24 @@ void Generator::_generate(il::Stop& instruction) {
     _stops = true;
 }
 
+void Generator::_generate(il::Status& instruction) {
+    const auto result = _load(instruction.result());
+
+    // Since the calculation, the result was only moved and other statuses were read, which both keep the flags. A
+    // calculation of unsigned values sets the carry flag if it doesn't fit, and one of signed values the overflow flag.
+    // NOLINTNEXTLINE(readability-trivial-switch)
+    switch (instruction.kind()) {
+        case il::Status::Kind::Overflow: {
+            const auto& set = is_signed(instruction.operand().type()) ? &Generator::_seto : &Generator::_setc;
+            (this->*set)(result);
+            return;
+        }
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
+}
+
 void Generator::_generate_stop() {
     _label(local_symbol(STOP_LABEL));
 
@@ -1330,6 +1349,14 @@ void Generator::_setnp(const Operand& destination) {
 
 void Generator::_setp(const Operand& destination) {
     _text.emplace_back(Instruction(Instruction::Opcode::SETP, { destination }));
+}
+
+void Generator::_setc(const Operand& destination) {
+    _text.emplace_back(Instruction(Instruction::Opcode::SETC, { destination }));
+}
+
+void Generator::_seto(const Operand& destination) {
+    _text.emplace_back(Instruction(Instruction::Opcode::SETO, { destination }));
 }
 
 void Generator::_enter(const size_t size) {
