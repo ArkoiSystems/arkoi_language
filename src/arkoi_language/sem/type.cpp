@@ -82,6 +82,14 @@ bool Type::is_scalar() const {
     return is_arithmetic() || std::holds_alternative<Boolean>(*this);
 }
 
+bool Type::is_signed() const {
+    return visit(match{
+        [](const Integral& integral) { return integral.sign(); },
+        [](const Floating&) { return true; },
+        [](const auto&) { return false; },
+    });
+}
+
 bool Type::holds_all_values_of(const Type& other) const {
     return std::visit(
         match{

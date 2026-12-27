@@ -178,6 +178,9 @@ struct Type final : std::variant<Integral, Floating, Boolean, Pointer> {
     /** @brief Returns whether the type is a number or a boolean, which can be converted into each other. */
     [[nodiscard]] bool is_scalar() const;
 
+    /** @brief Returns whether the type has negative values, which signed integers and floating-point numbers have. */
+    [[nodiscard]] bool is_signed() const;
+
     /**
      * @brief Checks if the type can represent every value of another one, so a conversion to it loses nothing.
      *

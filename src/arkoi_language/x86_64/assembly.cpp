@@ -33,6 +33,7 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::MULSD: return "mulsd";
         case Instruction::Opcode::MULSS: return "mulss";
         case Instruction::Opcode::IMUL: return "imul";
+        case Instruction::Opcode::MUL: return "mul";
         case Instruction::Opcode::DIVSD: return "divsd";
         case Instruction::Opcode::DIVSS: return "divss";
         case Instruction::Opcode::IDIV: return "idiv";

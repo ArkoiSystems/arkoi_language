@@ -624,12 +624,20 @@
 	mov eax, 2
 	# $08.0 @s32 = mul @s32 $05.0, 2
 	imul ecx, 2
-	# $09.0 @s32 = -6
+	# $09.0 @bool = status overflow $08.0
+	seto al
+	# if $09.0 then L69 else L70
+	test al, al
+	jnz .LL69
+	jmp .LL70
+.LL70:
+	# $10.0 @s32 = -6
+	.loc 1 51 0
 	mov eax, -6
-	# $10.0 @bool = neq @s32 $08.0, -6
+	# $11.0 @bool = neq @s32 $08.0, -6
 	cmp ecx, -6
 	setne al
-	# if $10.0 then L64 else L65
+	# if $11.0 then L64 else L65
 	test al, al
 	jnz .LL64
 	jmp .LL65
@@ -637,150 +645,158 @@
 	# goto L66
 	jmp .LL66
 .LL66:
-	# $12.0 @s32 = 2
+	# $13.0 @s32 = 2
 	.loc 1 53 0
 	mov eax, 2
-	# $13.0 @s32 = 3
+	# $14.0 @s32 = 3
 	mov eax, 3
-	# $14.0 @s32 = sub @s32 0, 3
+	# $15.0 @s32 = sub @s32 0, 3
 	mov r10d, 0
 	sub r10d, 3
 	mov eax, r10d
-	# $15.0 @bool = status overflow $14.0
+	# $16.0 @bool = status overflow $15.0
 	seto cl
-	# if $15.0 then L72 else L73
+	# if $16.0 then L74 else L75
 	test cl, cl
-	jnz .LL72
-	jmp .LL73
-.LL73:
-	# $16.0 @s32 = mul @s32 2, $14.0
-	.loc 1 53 0
-	mov r10d, 2
-	imul r10d, eax
-	mov eax, r10d
-	# $17.0 @s32 = -6
-	mov ecx, -6
-	# $18.0 @bool = neq @s32 $16.0, -6
-	cmp eax, -6
-	setne al
-	# if $18.0 then L69 else L70
-	test al, al
-	jnz .LL69
-	jmp .LL70
-.LL70:
-	# goto L71
-	jmp .LL71
-.LL71:
-	# $20.0 @s32 = 3
-	.loc 1 55 0
-	mov eax, 3
-	# $21.0 @s32 = 1
-	mov eax, 1
-	# $22.0 @s32 = add @s32 3, 1
-	mov r10d, 3
-	add r10d, 1
-	mov eax, r10d
-	# $23.0 @bool = status overflow $22.0
-	seto cl
-	# if $23.0 then L77 else L78
-	test cl, cl
-	jnz .LL77
-	jmp .LL78
-.LL78:
-	# $24.0 @s32 = sub @s32 0, $22.0
-	.loc 1 55 0
-	mov r10d, 0
-	sub r10d, eax
-	mov eax, r10d
-	# $25.0 @bool = status overflow $24.0
-	seto cl
-	# if $25.0 then L79 else L80
-	test cl, cl
-	jnz .LL79
-	jmp .LL80
-.LL80:
-	# $26.0 @s32 = -4
-	.loc 1 55 0
-	mov ecx, -4
-	# $27.0 @bool = neq @s32 $24.0, -4
-	cmp eax, -4
-	setne al
-	# if $27.0 then L74 else L75
-	test al, al
 	jnz .LL74
 	jmp .LL75
 .LL75:
-	# goto L76
-	jmp .LL76
-.LL76:
-	# $29.0 @s32 = 10
-	.loc 1 57 0
-	mov eax, 10
-	# $30.0 @s32 = 3
-	mov eax, 3
-	# $31.0 @s32 = sub @s32 0, 3
-	mov r10d, 0
-	sub r10d, 3
+	# $17.0 @s32 = mul @s32 2, $15.0
+	.loc 1 53 0
+	mov r10d, 2
+	imul r10d, eax
 	mov ecx, r10d
-	# $32.0 @bool = status overflow $31.0
+	# $18.0 @bool = status overflow $17.0
 	seto al
-	# if $32.0 then L84 else L85
+	# if $18.0 then L76 else L77
 	test al, al
-	jnz .LL84
-	jmp .LL85
-.LL85:
-	# $33.0 @s32 = sub @s32 10, $31.0
-	.loc 1 57 0
-	mov r10d, 10
-	sub r10d, ecx
-	mov ecx, r10d
-	# $34.0 @bool = status overflow $33.0
-	seto al
-	# if $34.0 then L86 else L87
-	test al, al
-	jnz .LL86
-	jmp .LL87
-.LL87:
-	# $35.0 @s32 = 13
-	.loc 1 57 0
-	mov eax, 13
-	# $36.0 @bool = neq @s32 $33.0, 13
-	cmp ecx, 13
+	jnz .LL76
+	jmp .LL77
+.LL77:
+	# $19.0 @s32 = -6
+	.loc 1 53 0
+	mov eax, -6
+	# $20.0 @bool = neq @s32 $17.0, -6
+	cmp ecx, -6
 	setne al
-	# if $36.0 then L81 else L82
+	# if $20.0 then L71 else L72
 	test al, al
+	jnz .LL71
+	jmp .LL72
+.LL72:
+	# goto L73
+	jmp .LL73
+.LL73:
+	# $22.0 @s32 = 3
+	.loc 1 55 0
+	mov eax, 3
+	# $23.0 @s32 = 1
+	mov eax, 1
+	# $24.0 @s32 = add @s32 3, 1
+	mov r10d, 3
+	add r10d, 1
+	mov eax, r10d
+	# $25.0 @bool = status overflow $24.0
+	seto cl
+	# if $25.0 then L81 else L82
+	test cl, cl
 	jnz .LL81
 	jmp .LL82
 .LL82:
-	# goto L83
-	jmp .LL83
-.LL83:
-	# $38.0 @s32 = 5
-	.loc 1 60 0
-	mov eax, 5
-	# $39.0 @s32 = sub @s32 0, 5
+	# $26.0 @s32 = sub @s32 0, $24.0
+	.loc 1 55 0
 	mov r10d, 0
-	sub r10d, 5
+	sub r10d, eax
 	mov ecx, r10d
-	# $40.0 @bool = status overflow $39.0
+	# $27.0 @bool = status overflow $26.0
 	seto al
-	# if $40.0 then L91 else L92
+	# if $27.0 then L83 else L84
 	test al, al
-	jnz .LL91
-	jmp .LL92
-.LL92:
-	# $41.0 @s32 = -5
-	.loc 1 60 0
-	mov eax, -5
-	# $42.0 @bool = neq @s32 $39.0, -5
-	cmp ecx, -5
+	jnz .LL83
+	jmp .LL84
+.LL84:
+	# $28.0 @s32 = -4
+	.loc 1 55 0
+	mov eax, -4
+	# $29.0 @bool = neq @s32 $26.0, -4
+	cmp ecx, -4
 	setne al
-	# if $42.0 then L88 else L89
+	# if $29.0 then L78 else L79
+	test al, al
+	jnz .LL78
+	jmp .LL79
+.LL79:
+	# goto L80
+	jmp .LL80
+.LL80:
+	# $31.0 @s32 = 10
+	.loc 1 57 0
+	mov eax, 10
+	# $32.0 @s32 = 3
+	mov eax, 3
+	# $33.0 @s32 = sub @s32 0, 3
+	mov r10d, 0
+	sub r10d, 3
+	mov ecx, r10d
+	# $34.0 @bool = status overflow $33.0
+	seto al
+	# if $34.0 then L88 else L89
 	test al, al
 	jnz .LL88
 	jmp .LL89
 .LL89:
-	# $44.0 @s32 = 0
+	# $35.0 @s32 = sub @s32 10, $33.0
+	.loc 1 57 0
+	mov r10d, 10
+	sub r10d, ecx
+	mov eax, r10d
+	# $36.0 @bool = status overflow $35.0
+	seto cl
+	# if $36.0 then L90 else L91
+	test cl, cl
+	jnz .LL90
+	jmp .LL91
+.LL91:
+	# $37.0 @s32 = 13
+	.loc 1 57 0
+	mov ecx, 13
+	# $38.0 @bool = neq @s32 $35.0, 13
+	cmp eax, 13
+	setne al
+	# if $38.0 then L85 else L86
+	test al, al
+	jnz .LL85
+	jmp .LL86
+.LL86:
+	# goto L87
+	jmp .LL87
+.LL87:
+	# $40.0 @s32 = 5
+	.loc 1 60 0
+	mov eax, 5
+	# $41.0 @s32 = sub @s32 0, 5
+	mov r10d, 0
+	sub r10d, 5
+	mov ecx, r10d
+	# $42.0 @bool = status overflow $41.0
+	seto al
+	# if $42.0 then L95 else L96
+	test al, al
+	jnz .LL95
+	jmp .LL96
+.LL96:
+	# $43.0 @s32 = -5
+	.loc 1 60 0
+	mov eax, -5
+	# $44.0 @bool = neq @s32 $41.0, -5
+	cmp ecx, -5
+	setne al
+	# if $44.0 then L92 else L93
+	test al, al
+	jnz .LL92
+	jmp .LL93
+.LL93:
+	# $46.0 @s32 = 0
 	.loc 1 62 0
 	mov eax, 0
 	# $01.0 @s32 = 0
@@ -789,11 +805,11 @@
 	# goto L63
 	jmp .LL63
 .LL63:
-	# $45.0 @s32 = $01.5
-	# ret $45.0
+	# $47.0 @s32 = $01.5
+	# ret $47.0
 	ret
-.LL88:
-	# $43.0 @s32 = 14
+.LL92:
+	# $45.0 @s32 = 14
 	.loc 1 61 0
 	mov eax, 14
 	# $01.1 @s32 = 14
@@ -801,14 +817,14 @@
 	# $01.5 @s32 = $01.1
 	# goto L63
 	jmp .LL63
-.LL91:
+.LL95:
 	# stop "The negated value doesn't fit into @s32"
 	.loc 1 60 0
 	lea rsi, QWORD PTR [rip + .Ltext30]
 	mov rdx, 94
 	jmp .Lstop
-.LL81:
-	# $37.0 @s32 = 13
+.LL85:
+	# $39.0 @s32 = 13
 	.loc 1 58 0
 	mov eax, 13
 	# $01.2 @s32 = 13
@@ -816,20 +832,20 @@
 	# $01.5 @s32 = $01.2
 	# goto L63
 	jmp .LL63
-.LL86:
+.LL90:
 	# stop "The difference doesn't fit into @s32"
 	.loc 1 57 0
 	lea rsi, QWORD PTR [rip + .Ltext31]
 	mov rdx, 91
 	jmp .Lstop
-.LL84:
+.LL88:
 	# stop "The negated value doesn't fit into @s32"
 	.loc 1 57 0
 	lea rsi, QWORD PTR [rip + .Ltext32]
 	mov rdx, 95
 	jmp .Lstop
-.LL74:
-	# $28.0 @s32 = 12
+.LL78:
+	# $30.0 @s32 = 12
 	.loc 1 56 0
 	mov eax, 12
 	# $01.3 @s32 = 12
@@ -837,20 +853,20 @@
 	# $01.5 @s32 = $01.3
 	# goto L63
 	jmp .LL63
-.LL79:
+.LL83:
 	# stop "The negated value doesn't fit into @s32"
 	.loc 1 55 0
 	lea rsi, QWORD PTR [rip + .Ltext33]
 	mov rdx, 94
 	jmp .Lstop
-.LL77:
+.LL81:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 55 0
 	lea rsi, QWORD PTR [rip + .Ltext34]
 	mov rdx, 85
 	jmp .Lstop
-.LL69:
-	# $19.0 @s32 = 11
+.LL71:
+	# $21.0 @s32 = 11
 	.loc 1 54 0
 	mov eax, 11
 	# $01.4 @s32 = 11
@@ -858,14 +874,20 @@
 	# $01.5 @s32 = $01.4
 	# goto L63
 	jmp .LL63
-.LL72:
-	# stop "The negated value doesn't fit into @s32"
+.LL76:
+	# stop "The product doesn't fit into @s32"
 	.loc 1 53 0
 	lea rsi, QWORD PTR [rip + .Ltext35]
+	mov rdx, 88
+	jmp .Lstop
+.LL74:
+	# stop "The negated value doesn't fit into @s32"
+	.loc 1 53 0
+	lea rsi, QWORD PTR [rip + .Ltext36]
 	mov rdx, 95
 	jmp .Lstop
 .LL64:
-	# $11.0 @s32 = 10
+	# $12.0 @s32 = 10
 	.loc 1 52 0
 	mov eax, 10
 	# $01.6 @s32 = 10
@@ -873,10 +895,16 @@
 	# $01.5 @s32 = $01.6
 	# goto L63
 	jmp .LL63
+.LL69:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 51 0
+	lea rsi, QWORD PTR [rip + .Ltext37]
+	mov rdx, 88
+	jmp .Lstop
 .LL67:
 	# stop "The negated value doesn't fit into @s32"
 	.loc 1 51 0
-	lea rsi, QWORD PTR [rip + .Ltext36]
+	lea rsi, QWORD PTR [rip + .Ltext38]
 	mov rdx, 94
 	jmp .Lstop
 .size "arkoi_precedence", .-"arkoi_precedence"
@@ -898,14 +926,14 @@
 	mov r10d, -5
 	cmp r10d, -5
 	setne al
-	# if $06.0 then L95 else L96
+	# if $06.0 then L99 else L100
 	test al, al
-	jnz .LL95
-	jmp .LL96
-.LL96:
-	# goto L97
-	jmp .LL97
-.LL97:
+	jnz .LL99
+	jmp .LL100
+.LL100:
+	# goto L101
+	jmp .LL101
+.LL101:
 	# $09.0 @u8 = 200
 	.loc 1 69 0
 	mov al, 200
@@ -923,49 +951,49 @@
 	add ecx, 100
 	# $14.0 @bool = status overflow $13.0
 	seto al
-	# if $14.0 then L101 else L102
+	# if $14.0 then L105 else L106
 	test al, al
-	jnz .LL101
-	jmp .LL102
-.LL102:
+	jnz .LL105
+	jmp .LL106
+.LL106:
 	# $15.0 @s32 = 300
 	.loc 1 70 0
 	mov eax, 300
 	# $16.0 @bool = neq @s32 $13.0, 300
 	cmp ecx, 300
 	setne al
-	# if $16.0 then L98 else L99
+	# if $16.0 then L102 else L103
 	test al, al
-	jnz .LL98
-	jmp .LL99
-.LL99:
-	# goto L100
-	jmp .LL100
-.LL100:
+	jnz .LL102
+	jmp .LL103
+.LL103:
+	# goto L104
+	jmp .LL104
+.LL104:
 	# $19.0 @f64 = -1.5
 	.loc 1 72 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat37]
+	movsd xmm8, QWORD PTR [rip + .Lfloat39]
 	# $18.0 @f64 = -1.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat38]
+	movsd xmm8, QWORD PTR [rip + .Lfloat40]
 	# $20.0 @f64 = -1.5
 	.loc 1 73 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat39]
+	movsd xmm8, QWORD PTR [rip + .Lfloat41]
 	# $21.0 @f64 = -1.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat40]
+	movsd xmm8, QWORD PTR [rip + .Lfloat42]
 	# $22.0 @bool = neq @f64 -1.5, -1.5
-	movsd xmm10, QWORD PTR [rip + .Lfloat41]
-	ucomisd xmm10, QWORD PTR [rip + .Lfloat42]
+	movsd xmm10, QWORD PTR [rip + .Lfloat43]
+	ucomisd xmm10, QWORD PTR [rip + .Lfloat44]
 	setne al
 	setp r10b
 	or al, r10b
-	# if $22.0 then L103 else L104
+	# if $22.0 then L107 else L108
 	test al, al
-	jnz .LL103
-	jmp .LL104
-.LL104:
-	# goto L105
-	jmp .LL105
-.LL105:
+	jnz .LL107
+	jmp .LL108
+.LL108:
+	# goto L109
+	jmp .LL109
+.LL109:
 	# $24.0 @s32 = -5
 	.loc 1 75 0
 	mov eax, -5
@@ -975,25 +1003,25 @@
 	mov ecx, r10d
 	# $26.0 @bool = status overflow $25.0
 	seto al
-	# if $26.0 then L109 else L110
+	# if $26.0 then L113 else L114
 	test al, al
-	jnz .LL109
-	jmp .LL110
-.LL110:
+	jnz .LL113
+	jmp .LL114
+.LL114:
 	# $27.0 @s32 = 5
 	.loc 1 75 0
 	mov eax, 5
 	# $28.0 @bool = neq @s32 $25.0, 5
 	cmp ecx, 5
 	setne al
-	# if $28.0 then L106 else L107
+	# if $28.0 then L110 else L111
 	test al, al
-	jnz .LL106
-	jmp .LL107
-.LL107:
-	# goto L108
-	jmp .LL108
-.LL108:
+	jnz .LL110
+	jmp .LL111
+.LL111:
+	# goto L112
+	jmp .LL112
+.LL112:
 	# $30.0 @s32 = 5
 	.loc 1 77 0
 	mov eax, 5
@@ -1003,80 +1031,80 @@
 	mov r10d, 5
 	cmp r10d, 5
 	setne al
-	# if $32.0 then L111 else L112
+	# if $32.0 then L115 else L116
 	test al, al
-	jnz .LL111
-	jmp .LL112
-.LL112:
+	jnz .LL115
+	jmp .LL116
+.LL116:
 	# $34.0 @s32 = 0
 	.loc 1 79 0
 	mov eax, 0
 	# $01.0 @s32 = 0
 	mov eax, 0
 	# $01.5 @s32 = $01.0
-	# goto L94
-	jmp .LL94
-.LL94:
+	# goto L98
+	jmp .LL98
+.LL98:
 	# $35.0 @s32 = $01.5
 	# ret $35.0
 	ret
-.LL111:
+.LL115:
 	# $33.0 @s32 = 19
 	.loc 1 78 0
 	mov eax, 19
 	# $01.1 @s32 = 19
 	mov eax, 19
 	# $01.5 @s32 = $01.1
-	# goto L94
-	jmp .LL94
-.LL106:
+	# goto L98
+	jmp .LL98
+.LL110:
 	# $29.0 @s32 = 18
 	.loc 1 76 0
 	mov eax, 18
 	# $01.2 @s32 = 18
 	mov eax, 18
 	# $01.5 @s32 = $01.2
-	# goto L94
-	jmp .LL94
-.LL109:
+	# goto L98
+	jmp .LL98
+.LL113:
 	# stop "The negated value doesn't fit into @s32"
 	.loc 1 75 0
-	lea rsi, QWORD PTR [rip + .Ltext43]
+	lea rsi, QWORD PTR [rip + .Ltext45]
 	mov rdx, 94
 	jmp .Lstop
-.LL103:
+.LL107:
 	# $23.0 @s32 = 17
 	.loc 1 74 0
 	mov eax, 17
 	# $01.3 @s32 = 17
 	mov eax, 17
 	# $01.5 @s32 = $01.3
-	# goto L94
-	jmp .LL94
-.LL98:
+	# goto L98
+	jmp .LL98
+.LL102:
 	# $17.0 @s32 = 16
 	.loc 1 71 0
 	mov eax, 16
 	# $01.4 @s32 = 16
 	mov eax, 16
 	# $01.5 @s32 = $01.4
-	# goto L94
-	jmp .LL94
-.LL101:
+	# goto L98
+	jmp .LL98
+.LL105:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 70 0
-	lea rsi, QWORD PTR [rip + .Ltext44]
+	lea rsi, QWORD PTR [rip + .Ltext46]
 	mov rdx, 84
 	jmp .Lstop
-.LL95:
+.LL99:
 	# $07.0 @s32 = 15
 	.loc 1 67 0
 	mov eax, 15
 	# $01.6 @s32 = 15
 	mov eax, 15
 	# $01.5 @s32 = $01.6
-	# goto L94
-	jmp .LL94
+	# goto L98
+	jmp .LL98
 .size "arkoi_plus", .-"arkoi_plus"
 
 .global "arkoi_logical_not"
@@ -1103,14 +1131,14 @@
 	# $09.0 @bool = neq @bool $07.0, 1
 	cmp cl, 1
 	setne al
-	# if $09.0 then L116 else L117
+	# if $09.0 then L120 else L121
 	test al, al
-	jnz .LL116
-	jmp .LL117
-.LL117:
-	# goto L118
-	jmp .LL118
-.LL118:
+	jnz .LL120
+	jmp .LL121
+.LL121:
+	# goto L122
+	jmp .LL122
+.LL122:
 	# $11.0 @bool = 0
 	.loc 1 86 0
 	mov al, 0
@@ -1121,14 +1149,14 @@
 	# $13.0 @bool = equ @bool $12.0, 0
 	cmp al, 0
 	sete al
-	# if $13.0 then L119 else L120
+	# if $13.0 then L123 else L124
 	test al, al
-	jnz .LL119
-	jmp .LL120
-.LL120:
-	# goto L121
-	jmp .LL121
-.LL121:
+	jnz .LL123
+	jmp .LL124
+.LL124:
+	# goto L125
+	jmp .LL125
+.LL125:
 	# $16.0 @s32 = 0
 	.loc 1 89 0
 	mov eax, 0
@@ -1153,14 +1181,14 @@
 	# $23.0 @bool = neq @bool $21.0, 1
 	cmp al, 1
 	setne al
-	# if $23.0 then L122 else L123
+	# if $23.0 then L126 else L127
 	test al, al
-	jnz .LL122
-	jmp .LL123
-.LL123:
-	# goto L124
-	jmp .LL124
-.LL124:
+	jnz .LL126
+	jmp .LL127
+.LL127:
+	# goto L128
+	jmp .LL128
+.LL128:
 	# $25.0 @s32 = 3
 	.loc 1 93 0
 	mov eax, 3
@@ -1177,25 +1205,25 @@
 	# $28.0 @bool = equ @bool $27.0, 0
 	cmp al, 0
 	sete al
-	# if $28.0 then L125 else L126
+	# if $28.0 then L129 else L130
 	test al, al
-	jnz .LL125
-	jmp .LL126
-.LL126:
-	# goto L127
-	jmp .LL127
-.LL127:
+	jnz .LL129
+	jmp .LL130
+.LL130:
+	# goto L131
+	jmp .LL131
+.LL131:
 	# $31.0 @f64 = 0
 	.loc 1 96 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat45]
+	movsd xmm8, QWORD PTR [rip + .Lfloat47]
 	# $30.0 @f64 = 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat46]
+	movsd xmm8, QWORD PTR [rip + .Lfloat48]
 	# $32.0 @f64 = 0
 	.loc 1 97 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat47]
+	movsd xmm8, QWORD PTR [rip + .Lfloat49]
 	# $33.0 @bool = cast @f64 0
 	xorps xmm11, xmm11
-	ucomisd xmm11, QWORD PTR [rip + .Lfloat48]
+	ucomisd xmm11, QWORD PTR [rip + .Lfloat50]
 	setne r10b
 	setp r11b
 	or r10b, r11b
@@ -1206,14 +1234,14 @@
 	# $35.0 @bool = equ @bool $34.0, 0
 	cmp al, 0
 	sete al
-	# if $35.0 then L128 else L129
+	# if $35.0 then L132 else L133
 	test al, al
-	jnz .LL128
-	jmp .LL129
-.LL129:
-	# goto L130
-	jmp .LL130
-.LL130:
+	jnz .LL132
+	jmp .LL133
+.LL133:
+	# goto L134
+	jmp .LL134
+.LL134:
 	# $38.0 @s32 = 5
 	.loc 1 100 0
 	mov eax, 5
@@ -1239,14 +1267,14 @@
 	# $46.0 @bool = neq @bool $44.0, 1
 	cmp al, 1
 	setne al
-	# if $46.0 then L131 else L132
+	# if $46.0 then L135 else L136
 	test al, al
-	jnz .LL131
-	jmp .LL132
-.LL132:
-	# goto L133
-	jmp .LL133
-.LL133:
+	jnz .LL135
+	jmp .LL136
+.LL136:
+	# goto L137
+	jmp .LL137
+.LL137:
 	# $49.0 @bool = 1
 	.loc 1 105 0
 	mov al, 1
@@ -1268,105 +1296,105 @@
 	sete cl
 	# $53.1 @bool = $53.0
 	mov dl, al
-	# if $55.0 then L135 else L136
+	# if $55.0 then L139 else L140
 	test cl, cl
-	jnz .LL135
-	jmp .LL136
-.LL136:
+	jnz .LL139
+	jmp .LL140
+.LL140:
 	# $57.0 @bool = $53.1
 	.loc 1 107 0
 	mov al, dl
 	# $52.0 @bool = $57.0
 	# $58.0 @bool = $52.0
 	.loc 1 108 0
-	# if $58.0 then L137 else L138
+	# if $58.0 then L141 else L142
 	test al, al
-	jnz .LL137
-	jmp .LL138
-.LL138:
+	jnz .LL141
+	jmp .LL142
+.LL142:
 	# $60.0 @s32 = 0
 	.loc 1 110 0
 	mov eax, 0
 	# $01.0 @s32 = 0
 	mov eax, 0
 	# $01.7 @s32 = $01.0
-	# goto L115
-	jmp .LL115
-.LL115:
+	# goto L119
+	jmp .LL119
+.LL119:
 	# $61.0 @s32 = $01.7
 	# ret $61.0
 	ret
-.LL137:
+.LL141:
 	# $59.0 @s32 = 26
 	.loc 1 109 0
 	mov eax, 26
 	# $01.1 @s32 = 26
 	mov eax, 26
 	# $01.7 @s32 = $01.1
-	# goto L115
-	jmp .LL115
-.LL135:
+	# goto L119
+	jmp .LL119
+.LL139:
 	# $56.0 @bool = 0
 	.loc 1 107 0
 	mov cl, 0
 	# $53.1 @bool = $53.0
 	mov dl, al
-	# goto L136
-	jmp .LL136
-.LL131:
+	# goto L140
+	jmp .LL140
+.LL135:
 	# $47.0 @s32 = 25
 	.loc 1 103 0
 	mov eax, 25
 	# $01.2 @s32 = 25
 	mov eax, 25
 	# $01.7 @s32 = $01.2
-	# goto L115
-	jmp .LL115
-.LL128:
+	# goto L119
+	jmp .LL119
+.LL132:
 	# $36.0 @s32 = 24
 	.loc 1 98 0
 	mov eax, 24
 	# $01.3 @s32 = 24
 	mov eax, 24
 	# $01.7 @s32 = $01.3
-	# goto L115
-	jmp .LL115
-.LL125:
+	# goto L119
+	jmp .LL119
+.LL129:
 	# $29.0 @s32 = 23
 	.loc 1 95 0
 	mov eax, 23
 	# $01.4 @s32 = 23
 	mov eax, 23
 	# $01.7 @s32 = $01.4
-	# goto L115
-	jmp .LL115
-.LL122:
+	# goto L119
+	jmp .LL119
+.LL126:
 	# $24.0 @s32 = 22
 	.loc 1 92 0
 	mov eax, 22
 	# $01.5 @s32 = 22
 	mov eax, 22
 	# $01.7 @s32 = $01.5
-	# goto L115
-	jmp .LL115
-.LL119:
+	# goto L119
+	jmp .LL119
+.LL123:
 	# $14.0 @s32 = 21
 	.loc 1 87 0
 	mov eax, 21
 	# $01.6 @s32 = 21
 	mov eax, 21
 	# $01.7 @s32 = $01.6
-	# goto L115
-	jmp .LL115
-.LL116:
+	# goto L119
+	jmp .LL119
+.LL120:
 	# $10.0 @s32 = 20
 	.loc 1 85 0
 	mov eax, 20
 	# $01.8 @s32 = 20
 	mov eax, 20
 	# $01.7 @s32 = $01.8
-	# goto L115
-	jmp .LL115
+	# goto L119
+	jmp .LL119
 .size "arkoi_logical_not", .-"arkoi_logical_not"
 
 .Lstop:
@@ -1401,16 +1429,16 @@
 	.Lfloat27: .double	1
 	.Lfloat28: .double	0
 	.Lfloat29: .double	0
-	.Lfloat37: .double	-1.5
-	.Lfloat38: .double	-1.5
 	.Lfloat39: .double	-1.5
 	.Lfloat40: .double	-1.5
 	.Lfloat41: .double	-1.5
 	.Lfloat42: .double	-1.5
-	.Lfloat45: .double	0
-	.Lfloat46: .double	0
+	.Lfloat43: .double	-1.5
+	.Lfloat44: .double	-1.5
 	.Lfloat47: .double	0
 	.Lfloat48: .double	0
+	.Lfloat49: .double	0
+	.Lfloat50: .double	0
 .section .rodata
 	.Ltext0: .string	"arkoi_language/e2e/programs/unary_operators.ark:31:8: The negated value doesn't fit into @s32\012"
 	.Ltext1: .string	"arkoi_language/e2e/programs/unary_operators.ark:27:8: The negated value doesn't fit into @s32\012"
@@ -1424,7 +1452,9 @@
 	.Ltext32: .string	"arkoi_language/e2e/programs/unary_operators.ark:57:13: The negated value doesn't fit into @s32\012"
 	.Ltext33: .string	"arkoi_language/e2e/programs/unary_operators.ark:55:8: The negated value doesn't fit into @s32\012"
 	.Ltext34: .string	"arkoi_language/e2e/programs/unary_operators.ark:55:10: The sum doesn't fit into @s32\012"
-	.Ltext35: .string	"arkoi_language/e2e/programs/unary_operators.ark:53:12: The negated value doesn't fit into @s32\012"
-	.Ltext36: .string	"arkoi_language/e2e/programs/unary_operators.ark:51:8: The negated value doesn't fit into @s32\012"
-	.Ltext43: .string	"arkoi_language/e2e/programs/unary_operators.ark:75:8: The negated value doesn't fit into @s32\012"
-	.Ltext44: .string	"arkoi_language/e2e/programs/unary_operators.ark:70:8: The sum doesn't fit into @s32\012"
+	.Ltext35: .string	"arkoi_language/e2e/programs/unary_operators.ark:53:8: The product doesn't fit into @s32\012"
+	.Ltext36: .string	"arkoi_language/e2e/programs/unary_operators.ark:53:12: The negated value doesn't fit into @s32\012"
+	.Ltext37: .string	"arkoi_language/e2e/programs/unary_operators.ark:51:8: The product doesn't fit into @s32\012"
+	.Ltext38: .string	"arkoi_language/e2e/programs/unary_operators.ark:51:8: The negated value doesn't fit into @s32\012"
+	.Ltext45: .string	"arkoi_language/e2e/programs/unary_operators.ark:75:8: The negated value doesn't fit into @s32\012"
+	.Ltext46: .string	"arkoi_language/e2e/programs/unary_operators.ark:70:8: The sum doesn't fit into @s32\012"

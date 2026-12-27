@@ -236,28 +236,38 @@ L46:
   $05.0 @s32 = $02.0
   $06.0 @s32 = 100
   $07.0 @s32 = mul @s32 $05.0, 100
-  $08.0 @s32 = $03.0
-  $09.0 @s32 = 10
-  $10.0 @s32 = mul @s32 $08.0, 10
-  $11.0 @s32 = add @s32 $07.0, $10.0
-  $12.0 @bool = status overflow $11.0
-  if $12.0 then L48 else L49
+  $08.0 @bool = status overflow $07.0
+  if $08.0 then L48 else L49
 L49:
-  $13.0 @s32 = $04.0
-  $14.0 @s32 = add @s32 $11.0, $13.0
-  $15.0 @bool = status overflow $14.0
-  if $15.0 then L50 else L51
+  $09.0 @s32 = $03.0
+  $10.0 @s32 = 10
+  $11.0 @s32 = mul @s32 $09.0, 10
+  $12.0 @bool = status overflow $11.0
+  if $12.0 then L50 else L51
 L51:
-  $01.0 @s32 = $14.0
-  $16.0 @s32 = $01.0
-  ret $16.0
+  $13.0 @s32 = add @s32 $07.0, $11.0
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L52 else L53
+L53:
+  $15.0 @s32 = $04.0
+  $16.0 @s32 = add @s32 $13.0, $15.0
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L54 else L55
+L55:
+  $01.0 @s32 = $16.0
+  $18.0 @s32 = $01.0
+  ret $18.0
+L54:
+  stop "The sum doesn't fit into @s32"
+L52:
+  stop "The sum doesn't fit into @s32"
 L50:
-  stop "The sum doesn't fit into @s32"
+  stop "The product doesn't fit into @s32"
 L48:
-  stop "The sum doesn't fit into @s32"
+  stop "The product doesn't fit into @s32"
 
 fun[arkoi] sub_float($a.0 @f64, $b.0 @f64) @f64:
-L52:
+L56:
   $02.0 @f64 = $a.0
   $03.0 @f64 = $b.0
   $04.0 @f64 = $02.0

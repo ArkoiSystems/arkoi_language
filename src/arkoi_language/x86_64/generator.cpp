@@ -77,9 +77,10 @@ static std::string assembly_text(const std::string& bytes) {
     return text + "\"";
 }
 
-static bool is_signed(const sem::Type& type) {
-    const auto* integral = std::get_if<sem::Integral>(&type);
-    return integral && integral->sign();
+// A register that the calculation overwrites is only saved if it is restored afterwards, as it doesn't get the result,
+// or if it holds the right operand, which is read after the register is overwritten
+static bool must_save(const Register::Base base, const Operand& result, const Operand& right) {
+    return !result.is_register(base) || right.is_register(base);
 }
 
 Assembly Generator::generate() {
@@ -308,7 +309,7 @@ void Generator::_mul(const Operand& result, Operand left, Operand right, const s
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
-    } else {
+    } else if (type.is_signed() && type.size() != Size::BYTE) {
         // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
         // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
         if (left != result || !std::holds_alternative<Register>(left)) {
@@ -320,31 +321,19 @@ void Generator::_mul(const Operand& result, Operand left, Operand right, const s
             right = _store_temp_2(right, type);
         }
 
-        // There is no imul with two 8-bit operands. But the lowest 8 bits of a product only depend on the lowest 8
-        // bits of both operands, so their 32-bit registers are multiplied instead, and the lowest 8 bits are stored.
-        Operand factor = left;
-        if (type.size() == Size::BYTE) {
-            factor = Register(std::get<Register>(left).base(), Size::DWORD);
-            right = right.visit(match{
-                [](const Register& reg) -> Operand { return Register(reg.base(), Size::DWORD); },
-                [&](const Memory& memory) -> Operand {
-                    const auto temp = _store_temp_2(memory, type);
-                    return Register(temp.base(), Size::DWORD);
-                },
-                [](const Immediate& immediate) -> Operand { return immediate; },
-            });
-        }
-
-        // When discarding the upper part of the multiplication result, imul and mul are indistinguishable. Thus, just
-        // imul is used as it also is easier to handle.
-        _imul(factor, right);
+        // This imul calculates at the width of the type, so its flags tell whether the signed product fits.
+        _imul(left, right);
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
+    } else {
+        // There is no imul with two 8-bit operands, and the flags of imul only tell whether a signed product fits. Thus
+        // an unsigned product and one of 8 bits are calculated in A, which gets the whole product.
+        _calculate_in_a(result, left, right, type, &Generator::_multiply_a);
     }
 }
 
-void Generator::_div(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+void Generator::_div(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -360,70 +349,90 @@ void Generator::_div(const Operand& result, Operand left, Operand right, const s
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
     } else {
-        // The div/idiv instruction divides D:A by its operand and writes the quotient to A and the remainder to D,
-        // except for 8 bits, where it only uses AX. Both registers might hold values that are still needed, thus the
-        // ones it uses are saved in the temp registers. Pushing them isn't an option, as leaf functions address their
-        // locals relative to RSP (red zone).
-        const auto saved_a = _store_temp_1(RAX, sem::U64_TYPE);
-        std::optional<Register> saved_d;
-        if (type.size() != Size::BYTE) {
-            saved_d = _store_temp_2(RDX, sem::U64_TYPE);
-        }
-
-        // The divisor can't be an immediate, as div/idiv only accepts mem/reg. It also can't be A or a saved D, as both
-        // are overwritten before the division, thus their saved copies are used instead.
-        right = right.visit(match{
-            [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
-            [&](const Register& reg) -> Operand {
-                if (reg.base() == Register::Base::A) {
-                    return Register(saved_a.base(), reg.size());
-                }
-                if (reg.base() == Register::Base::D && saved_d) {
-                    return Register(saved_d->base(), reg.size());
-                }
-                return reg;
-            },
-            [&](const Memory& memory) -> Operand { return memory; },
-        });
-
-        // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
-        const auto a_reg = Register(Register::Base::A, type.size());
-        _store(left, a_reg, type);
-
-        // Extend the dividend to twice its size, either with its sign or with zeros. An 8-bit division divides AX,
-        // while all larger ones divide D:A.
-        const auto* integral = std::get_if<sem::Integral>(&type);
-        const auto is_signed = integral && integral->sign();
-        if (is_signed) {
-            switch (type.size()) {
-                case Size::BYTE: _cbw(); break;
-                case Size::WORD: _cwd(); break;
-                case Size::DWORD: _cdq(); break;
-                case Size::QWORD: _cqo(); break;
-            }
-        } else if (type.size() == Size::BYTE) {
-            _movzx(Register(Register::Base::A, Size::DWORD), a_reg);
-        } else {
-            const auto d_reg = Register(Register::Base::D, type.size());
-            _xor(d_reg, d_reg);
-        }
-
-        // Depending on the signess of the integral value, we need to choose idiv or div.
-        const auto& instruction = is_signed ? &Generator::_idiv : &Generator::_udiv;
-        (this->*instruction)(right);
-
-        // Store the quotient and restore both registers, except the one that is the result operand.
-        const auto* result_reg = std::get_if<Register>(&result);
-        const auto result_is = [&](const Register::Base base) { return result_reg && result_reg->base() == base; };
-
-        _store(a_reg, result, type);
-        if (!result_is(Register::Base::A)) {
-            _store(saved_a, RAX, sem::U64_TYPE);
-        }
-        if (saved_d && !result_is(Register::Base::D)) {
-            _store(*saved_d, RDX, sem::U64_TYPE);
-        }
+        _calculate_in_a(result, left, right, type, &Generator::_divide_a);
     }
+}
+
+void Generator::_calculate_in_a(const Operand& result,
+                                const Operand& left,
+                                Operand right,
+                                const sem::Type& type,
+                                void (Generator::*calculate)(const Operand&, const sem::Type&)) {
+    // The instruction writes its result to A and, except for 8 bits, also to D. Both registers might hold values that
+    // are still needed, thus the ones it uses are saved in the temp registers. Pushing them isn't an option, as leaf
+    // functions address their locals relative to RSP (red zone).
+    std::optional<Register> saved_a;
+    if (must_save(Register::Base::A, result, right)) {
+        saved_a = _store_temp_1(RAX, sem::U64_TYPE);
+    }
+    std::optional<Register> saved_d;
+    if (type.size() != Size::BYTE && must_save(Register::Base::D, result, right)) {
+        saved_d = _store_temp_2(RDX, sem::U64_TYPE);
+    }
+
+    // The right operand can't be an immediate, as the instruction only accepts mem/reg. It also can't be A or a saved
+    // D, as both are overwritten before the calculation, thus their saved copies are used instead.
+    right = right.visit(match{
+        [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
+        [&](const Register& reg) -> Operand {
+            if (reg.base() == Register::Base::A && saved_a) {
+                return Register(saved_a->base(), reg.size());
+            }
+            if (reg.base() == Register::Base::D && saved_d) {
+                return Register(saved_d->base(), reg.size());
+            }
+            return reg;
+        },
+        // Memory can be read directly
+        [](const auto& other) -> Operand { return other; },
+    });
+
+    // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
+    const auto a_reg = Register(Register::Base::A, type.size());
+    _store(left, a_reg, type);
+
+    (this->*calculate)(right, type);
+
+    // Store the result and restore both registers, except the one that is the result operand. These are only moves,
+    // which keep the flags of the calculation.
+    _store(a_reg, result, type);
+    if (saved_a && !result.is_register(Register::Base::A)) {
+        _store(*saved_a, RAX, sem::U64_TYPE);
+    }
+
+    if (saved_d && !result.is_register(Register::Base::D)) {
+        _store(*saved_d, RDX, sem::U64_TYPE);
+    }
+}
+
+void Generator::_multiply_a(const Operand& factor, const sem::Type& type) {
+    if (type.is_signed()) {
+        _imul(factor);
+    } else {
+        _umul(factor);
+    }
+}
+
+void Generator::_divide_a(const Operand& divisor, const sem::Type& type) {
+    // Extend the dividend to twice its size, either with its sign or with zeros. An 8-bit division divides AX,
+    // while all larger ones divide D:A.
+    if (type.is_signed()) {
+        switch (type.size()) {
+            case Size::BYTE: _cbw(); break;
+            case Size::WORD: _cwd(); break;
+            case Size::DWORD: _cdq(); break;
+            case Size::QWORD: _cqo(); break;
+        }
+    } else if (type.size() == Size::BYTE) {
+        _movzx(Register(Register::Base::A, Size::DWORD), Register(Register::Base::A, Size::BYTE));
+    } else {
+        const auto d_reg = Register(Register::Base::D, type.size());
+        _xor(d_reg, d_reg);
+    }
+
+    // Depending on the signess of the integral value, we need to choose idiv or div.
+    const auto& instruction = type.is_signed() ? &Generator::_idiv : &Generator::_udiv;
+    (this->*instruction)(divisor);
 }
 
 void Generator::_compare(Operand first, Operand second, const sem::Type& type) {
@@ -449,9 +458,15 @@ void Generator::_compare(Operand first, Operand second, const sem::Type& type) {
 }
 
 void Generator::_gth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    // ucomiss and ucomisd set the flags like a comparison of unsigned integers.
+    if (std::holds_alternative<sem::Floating>(type)) {
+        _compare(left, right, type);
+        return _seta(result);
+    }
+
     _compare(left, right, type);
 
-    const auto& instruction = is_signed(type) ? &Generator::_setg : &Generator::_seta;
+    const auto& instruction = type.is_signed() ? &Generator::_setg : &Generator::_seta;
     (this->*instruction)(result);
 }
 
@@ -464,14 +479,20 @@ void Generator::_lth(const Operand& result, const Operand& left, const Operand& 
 
     _compare(left, right, type);
 
-    const auto& instruction = is_signed(type) ? &Generator::_setl : &Generator::_setb;
+    const auto& instruction = type.is_signed() ? &Generator::_setl : &Generator::_setb;
     (this->*instruction)(result);
 }
 
 void Generator::_goe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
+    // ucomiss and ucomisd set the flags like a comparison of unsigned integers.
+    if (std::holds_alternative<sem::Floating>(type)) {
+        _compare(left, right, type);
+        return _setae(result);
+    }
+
     _compare(left, right, type);
 
-    const auto& instruction = is_signed(type) ? &Generator::_setge : &Generator::_setae;
+    const auto& instruction = type.is_signed() ? &Generator::_setge : &Generator::_setae;
     (this->*instruction)(result);
 }
 
@@ -484,7 +505,7 @@ void Generator::_loe(const Operand& result, const Operand& left, const Operand& 
 
     _compare(left, right, type);
 
-    const auto& instruction = is_signed(type) ? &Generator::_setle : &Generator::_setbe;
+    const auto& instruction = type.is_signed() ? &Generator::_setle : &Generator::_setbe;
     (this->*instruction)(result);
 }
 
@@ -932,7 +953,7 @@ void Generator::_generate(il::Status& instruction) {
     // NOLINTNEXTLINE(readability-trivial-switch)
     switch (instruction.kind()) {
         case il::Status::Kind::Overflow: {
-            const auto& set = is_signed(instruction.operand().type()) ? &Generator::_seto : &Generator::_setc;
+            const auto& set = instruction.operand().type().is_signed() ? &Generator::_seto : &Generator::_setc;
             (this->*set)(result);
             return;
         }
@@ -1213,6 +1234,14 @@ void Generator::_divsd(const Operand& destination, const Operand& source) {
 
 void Generator::_divss(const Operand& destination, const Operand& source) {
     _text.emplace_back(Instruction(Instruction::Opcode::DIVSS, { destination, source }));
+}
+
+void Generator::_imul(const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::IMUL, { source }));
+}
+
+void Generator::_umul(const Operand& source) {
+    _text.emplace_back(Instruction(Instruction::Opcode::MUL, { source }));
 }
 
 void Generator::_idiv(const Operand& source) {

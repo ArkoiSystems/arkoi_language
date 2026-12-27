@@ -660,87 +660,156 @@
 	mov r8d, r9d
 	# $11.0 @s32 = mul @s32 $03.0, 10
 	.loc 1 54 0
-	imul esi, 10
-	# $12.0 @s32 = add @s32 $02.0, $11.0
-	mov r10d, eax
-	add r10d, esi
-	mov esi, r10d
-	# $13.0 @bool = status overflow $12.0
-	seto al
-	# if $13.0 then L70 else L71
-	test al, al
+	mov r10d, esi
+	imul r10d, 10
+	mov r9d, r10d
+	# $12.0 @bool = status overflow $11.0
+	seto sil
+	# if $12.0 then L70 else L71
+	test sil, sil
 	jnz .LL70
 	jmp .LL71
 .LL71:
-	# $16.0 @s32 = mul @s32 $04.0, 100
+	# $13.0 @s32 = add @s32 $02.0, $11.0
 	.loc 1 54 0
-	mov r10d, edx
-	imul r10d, 100
-	mov eax, r10d
-	# $17.0 @s32 = add @s32 $12.0, $16.0
-	mov r10d, esi
-	add r10d, eax
-	mov edx, r10d
-	# $18.0 @bool = status overflow $17.0
+	mov r10d, eax
+	add r10d, r9d
+	mov esi, r10d
+	# $14.0 @bool = status overflow $13.0
 	seto al
-	# if $18.0 then L72 else L73
+	# if $14.0 then L72 else L73
 	test al, al
 	jnz .LL72
 	jmp .LL73
 .LL73:
-	# $21.0 @s32 = mul @s32 $05.0, 1000
+	# $17.0 @s32 = mul @s32 $04.0, 100
 	.loc 1 54 0
-	mov r10d, edi
-	imul r10d, 1000
+	mov r10d, edx
+	imul r10d, 100
 	mov eax, r10d
-	# $22.0 @s32 = add @s32 $17.0, $21.0
-	add edx, eax
-	# $23.0 @bool = status overflow $22.0
-	seto al
-	# if $23.0 then L74 else L75
-	test al, al
+	# $18.0 @bool = status overflow $17.0
+	seto dl
+	# if $18.0 then L74 else L75
+	test dl, dl
 	jnz .LL74
 	jmp .LL75
 .LL75:
-	# $26.0 @s32 = mul @s32 $06.0, 10000
+	# $19.0 @s32 = add @s32 $13.0, $17.0
 	.loc 1 54 0
-	mov r10d, ecx
-	imul r10d, 10000
-	mov eax, r10d
-	# $27.0 @s32 = add @s32 $22.0, $26.0
-	mov r10d, edx
+	mov r10d, esi
 	add r10d, eax
-	mov ecx, r10d
-	# $28.0 @bool = status overflow $27.0
+	mov edx, r10d
+	# $20.0 @bool = status overflow $19.0
 	seto al
-	# if $28.0 then L76 else L77
+	# if $20.0 then L76 else L77
 	test al, al
 	jnz .LL76
 	jmp .LL77
 .LL77:
-	# $31.0 @s32 = mul @s32 $07.0, 100000
+	# $23.0 @s32 = mul @s32 $05.0, 1000
 	.loc 1 54 0
-	mov r10d, r8d
-	imul r10d, 100000
+	mov r10d, edi
+	imul r10d, 1000
 	mov eax, r10d
-	# $32.0 @s32 = add @s32 $27.0, $31.0
-	mov r10d, ecx
-	add r10d, eax
-	mov eax, r10d
-	# $33.0 @bool = status overflow $32.0
-	seto cl
-	# if $33.0 then L78 else L79
-	test cl, cl
+	# $24.0 @bool = status overflow $23.0
+	seto sil
+	# if $24.0 then L78 else L79
+	test sil, sil
 	jnz .LL78
 	jmp .LL79
 .LL79:
-	# ret $32.0
+	# $25.0 @s32 = add @s32 $19.0, $23.0
+	.loc 1 54 0
+	add edx, eax
+	# $26.0 @bool = status overflow $25.0
+	seto al
+	# if $26.0 then L80 else L81
+	test al, al
+	jnz .LL80
+	jmp .LL81
+.LL81:
+	# $29.0 @s32 = mul @s32 $06.0, 10000
+	.loc 1 54 0
+	imul ecx, 10000
+	# $30.0 @bool = status overflow $29.0
+	seto al
+	# if $30.0 then L82 else L83
+	test al, al
+	jnz .LL82
+	jmp .LL83
+.LL83:
+	# $31.0 @s32 = add @s32 $25.0, $29.0
+	.loc 1 54 0
+	mov r10d, edx
+	add r10d, ecx
+	mov ecx, r10d
+	# $32.0 @bool = status overflow $31.0
+	seto al
+	# if $32.0 then L84 else L85
+	test al, al
+	jnz .LL84
+	jmp .LL85
+.LL85:
+	# $35.0 @s32 = mul @s32 $07.0, 100000
+	.loc 1 54 0
+	mov r10d, r8d
+	imul r10d, 100000
+	mov edx, r10d
+	# $36.0 @bool = status overflow $35.0
+	seto al
+	# if $36.0 then L86 else L87
+	test al, al
+	jnz .LL86
+	jmp .LL87
+.LL87:
+	# $37.0 @s32 = add @s32 $31.0, $35.0
+	.loc 1 54 0
+	add ecx, edx
+	# $38.0 @bool = status overflow $37.0
+	seto al
+	# if $38.0 then L88 else L89
+	test al, al
+	jnz .LL88
+	jmp .LL89
+.LL89:
+	# ret $37.0
+	mov eax, ecx
 	ret
-.LL78:
+.LL88:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 54 0
 	lea rsi, QWORD PTR [rip + .Ltext10]
 	mov rdx, 84
+	jmp .Lstop
+.LL86:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 54 0
+	lea rsi, QWORD PTR [rip + .Ltext11]
+	mov rdx, 88
+	jmp .Lstop
+.LL84:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 54 0
+	lea rsi, QWORD PTR [rip + .Ltext10]
+	mov rdx, 84
+	jmp .Lstop
+.LL82:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 54 0
+	lea rsi, QWORD PTR [rip + .Ltext12]
+	mov rdx, 88
+	jmp .Lstop
+.LL80:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 54 0
+	lea rsi, QWORD PTR [rip + .Ltext10]
+	mov rdx, 84
+	jmp .Lstop
+.LL78:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 54 0
+	lea rsi, QWORD PTR [rip + .Ltext13]
+	mov rdx, 88
 	jmp .Lstop
 .LL76:
 	# stop "The sum doesn't fit into @s32"
@@ -749,10 +818,10 @@
 	mov rdx, 84
 	jmp .Lstop
 .LL74:
-	# stop "The sum doesn't fit into @s32"
+	# stop "The product doesn't fit into @s32"
 	.loc 1 54 0
-	lea rsi, QWORD PTR [rip + .Ltext10]
-	mov rdx, 84
+	lea rsi, QWORD PTR [rip + .Ltext14]
+	mov rdx, 88
 	jmp .Lstop
 .LL72:
 	# stop "The sum doesn't fit into @s32"
@@ -761,10 +830,10 @@
 	mov rdx, 84
 	jmp .Lstop
 .LL70:
-	# stop "The sum doesn't fit into @s32"
+	# stop "The product doesn't fit into @s32"
 	.loc 1 54 0
-	lea rsi, QWORD PTR [rip + .Ltext10]
-	mov rdx, 84
+	lea rsi, QWORD PTR [rip + .Ltext15]
+	mov rdx, 88
 	jmp .Lstop
 .size "arkoi_weighted", .-"arkoi_weighted"
 
@@ -812,7 +881,7 @@
 	mulsd xmm10, xmm8
 	movsd xmm8, xmm10
 	# $15.0 @f64 = sub @f64 $13.0, 4
-	subsd xmm8, QWORD PTR [rip + .Lfloat11]
+	subsd xmm8, QWORD PTR [rip + .Lfloat16]
 	# $16.0 @f64 = sub @f64 $09.0, $15.0
 	movsd xmm10, xmm9
 	subsd xmm10, xmm8
@@ -830,27 +899,27 @@
 	mov ecx, esi
 	# $04.0 @bool = $condition.0
 	mov al, dl
-	# if $04.0 then L86 else L87
+	# if $04.0 then L96 else L97
 	.loc 1 63 0
 	test al, al
-	jnz .LL86
-	jmp .LL87
-.LL87:
+	jnz .LL96
+	jmp .LL97
+.LL97:
 	# $01.1 @s32 = $03.0
 	mov eax, ecx
-	# goto L85
+	# goto L95
 	.loc 1 65 0
-	jmp .LL85
-.LL85:
+	jmp .LL95
+.LL95:
 	# ret $01.1
 	ret
-.LL86:
+.LL96:
 	# $01.2 @s32 = $02.0
 	.loc 1 64 0
 	mov eax, edi
 	# $01.1 @s32 = $01.2
-	# goto L85
-	jmp .LL85
+	# goto L95
+	jmp .LL95
 .size "arkoi_select", .-"arkoi_select"
 
 .Lstop:
@@ -868,10 +937,15 @@
 	.Lfloat5: .double	4
 	.Lfloat6: .double	4
 	.Lfloat7: .double	42
-	.Lfloat11: .double	4
+	.Lfloat16: .double	4
 .section .rodata
 	.Ltext0: .string	"arkoi_language/e2e/programs/call_arguments.ark:18:19: The difference doesn't fit into @s32\012"
 	.Ltext1: .string	"arkoi_language/e2e/programs/call_arguments.ark:18:12: The sum doesn't fit into @s32\012"
 	.Ltext8: .string	"arkoi_language/e2e/programs/call_arguments.ark:48:12: The difference doesn't fit into @s32\012"
 	.Ltext9: .string	"arkoi_language/e2e/programs/call_arguments.ark:51:12: The sum doesn't fit into @s32\012"
 	.Ltext10: .string	"arkoi_language/e2e/programs/call_arguments.ark:54:12: The sum doesn't fit into @s32\012"
+	.Ltext11: .string	"arkoi_language/e2e/programs/call_arguments.ark:54:60: The product doesn't fit into @s32\012"
+	.Ltext12: .string	"arkoi_language/e2e/programs/call_arguments.ark:54:47: The product doesn't fit into @s32\012"
+	.Ltext13: .string	"arkoi_language/e2e/programs/call_arguments.ark:54:35: The product doesn't fit into @s32\012"
+	.Ltext14: .string	"arkoi_language/e2e/programs/call_arguments.ark:54:25: The product doesn't fit into @s32\012"
+	.Ltext15: .string	"arkoi_language/e2e/programs/call_arguments.ark:54:16: The product doesn't fit into @s32\012"

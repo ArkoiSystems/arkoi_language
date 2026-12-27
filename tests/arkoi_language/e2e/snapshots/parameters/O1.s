@@ -417,48 +417,81 @@
 .type "arkoi_digits", @function
 "arkoi_digits":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $c.0
 	# $07.0 @s32 = mul @s32 $02.0, 100
 	.loc 1 43 0
-	imul ecx, 100
-	# $10.0 @s32 = mul @s32 $03.0, 10
-	imul eax, 10
-	# $11.0 @s32 = add @s32 $07.0, $10.0
-	add ecx, eax
-	# $12.0 @bool = status overflow $11.0
+	mov r10d, eax
+	imul r10d, 100
+	mov esi, r10d
+	# $08.0 @bool = status overflow $07.0
 	seto al
-	# if $12.0 then L48 else L49
+	# if $08.0 then L48 else L49
 	test al, al
 	jnz .LL48
 	jmp .LL49
 .LL49:
-	# $14.0 @s32 = add @s32 $11.0, $04.0
+	# $11.0 @s32 = mul @s32 $03.0, 10
 	.loc 1 43 0
-	add ecx, edx
-	# $15.0 @bool = status overflow $14.0
+	imul ecx, 10
+	# $12.0 @bool = status overflow $11.0
 	seto al
-	# if $15.0 then L50 else L51
+	# if $12.0 then L50 else L51
 	test al, al
 	jnz .LL50
 	jmp .LL51
 .LL51:
-	# ret $14.0
-	mov eax, ecx
+	# $13.0 @s32 = add @s32 $07.0, $11.0
+	.loc 1 43 0
+	mov r10d, esi
+	add r10d, ecx
+	mov ecx, r10d
+	# $14.0 @bool = status overflow $13.0
+	seto al
+	# if $14.0 then L52 else L53
+	test al, al
+	jnz .LL52
+	jmp .LL53
+.LL53:
+	# $16.0 @s32 = add @s32 $13.0, $04.0
+	.loc 1 43 0
+	mov r10d, ecx
+	add r10d, edx
+	mov eax, r10d
+	# $17.0 @bool = status overflow $16.0
+	seto cl
+	# if $17.0 then L54 else L55
+	test cl, cl
+	jnz .LL54
+	jmp .LL55
+.LL55:
+	# ret $16.0
 	ret
-.LL50:
+.LL54:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 43 0
 	lea rsi, QWORD PTR [rip + .Ltext6]
 	mov rdx, 80
 	jmp .Lstop
-.LL48:
+.LL52:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 43 0
 	lea rsi, QWORD PTR [rip + .Ltext6]
 	mov rdx, 80
+	jmp .Lstop
+.LL50:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 84
+	jmp .Lstop
+.LL48:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext8]
+	mov rdx, 84
 	jmp .Lstop
 .size "arkoi_digits", .-"arkoi_digits"
 
@@ -496,3 +529,5 @@
 	.Ltext4: .string	"arkoi_language/e2e/programs/parameters.ark:21:12: The sum doesn't fit into @s32\012"
 	.Ltext5: .string	"arkoi_language/e2e/programs/parameters.ark:40:12: The difference doesn't fit into @s32\012"
 	.Ltext6: .string	"arkoi_language/e2e/programs/parameters.ark:43:12: The sum doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/parameters.ark:43:22: The product doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/parameters.ark:43:12: The product doesn't fit into @s32\012"

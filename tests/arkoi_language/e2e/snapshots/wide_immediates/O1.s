@@ -329,17 +329,17 @@
 	mov r10, 5000000000
 	mov r11, 6000000000
 	sub r10, r11
-	mov rax, r10
+	mov rcx, r10
 	# $14.0 @bool = status overflow $13.0
-	seto cl
+	seto al
 	# if $14.0 then L47 else L48
-	test cl, cl
+	test al, al
 	jnz .LL47
 	jmp .LL48
 .LL48:
 	# $16.0 @bool = neq @s64 $13.0, -1000000000
 	.loc 1 32 0
-	cmp rax, -1000000000
+	cmp rcx, -1000000000
 	setne al
 	# if $16.0 then L44 else L45
 	test al, al
@@ -354,12 +354,20 @@
 	mov r10, 2
 	mov r11, 3000000000
 	imul r10, r11
-	mov rax, r10
-	# $24.0 @bool = neq @s64 $22.0, 6000000000
+	mov rcx, r10
+	# $23.0 @bool = status overflow $22.0
+	seto al
+	# if $23.0 then L52 else L53
+	test al, al
+	jnz .LL52
+	jmp .LL53
+.LL53:
+	# $25.0 @bool = neq @s64 $22.0, 6000000000
+	.loc 1 35 0
 	mov r11, 6000000000
-	cmp rax, r11
+	cmp rcx, r11
 	setne al
-	# if $24.0 then L49 else L50
+	# if $25.0 then L49 else L50
 	test al, al
 	jnz .LL49
 	jmp .LL50
@@ -367,45 +375,45 @@
 	# goto L51
 	jmp .LL51
 .LL51:
-	# $28.0 @bool = gth @s64 5000000000, 5000000000
+	# $29.0 @bool = gth @s64 5000000000, 5000000000
 	.loc 1 37 0
 	mov r10, 5000000000
 	mov r11, 5000000000
 	cmp r10, r11
 	setg al
-	# if $28.0 then L52 else L53
+	# if $29.0 then L54 else L55
 	test al, al
-	jnz .LL52
-	jmp .LL53
-.LL53:
-	# goto L54
-	jmp .LL54
-.LL54:
-	# $32.0 @bool = lth @s64 5000000000, -5000000000
+	jnz .LL54
+	jmp .LL55
+.LL55:
+	# goto L56
+	jmp .LL56
+.LL56:
+	# $33.0 @bool = lth @s64 5000000000, -5000000000
 	.loc 1 39 0
 	mov r10, 5000000000
 	mov r11, -5000000000
 	cmp r10, r11
 	setl al
-	# if $32.0 then L55 else L56
+	# if $33.0 then L57 else L58
 	test al, al
-	jnz .LL55
-	jmp .LL56
-.LL56:
-	# goto L57
-	jmp .LL57
-.LL57:
-	# $38.0 @bool = lth @u64 18446744073709551614, 18446744069414584320
+	jnz .LL57
+	jmp .LL58
+.LL58:
+	# goto L59
+	jmp .LL59
+.LL59:
+	# $39.0 @bool = lth @u64 18446744073709551614, 18446744069414584320
 	.loc 1 42 0
 	mov r10, 18446744073709551614
 	mov r11, 18446744069414584320
 	cmp r10, r11
 	setb al
-	# if $38.0 then L58 else L59
+	# if $39.0 then L60 else L61
 	test al, al
-	jnz .LL58
-	jmp .LL59
-.LL59:
+	jnz .LL60
+	jmp .LL61
+.LL61:
 	# $01.0 @s32 = 0
 	.loc 1 44 0
 	mov eax, 0
@@ -415,21 +423,21 @@
 .LL38:
 	# ret $01.6
 	ret
-.LL58:
+.LL60:
 	# $01.1 @s32 = 9
 	.loc 1 43 0
 	mov eax, 9
 	# $01.6 @s32 = $01.1
 	# goto L38
 	jmp .LL38
-.LL55:
+.LL57:
 	# $01.2 @s32 = 8
 	.loc 1 40 0
 	mov eax, 8
 	# $01.6 @s32 = $01.2
 	# goto L38
 	jmp .LL38
-.LL52:
+.LL54:
 	# $01.3 @s32 = 7
 	.loc 1 38 0
 	mov eax, 7
@@ -443,6 +451,12 @@
 	# $01.6 @s32 = $01.4
 	# goto L38
 	jmp .LL38
+.LL52:
+	# stop "The product doesn't fit into @s64"
+	.loc 1 35 0
+	lea rsi, QWORD PTR [rip + .Ltext3]
+	mov rdx, 88
+	jmp .Lstop
 .LL44:
 	# $01.5 @s32 = 5
 	.loc 1 33 0
@@ -453,7 +467,7 @@
 .LL47:
 	# stop "The difference doesn't fit into @s64"
 	.loc 1 32 0
-	lea rsi, QWORD PTR [rip + .Ltext3]
+	lea rsi, QWORD PTR [rip + .Ltext4]
 	mov rdx, 91
 	jmp .Lstop
 .LL39:
@@ -466,7 +480,7 @@
 .LL42:
 	# stop "The sum doesn't fit into @s64"
 	.loc 1 30 0
-	lea rsi, QWORD PTR [rip + .Ltext4]
+	lea rsi, QWORD PTR [rip + .Ltext5]
 	mov rdx, 84
 	jmp .Lstop
 .size "arkoi_used_in_instructions", .-"arkoi_used_in_instructions"
@@ -484,5 +498,6 @@
 	.Ltext0: .string	"arkoi_language/e2e/programs/wide_immediates.ark:23:8: The sum doesn't fit into @u64\012"
 	.Ltext1: .string	"arkoi_language/e2e/programs/wide_immediates.ark:21:8: The difference doesn't fit into @s64\012"
 	.Ltext2: .string	"arkoi_language/e2e/programs/wide_immediates.ark:19:8: The sum doesn't fit into @s64\012"
-	.Ltext3: .string	"arkoi_language/e2e/programs/wide_immediates.ark:32:8: The difference doesn't fit into @s64\012"
-	.Ltext4: .string	"arkoi_language/e2e/programs/wide_immediates.ark:30:8: The sum doesn't fit into @s64\012"
+	.Ltext3: .string	"arkoi_language/e2e/programs/wide_immediates.ark:35:8: The product doesn't fit into @s64\012"
+	.Ltext4: .string	"arkoi_language/e2e/programs/wide_immediates.ark:32:8: The difference doesn't fit into @s64\012"
+	.Ltext5: .string	"arkoi_language/e2e/programs/wide_immediates.ark:30:8: The sum doesn't fit into @s64\012"

@@ -193,7 +193,6 @@
 	# $11.0 @s32 = -2
 	mov eax, -2
 	# $12.0 @s32 = div @s32 7, -2
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 7
 	cdq
@@ -291,7 +290,6 @@
 	# $05.0 @u32 = 2
 	mov eax, 2
 	# $06.0 @u32 = div @u32 4000000000, 2
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 4000000000
 	xor edx, edx
@@ -316,7 +314,6 @@
 	# $11.0 @u32 = 4000000000
 	mov eax, 4000000000
 	# $12.0 @u32 = div @u32 4000000000, 4000000000
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 4000000000
 	xor edx, edx
@@ -531,7 +528,6 @@
 	# $12.0 @s32 = 3
 	mov eax, 3
 	# $13.0 @s32 = div @s32 600, 3
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 600
 	cdq
@@ -664,7 +660,6 @@
 	# $04.0 @s32 = 3
 	mov eax, 3
 	# $05.0 @s32 = div @s32 20, 3
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 20
 	cdq

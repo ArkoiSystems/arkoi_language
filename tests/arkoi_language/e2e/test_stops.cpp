@@ -145,6 +145,26 @@ static const std::vector<OperandLimit> DIFFERENCES{
     { .name = "S64AboveMaximum", .type = "s64", .a = "9223372036854775807", .b = "-1", .stops = true },
 };
 
+// The products that fit at the unsigned limits are too large for the signed type of the same width
+static const std::vector<OperandLimit> PRODUCTS{
+    { .name = "U8Maximum", .type = "u8", .a = "15", .b = "17", .stops = false },
+    { .name = "U8AboveMaximum", .type = "u8", .a = "16", .b = "16", .stops = true },
+    { .name = "S8Minimum", .type = "s8", .a = "-8", .b = "16", .stops = false },
+    { .name = "S8AboveMaximum", .type = "s8", .a = "8", .b = "16", .stops = true },
+    { .name = "S8NegatedMinimum", .type = "s8", .a = "-128", .b = "-1", .stops = true },
+    { .name = "U16AboveMaximum", .type = "u16", .a = "256", .b = "256", .stops = true },
+    { .name = "S16Minimum", .type = "s16", .a = "-128", .b = "256", .stops = false },
+    { .name = "S16AboveMaximum", .type = "s16", .a = "128", .b = "256", .stops = true },
+    { .name = "U32Maximum", .type = "u32", .a = "65535", .b = "65537", .stops = false },
+    { .name = "U32AboveMaximum", .type = "u32", .a = "65536", .b = "65536", .stops = true },
+    { .name = "S32Minimum", .type = "s32", .a = "-65536", .b = "32768", .stops = false },
+    { .name = "S32AboveMaximum", .type = "s32", .a = "65536", .b = "32768", .stops = true },
+    { .name = "U64Maximum", .type = "u64", .a = "4294967295", .b = "4294967297", .stops = false },
+    { .name = "U64AboveMaximum", .type = "u64", .a = "4294967296", .b = "4294967296", .stops = true },
+    { .name = "S64Minimum", .type = "s64", .a = "-4294967296", .b = "2147483648", .stops = false },
+    { .name = "S64NegatedMinimum", .type = "s64", .a = "-9223372036854775808", .b = "-1", .stops = true },
+};
+
 static const std::vector<OperandLimit> NEGATIONS{
     { .name = "S8Minimum", .type = "s8", .a = "-128", .stops = true },
     { .name = "S32Maximum", .type = "s32", .a = "2147483647", .stops = false },
@@ -191,6 +211,12 @@ INSTANTIATE_TEST_SUITE_P(Differences,
                          CalculationRange,
                          testing::Combine(testing::Values(Calculation{ .expression = "a - b", .result = "difference" }),
                                           testing::ValuesIn(DIFFERENCES)),
+                         limit_name);
+
+INSTANTIATE_TEST_SUITE_P(Products,
+                         CalculationRange,
+                         testing::Combine(testing::Values(Calculation{ .expression = "a * b", .result = "product" }),
+                                          testing::ValuesIn(PRODUCTS)),
                          limit_name);
 
 INSTANTIATE_TEST_SUITE_P(Negations,

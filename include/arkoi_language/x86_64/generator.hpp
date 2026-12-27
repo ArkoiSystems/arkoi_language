@@ -87,6 +87,9 @@ private:
     /**
      * @brief Multiplies two integers or floating-point numbers.
      *
+     * An unsigned product and one of 8 bits are calculated with `_calculate_in_a`, so the flags tell whether the
+     * product fits into the type.
+     *
      * @param result The place that gets the result.
      * @param left The left operand.
      * @param right The right operand.
@@ -97,15 +100,48 @@ private:
     /**
      * @brief Divides the left operand by the right one.
      *
-     * The division of integers overwrites `RAX` and `RDX`. Both are saved in temporary registers and restored
-     * afterwards, except for the one that gets the result.
+     * Integers are divided with `_calculate_in_a`.
      *
      * @param result The place that gets the result.
      * @param left The left operand.
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _div(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _div(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+
+    /**
+     * @brief Calculates with an instruction that reads the left operand from `A` and writes its result there.
+     *
+     * Such an instruction, like `DIV` or `MUL`, also overwrites `D` for more than 8 bits. Both registers are saved in
+     * temporary registers and restored afterwards, unless they get the result.
+     *
+     * @param result The place that gets the result.
+     * @param left The left operand, which is moved into `A`.
+     * @param right The right operand.
+     * @param type The type of both operands.
+     * @param calculate Adds the instructions that calculate, given the right operand in a register or memory.
+     */
+    void _calculate_in_a(const Operand& result,
+                         const Operand& left,
+                         Operand right,
+                         const sem::Type& type,
+                         void (Generator::*calculate)(const Operand&, const sem::Type&));
+
+    /**
+     * @brief Multiplies the integer in `A`, which sets the carry and overflow flags if the product doesn't fit into it.
+     *
+     * @param factor The right operand in a register or memory.
+     * @param type The type of both operands.
+     */
+    void _multiply_a(const Operand& factor, const sem::Type& type);
+
+    /**
+     * @brief Extends the integer in `A` to twice its size and divides it.
+     *
+     * @param divisor The right operand in a register or memory.
+     * @param type The type of both operands.
+     */
+    void _divide_a(const Operand& divisor, const sem::Type& type);
 
     /**
      * @brief Compares two operands, where the result is only stored in the flags of the processor.
@@ -602,6 +638,24 @@ private:
      * @param source The right operand.
      */
     void _imul(const Operand& destination, const Operand& source);
+
+    /**
+     * @brief Adds an `IMUL` with one operand, which multiplies the signed integer in `A`.
+     *
+     * The whole product is written to `AX`, or to `D:A` for more than 8 bits.
+     *
+     * @param source The factor.
+     */
+    void _imul(const Operand& source);
+
+    /**
+     * @brief Adds a `MUL`, which multiplies the unsigned integer in `A`.
+     *
+     * The whole product is written to `AX`, or to `D:A` for more than 8 bits.
+     *
+     * @param source The factor.
+     */
+    void _umul(const Operand& source);
 
     /**
      * @brief Adds a `DIVSD`, which divides two `f64` values.

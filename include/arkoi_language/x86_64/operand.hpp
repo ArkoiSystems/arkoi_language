@@ -190,6 +190,14 @@ struct Immediate final : std::variant<std::string, uint64_t, int64_t, uint32_t, 
 /** @brief Anything that an instruction can read or write. */
 struct Operand final : std::variant<Memory, Register, Immediate> {
     using variant::variant;
+
+    /**
+     * @brief Checks if the operand is a register with the given base, at any size.
+     *
+     * @param base The base of the register, such as `A` for `al`, `ax`, `eax` and `rax`.
+     * @return True if the operand is such a register.
+     */
+    [[nodiscard]] bool is_register(Register::Base base) const;
 };
 
 static constexpr Register RSP(Register::Base::SP, Size::QWORD);

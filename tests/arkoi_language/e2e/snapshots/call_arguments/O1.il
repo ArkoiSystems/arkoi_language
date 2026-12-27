@@ -269,51 +269,76 @@ L68:
   $06.0 @s32 = $e.0
   $07.0 @s32 = $f.0
   $11.0 @s32 = mul @s32 $03.0, 10
-  $12.0 @s32 = add @s32 $02.0, $11.0
-  $13.0 @bool = status overflow $12.0
-  if $13.0 then L70 else L71
+  $12.0 @bool = status overflow $11.0
+  if $12.0 then L70 else L71
 L71:
-  $16.0 @s32 = mul @s32 $04.0, 100
-  $17.0 @s32 = add @s32 $12.0, $16.0
-  $18.0 @bool = status overflow $17.0
-  if $18.0 then L72 else L73
+  $13.0 @s32 = add @s32 $02.0, $11.0
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L72 else L73
 L73:
-  $21.0 @s32 = mul @s32 $05.0, 1000
-  $22.0 @s32 = add @s32 $17.0, $21.0
-  $23.0 @bool = status overflow $22.0
-  if $23.0 then L74 else L75
+  $17.0 @s32 = mul @s32 $04.0, 100
+  $18.0 @bool = status overflow $17.0
+  if $18.0 then L74 else L75
 L75:
-  $26.0 @s32 = mul @s32 $06.0, 10000
-  $27.0 @s32 = add @s32 $22.0, $26.0
-  $28.0 @bool = status overflow $27.0
-  if $28.0 then L76 else L77
+  $19.0 @s32 = add @s32 $13.0, $17.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L76 else L77
 L77:
-  $31.0 @s32 = mul @s32 $07.0, 100000
-  $32.0 @s32 = add @s32 $27.0, $31.0
-  $33.0 @bool = status overflow $32.0
-  if $33.0 then L78 else L79
+  $23.0 @s32 = mul @s32 $05.0, 1000
+  $24.0 @bool = status overflow $23.0
+  if $24.0 then L78 else L79
 L79:
-  ret $32.0
-L78:
+  $25.0 @s32 = add @s32 $19.0, $23.0
+  $26.0 @bool = status overflow $25.0
+  if $26.0 then L80 else L81
+L81:
+  $29.0 @s32 = mul @s32 $06.0, 10000
+  $30.0 @bool = status overflow $29.0
+  if $30.0 then L82 else L83
+L83:
+  $31.0 @s32 = add @s32 $25.0, $29.0
+  $32.0 @bool = status overflow $31.0
+  if $32.0 then L84 else L85
+L85:
+  $35.0 @s32 = mul @s32 $07.0, 100000
+  $36.0 @bool = status overflow $35.0
+  if $36.0 then L86 else L87
+L87:
+  $37.0 @s32 = add @s32 $31.0, $35.0
+  $38.0 @bool = status overflow $37.0
+  if $38.0 then L88 else L89
+L89:
+  ret $37.0
+L88:
   stop "The sum doesn't fit into @s32"
+L86:
+  stop "The product doesn't fit into @s32"
+L84:
+  stop "The sum doesn't fit into @s32"
+L82:
+  stop "The product doesn't fit into @s32"
+L80:
+  stop "The sum doesn't fit into @s32"
+L78:
+  stop "The product doesn't fit into @s32"
 L76:
   stop "The sum doesn't fit into @s32"
 L74:
-  stop "The sum doesn't fit into @s32"
+  stop "The product doesn't fit into @s32"
 L72:
   stop "The sum doesn't fit into @s32"
 L70:
-  stop "The sum doesn't fit into @s32"
+  stop "The product doesn't fit into @s32"
 
 fun[arkoi] sub_float($a.0 @f64, $b.0 @f64) @f64:
-L80:
+L90:
   $02.0 @f64 = $a.0
   $03.0 @f64 = $b.0
   $06.0 @f64 = sub @f64 $02.0, $03.0
   ret $06.0
 
 fun[arkoi] mixed($a.0 @s32, $b.0 @f64, $c.0 @s32, $d.0 @f64) @f64:
-L82:
+L92:
   $02.0 @s32 = $a.0
   $03.0 @f64 = $b.0
   $04.0 @s32 = $c.0
@@ -327,17 +352,17 @@ L82:
   ret $16.0
 
 fun[arkoi] select($a.0 @s32, $b.0 @s32, $condition.0 @bool) @s32:
-L84:
+L94:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @bool = $condition.0
-  if $04.0 then L86 else L87
-L87:
-  goto L85
-L85:
-  $01.1 @s32 = phi [ L87: $03.0, L86: $01.2 ]
+  if $04.0 then L96 else L97
+L97:
+  goto L95
+L95:
+  $01.1 @s32 = phi [ L97: $03.0, L96: $01.2 ]
   ret $01.1
-L86:
+L96:
   $01.2 @s32 = $02.0
-  goto L85
+  goto L95
 

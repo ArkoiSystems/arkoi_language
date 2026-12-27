@@ -68,6 +68,7 @@ public:
         MULSD,
         MULSS,
         IMUL,
+        MUL,
         DIVSD,
         DIVSS,
         IDIV,

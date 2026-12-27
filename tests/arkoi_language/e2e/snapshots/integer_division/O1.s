@@ -141,7 +141,6 @@
 "arkoi_signed_division":
 	# $06.0 @s32 = div @s32 -7, 2
 	.loc 1 17 0
-	mov r10, rax
 	mov r11, rdx
 	mov eax, -7
 	cdq
@@ -160,7 +159,6 @@
 .LL21:
 	# $12.0 @s32 = div @s32 7, -2
 	.loc 1 19 0
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 7
 	cdq
@@ -179,7 +177,6 @@
 .LL24:
 	# $18.0 @s32 = div @s32 -7, -7
 	.loc 1 21 0
-	mov r10, rax
 	mov r11, rdx
 	mov eax, -7
 	cdq
@@ -230,7 +227,6 @@
 "arkoi_unsigned_division":
 	# $06.0 @u32 = div @u32 4000000000, 2
 	.loc 1 28 0
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 4000000000
 	xor edx, edx
@@ -249,7 +245,6 @@
 .LL32:
 	# $12.0 @u32 = div @u32 4000000000, 4000000000
 	.loc 1 30 0
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 4000000000
 	xor edx, edx
@@ -293,7 +288,6 @@
 "arkoi_wide_division":
 	# $06.0 @s64 = div @s64 5000000000, 1000000000
 	.loc 1 36 0
-	mov r10, rax
 	mov r11, rdx
 	mov rax, 5000000000
 	cqo
@@ -312,7 +306,6 @@
 .LL40:
 	# $14.0 @s64 = div @s64 -9000000000, 5000000000
 	.loc 1 39 0
-	mov r10, rax
 	mov r11, rdx
 	mov rax, -9000000000
 	cqo
@@ -331,7 +324,6 @@
 .LL43:
 	# $22.0 @u64 = div @u64 18446744073709551615, 4294967295
 	.loc 1 42 0
-	mov r10, rax
 	mov r11, rdx
 	mov rax, 18446744073709551615
 	xor rdx, rdx
@@ -384,7 +376,6 @@
 	# $13.0 @s32 = div @s32 600, 3
 	.loc 1 52 0
 	mov r10, rax
-	mov r11, rdx
 	mov eax, 600
 	cdq
 	idiv DWORD PTR [rip + .Lint8]
@@ -490,7 +481,6 @@
 "arkoi_nested_division":
 	# $05.0 @s32 = div @s32 20, 3
 	.loc 1 59 0
-	mov r10, rax
 	mov r11, rdx
 	mov eax, 20
 	cdq

@@ -129,41 +129,46 @@ L45:
   goto L46
 L46:
   $22.0 @s64 = mul @s64 2, 3000000000
-  $24.0 @bool = neq @s64 $22.0, 6000000000
-  if $24.0 then L49 else L50
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L52 else L53
+L53:
+  $25.0 @bool = neq @s64 $22.0, 6000000000
+  if $25.0 then L49 else L50
 L50:
   goto L51
 L51:
-  $28.0 @bool = gth @s64 5000000000, 5000000000
-  if $28.0 then L52 else L53
-L53:
-  goto L54
-L54:
-  $32.0 @bool = lth @s64 5000000000, -5000000000
-  if $32.0 then L55 else L56
+  $29.0 @bool = gth @s64 5000000000, 5000000000
+  if $29.0 then L54 else L55
+L55:
+  goto L56
 L56:
-  goto L57
-L57:
-  $38.0 @bool = lth @u64 18446744073709551614, 18446744069414584320
-  if $38.0 then L58 else L59
+  $33.0 @bool = lth @s64 5000000000, -5000000000
+  if $33.0 then L57 else L58
+L58:
+  goto L59
 L59:
+  $39.0 @bool = lth @u64 18446744073709551614, 18446744069414584320
+  if $39.0 then L60 else L61
+L61:
   $01.0 @s32 = 0
   goto L38
 L38:
-  $01.6 @s32 = phi [ L59: $01.0, L39: $01.7, L44: $01.5, L52: $01.3, L55: $01.2, L49: $01.4, L58: $01.1 ]
+  $01.6 @s32 = phi [ L61: $01.0, L39: $01.7, L44: $01.5, L49: $01.4, L54: $01.3, L57: $01.2, L60: $01.1 ]
   ret $01.6
-L58:
+L60:
   $01.1 @s32 = 9
   goto L38
-L55:
+L57:
   $01.2 @s32 = 8
   goto L38
-L52:
+L54:
   $01.3 @s32 = 7
   goto L38
 L49:
   $01.4 @s32 = 6
   goto L38
+L52:
+  stop "The product doesn't fit into @s64"
 L44:
   $01.5 @s32 = 5
   goto L38

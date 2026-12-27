@@ -28,7 +28,7 @@ Binary::Operator Binary::node_to_instruction(const ast::Binary::Operator op) {
 }
 
 bool Binary::can_overflow() const {
-    const auto is_checked = _op == Operator::Add || _op == Operator::Sub;
+    const auto is_checked = _op == Operator::Add || _op == Operator::Sub || _op == Operator::Mul;
     return is_checked && std::holds_alternative<sem::Integral>(_op_type);
 }
 
