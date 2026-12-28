@@ -1,6 +1,6 @@
 #pragma once
 
-#include <unordered_set>
+#include <unordered_map>
 
 #include "arkoi_language/opt/pass.hpp"
 
@@ -42,7 +42,7 @@ public:
     bool on_block(il::BasicBlock& block) override;
 
 private:
-    std::unordered_set<il::Operand> _used;
+    std::unordered_map<il::Operand, size_t> _use_counts;
 };
 } // namespace arkoi::opt
 

@@ -316,6 +316,9 @@ public:
         return std::holds_alternative<Immediate>(_left) && std::holds_alternative<Immediate>(_right);
     }
 
+    /** @brief Returns whether the operator compares the operands, which gives a boolean instead of a calculation. */
+    [[nodiscard]] bool is_comparison() const;
+
     /**
      * @brief Returns whether a `Status` can tell that the result doesn't fit into its type.
      *

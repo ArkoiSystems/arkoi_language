@@ -1,9 +1,11 @@
 #include "arkoi_language/x86_64/generator.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <format>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <utility>
 
 #include "arkoi_language/il/cfg.hpp"
@@ -83,6 +85,42 @@ static bool must_save(const Register::Base base, const Operand& result, const Op
     return !result.is_register(base) || right.is_register(base);
 }
 
+// The position of the comparison or status before the if at the end of the block, if it calculates the condition of
+// the if. Only copies may come between them, which keep the flags, so the flags still hold its answer when the if
+// jumps.
+static std::optional<size_t> branch_answer(il::BasicBlock& block) {
+    const auto& instructions = block.instructions();
+    if (instructions.empty()) {
+        return std::nullopt;
+    }
+
+    const auto* branch = std::get_if<il::If>(&instructions.back());
+    const auto* condition = branch ? std::get_if<il::Variable>(&branch->condition()) : nullptr;
+    if (!condition) {
+        return std::nullopt;
+    }
+
+    auto index = instructions.size() - 1;
+    while (index > 0 && std::holds_alternative<il::Assign>(instructions[index - 1])) {
+        index--;
+    }
+
+    if (index == 0) {
+        return std::nullopt;
+    }
+
+    const auto answers = instructions[index - 1].visit(match{
+        [&](const il::Binary& binary) { return binary.is_comparison() && binary.result() == *condition; },
+        [&](const il::Status& status) { return status.result() == *condition; },
+        [](const auto&) { return false; },
+    });
+    if (!answers) {
+        return std::nullopt;
+    }
+
+    return index - 1;
+}
+
 Assembly Generator::generate() {
     _generate(_module);
 
@@ -134,6 +172,8 @@ void Generator::_generate(il::Function& function) {
     _directive(std::format(".global {}", symbol), _text);
     _directive(std::format(".type {}, @function", symbol), _text);
 
+    _use_counts = function.use_counts();
+
     _label(symbol);
     for (auto& block : function) {
         _generate(block);
@@ -160,35 +200,16 @@ void Generator::_generate(il::BasicBlock& block) {
         _label(local_symbol(block.label()));
     }
 
-    for (auto& instruction : block) {
-        _directive(std::format("\t# {}", instruction), _text);
+    // The comparison or status and the if after it are generated together, so the if jumps on the flags directly
+    const auto instructions = std::span(block.instructions());
+    const auto answer = branch_answer(block);
 
-        if (!(std::holds_alternative<il::Argument>(instruction) || std::holds_alternative<il::Alloca>(instruction))) {
-            _debug_line(instruction);
-        }
+    for (auto& instruction : instructions.first(answer.value_or(instructions.size()))) {
+        _generate(instruction);
+    }
 
-        instruction.visit(match{
-            [&](il::Return& ret) { _generate(ret); },
-            [&](il::Binary& binary) { _generate(binary); },
-            [&](il::Cast& cast) { _generate(cast); },
-            [&](il::Call& call) { _generate(call); },
-            [&](il::If& branch) { _generate(branch); },
-            [&](il::Goto& jump) { _generate(jump); },
-            [&](il::Unreachable& unreachable) { _generate(unreachable); },
-            [&](il::Stop& stop) { _generate(stop); },
-            [&](il::Status& status) { _generate(status); },
-            [&](il::Store& store) { _generate(store); },
-            [&](il::Load& load) { _generate(load); },
-            [&](il::Assign& assign) { _generate(assign); },
-            [&](il::Text& text) { _generate(text); },
-            [](const auto&) { },
-        });
-
-        // Whenever a call instruction is generated, reset the debug span so a new debug line will
-        // be created.
-        if (std::holds_alternative<il::Call>(instruction)) {
-            _debug_span = { };
-        }
+    if (answer) {
+        _generate_branch(instructions.subspan(*answer));
     }
 
     if (_function->exit() == &block) {
@@ -204,29 +225,119 @@ void Generator::_generate(il::BasicBlock& block) {
     }
 }
 
+void Generator::_generate(il::Instruction& instruction) {
+    _begin(instruction);
+
+    instruction.visit(match{
+        [&](il::Return& ret) { _generate(ret); },
+        [&](il::Binary& binary) { _generate(binary); },
+        [&](il::Cast& cast) { _generate(cast); },
+        [&](il::Call& call) { _generate(call); },
+        [&](il::If& branch) { _generate(branch); },
+        [&](il::Goto& jump) { _generate(jump); },
+        [&](il::Unreachable& unreachable) { _generate(unreachable); },
+        [&](il::Stop& stop) { _generate(stop); },
+        [&](il::Status& status) { _generate(status); },
+        [&](il::Store& store) { _generate(store); },
+        [&](il::Load& load) { _generate(load); },
+        [&](il::Assign& assign) { _generate(assign); },
+        [&](il::Text& text) { _generate(text); },
+        [](const auto&) { },
+    });
+
+    // Whenever a call instruction is generated, reset the debug span so a new debug line will
+    // be created.
+    if (std::holds_alternative<il::Call>(instruction)) {
+        _debug_span = { };
+    }
+}
+
+void Generator::_begin(const il::Instruction& instruction) {
+    _directive(std::format("\t# {}", instruction), _text);
+
+    // Every instruction except a status can change the flags
+    if (!std::holds_alternative<il::Status>(instruction)) {
+        _flags.reset();
+    }
+
+    if (!(std::holds_alternative<il::Argument>(instruction) || std::holds_alternative<il::Alloca>(instruction))) {
+        _debug_line(instruction);
+    }
+}
+
+void Generator::_generate_branch(const std::span<il::Instruction> instructions) {
+    auto& answer = instructions.front();
+    auto& branch = std::get<il::If>(instructions.back());
+
+    _begin(answer);
+
+    const auto condition = answer.visit(match{
+        [&](const il::Binary& binary) { return _comparison(binary); },
+        [&](const il::Status& status) { return _status(status); },
+        [](const auto&) -> Condition { throw utils::InternalError("Only a comparison or a status answers an if"); },
+    });
+
+    // The answer is only written if another instruction than the if reads it too
+    if (_use_counts.at(branch.condition()) > 1) {
+        _set(condition, _load(branch.condition()));
+    }
+
+    // The copies in between only move values, which keeps the flags
+    for (auto& copy : instructions.subspan(1, instructions.size() - 2)) {
+        _generate(copy);
+    }
+
+    _begin(branch);
+    _branch(condition, local_symbol(branch.branch()), local_symbol(branch.next()));
+}
+
 void Generator::_generate(il::Binary& instruction) {
+    if (instruction.is_comparison()) {
+        const auto condition = _comparison(instruction);
+        return _set(condition, _load(instruction.result()));
+    }
+
     const auto result = _load(instruction.result());
     const auto left = _load(instruction.left());
     const auto right = _load(instruction.right());
+
     const auto& type = instruction.op_type();
 
+    std::optional<Condition> overflow;
     switch (instruction.op()) {
-        case il::Binary::Operator::Add: return _add(result, left, right, type);
-        case il::Binary::Operator::Sub: return _sub(result, left, right, type);
-        case il::Binary::Operator::Mul: return _mul(result, left, right, type);
-        case il::Binary::Operator::Div: return _div(result, left, right, type);
-        case il::Binary::Operator::GreaterThan: return _gth(result, left, right, type);
-        case il::Binary::Operator::LessThan: return _lth(result, left, right, type);
-        case il::Binary::Operator::GreaterEqual: return _goe(result, left, right, type);
-        case il::Binary::Operator::LessEqual: return _loe(result, left, right, type);
-        case il::Binary::Operator::Equal: return _equ(result, left, right, type);
-        case il::Binary::Operator::NotEqual: return _neq(result, left, right, type);
+        case il::Binary::Operator::Add: {
+            overflow = _add(result, left, right, type);
+            break;
+        }
+        case il::Binary::Operator::Sub: {
+            overflow = _sub(result, left, right, type);
+            break;
+        }
+        case il::Binary::Operator::Mul: {
+            overflow = _mul(result, left, right, type);
+            break;
+        }
+        case il::Binary::Operator::Div: {
+            _div(result, left, right, type);
+            break;
+        }
+        case il::Binary::Operator::GreaterThan:
+        case il::Binary::Operator::LessThan:
+        case il::Binary::Operator::GreaterEqual:
+        case il::Binary::Operator::LessEqual:
+        case il::Binary::Operator::Equal:
+        case il::Binary::Operator::NotEqual: {
+            throw utils::InternalError("A comparison isn't a calculation");
+        }
     }
 
-    std::unreachable();
+    // A status directly after the calculation reads the flags, which nothing in between changes
+    if (overflow) {
+        _flags = Flags{ .variable = instruction.result(), .overflow = *overflow };
+    }
 }
 
-void Generator::_add(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+std::optional<Condition> Generator::_add(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -241,26 +352,31 @@ void Generator::_add(const Operand& result, Operand left, Operand right, const s
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
 
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _add(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
+        return std::nullopt;
     }
+
+    // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
+    // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
+    if (left != result || !std::holds_alternative<Register>(left)) {
+        left = _store_temp_1(left, type);
+    }
+
+    // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+    if (is_wide_immediate(right, type)) {
+        right = _store_temp_2(right, type);
+    }
+
+    _add(left, right);
+
+    // Finally, store the lhs (where the result is written to) to the result operand.
+    _store(left, result, type);
+
+    // The carry flag tells whether an unsigned result fits, and the overflow flag whether a signed one does
+    return type.is_signed() ? Condition::Overflow : Condition::Carry;
 }
 
-void Generator::_sub(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+std::optional<Condition> Generator::_sub(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -275,26 +391,31 @@ void Generator::_sub(const Operand& result, Operand left, Operand right, const s
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
-    } else {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
 
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
-        _sub(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
+        return std::nullopt;
     }
+
+    // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
+    // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
+    if (left != result || !std::holds_alternative<Register>(left)) {
+        left = _store_temp_1(left, type);
+    }
+
+    // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
+    if (is_wide_immediate(right, type)) {
+        right = _store_temp_2(right, type);
+    }
+
+    _sub(left, right);
+
+    // Finally, store the lhs (where the result is written to) to the result operand.
+    _store(left, result, type);
+
+    // The carry flag tells whether an unsigned result fits, and the overflow flag whether a signed one does
+    return type.is_signed() ? Condition::Overflow : Condition::Carry;
 }
 
-void Generator::_mul(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+std::optional<Condition> Generator::_mul(const Operand& result, Operand left, Operand right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
         // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
         // we just need to adjust the lhs to a register, which we always do.
@@ -309,7 +430,11 @@ void Generator::_mul(const Operand& result, Operand left, Operand right, const s
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
-    } else if (type.is_signed() && type.size() != Size::BYTE) {
+
+        return std::nullopt;
+    }
+
+    if (type.is_signed() && type.size() != Size::BYTE) {
         // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
         // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
         if (left != result || !std::holds_alternative<Register>(left)) {
@@ -326,11 +451,17 @@ void Generator::_mul(const Operand& result, Operand left, Operand right, const s
 
         // Finally, store the lhs (where the result is written to) to the result operand.
         _store(left, result, type);
-    } else {
-        // There is no imul with two 8-bit operands, and the flags of imul only tell whether a signed product fits. Thus
-        // an unsigned product and one of 8 bits are calculated in A, which gets the whole product.
-        _calculate_in_a(result, left, right, type, &Generator::_multiply_a);
+
+        return Condition::Overflow;
     }
+
+    // There is no imul with two 8-bit operands, and the flags of imul only tell whether a signed product fits. Thus
+    // an unsigned product and one of 8 bits are calculated in A, which gets the whole product.
+    _calculate_in_a(result, left, right, type, &Generator::_multiply_a);
+
+    // mul and imul set the overflow and the carry flag together, so either one tells whether the product fits. Like a
+    // sum, a signed product uses the overflow flag and an unsigned one the carry flag.
+    return type.is_signed() ? Condition::Overflow : Condition::Carry;
 }
 
 void Generator::_div(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
@@ -457,80 +588,65 @@ void Generator::_compare(Operand first, Operand second, const sem::Type& type) {
     _cmp(first, second);
 }
 
-void Generator::_gth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
-    // ucomiss and ucomisd set the flags like a comparison of unsigned integers.
-    if (std::holds_alternative<sem::Floating>(type)) {
-        _compare(left, right, type);
-        return _seta(result);
+Condition Generator::_comparison(const il::Binary& instruction) {
+    const auto& type = instruction.op_type();
+    const auto op = instruction.op();
+
+    const auto left = _load(instruction.left());
+    const auto right = _load(instruction.right());
+
+    // ucomiss and ucomisd set the flags like a comparison of unsigned integers, and a comparison with NaN sets the
+    // flags for both "less" and "equal". Thus "less" is turned into "greater" with swapped operands, and equality needs
+    // the parity flag, which only NaN sets.
+    const auto is_floating = std::holds_alternative<sem::Floating>(type);
+    const auto swaps = is_floating && (op == il::Binary::Operator::LessThan || op == il::Binary::Operator::LessEqual);
+
+    _compare(swaps ? right : left, swaps ? left : right, type);
+
+    switch (op) {
+        case il::Binary::Operator::GreaterThan: {
+            if (is_floating) {
+                return Condition::Above;
+            }
+
+            return type.is_signed() ? Condition::Greater : Condition::Above;
+        }
+        case il::Binary::Operator::GreaterEqual: {
+            if (is_floating) {
+                return Condition::AboveEqual;
+            }
+
+            return type.is_signed() ? Condition::GreaterEqual : Condition::AboveEqual;
+        }
+        case il::Binary::Operator::LessThan: {
+            if (is_floating) {
+                return Condition::Above;
+            }
+
+            return type.is_signed() ? Condition::Less : Condition::Below;
+        }
+        case il::Binary::Operator::LessEqual: {
+            if (is_floating) {
+                return Condition::AboveEqual;
+            }
+
+            return type.is_signed() ? Condition::LessEqual : Condition::BelowEqual;
+        }
+        case il::Binary::Operator::Equal: {
+            return is_floating ? Condition::OrderedEqual : Condition::Equal;
+        }
+        case il::Binary::Operator::NotEqual: {
+            return is_floating ? Condition::UnorderedOrNotEqual : Condition::NotEqual;
+        }
+        case il::Binary::Operator::Add:
+        case il::Binary::Operator::Sub:
+        case il::Binary::Operator::Mul:
+        case il::Binary::Operator::Div: {
+            throw utils::InternalError("A calculation isn't a comparison");
+        }
     }
 
-    _compare(left, right, type);
-
-    const auto& instruction = type.is_signed() ? &Generator::_setg : &Generator::_seta;
-    (this->*instruction)(result);
-}
-
-void Generator::_lth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
-    // A comparison with NaN also sets the flag for "less", so only "greater" can be used.
-    if (std::holds_alternative<sem::Floating>(type)) {
-        _compare(right, left, type);
-        return _seta(result);
-    }
-
-    _compare(left, right, type);
-
-    const auto& instruction = type.is_signed() ? &Generator::_setl : &Generator::_setb;
-    (this->*instruction)(result);
-}
-
-void Generator::_goe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
-    // ucomiss and ucomisd set the flags like a comparison of unsigned integers.
-    if (std::holds_alternative<sem::Floating>(type)) {
-        _compare(left, right, type);
-        return _setae(result);
-    }
-
-    _compare(left, right, type);
-
-    const auto& instruction = type.is_signed() ? &Generator::_setge : &Generator::_setae;
-    (this->*instruction)(result);
-}
-
-void Generator::_loe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
-    // A comparison with NaN also sets the flag for "less", so only "greater" can be used.
-    if (std::holds_alternative<sem::Floating>(type)) {
-        _compare(right, left, type);
-        return _setae(result);
-    }
-
-    _compare(left, right, type);
-
-    const auto& instruction = type.is_signed() ? &Generator::_setle : &Generator::_setbe;
-    (this->*instruction)(result);
-}
-
-void Generator::_equ(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
-    _compare(left, right, type);
-    _sete(result);
-
-    // A comparison with NaN also sets the flag for "equal".
-    if (std::holds_alternative<sem::Floating>(type)) {
-        const auto is_number = _temp_1_register(sem::BOOL_TYPE);
-        _setnp(is_number);
-        _and(result, is_number);
-    }
-}
-
-void Generator::_neq(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
-    _compare(left, right, type);
-    _setne(result);
-
-    // A comparison with NaN also sets the flag for "equal".
-    if (std::holds_alternative<sem::Floating>(type)) {
-        const auto is_nan = _temp_1_register(sem::BOOL_TYPE);
-        _setp(is_nan);
-        _or(result, is_nan);
-    }
+    std::unreachable();
 }
 
 void Generator::_generate(il::Cast& instruction) {
@@ -541,7 +657,7 @@ void Generator::_generate(il::Cast& instruction) {
         match{
             [&](const sem::Floating& from, const sem::Floating& to) { _float_to_float(result, source, from, to); },
             [&](const sem::Floating& from, const sem::Integral& to) { _float_to_int(result, source, from, to); },
-            [&](const sem::Floating& from, const sem::Boolean& to) { _float_to_bool(result, source, from, to); },
+            [&](const sem::Floating& from, const sem::Boolean&) { _float_to_bool(result, source, from); },
             [&](const sem::Integral& from, const sem::Integral& to) { _int_to_int(result, source, from, to); },
             [&](const sem::Integral& from, const sem::Floating& to) { _int_to_float(result, source, from, to); },
             [&](const sem::Integral& from, const sem::Boolean& to) { _int_to_bool(result, source, from, to); },
@@ -686,7 +802,7 @@ void Generator::_float_to_u64(const Operand& result, const Operand& source, cons
 
     // Values below 2^63 can be converted directly.
     (this->*compare)(value, limit);
-    _jae(large_label);
+    _jump(Condition::AboveEqual, large_label);
     (this->*convert)(converted, value);
     _jmp(done_label);
 
@@ -700,31 +816,16 @@ void Generator::_float_to_u64(const Operand& result, const Operand& source, cons
     _store(converted, result, sem::U64_TYPE);
 }
 
-void Generator::_float_to_bool(const Operand& result,
-                               const Operand& source,
-                               const sem::Floating& from,
-                               const sem::Boolean& to) {
-    // We need temp registers to evaluate if it's a bool or not.
-    const auto temp_2_sse = _temp_2_register(from);
-    const auto temp_1_int = _temp_1_register(to);
-    const auto temp_2_int = _temp_2_register(to);
+void Generator::_float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from) {
+    // Compare the source with 0.0, which is put into a temporary register.
+    const auto zero = _temp_2_register(from);
+    _xorps(zero, zero);
 
-    // Set the temp sse register to 0.0.
-    _xorps(temp_2_sse, temp_2_sse);
-
-    // Compare the source float with 0.0.
     const auto& instruction = (from.size() == Size::QWORD) ? &Generator::_ucomisd : &Generator::_ucomiss;
-    (this->*instruction)(temp_2_sse, source);
+    (this->*instruction)(zero, source);
 
-    // Set the first temp register if it is not equal to zero.
-    _setne(temp_1_int);
-    // Also, set the second temp register to check if the number is NaN.
-    _setp(temp_2_int);
-    // After that combine the result to form a result.
-    _or(temp_1_int, temp_2_int);
-
-    // Finally, store the calculated result in the result operand.
-    _store(temp_1_int, result, to);
+    // NaN isn't 0.0 either, so it is true.
+    _set(Condition::UnorderedOrNotEqual, result);
 }
 
 void Generator::_int_to_float(const Operand& result,
@@ -784,7 +885,7 @@ void Generator::_u64_to_float(const Operand& result, const Operand& source, cons
 
     // Values below 2^63 are positive as a signed integer, thus they can be converted directly.
     _test(value, value);
-    _js(large_label);
+    _jump(Condition::Sign, large_label);
     (this->*convert)(converted, value);
     _jmp(done_label);
 
@@ -813,7 +914,7 @@ void Generator::_int_to_bool(const Operand& result, Operand source, const sem::I
     // Compare the source integer with 0.
     _cmp(source, 0);
     // Set the first temp register if it is not equal to zero.
-    _setne(temp_1_int);
+    _set(Condition::NotEqual, temp_1_int);
 
     // Finally, store the calculated result in the result operand.
     _store(temp_1_int, result, to);
@@ -917,8 +1018,7 @@ void Generator::_generate(il::If& instruction) {
     }
 
     _test(condition, condition);
-    _jnz(local_symbol(instruction.branch()));
-    _jmp(local_symbol(instruction.next()));
+    _branch(Condition::NotEqual, local_symbol(instruction.branch()), local_symbol(instruction.next()));
 }
 
 void Generator::_generate(il::Goto& instruction) {
@@ -946,17 +1046,19 @@ void Generator::_generate(il::Stop& instruction) {
 }
 
 void Generator::_generate(il::Status& instruction) {
-    const auto result = _load(instruction.result());
+    const auto condition = _status(instruction);
+    _set(condition, _load(instruction.result()));
+}
 
-    // Since the calculation, the result was only moved and other statuses were read, which both keep the flags. A
-    // calculation of unsigned values sets the carry flag if it doesn't fit, and one of signed values the overflow flag.
+Condition Generator::_status(const il::Status& instruction) {
+    // Since the calculation, the result was only moved and other statuses were read, which both keep the flags
+    if (!_flags || _flags->variable != instruction.operand()) {
+        throw utils::InternalError("The flags of the calculation are no longer valid");
+    }
+
     // NOLINTNEXTLINE(readability-trivial-switch)
     switch (instruction.kind()) {
-        case il::Status::Kind::Overflow: {
-            const auto& set = instruction.operand().type().is_signed() ? &Generator::_seto : &Generator::_setc;
-            (this->*set)(result);
-            return;
-        }
+        case il::Status::Kind::Overflow: return _flags->overflow;
     }
 
     // As the -Wswitch flag is set, this will never be reached.
@@ -1140,16 +1242,29 @@ void Generator::_jmp(const std::string& name) {
     _text.emplace_back(Instruction(Instruction::Opcode::JMP, { name }));
 }
 
-void Generator::_jnz(const std::string& name) {
-    _text.emplace_back(Instruction(Instruction::Opcode::JNZ, { name }));
+void Generator::_jump(const Condition condition, const std::string& name) {
+    _text.emplace_back(Instruction(jump_opcode(condition), { name }));
 }
 
-void Generator::_js(const std::string& name) {
-    _text.emplace_back(Instruction(Instruction::Opcode::JS, { name }));
-}
+void Generator::_branch(const Condition condition, const std::string& branch, const std::string& next) {
+    switch (condition) {
+        case Condition::OrderedEqual: {
+            _jump(Condition::Parity, next);
+            _jump(Condition::Equal, branch);
+            break;
+        }
+        case Condition::UnorderedOrNotEqual: {
+            _jump(Condition::Parity, branch);
+            _jump(Condition::NotEqual, branch);
+            break;
+        }
+        default: {
+            _jump(condition, branch);
+            break;
+        }
+    }
 
-void Generator::_jae(const std::string& name) {
-    _text.emplace_back(Instruction(Instruction::Opcode::JAE, { name }));
+    _jmp(next);
 }
 
 void Generator::_call(const std::string& name) {
@@ -1332,60 +1447,27 @@ void Generator::_cmp(const Operand& first, const Operand& second) {
     _text.emplace_back(Instruction(Instruction::Opcode::CMP, { first, second }));
 }
 
-void Generator::_sete(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETE, { destination }));
-}
-
-void Generator::_setne(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETNE, { destination }));
-}
-
-void Generator::_setg(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETG, { destination }));
-}
-
-void Generator::_setge(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETGE, { destination }));
-}
-
-void Generator::_seta(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETA, { destination }));
-}
-
-void Generator::_setae(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETAE, { destination }));
-}
-
-void Generator::_setb(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETB, { destination }));
-}
-
-void Generator::_setbe(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETBE, { destination }));
-}
-
-void Generator::_setl(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETL, { destination }));
-}
-
-void Generator::_setle(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETLE, { destination }));
-}
-
-void Generator::_setnp(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETNP, { destination }));
-}
-
-void Generator::_setp(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETP, { destination }));
-}
-
-void Generator::_setc(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETC, { destination }));
-}
-
-void Generator::_seto(const Operand& destination) {
-    _text.emplace_back(Instruction(Instruction::Opcode::SETO, { destination }));
+void Generator::_set(const Condition condition, const Operand& destination) {
+    switch (condition) {
+        case Condition::OrderedEqual: {
+            const auto is_number = _temp_1_register(sem::BOOL_TYPE);
+            _set(Condition::Equal, destination);
+            _set(Condition::NoParity, is_number);
+            _and(destination, is_number);
+            break;
+        }
+        case Condition::UnorderedOrNotEqual: {
+            const auto is_nan = _temp_1_register(sem::BOOL_TYPE);
+            _set(Condition::NotEqual, destination);
+            _set(Condition::Parity, is_nan);
+            _or(destination, is_nan);
+            break;
+        }
+        default: {
+            _text.emplace_back(Instruction(set_opcode(condition), { destination }));
+            break;
+        }
+    }
 }
 
 void Generator::_enter(const size_t size) {

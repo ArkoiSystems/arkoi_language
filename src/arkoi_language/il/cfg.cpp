@@ -285,6 +285,20 @@ bool Function::is_leaf() {
     return true;
 }
 
+std::unordered_map<Operand, size_t> Function::use_counts() const {
+    std::unordered_map<Operand, size_t> counts;
+
+    for (const auto& block : *this) {
+        for (const auto& instruction : block) {
+            for (const auto& use : instruction.uses()) {
+                counts[use]++;
+            }
+        }
+    }
+
+    return counts;
+}
+
 bool Function::remove(BasicBlock* target) {
     assert(target->predecessors().empty());
 

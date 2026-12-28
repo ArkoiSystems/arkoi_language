@@ -13,10 +13,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 0
 	.loc 1 2 0
 	cmp eax, 0
-	setne al
 	# if $04.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -28,10 +26,8 @@
 	# $08.0 @bool = neq @s32 $06.0, 0
 	.loc 1 4 0
 	cmp eax, 0
-	setne al
 	# if $08.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# $01.0 @s32 = 0
@@ -74,10 +70,8 @@
 	add r10, r11
 	mov rcx, r10
 	# $23.0 @bool = status overflow $22.0
-	seto al
 	# if $23.0 then L13 else L14
-	test al, al
-	jnz .LL13
+	jo .LL13
 	jmp .LL14
 .LL14:
 	# $25.0 @s64 = add @s64 $22.0, 5000000003
@@ -87,10 +81,8 @@
 	add r10, r11
 	mov rax, r10
 	# $26.0 @bool = status overflow $25.0
-	seto cl
 	# if $26.0 then L15 else L16
-	test cl, cl
-	jnz .LL15
+	jo .LL15
 	jmp .LL16
 .LL16:
 	# $28.0 @s64 = add @s64 $25.0, 5000000004
@@ -98,10 +90,8 @@
 	mov r11, 5000000004
 	add rax, r11
 	# $29.0 @bool = status overflow $28.0
-	seto cl
 	# if $29.0 then L17 else L18
-	test cl, cl
-	jnz .LL17
+	jo .LL17
 	jmp .LL18
 .LL18:
 	# $31.0 @s64 = add @s64 $28.0, -5000000005
@@ -109,10 +99,8 @@
 	mov r11, -5000000005
 	add rax, r11
 	# $32.0 @bool = status overflow $31.0
-	seto cl
 	# if $32.0 then L19 else L20
-	test cl, cl
-	jnz .LL19
+	jo .LL19
 	jmp .LL20
 .LL20:
 	# $34.0 @s64 = add @s64 $31.0, -5000000006
@@ -122,10 +110,8 @@
 	add r10, r11
 	mov rcx, r10
 	# $35.0 @bool = status overflow $34.0
-	seto al
 	# if $35.0 then L21 else L22
-	test al, al
-	jnz .LL21
+	jo .LL21
 	jmp .LL22
 .LL22:
 	# $37.0 @s64 = add @s64 $34.0, -5000000007
@@ -133,10 +119,8 @@
 	mov r11, -5000000007
 	add rcx, r11
 	# $38.0 @bool = status overflow $37.0
-	seto al
 	# if $38.0 then L23 else L24
-	test al, al
-	jnz .LL23
+	jo .LL23
 	jmp .LL24
 .LL24:
 	# $40.0 @s64 = add @s64 $37.0, -5000000008
@@ -144,19 +128,15 @@
 	mov r11, -5000000008
 	add rcx, r11
 	# $41.0 @bool = status overflow $40.0
-	seto al
 	# if $41.0 then L25 else L26
-	test al, al
-	jnz .LL25
+	jo .LL25
 	jmp .LL26
 .LL26:
 	# $43.0 @bool = neq @s64 $40.0, -16
 	.loc 1 19 0
 	cmp rcx, -16
-	setne al
 	# if $43.0 then L10 else L11
-	test al, al
-	jnz .LL10
+	jne .LL10
 	jmp .LL11
 .LL11:
 	# goto L12
@@ -169,19 +149,15 @@
 	sub r10, r11
 	mov rcx, r10
 	# $48.0 @bool = status overflow $47.0
-	seto al
 	# if $48.0 then L30 else L31
-	test al, al
-	jnz .LL30
+	jo .LL30
 	jmp .LL31
 .LL31:
 	# $50.0 @bool = neq @s64 $47.0, 3
 	.loc 1 21 0
 	cmp rcx, 3
-	setne al
 	# if $50.0 then L27 else L28
-	test al, al
-	jnz .LL27
+	jne .LL27
 	jmp .LL28
 .LL28:
 	# goto L29
@@ -193,20 +169,16 @@
 	add r10, 1
 	mov rax, r10
 	# $55.0 @bool = status overflow $54.0
-	setc cl
 	# if $55.0 then L35 else L36
-	test cl, cl
-	jnz .LL35
+	jc .LL35
 	jmp .LL36
 .LL36:
 	# $57.0 @bool = neq @u64 $54.0, 4294967296
 	.loc 1 23 0
 	mov r11, 4294967296
 	cmp rax, r11
-	setne al
 	# if $57.0 then L32 else L33
-	test al, al
-	jnz .LL32
+	jne .LL32
 	jmp .LL33
 .LL33:
 	# $01.0 @s32 = 0
@@ -305,20 +277,16 @@
 	add r10, r11
 	mov rax, r10
 	# $07.0 @bool = status overflow $06.0
-	seto cl
 	# if $07.0 then L42 else L43
-	test cl, cl
-	jnz .LL42
+	jo .LL42
 	jmp .LL43
 .LL43:
 	# $09.0 @bool = neq @s64 $06.0, 10000000000
 	.loc 1 30 0
 	mov r11, 10000000000
 	cmp rax, r11
-	setne al
 	# if $09.0 then L39 else L40
-	test al, al
-	jnz .LL39
+	jne .LL39
 	jmp .LL40
 .LL40:
 	# goto L41
@@ -331,19 +299,15 @@
 	sub r10, r11
 	mov rcx, r10
 	# $14.0 @bool = status overflow $13.0
-	seto al
 	# if $14.0 then L47 else L48
-	test al, al
-	jnz .LL47
+	jo .LL47
 	jmp .LL48
 .LL48:
 	# $16.0 @bool = neq @s64 $13.0, -1000000000
 	.loc 1 32 0
 	cmp rcx, -1000000000
-	setne al
 	# if $16.0 then L44 else L45
-	test al, al
-	jnz .LL44
+	jne .LL44
 	jmp .LL45
 .LL45:
 	# goto L46
@@ -356,20 +320,16 @@
 	imul r10, r11
 	mov rcx, r10
 	# $23.0 @bool = status overflow $22.0
-	seto al
 	# if $23.0 then L52 else L53
-	test al, al
-	jnz .LL52
+	jo .LL52
 	jmp .LL53
 .LL53:
 	# $25.0 @bool = neq @s64 $22.0, 6000000000
 	.loc 1 35 0
 	mov r11, 6000000000
 	cmp rcx, r11
-	setne al
 	# if $25.0 then L49 else L50
-	test al, al
-	jnz .LL49
+	jne .LL49
 	jmp .LL50
 .LL50:
 	# goto L51
@@ -380,10 +340,8 @@
 	mov r10, 5000000000
 	mov r11, 5000000000
 	cmp r10, r11
-	setg al
 	# if $29.0 then L54 else L55
-	test al, al
-	jnz .LL54
+	jg .LL54
 	jmp .LL55
 .LL55:
 	# goto L56
@@ -394,10 +352,8 @@
 	mov r10, 5000000000
 	mov r11, -5000000000
 	cmp r10, r11
-	setl al
 	# if $33.0 then L57 else L58
-	test al, al
-	jnz .LL57
+	jl .LL57
 	jmp .LL58
 .LL58:
 	# goto L59
@@ -408,10 +364,8 @@
 	mov r10, 18446744073709551614
 	mov r11, 18446744069414584320
 	cmp r10, r11
-	setb al
 	# if $39.0 then L60 else L61
-	test al, al
-	jnz .LL60
+	jb .LL60
 	jmp .LL61
 .LL61:
 	# $01.0 @s32 = 0

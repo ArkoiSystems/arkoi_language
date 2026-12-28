@@ -8,16 +8,7 @@ using namespace arkoi::opt;
 using namespace arkoi;
 
 bool DeadCodeElimination::enter_function(il::Function& function) {
-    _used.clear();
-
-    for (const auto& block : function) {
-        for (const auto& instruction : block) {
-            for (const auto& use : instruction.uses()) {
-                _used.insert(use);
-            }
-        }
-    }
-
+    _use_counts = function.use_counts();
     return false;
 }
 
@@ -33,7 +24,7 @@ bool DeadCodeElimination::on_block(il::BasicBlock& block) {
                     return false;
                 }
 
-                return std::ranges::none_of(results, [&](const auto& result) { return _used.contains(result); });
+                return std::ranges::none_of(results, [&](const auto& result) { return _use_counts.contains(result); });
             },
         });
     });

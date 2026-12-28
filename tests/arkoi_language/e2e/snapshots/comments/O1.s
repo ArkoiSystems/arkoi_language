@@ -17,10 +17,8 @@
 	# $10.0 @bool = neq @s32 $08.0, 3
 	.loc 1 6 0
 	cmp eax, 3
-	setne al
 	# if $10.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# arg @s32 2
@@ -33,10 +31,8 @@
 	# $18.0 @bool = neq @s32 $16.0, 4
 	.loc 1 8 0
 	cmp eax, 4
-	setne al
 	# if $18.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# $02.1 @s32 = 0
@@ -57,10 +53,8 @@
 	# $23.0 @bool = gth @s32 $02.4, 0
 	.loc 1 19 0
 	cmp ecx, 0
-	setg al
 	# if $23.0 then L9 else L10
-	test al, al
-	jnz .LL9
+	jg .LL9
 	jmp .LL10
 .LL10:
 	# $25.0 @s32 = call[arkoi] print_nothing, 0
@@ -111,10 +105,8 @@
 	.loc 1 26 0
 	add ecx, eax
 	# $07.0 @bool = status overflow $06.0
-	seto al
 	# if $07.0 then L13 else L14
-	test al, al
-	jnz .LL13
+	jo .LL13
 	jmp .LL14
 .LL14:
 	# ret $06.0

@@ -27,6 +27,24 @@ Binary::Operator Binary::node_to_instruction(const ast::Binary::Operator op) {
     std::unreachable();
 }
 
+bool Binary::is_comparison() const {
+    switch (_op) {
+        case Operator::Add:
+        case Operator::Sub:
+        case Operator::Mul:
+        case Operator::Div: return false;
+        case Operator::GreaterThan:
+        case Operator::LessThan:
+        case Operator::GreaterEqual:
+        case Operator::LessEqual:
+        case Operator::Equal:
+        case Operator::NotEqual: return true;
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
+}
+
 bool Binary::can_overflow() const {
     const auto is_checked = _op == Operator::Add || _op == Operator::Sub || _op == Operator::Mul;
     return is_checked && std::holds_alternative<sem::Integral>(_op_type);
