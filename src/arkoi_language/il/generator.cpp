@@ -255,6 +255,11 @@ void Generator::visit(ast::Binary& node) {
     const auto left = _generate_operand(*node.left());
     const auto right = _generate_operand(*node.right());
 
+    // Only a signed integer that is compared with a u64 keeps its type
+    if (node.is_comparison() && (left.type() != node.op_type() || right.type() != node.op_type())) {
+        return _compare_signed_with_u64(left, right, node);
+    }
+
     const auto type = Binary::node_to_instruction(node.op());
     if (type == Binary::Operator::Div) {
         _check_division(left, right, node.op_type(), node.span());
@@ -268,6 +273,70 @@ void Generator::visit(ast::Binary& node) {
     }
 
     _current_operand = temp;
+}
+
+void Generator::_compare_signed_with_u64(Operand left, Operand right, const ast::Binary& node) {
+    auto op = Binary::node_to_instruction(node.op());
+
+    // The signed operand is moved to the left, which mirrors the comparison (e.g. u < s becomes s > u)
+    if (left.type() == node.op_type()) {
+        std::swap(left, right);
+        op = mirror(op);
+    }
+
+    const auto signed_type = left.type();
+    const auto& span = node.span();
+    auto result = _make_memory(sem::BOOL_TYPE);
+
+    const auto negative_label = _make_label_symbol();
+    auto* negative_block = _current_function->emplace_back(negative_label);
+
+    const auto compare_label = _make_label_symbol();
+    auto* compare_block = _current_function->emplace_back(compare_label);
+
+    const auto merge_label = _make_label_symbol();
+    auto* merge_block = _current_function->emplace_back(merge_label);
+
+    { // Current entry block, which checks the sign
+        _current_block->emplace_back<Alloca>(result, span);
+
+        auto negative = _make_temporary(sem::BOOL_TYPE);
+        const auto zero = make_integral_immediate(INTEGER_ZERO, std::get<sem::Integral>(signed_type));
+        _current_block->emplace_back<Binary>(negative, left, Binary::Operator::LessThan, zero, signed_type, span);
+
+        _current_block->emplace_back<If>(negative, compare_label, negative_label, span);
+        _current_block->set_branch(negative_block);
+        _current_block->set_next(compare_block);
+    }
+
+    { // A negative value is smaller than every u64
+        _current_block = negative_block;
+
+        const auto is_smaller =
+            op == Binary::Operator::LessThan || op == Binary::Operator::LessEqual || op == Binary::Operator::NotEqual;
+        _current_block->emplace_back<Store>(result, is_smaller, span);
+        _connect(merge_block, span);
+    }
+
+    { // Every other value fits into a u64 as it is
+        _current_block = compare_block;
+
+        auto converted = _make_temporary(node.op_type());
+        _current_block->emplace_back<Cast>(converted, left, signed_type, span);
+
+        auto answer = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(answer, converted, op, right, node.op_type(), span);
+        _current_block->emplace_back<Store>(result, answer, span);
+        _connect(merge_block, span);
+    }
+
+    { // Block where the control flow merges
+        _current_block = merge_block;
+
+        auto temp = _make_temporary(result.type());
+        _current_block->emplace_back<Load>(temp, result, span);
+        _current_operand = temp;
+    }
 }
 
 void Generator::_visit_and(ast::Binary& node) {

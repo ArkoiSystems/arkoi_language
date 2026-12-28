@@ -163,7 +163,7 @@ Only a type with negative values can be negated, so a `@u8` has to be converted 
 opposite @s16 = -@s16(count)
 ```
 
-A comparison uses the same type, or a larger one that can represent every value of both operands, so it always gives the right answer. A `@s32` and a `@u32` are compared as `@s64`, so `-1 < 1` is true for them. Only a `@s64` or `@ssize` can't be compared with a `@u64` or `@usize` yet, as there is no larger type.
+A comparison uses the same type, or a larger one that can represent every value of both operands, so it always gives the right answer. A `@s32` and a `@u32` are compared as `@s64`, so `-1 < 1` is true for them. No integer holds every value of a signed integer and a `@u64`, so the sign of the signed one is checked first: a negative value is smaller than every `@u64`, and the other ones are compared as `@u64`. Only a `@s64` or `@u64` can't be compared with a floating-point number yet.
 
 A comparison always has the result `@bool`. The result of an operation is only converted afterwards, so this is an integer division:
 

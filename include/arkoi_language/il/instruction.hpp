@@ -813,6 +813,14 @@ struct Instruction final :
 std::string_view to_string(Binary::Operator op);
 
 /**
+ * @brief Returns the comparison that gives the same answer if the operands are swapped.
+ *
+ * @param op The comparison to mirror, which mustn't be a calculation.
+ * @return The mirrored comparison (e.g. `gth` for `lth`, and `equ` for `equ`).
+ */
+Binary::Operator mirror(Binary::Operator op);
+
+/**
  * @brief Returns the name of the result of a calculation, such as "sum" for `+`, which messages use.
  *
  * @param op The operator of the calculation, which mustn't be a comparison.

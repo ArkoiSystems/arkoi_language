@@ -118,6 +118,17 @@ private:
      */
     void _visit_or(ast::Binary& node);
 
+    /**
+     * @brief Compares a signed integer with a u64, which no integer holds both of, by checking its sign first.
+     *
+     * A negative value is smaller than every u64, and every other one is compared as u64.
+     *
+     * @param left The left operand.
+     * @param right The right operand.
+     * @param node The comparison, whose type is u64.
+     */
+    void _compare_signed_with_u64(Operand left, Operand right, const ast::Binary& node);
+
     /** @brief Generates the value and its conversion. */
     void visit(ast::Cast& node) override;
 

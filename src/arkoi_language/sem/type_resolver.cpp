@@ -83,6 +83,12 @@ static std::optional<Type> comparison_type(const Type& left, const Type& right) 
         }
     }
 
+    // Only a signed integer and a u64 are left, which no integer holds both of. They're compared as u64 after the sign
+    // of the signed one is checked, as a negative value is smaller than every u64, and every other one fits into it.
+    if (std::holds_alternative<Integral>(left) && std::holds_alternative<Integral>(right)) {
+        return U64_TYPE;
+    }
+
     return std::nullopt;
 }
 
@@ -584,11 +590,13 @@ TypeResolver::_resolve_operands(ast::Binary& node, const std::optional<Type>& hi
         return std::nullopt;
     }
 
-    if (left != *type) {
+    // An operand is only converted without loss. Only a signed integer that is compared with a u64 keeps its type, as
+    // the comparison checks its sign first.
+    if (left != *type && type->holds_all_values_of(left)) {
         node.left() = _cast(node.left(), left, *type);
     }
 
-    if (right != *type) {
+    if (right != *type && type->holds_all_values_of(right)) {
         node.right() = _cast(node.right(), right, *type);
     }
 

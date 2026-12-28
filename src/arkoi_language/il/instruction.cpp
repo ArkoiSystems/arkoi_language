@@ -116,6 +116,24 @@ std::string_view il::to_string(Binary::Operator op) {
     std::unreachable();
 }
 
+Binary::Operator il::mirror(const Binary::Operator op) {
+    switch (op) {
+        case Binary::Operator::GreaterThan: return Binary::Operator::LessThan;
+        case Binary::Operator::LessThan: return Binary::Operator::GreaterThan;
+        case Binary::Operator::GreaterEqual: return Binary::Operator::LessEqual;
+        case Binary::Operator::LessEqual: return Binary::Operator::GreaterEqual;
+        case Binary::Operator::Equal:
+        case Binary::Operator::NotEqual: return op;
+        case Binary::Operator::Add:
+        case Binary::Operator::Sub:
+        case Binary::Operator::Mul:
+        case Binary::Operator::Div: throw utils::InternalError("Only a comparison can be mirrored");
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
+}
+
 std::string_view il::result_name(const Binary::Operator op) {
     switch (op) {
         case Binary::Operator::Add: return "sum";
