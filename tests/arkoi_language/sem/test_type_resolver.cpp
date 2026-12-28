@@ -30,12 +30,12 @@ fun main() @s32:
     EXPECT_THAT(test::error_codes(test::analyze(source)), IsEmpty());
 }
 
-struct Conversion final {
+struct Statement final {
     std::string_view statement;
     std::vector<std::string> errors;
 };
 
-static const std::vector<Conversion> CONVERSIONS{
+static const std::vector<Statement> CONVERSIONS{
     // Only conversions that lose nothing happen by themselves
     { .statement = "x @s16 = @u8(1)", .errors = { } },
     { .statement = "x @s64 = @s8(1)", .errors = { } },
@@ -68,6 +68,41 @@ static const std::vector<Conversion> CONVERSIONS{
 
 TEST(TypeResolver, ConvertsOnlyWithoutLossByItself) {
     for (const auto& [statement, errors] : CONVERSIONS) {
+        EXPECT_EQ(test::error_codes(test::analyze(test::in_main(statement))), errors) << statement;
+    }
+}
+
+static const std::vector<Statement> NEGATIONS{
+    { .statement = "x @s8 = -@s8(1)", .errors = { } },
+    { .statement = "x @f32 = -@f32(1)", .errors = { } },
+    { .statement = "x @s32 = -true", .errors = { } },
+    { .statement = "x @s16 = -@s16(@u8(1))", .errors = { } },
+    { .statement = "x @u8 = +@u8(1)", .errors = { } },
+    { .statement = "x @s32 = -@u8(1)", .errors = { "E3016" } },
+    { .statement = "x @u64 = -@u64(1)", .errors = { "E3016" } },
+    // The hint makes the literal a u8
+    { .statement = "x @u8 = -(1)", .errors = { "E3016" } },
+};
+
+TEST(TypeResolver, NegatesOnlyTypesWithNegativeValues) {
+    for (const auto& [statement, errors] : NEGATIONS) {
+        EXPECT_EQ(test::error_codes(test::analyze(test::in_main(statement))), errors) << statement;
+    }
+}
+
+static const std::vector<Statement> DIVISIONS{
+    { .statement = "x @s32 = @s32(7) / 0", .errors = { "E3017" } },
+    { .statement = "x @u8 = @u8(7) / 0x0", .errors = { "E3017" } },
+    { .statement = "x @s32 = 7 / 0", .errors = { "E3017" } },
+    { .statement = "x @s32 = @s32(7) / 1", .errors = { } },
+    { .statement = "x @s32 = 0 / @s32(7)", .errors = { } },
+    // Floating-point numbers become infinity or NaN instead
+    { .statement = "x @f64 = @f64(7) / 0", .errors = { } },
+    { .statement = "x @f64 = 0.0 / 0.0", .errors = { } },
+};
+
+TEST(TypeResolver, ReportsADivisionByTheLiteralZero) {
+    for (const auto& [statement, errors] : DIVISIONS) {
         EXPECT_EQ(test::error_codes(test::analyze(test::in_main(statement))), errors) << statement;
     }
 }

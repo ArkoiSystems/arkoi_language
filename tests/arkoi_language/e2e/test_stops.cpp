@@ -165,6 +165,19 @@ static const std::vector<OperandLimit> PRODUCTS{
     { .name = "S64NegatedMinimum", .type = "s64", .a = "-9223372036854775808", .b = "-1", .stops = true },
 };
 
+// Only the smallest value divided by -1 doesn't fit, so both are also tested on their own
+static const std::vector<OperandLimit> QUOTIENTS{
+    { .name = "S8NegatedMinimum", .type = "s8", .a = "-128", .b = "-1", .stops = true },
+    { .name = "S8MinimumByOne", .type = "s8", .a = "-128", .b = "1", .stops = false },
+    { .name = "S8MaximumByMinusOne", .type = "s8", .a = "127", .b = "-1", .stops = false },
+    { .name = "S16NegatedMinimum", .type = "s16", .a = "-32768", .b = "-1", .stops = true },
+    { .name = "S32NegatedMinimum", .type = "s32", .a = "-2147483648", .b = "-1", .stops = true },
+    { .name = "S32MinimumByMinusTwo", .type = "s32", .a = "-2147483648", .b = "-2", .stops = false },
+    { .name = "S64NegatedMinimum", .type = "s64", .a = "-9223372036854775808", .b = "-1", .stops = true },
+    { .name = "S64MinimumByTwo", .type = "s64", .a = "-9223372036854775808", .b = "2", .stops = false },
+    { .name = "U64Maximum", .type = "u64", .a = "18446744073709551615", .b = "1", .stops = false },
+};
+
 static const std::vector<OperandLimit> NEGATIONS{
     { .name = "S8Minimum", .type = "s8", .a = "-128", .stops = true },
     { .name = "S32Maximum", .type = "s32", .a = "2147483647", .stops = false },
@@ -219,11 +232,36 @@ INSTANTIATE_TEST_SUITE_P(Products,
                                           testing::ValuesIn(PRODUCTS)),
                          limit_name);
 
+INSTANTIATE_TEST_SUITE_P(Quotients,
+                         CalculationRange,
+                         testing::Combine(testing::Values(Calculation{ .expression = "a / b", .result = "quotient" }),
+                                          testing::ValuesIn(QUOTIENTS)),
+                         limit_name);
+
 INSTANTIATE_TEST_SUITE_P(Negations,
                          CalculationRange,
                          testing::Combine(testing::Values(Calculation{ .expression = "-a", .result = "negated value" }),
                                           testing::ValuesIn(NEGATIONS)),
                          limit_name);
+
+// A floating-point number divided by zero becomes infinity or NaN instead
+static const std::vector<std::string> INTEGER_TYPES{ "u8", "s8", "u16", "s16", "u32", "s32", "u64", "s64" };
+
+class DivisionByZero : public test::CommandLineTest, public testing::WithParamInterface<std::string> { };
+
+TEST_P(DivisionByZero, StopsTheProgram) {
+    const OperandLimit limit{ .name = "", .type = GetParam(), .a = "1", .b = "0", .stops = true };
+    write("main.ark", calculating_program(Calculation{ .expression = "a / b", .result = "quotient" }, limit));
+
+    for (const std::string level : { "-O0", "-O1" }) {
+        EXPECT_EQ(compile(std::format("main.ark {} --run", level)), x86_64::STOP_EXIT_CODE) << level;
+        EXPECT_EQ(read("output"), "main.ark:2:12: Division by zero\n") << level;
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(Types, DivisionByZero, testing::ValuesIn(INTEGER_TYPES), [](const auto& type) {
+    return type.param;
+});
 
 class Stop : public test::CommandLineTest { };
 

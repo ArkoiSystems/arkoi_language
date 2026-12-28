@@ -356,8 +356,21 @@ L81:
   $02.0 @s64 = $x.0
   $03.0 @s64 = $02.0
   $04.0 @s64 = 3
-  $05.0 @s64 = div @s64 $03.0, 3
-  $01.0 @s64 = $05.0
-  $06.0 @s64 = $01.0
-  ret $06.0
+  $05.0 @bool = equ @s64 3, 0
+  if $05.0 then L83 else L84
+L84:
+  $06.0 @bool = equ @s64 3, -1
+  if $06.0 then L87 else L86
+L86:
+  $08.0 @s64 = div @s64 $03.0, 3
+  $01.0 @s64 = $08.0
+  $09.0 @s64 = $01.0
+  ret $09.0
+L87:
+  $07.0 @bool = equ @s64 $03.0, -9223372036854775808
+  if $07.0 then L85 else L86
+L85:
+  stop "The quotient doesn't fit into @s64"
+L83:
+  stop "Division by zero"
 

@@ -846,17 +846,61 @@
 	mov rax, rdi
 	# $03.0 @s64 = $02.0
 	.loc 1 58 0
+	mov rcx, rax
 	# $04.0 @s64 = 3
-	mov rcx, 3
-	# $05.0 @s64 = div @s64 $03.0, 3
+	mov rax, 3
+	# $05.0 @bool = equ @s64 3, 0
+	mov r10, 3
+	cmp r10, 0
+	sete al
+	# if $05.0 then L83 else L84
+	test al, al
+	jnz .LL83
+	jmp .LL84
+.LL84:
+	# $06.0 @bool = equ @s64 3, -1
+	.loc 1 58 0
+	mov r10, 3
+	cmp r10, -1
+	sete al
+	# if $06.0 then L87 else L86
+	test al, al
+	jnz .LL87
+	jmp .LL86
+.LL86:
+	# $08.0 @s64 = div @s64 $03.0, 3
+	.loc 1 58 0
 	mov r11, rdx
+	mov rax, rcx
 	cqo
 	idiv QWORD PTR [rip + .Lint20]
 	mov rdx, r11
-	# $01.0 @s64 = $05.0
-	# $06.0 @s64 = $01.0
-	# ret $06.0
+	# $01.0 @s64 = $08.0
+	# $09.0 @s64 = $01.0
+	# ret $09.0
 	ret
+.LL87:
+	# $07.0 @bool = equ @s64 $03.0, -9223372036854775808
+	.loc 1 58 0
+	mov r11, -9223372036854775808
+	cmp rcx, r11
+	sete al
+	# if $07.0 then L85 else L86
+	test al, al
+	jnz .LL85
+	jmp .LL86
+.LL85:
+	# stop "The quotient doesn't fit into @s64"
+	.loc 1 58 0
+	lea rsi, QWORD PTR [rip + .Ltext21]
+	mov rdx, 94
+	jmp .Lstop
+.LL83:
+	# stop "Division by zero"
+	.loc 1 58 0
+	lea rsi, QWORD PTR [rip + .Ltext22]
+	mov rdx, 76
+	jmp .Lstop
 .size "int0", .-"int0"
 
 .Lstop:
@@ -890,3 +934,5 @@
 	.Ltext13: .string	"arkoi_language/e2e/programs/calling_conventions.ark:43:32: The difference doesn't fit into @s32\012"
 	.Ltext14: .string	"arkoi_language/e2e/programs/calling_conventions.ark:48:12: The sum doesn't fit into @s32\012"
 	.Ltext15: .string	"arkoi_language/e2e/programs/calling_conventions.ark:48:26: The difference doesn't fit into @s32\012"
+	.Ltext21: .string	"arkoi_language/e2e/programs/calling_conventions.ark:58:12: The quotient doesn't fit into @s64\012"
+	.Ltext22: .string	"arkoi_language/e2e/programs/calling_conventions.ark:58:12: Division by zero\012"

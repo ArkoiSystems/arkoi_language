@@ -273,10 +273,10 @@ L64:
   $09.0 @bool = lth @s32 $07.0, $08.0
   if $09.0 then L65 else L66
 L66:
-  $26.0 @s32 = $03.1
-  $01.0 @s32 = $26.0
-  $27.0 @s32 = $01.0
-  ret $27.0
+  $29.0 @s32 = $03.1
+  $01.0 @s32 = $29.0
+  $30.0 @s32 = $01.0
+  ret $30.0
 L65:
   $10.0 @s32 = $05.1
   $11.0 @s32 = 1
@@ -287,116 +287,129 @@ L68:
   $05.2 @s32 = $12.0
   $14.0 @s32 = $05.2
   $15.0 @s32 = 2
-  $16.0 @s32 = div @s32 $14.0, 2
-  $17.0 @s32 = 2
-  $18.0 @s32 = mul @s32 $16.0, 2
-  $19.0 @bool = status overflow $18.0
-  if $19.0 then L72 else L73
+  $16.0 @bool = equ @s32 2, 0
+  if $16.0 then L72 else L73
 L73:
-  $20.0 @s32 = $05.2
-  $21.0 @bool = equ @s32 $18.0, $20.0
-  if $21.0 then L69 else L70
+  $17.0 @bool = equ @s32 2, -1
+  if $17.0 then L76 else L75
+L75:
+  $19.0 @s32 = div @s32 $14.0, 2
+  $20.0 @s32 = 2
+  $21.0 @s32 = mul @s32 $19.0, 2
+  $22.0 @bool = status overflow $21.0
+  if $22.0 then L77 else L78
+L78:
+  $23.0 @s32 = $05.2
+  $24.0 @bool = equ @s32 $21.0, $23.0
+  if $24.0 then L69 else L70
 L70:
   goto L71
 L71:
-  $03.2 @s32 = phi [ L75: $03.3, L70: $03.1 ]
+  $03.2 @s32 = phi [ L80: $03.3, L70: $03.1 ]
   goto L64
 L69:
-  $22.0 @s32 = $03.1
-  $23.0 @s32 = 1
-  $24.0 @s32 = add @s32 $22.0, 1
-  $25.0 @bool = status overflow $24.0
-  if $25.0 then L74 else L75
-L75:
-  $03.3 @s32 = $24.0
+  $25.0 @s32 = $03.1
+  $26.0 @s32 = 1
+  $27.0 @s32 = add @s32 $25.0, 1
+  $28.0 @bool = status overflow $27.0
+  if $28.0 then L79 else L80
+L80:
+  $03.3 @s32 = $27.0
   goto L71
-L74:
+L79:
   stop "The sum doesn't fit into @s32"
-L72:
+L77:
   stop "The product doesn't fit into @s32"
+L76:
+  $18.0 @bool = equ @s32 $14.0, -2147483648
+  if $18.0 then L74 else L75
+L74:
+  stop "The quotient doesn't fit into @s32"
+L72:
+  stop "Division by zero"
 L67:
   stop "The sum doesn't fit into @s32"
 
 fun[arkoi] nested_loops($n.0 @s32) @s32:
-L76:
+L81:
   $02.0 @s32 = $n.0
   $04.0 @s32 = 0
   $03.0 @s32 = 0
   $06.0 @s32 = 0
   $05.0 @s32 = 0
-  goto L78
-L78:
-  $05.1 @s32 = phi [ L85: $05.2, L76: $05.0 ]
-  $03.1 @s32 = phi [ L85: $03.2, L76: $03.0 ]
+  goto L83
+L83:
+  $05.1 @s32 = phi [ L90: $05.2, L81: $05.0 ]
+  $03.1 @s32 = phi [ L90: $03.2, L81: $03.0 ]
   $07.0 @s32 = $05.1
   $08.0 @s32 = $02.0
   $09.0 @bool = lth @s32 $07.0, $08.0
-  if $09.0 then L79 else L80
-L80:
+  if $09.0 then L84 else L85
+L85:
   $27.0 @s32 = $03.1
   $01.0 @s32 = $27.0
   $28.0 @s32 = $01.0
   ret $28.0
-L79:
+L84:
   $10.0 @s32 = $05.1
   $11.0 @s32 = 1
   $12.0 @s32 = add @s32 $10.0, 1
   $13.0 @bool = status overflow $12.0
-  if $13.0 then L81 else L82
-L82:
+  if $13.0 then L86 else L87
+L87:
   $05.2 @s32 = $12.0
   $15.0 @s32 = 0
   $14.0 @s32 = 0
-  goto L83
-L83:
-  $14.1 @s32 = phi [ L89: $14.2, L82: $14.0 ]
-  $03.2 @s32 = phi [ L89: $03.3, L82: $03.1 ]
+  goto L88
+L88:
+  $14.1 @s32 = phi [ L94: $14.2, L87: $14.0 ]
+  $03.2 @s32 = phi [ L94: $03.3, L87: $03.1 ]
   $16.0 @s32 = $14.1
   $17.0 @s32 = 3
   $18.0 @bool = lth @s32 $16.0, 3
-  if $18.0 then L84 else L85
-L85:
-  goto L78
-L84:
+  if $18.0 then L89 else L90
+L90:
+  goto L83
+L89:
   $19.0 @s32 = $14.1
   $20.0 @s32 = 1
   $21.0 @s32 = add @s32 $19.0, 1
   $22.0 @bool = status overflow $21.0
-  if $22.0 then L86 else L87
-L87:
+  if $22.0 then L91 else L92
+L92:
   $14.2 @s32 = $21.0
   $23.0 @s32 = $03.2
   $24.0 @s32 = 1
   $25.0 @s32 = add @s32 $23.0, 1
   $26.0 @bool = status overflow $25.0
-  if $26.0 then L88 else L89
-L89:
+  if $26.0 then L93 else L94
+L94:
   $03.3 @s32 = $25.0
-  goto L83
-L88:
+  goto L88
+L93:
+  stop "The sum doesn't fit into @s32"
+L91:
   stop "The sum doesn't fit into @s32"
 L86:
   stop "The sum doesn't fit into @s32"
-L81:
-  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] unreachable_code($n.0 @s32) @s32:
-L90:
+L95:
   $02.0 @s32 = $n.0
   $03.0 @s32 = $02.0
   $04.0 @s32 = 1
   $05.0 @bool = equ @s32 $03.0, 1
-  if $05.0 then L92 else L93
-L93:
+  if $05.0 then L97 else L98
+L98:
   $07.0 @s32 = 20
   $01.0 @s32 = 20
-  goto L91
-L91:
-  $01.1 @s32 = phi [ L92: $01.2, L93: $01.0 ]
+  goto L96
+L96:
+  $01.1 @s32 = phi [ L97: $01.2, L98: $01.0 ]
   $08.0 @s32 = $01.1
   ret $08.0
-L92:
+L97:
   $06.0 @s32 = 10
   $01.2 @s32 = 10
-  goto L91
+  goto L96
 

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <format>
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <variant>
 
@@ -52,6 +53,13 @@ public:
 
     /** @brief Returns the number of binary digits of a value, without its sign (e.g. 7 for `s8`). */
     [[nodiscard]] int digits() const;
+
+    /**
+     * @brief Returns the smallest signed integer that can represent every value of this one (e.g. `s16` for `u8`).
+     *
+     * @return The type itself if it's signed, and nothing for `u64`, as no signed integer holds all of its values.
+     */
+    [[nodiscard]] std::optional<Integral> smallest_signed_holder() const;
 
     /** @brief Returns whether the integer is signed. */
     [[nodiscard]] auto sign(this auto& self) { return self._sign; }

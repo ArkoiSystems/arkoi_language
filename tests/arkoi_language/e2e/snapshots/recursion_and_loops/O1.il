@@ -199,48 +199,62 @@ L60:
   $05.0 @s32 = 0
   goto L62
 L62:
-  $05.1 @s32 = phi [ L75: $05.2, L60: $05.0 ]
-  $03.1 @s32 = phi [ L75: $03.2, L60: $03.0 ]
+  $05.1 @s32 = phi [ L80: $05.2, L60: $05.0 ]
+  $03.1 @s32 = phi [ L80: $03.2, L60: $03.0 ]
   $09.0 @bool = loe @s32 $05.1, $02.0
   if $09.0 then L63 else L64
 L64:
   ret $03.1
 L63:
   $10.0 @s32 = $05.1
-  $13.0 @s32 = div @s32 $05.1, 2
-  $15.0 @s32 = mul @s32 $13.0, 2
-  $16.0 @bool = status overflow $15.0
-  if $16.0 then L68 else L69
+  $11.0 @s32 = $05.1
+  $13.0 @bool = equ @s32 2, 0
+  if $13.0 then L68 else L69
 L69:
-  $17.0 @s32 = sub @s32 $10.0, $15.0
-  $18.0 @bool = status overflow $17.0
-  if $18.0 then L70 else L71
+  $14.0 @bool = equ @s32 2, -1
+  if $14.0 then L72 else L71
 L71:
-  $20.0 @bool = equ @s32 $17.0, 0
-  if $20.0 then L65 else L66
+  $16.0 @s32 = div @s32 $11.0, 2
+  $18.0 @s32 = mul @s32 $16.0, 2
+  $19.0 @bool = status overflow $18.0
+  if $19.0 then L73 else L74
+L74:
+  $20.0 @s32 = sub @s32 $10.0, $18.0
+  $21.0 @bool = status overflow $20.0
+  if $21.0 then L75 else L76
+L76:
+  $23.0 @bool = equ @s32 $20.0, 0
+  if $23.0 then L65 else L66
 L66:
   goto L67
 L67:
-  $03.2 @s32 = phi [ L73: $03.3, L66: $03.1 ]
-  $27.0 @s32 = add @s32 $05.1, 1
-  $28.0 @bool = status overflow $27.0
-  if $28.0 then L74 else L75
-L75:
-  $05.2 @s32 = $27.0
+  $03.2 @s32 = phi [ L78: $03.3, L66: $03.1 ]
+  $30.0 @s32 = add @s32 $05.1, 1
+  $31.0 @bool = status overflow $30.0
+  if $31.0 then L79 else L80
+L80:
+  $05.2 @s32 = $30.0
   goto L62
-L74:
+L79:
   stop "The sum doesn't fit into @s32"
 L65:
-  $23.0 @s32 = add @s32 $03.1, $05.1
-  $24.0 @bool = status overflow $23.0
-  if $24.0 then L72 else L73
-L73:
-  $03.3 @s32 = $23.0
+  $26.0 @s32 = add @s32 $03.1, $05.1
+  $27.0 @bool = status overflow $26.0
+  if $27.0 then L77 else L78
+L78:
+  $03.3 @s32 = $26.0
   goto L67
-L72:
+L77:
   stop "The sum doesn't fit into @s32"
-L70:
+L75:
   stop "The difference doesn't fit into @s32"
-L68:
+L73:
   stop "The product doesn't fit into @s32"
+L72:
+  $15.0 @bool = equ @s32 $11.0, -2147483648
+  if $15.0 then L70 else L71
+L70:
+  stop "The quotient doesn't fit into @s32"
+L68:
+  stop "Division by zero"
 

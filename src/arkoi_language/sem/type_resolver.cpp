@@ -86,6 +86,26 @@ static std::optional<Type> comparison_type(const Type& left, const Type& right) 
     return std::nullopt;
 }
 
+static bool is_literal_zero(ast::Node& node) {
+    return node.visit(match{
+        [](const ast::Immediate& immediate) {
+            if (immediate.kind() != ast::Immediate::Kind::Numeric) {
+                return false;
+            }
+
+            // A literal that isn't valid is already reported, and isn't 0 either
+            try {
+                const auto parsed = parse_numeric(immediate);
+                const auto* integer = std::get_if<ResolvedInteger>(&parsed);
+                return integer && integer->magnitude == 0;
+            } catch (const utils::SourceError&) {
+                return false;
+            }
+        },
+        [](const auto&) { return false; },
+    });
+}
+
 void TypeResolver::resolve() {
     visit(_program);
 }
@@ -296,6 +316,14 @@ void TypeResolver::_visit_comparison(ast::Binary& node) {
 void TypeResolver::_visit_arithmetic(ast::Binary& node) {
     const auto type = _resolve_operands(node, _hint_type, arithmetic_type).value_or(_placeholder_type());
 
+    // A literal decides this check while compiling, and the program only checks the divisors it calculates
+    const auto is_division = node.op() == ast::Binary::Operator::Div;
+    if (is_division && std::holds_alternative<Integral>(type) && is_literal_zero(*node.right())) {
+        _diagnostics.report(reports::DivisionByZero{
+            .divisor_span = node.right()->span(),
+        });
+    }
+
     node.set_op_type(type);
     node.set_result_type(type);
     _current_type = type;
@@ -322,6 +350,19 @@ void TypeResolver::visit(ast::Unary& node) {
     // The operand is calculated like with itself, so it keeps its type, and a boolean becomes an integer until
     // conditions are strict
     const auto result_type = arithmetic_type(expression_type, expression_type).value();
+    if (node.op() == ast::Unary::Operator::Negate && !result_type.is_signed()) {
+        // No signed integer holds every u64, so its written conversion to s64 is suggested, which stops
+        // if it doesn't fit
+        const auto converted = std::get<Integral>(result_type).smallest_signed_holder().value_or(S64_TYPE);
+        _diagnostics.report(reports::UnsignedNegation{
+            .type = {
+                .value = result_type,
+                .span = node.expression()->span(),
+            },
+            .converted = converted,
+        });
+    }
+
     if (expression_type != result_type) {
         auto casted_expression = _cast(node.expression(), expression_type, result_type);
         node.set_expression(std::move(casted_expression));

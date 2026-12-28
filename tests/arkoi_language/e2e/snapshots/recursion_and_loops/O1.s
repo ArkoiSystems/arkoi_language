@@ -493,19 +493,19 @@
 	mov ecx, edi
 	# $03.0 @s32 = 0
 	.loc 1 46 0
-	mov edx, 0
+	mov eax, 0
 	# $05.0 @s32 = 0
 	.loc 1 47 0
-	mov eax, 0
+	mov edx, 0
 	# $05.1 @s32 = $05.0
-	mov esi, eax
 	# $03.1 @s32 = $03.0
+	mov edi, eax
 	# goto L62
 	jmp .LL62
 .LL62:
 	# $09.0 @bool = loe @s32 $05.1, $02.0
 	.loc 1 48 0
-	cmp esi, ecx
+	cmp edx, ecx
 	setle al
 	# if $09.0 then L63 else L64
 	test al, al
@@ -513,115 +513,157 @@
 	jmp .LL64
 .LL64:
 	# ret $03.1
-	mov eax, edx
+	mov eax, edi
 	ret
 .LL63:
 	# $10.0 @s32 = $05.1
 	.loc 1 49 0
-	mov edi, esi
-	# $13.0 @s32 = div @s32 $05.1, 2
-	mov r11, rdx
-	mov eax, esi
-	cdq
-	idiv DWORD PTR [rip + .Lint7]
-	mov rdx, r11
-	# $15.0 @s32 = mul @s32 $13.0, 2
-	mov r10d, eax
-	imul r10d, 2
-	mov r8d, r10d
-	# $16.0 @bool = status overflow $15.0
-	seto al
-	# if $16.0 then L68 else L69
+	mov esi, edx
+	# $11.0 @s32 = $05.1
+	mov r8d, edx
+	# $13.0 @bool = equ @s32 2, 0
+	mov r10d, 2
+	cmp r10d, 0
+	sete al
+	# if $13.0 then L68 else L69
 	test al, al
 	jnz .LL68
 	jmp .LL69
 .LL69:
-	# $17.0 @s32 = sub @s32 $10.0, $15.0
+	# $14.0 @bool = equ @s32 2, -1
 	.loc 1 49 0
-	mov r10d, edi
-	sub r10d, r8d
-	mov eax, r10d
-	# $18.0 @bool = status overflow $17.0
-	seto dil
-	# if $18.0 then L70 else L71
-	test dil, dil
-	jnz .LL70
+	mov r10d, 2
+	cmp r10d, -1
+	sete al
+	# if $14.0 then L72 else L71
+	test al, al
+	jnz .LL72
 	jmp .LL71
 .LL71:
-	# $20.0 @bool = equ @s32 $17.0, 0
+	# $16.0 @s32 = div @s32 $11.0, 2
+	.loc 1 49 0
+	mov r11, rdx
+	mov eax, r8d
+	cdq
+	idiv DWORD PTR [rip + .Lint7]
+	mov rdx, r11
+	# $18.0 @s32 = mul @s32 $16.0, 2
+	mov r10d, eax
+	imul r10d, 2
+	mov r8d, r10d
+	# $19.0 @bool = status overflow $18.0
+	seto al
+	# if $19.0 then L73 else L74
+	test al, al
+	jnz .LL73
+	jmp .LL74
+.LL74:
+	# $20.0 @s32 = sub @s32 $10.0, $18.0
+	.loc 1 49 0
+	mov r10d, esi
+	sub r10d, r8d
+	mov eax, r10d
+	# $21.0 @bool = status overflow $20.0
+	seto sil
+	# if $21.0 then L75 else L76
+	test sil, sil
+	jnz .LL75
+	jmp .LL76
+.LL76:
+	# $23.0 @bool = equ @s32 $20.0, 0
 	.loc 1 49 0
 	cmp eax, 0
 	sete al
-	# if $20.0 then L65 else L66
+	# if $23.0 then L65 else L66
 	test al, al
 	jnz .LL65
 	jmp .LL66
 .LL66:
 	# $03.2 @s32 = $03.1
-	mov eax, edx
+	mov eax, edi
 	# goto L67
 	jmp .LL67
 .LL67:
-	# $27.0 @s32 = add @s32 $05.1, 1
+	# $30.0 @s32 = add @s32 $05.1, 1
 	.loc 1 51 0
-	add esi, 1
-	# $28.0 @bool = status overflow $27.0
-	seto dl
-	# if $28.0 then L74 else L75
-	test dl, dl
-	jnz .LL74
-	jmp .LL75
-.LL75:
-	# $05.2 @s32 = $27.0
+	add edx, 1
+	# $31.0 @bool = status overflow $30.0
+	seto sil
+	# if $31.0 then L79 else L80
+	test sil, sil
+	jnz .LL79
+	jmp .LL80
+.LL80:
+	# $05.2 @s32 = $30.0
 	.loc 1 51 0
-	mov edx, esi
 	# $05.1 @s32 = $05.2
-	mov esi, edx
 	# $03.1 @s32 = $03.2
-	mov edx, eax
+	mov edi, eax
 	# goto L62
 	jmp .LL62
-.LL74:
+.LL79:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 51 0
 	lea rsi, QWORD PTR [rip + .Ltext8]
 	mov rdx, 89
 	jmp .Lstop
 .LL65:
-	# $23.0 @s32 = add @s32 $03.1, $05.1
+	# $26.0 @s32 = add @s32 $03.1, $05.1
 	.loc 1 50 0
-	mov r10d, edx
-	add r10d, esi
-	mov eax, r10d
-	# $24.0 @bool = status overflow $23.0
-	seto dl
-	# if $24.0 then L72 else L73
-	test dl, dl
-	jnz .LL72
-	jmp .LL73
-.LL73:
-	# $03.3 @s32 = $23.0
+	mov r10d, edi
+	add r10d, edx
+	mov esi, r10d
+	# $27.0 @bool = status overflow $26.0
+	seto al
+	# if $27.0 then L77 else L78
+	test al, al
+	jnz .LL77
+	jmp .LL78
+.LL78:
+	# $03.3 @s32 = $26.0
 	.loc 1 50 0
+	mov eax, esi
 	# $03.2 @s32 = $03.3
 	# goto L67
 	jmp .LL67
-.LL72:
+.LL77:
 	# stop "The sum doesn't fit into @s32"
 	.loc 1 50 0
 	lea rsi, QWORD PTR [rip + .Ltext9]
 	mov rdx, 89
 	jmp .Lstop
-.LL70:
+.LL75:
 	# stop "The difference doesn't fit into @s32"
 	.loc 1 49 0
 	lea rsi, QWORD PTR [rip + .Ltext10]
 	mov rdx, 96
 	jmp .Lstop
-.LL68:
+.LL73:
 	# stop "The product doesn't fit into @s32"
 	.loc 1 49 0
 	lea rsi, QWORD PTR [rip + .Ltext11]
 	mov rdx, 93
+	jmp .Lstop
+.LL72:
+	# $15.0 @bool = equ @s32 $11.0, -2147483648
+	.loc 1 49 0
+	cmp r8d, -2147483648
+	sete al
+	# if $15.0 then L70 else L71
+	test al, al
+	jnz .LL70
+	jmp .LL71
+.LL70:
+	# stop "The quotient doesn't fit into @s32"
+	.loc 1 49 0
+	lea rsi, QWORD PTR [rip + .Ltext12]
+	mov rdx, 94
+	jmp .Lstop
+.LL68:
+	# stop "Division by zero"
+	.loc 1 49 0
+	lea rsi, QWORD PTR [rip + .Ltext13]
+	mov rdx, 76
 	jmp .Lstop
 .size "arkoi_sum_of_even", .-"arkoi_sum_of_even"
 
@@ -647,3 +689,5 @@
 	.Ltext9: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:19: The sum doesn't fit into @s32\012"
 	.Ltext10: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:12: The difference doesn't fit into @s32\012"
 	.Ltext11: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:16: The product doesn't fit into @s32\012"
+	.Ltext12: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:16: The quotient doesn't fit into @s32\012"
+	.Ltext13: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:16: Division by zero\012"

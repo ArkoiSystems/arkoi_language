@@ -35,6 +35,22 @@ int Integral::digits() const {
     return std::bit_width(max());
 }
 
+std::optional<Integral> Integral::smallest_signed_holder() const {
+    if (_sign) {
+        return *this;
+    }
+
+    // The sign needs one more bit, which the next larger size has
+    switch (_size) {
+        case Size::BYTE: return S16_TYPE;
+        case Size::WORD: return S32_TYPE;
+        case Size::DWORD: return S64_TYPE;
+        case Size::QWORD: return std::nullopt;
+    }
+
+    std::unreachable();
+}
+
 bool Floating::operator==(const Floating& other) const {
     return _size == other._size;
 }

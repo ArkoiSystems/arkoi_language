@@ -211,6 +211,22 @@ private:
     void _check_overflow(const Variable& result, std::string_view name, const pretty_diagnostics::Span& span);
 
     /**
+     * @brief Stops the program before an integer division that the processor can't calculate.
+     *
+     * A divisor of zero stops, and so does the smallest signed value divided by -1, whose quotient is one larger than
+     * the largest value. Floating-point divisions aren't checked, as they become infinity or NaN instead.
+     *
+     * @param dividend The value that is divided.
+     * @param divisor The value it's divided by.
+     * @param type The type of the division.
+     * @param span The place of the division.
+     */
+    void _check_division(const Operand& dividend,
+                         const Operand& divisor,
+                         const sem::Type& type,
+                         const pretty_diagnostics::Span& span);
+
+    /**
      * @brief Stops the program if a written conversion gets a value that doesn't fit into its new type.
      *
      * Nothing is checked if the new type holds every value of the old one. A smaller floating-point type only stops

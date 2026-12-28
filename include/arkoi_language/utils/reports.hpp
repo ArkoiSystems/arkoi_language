@@ -340,6 +340,26 @@ struct [[
     pretty_diagnostics::Spanned<sem::Type> right; ///< The type of the right operand, shown at the operand.
 };
 
+/** @brief A value whose type has no negative values is negated (e.g. a u8). */
+struct [[
+    =pretty_diagnostics::error("E3016", "The type @{type} can't be negated, as it has no negative values"),
+    =pretty_diagnostics::note("Convert it to a signed type first, such as -@{converted}(value)")
+]] UnsignedNegation final {
+    [[=pretty_diagnostics::label("This has the type @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The type of the negated value, shown at the value.
+
+    sem::Type converted;                         ///< The signed type that the note suggests.
+};
+
+/** @brief An integer is divided by the literal 0, which would stop the program every time. */
+struct [[
+    =pretty_diagnostics::error("E3017", "Division by zero"),
+    =pretty_diagnostics::note("Only floating-point numbers can be divided by zero, which gives infinity or NaN")
+]] DivisionByZero final {
+    [[=pretty_diagnostics::label("This divisor is always 0")]]
+    pretty_diagnostics::Span divisor_span; ///< Where the divisor is.
+};
+
 // NOLINTEND(readability-redundant-member-init)
 } // namespace arkoi::reports
 

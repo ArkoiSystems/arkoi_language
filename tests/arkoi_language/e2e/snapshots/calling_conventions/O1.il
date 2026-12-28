@@ -270,6 +270,19 @@ L79:
 fun[c] int0($x.0 @s64) @s64:
 L81:
   $02.0 @s64 = $x.0
-  $05.0 @s64 = div @s64 $02.0, 3
-  ret $05.0
+  $05.0 @bool = equ @s64 3, 0
+  if $05.0 then L83 else L84
+L84:
+  $06.0 @bool = equ @s64 3, -1
+  if $06.0 then L87 else L86
+L86:
+  $08.0 @s64 = div @s64 $02.0, 3
+  ret $08.0
+L87:
+  $07.0 @bool = equ @s64 $02.0, -9223372036854775808
+  if $07.0 then L85 else L86
+L85:
+  stop "The quotient doesn't fit into @s64"
+L83:
+  stop "Division by zero"
 

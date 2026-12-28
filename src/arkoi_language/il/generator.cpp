@@ -23,6 +23,7 @@ static constexpr sem::ResolvedInteger INTEGER_ZERO{
 };
 
 static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
+static constexpr int64_t INTEGER_MINUS_ONE = -1;
 
 static int64_t signed_value(const sem::ResolvedInteger& value) {
     if (!value.negative) {
@@ -255,6 +256,9 @@ void Generator::visit(ast::Binary& node) {
     const auto right = _generate_operand(*node.right());
 
     const auto type = Binary::node_to_instruction(node.op());
+    if (type == Binary::Operator::Div) {
+        _check_division(left, right, node.op_type(), node.span());
+    }
 
     auto temp = _make_temporary(node.result_type());
     const auto& calculation =
@@ -262,6 +266,7 @@ void Generator::visit(ast::Binary& node) {
     if (calculation.can_overflow()) {
         _check_overflow(temp, result_name(type), node.span());
     }
+
     _current_operand = temp;
 }
 
@@ -585,6 +590,42 @@ void Generator::_check_overflow(const Variable& result,
     auto overflowed = _make_temporary(sem::BOOL_TYPE);
     _current_block->emplace_back<Status>(overflowed, Status::Kind::Overflow, result, span);
     _stop_if(overflowed, std::format("The {} doesn't fit into @{}", name, result.type()), span);
+}
+
+void Generator::_check_division(const Operand& dividend,
+                                const Operand& divisor,
+                                const sem::Type& type,
+                                const pretty_diagnostics::Span& span) {
+    const auto* integral = std::get_if<sem::Integral>(&type);
+    if (!integral) {
+        return;
+    }
+
+    const StopCondition by_zero{
+        .value = divisor,
+        .op = Binary::Operator::Equal,
+        .bound = make_integral_immediate(INTEGER_ZERO, *integral),
+    };
+    _stop_if_any(type, { { by_zero } }, "Division by zero", span);
+
+    if (!integral->sign()) {
+        return;
+    }
+
+    const StopCondition by_minus_one{
+        .value = divisor,
+        .op = Binary::Operator::Equal,
+        .bound = make_integral_bound(INTEGER_MINUS_ONE, *integral),
+    };
+
+    const StopCondition smallest_dividend{
+        .value = dividend,
+        .op = Binary::Operator::Equal,
+        .bound = make_integral_bound(integral->min(), *integral),
+    };
+
+    const auto message = std::format("The {} doesn't fit into @{}", result_name(Binary::Operator::Div), type);
+    _stop_if_any(type, { { by_minus_one, smallest_dividend } }, message, span);
 }
 
 void Generator::_check_range(const Operand& value,

@@ -149,16 +149,19 @@ If neither type can represent every value of the other, such as `@s32` and `@u32
 total @s64 = @s64(signed) + unsigned
 ```
 
-If the result of an addition, a subtraction, a multiplication or a negation doesn't fit into its type, the program stops like with a conversion. So `a + b` stops if both are `200` as a `@u8`, `a * b` if both are `16`, and `-value` stops if `value` is the smallest `@s32`:
+If the result of an addition, a subtraction, a multiplication, a division or a negation doesn't fit into its type, the program stops like with a conversion. So `a + b` stops if both are `200` as a `@u8`, `a * b` if both are `16`, and `-value` and `value / -1` stop if `value` is the smallest `@s32`:
 
 ```text
 main.ark:7:12: The sum doesn't fit into @u8
 ```
 
-Floating-point numbers don't stop, as they become infinity instead.
+A division by zero stops too, with the message `Division by zero`, and a division by the literal `0` is already an error while compiling. Floating-point numbers don't stop, as they become infinity or NaN instead.
 
-!!! warning
-    A division by zero still ends the program with a signal for now.
+Only a type with negative values can be negated, so a `@u8` has to be converted to a signed type first:
+
+```arkoi
+opposite @s16 = -@s16(count)
+```
 
 A comparison uses the same type, or a larger one that can represent every value of both operands, so it always gives the right answer. A `@s32` and a `@u32` are compared as `@s64`, so `-1 < 1` is true for them. Only a `@s64` or `@ssize` can't be compared with a `@u64` or `@usize` yet, as there is no larger type.
 

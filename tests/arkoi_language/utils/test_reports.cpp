@@ -557,6 +557,20 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "This has the type @s32", "This has the type @u32" },
     },
     {
+        .name = "UnsignedNegation",
+        .code = "E3016",
+        .source = test::in_main("x @s32 = -@u8(1)"),
+        .message = "The type @u8 can't be negated, as it has no negative values",
+        .labels = { "This has the type @u8" },
+    },
+    {
+        .name = "DivisionByZero",
+        .code = "E3017",
+        .source = test::in_main("x @s32 = @s32(7) / 0"),
+        .message = "Division by zero",
+        .labels = { "This divisor is always 0" },
+    },
+    {
         .name = "MissingReturn",
         .code = "E3008",
         .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + test::in_main("x @s32 = f(1)"),
