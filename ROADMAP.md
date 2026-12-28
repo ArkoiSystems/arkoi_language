@@ -175,6 +175,11 @@ The steps build on each other. The entries of a step are independent wherever po
   - Done when: a program without libc exits with the result of `main`, which `Program.ExitsSuccessfullyWithoutLibc` tests for every program
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
+  - Design: comparisons of two constants are folded too, so SimplifyCFG removes the checks that constants decide at -O1, such as both checks of `x / 10`. A calculation is folded together with its status, which then tells whether the constant result fits
+- [ ] Peephole optimization
+  - Summary: Removes and shortens instructions in the finished assembly at -O1, which the generator writes one block at a time. Jumps to the label directly after them are 11% of the instructions in the -O1 snapshots today
+  - Design: a pass over `Assembly::text` that skips directives and repeats until nothing changes. It removes a `jmp` to the label directly after it, sends a jump to a label that only jumps on to the final target, turns `jnz A`, `jmp B`, `A:` into `jz B`, replaces `mov reg, 0` with `xor`, drops a move back right after a move, and removes labels that no jump uses. It needs to know which instructions read or write the flags, so `xor` only replaces a `mov` where no instruction reads the flags before they're set again, and nothing comes between a calculation and its `seto` or `setc`. Turning `setcc`, `test` and a conditional jump into one jump needs to know that the boolean has no other user, which the generator knows from the IL, so it doesn't belong here
+  - Done when: the -O1 snapshots contain no `jmp` to the label directly after it and no jump to a jump, and all programs give the same results as before
 - [ ] Inlining
   - Summary: Replaces calls of small functions with their code
 - [ ] Whole UTF-8 characters
