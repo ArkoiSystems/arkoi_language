@@ -10,22 +10,35 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
+#include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/front/scanner.hpp"
+#include "arkoi_language/front/token.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/reports.hpp"
 
 #include "support/analyze.hpp"
 #include "support/programs.hpp"
+#include "support/report_collector.hpp"
 
 using testing::ElementsAre;
 using testing::IsEmpty;
 using namespace arkoi;
 
+static ast::Immediate::Kind kind_of(const front::Token& token) {
+    switch (token.type()) {
+        case front::Token::Type::Floating: return ast::Immediate::Kind::Floating;
+        case front::Token::Type::Character: return ast::Immediate::Kind::Character;
+        default: return ast::Immediate::Kind::Integer;
+    }
+}
+
+// Scans the literal on its own, so it is the kind of number that the scanner sees in it
 static sem::ResolvedNumeric parse(const std::string& literal) {
-    const auto source = pretty_diagnostics::make_source(literal);
-    const auto span = pretty_diagnostics::Span(source, 0, literal.size());
-    const auto token = front::Token(front::Token::Type::Numeric, span);
-    const auto node = ast::Immediate(token, ast::Immediate::Kind::Numeric, span);
+    test::ReportCollector collector;
+    pretty_diagnostics::DiagnosticSink diagnostics(collector);
+    const auto token = front::Scanner(pretty_diagnostics::make_source(literal), diagnostics).tokenize().front();
+    const auto node = ast::Immediate(token, kind_of(token), token.span());
     return sem::parse_numeric(node);
 }
 

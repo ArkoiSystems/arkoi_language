@@ -34,10 +34,6 @@ static std::string remove_digit_separators(const std::string_view text) {
     return result;
 }
 
-static bool is_char(const std::string_view text) {
-    return text.starts_with('\'');
-}
-
 static bool is_hex(std::string_view text) {
     if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
@@ -60,18 +56,6 @@ static bool is_oct(std::string_view text) {
     }
 
     return text.starts_with("0o") || text.starts_with("0O");
-}
-
-static bool is_floating(std::string_view text) {
-    if (text.starts_with('+') || text.starts_with('-')) {
-        text.remove_prefix(1);
-    }
-
-    if (is_hex(text)) {
-        return text.contains('.') || text.contains('p') || text.contains('P');
-    }
-
-    return text.contains('.') || text.contains('e') || text.contains('E');
 }
 
 static bool fits_integral(const ResolvedInteger& value, const Integral& target) {
@@ -227,16 +211,12 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
     const auto& literal = node.value();
     const auto text = literal.span().substr();
 
-    // Must be checked first, as characters like 'e' or '.' would be seen as floating-point
-    if (is_char(text)) {
-        return parse_char(text);
+    switch (node.kind()) {
+        case ast::Immediate::Kind::Integer: return parse_integer(literal, text);
+        case ast::Immediate::Kind::Floating: return parse_floating(literal, text);
+        case ast::Immediate::Kind::Character: return parse_char(text);
+        default: throw utils::InternalError("Only a numeric literal can be parsed as a number");
     }
-
-    if (is_floating(text)) {
-        return parse_floating(literal, text);
-    }
-
-    return parse_integer(literal, text);
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {

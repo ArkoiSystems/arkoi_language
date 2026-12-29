@@ -95,7 +95,7 @@ static std::optional<Type> comparison_type(const Type& left, const Type& right) 
 static bool is_literal_zero(ast::Node& node) {
     return node.visit(match{
         [](const ast::Immediate& immediate) {
-            if (immediate.kind() != ast::Immediate::Kind::Numeric) {
+            if (!immediate.is_numeric()) {
                 return false;
             }
 
@@ -206,7 +206,9 @@ void TypeResolver::visit(ast::Parameter& node) {
 
 void TypeResolver::visit(ast::Immediate& node) {
     switch (node.kind()) {
-        case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
+        case ast::Immediate::Kind::Integer:
+        case ast::Immediate::Kind::Floating:
+        case ast::Immediate::Kind::Character: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
         case ast::Immediate::Kind::Text: return _visit_text(node);
     }
@@ -612,7 +614,7 @@ TypeResolver::_resolve_operands(ast::Binary& node, const std::optional<Type>& hi
 
 bool TypeResolver::_requires_type_hint(ast::Node& node) {
     return node.visit(match{
-        [](const ast::Immediate& immediate) { return immediate.kind() == ast::Immediate::Kind::Numeric; },
+        [](const ast::Immediate& immediate) { return immediate.is_numeric(); },
         [](const ast::Binary& binary) {
             if (binary.is_comparison() || binary.is_logical()) {
                 return false;

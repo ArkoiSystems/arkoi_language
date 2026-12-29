@@ -72,7 +72,7 @@ private:
      *
      * A leading sign is part of the literal. Without a digit directly behind it, the sign is a token of its own.
      *
-     * @return A `Numeric`, `Plus` or `Minus` token.
+     * @return An `Integer`, `Floating`, `Plus` or `Minus` token.
      * @throws utils::Error<reports::UnexpectedChar> If there is another character where a digit is required.
      * @throws utils::Error<reports::UnexpectedEndOfLine> If the line ends where a digit is required.
      */
@@ -84,7 +84,7 @@ private:
      * An invalid literal is reported as a whole and still returned as a token, so the parser doesn't report any
      * follow-up errors.
      *
-     * @return A `Numeric` token, as a character is a number.
+     * @return A `Character` token.
      */
     [[nodiscard]] Token _lex_char();
 

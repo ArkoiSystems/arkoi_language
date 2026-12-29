@@ -46,6 +46,7 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
  * @return The value of the literal.
  * @throws utils::Error<reports::NumericLiteralOutOfRange> If an integer doesn't fit into 64 bits, or if a
  * floating-point value is too large or too small.
+ * @throws utils::InternalError If the literal isn't a number.
  */
 [[nodiscard]] ResolvedNumeric parse_numeric(const ast::Immediate& node);
 

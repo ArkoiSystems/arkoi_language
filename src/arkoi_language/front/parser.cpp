@@ -669,7 +669,9 @@ std::unique_ptr<ast::Node> Parser::_parse_unary() {
 std::unique_ptr<ast::Node> Parser::_parse_primary() {
     switch (_current().type()) {
         case Token::Type::At: return _parse_cast();
-        case Token::Type::Numeric: return _parse_immediate(ast::Immediate::Kind::Numeric);
+        case Token::Type::Integer: return _parse_immediate(ast::Immediate::Kind::Integer);
+        case Token::Type::Floating: return _parse_immediate(ast::Immediate::Kind::Floating);
+        case Token::Type::Character: return _parse_immediate(ast::Immediate::Kind::Character);
         case Token::Type::True:
         case Token::Type::False: return _parse_immediate(ast::Immediate::Kind::Boolean);
         case Token::Type::Text: return _parse_immediate(ast::Immediate::Kind::Text);

@@ -157,7 +157,9 @@ void Generator::visit(ast::Block& node) {
 
 void Generator::visit(ast::Immediate& node) {
     switch (node.kind()) {
-        case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
+        case ast::Immediate::Kind::Integer:
+        case ast::Immediate::Kind::Floating:
+        case ast::Immediate::Kind::Character: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
         case ast::Immediate::Kind::Text: return _visit_text(node);
     }

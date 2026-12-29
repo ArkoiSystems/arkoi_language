@@ -18,18 +18,18 @@ Program
             │  └─ Binary[op=Div]
             │     ├─ Cast
             │     │  └─ Identifier[value=x, kind=Variable]
-            │     └─ Immediate[value=3, kind=Numeric]
+            │     └─ Immediate[value=3, kind=Integer]
             ├─ Variable[mutable=false]
             │  ├─ Identifier[value=c, kind=Variable]
             │  └─ Cast
             │     └─ Binary[op=Add]
             │        ├─ Cast
             │        │  └─ Identifier[value=x, kind=Variable]
-            │        └─ Immediate[value=1, kind=Numeric]
+            │        └─ Immediate[value=1, kind=Integer]
             ├─ Variable[mutable=false]
             │  ├─ Identifier[value=d, kind=Variable]
             │  └─ Cast
-            │     └─ Immediate[value=5, kind=Numeric]
+            │     └─ Immediate[value=5, kind=Integer]
             └─ Return
                └─ Binary[op=Mul]
                   ├─ Cast

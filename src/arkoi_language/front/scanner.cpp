@@ -225,17 +225,22 @@ Token Scanner::_lex_numeric() {
         consume_digit_tail(predicate, expected);
     };
 
+    // A point or an exponent makes the literal a floating-point number
+    auto type = Token::Type::Integer;
+
     const auto consumed = _consume(is_dec, "a digit (0-9)");
     if (consumed == '0' && _try_consume(is_hex_marker)) {
         consume_digits(is_hex, "a hexadecimal digit (0-9, a-f or A-F)");
 
         if (_try_consume('.')) {
             consume_digits(is_hex, "a hexadecimal digit (0-9, a-f or A-F)");
+            type = Token::Type::Floating;
         }
 
         if (_try_consume(is_hex_expo_marker)) {
             std::ignore = _try_consume(is_sign);
             consume_digits(is_dec, "a digit (0-9)");
+            type = Token::Type::Floating;
         }
     } else if (consumed == '0' && _try_consume(is_bin_marker)) {
         consume_digits(is_bin, "a binary digit (0 or 1)");
@@ -247,15 +252,17 @@ Token Scanner::_lex_numeric() {
 
         if (_try_consume('.')) {
             consume_digits(is_dec, "a digit (0-9)");
+            type = Token::Type::Floating;
         }
 
         if (_try_consume(is_expo_marker)) {
             std::ignore = _try_consume(is_sign);
             consume_digits(is_dec, "a digit (0-9)");
+            type = Token::Type::Floating;
         }
     }
 
-    return { Token::Type::Numeric, { _source, start_location, _current_location() } };
+    return { type, { _source, start_location, _current_location() } };
 }
 
 Token Scanner::_lex_char() {
@@ -283,7 +290,7 @@ Token Scanner::_lex_char() {
                 .span = span,
             },
         });
-        return { Token::Type::Numeric, span };
+        return { Token::Type::Character, span };
     }
 
     const auto content = std::string_view(_current_line).substr(content_start, _column - content_start);
@@ -307,7 +314,7 @@ Token Scanner::_lex_char() {
         });
     }
 
-    return { Token::Type::Numeric, span };
+    return { Token::Type::Character, span };
 }
 
 Token Scanner::_lex_text() {
@@ -498,7 +505,9 @@ bool Scanner::_ends_operand(const std::optional<Token::Type>& type) {
 
     switch (type.value()) {
         case Token::Type::Identifier:
-        case Token::Type::Numeric:
+        case Token::Type::Integer:
+        case Token::Type::Floating:
+        case Token::Type::Character:
         case Token::Type::Text:
         case Token::Type::True:
         case Token::Type::False:

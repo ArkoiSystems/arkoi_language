@@ -33,15 +33,15 @@ std::string Token::describe() const {
         return std::format("text literal {}", text);
     }
 
-    if (_type != Type::Numeric) {
-        return std::format("'{}'", text);
-    }
-
-    if (text.starts_with('\'')) {
+    if (_type == Type::Character) {
         return std::format("character literal {}", text);
     }
 
-    return std::format("number '{}'", text);
+    if (_type == Type::Integer || _type == Type::Floating) {
+        return std::format("number '{}'", text);
+    }
+
+    return std::format("'{}'", text);
 }
 
 std::string Token::describe_expected(const Type type) {
@@ -50,7 +50,9 @@ std::string Token::describe_expected(const Type type) {
         case Type::Dedentation: return "the end of the block";
         case Type::Newline: return "the end of the line";
 
-        case Type::Numeric: return "a number";
+        case Type::Integer: return "an integer";
+        case Type::Floating: return "a floating-point number";
+        case Type::Character: return "a character";
         case Type::Text: return "a text";
         case Type::Identifier: return "an identifier";
         case Type::Comment: return "a comment";
@@ -151,7 +153,9 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::Dedentation: return "Dedentation";
         case Token::Type::Newline: return "Newline";
 
-        case Token::Type::Numeric: return "Numeric";
+        case Token::Type::Integer: return "Integer";
+        case Token::Type::Floating: return "Floating";
+        case Token::Type::Character: return "Character";
         case Token::Type::Text: return "Text";
         case Token::Type::Identifier: return "Identifier";
         case Token::Type::Comment: return "Comment";

@@ -22,7 +22,9 @@ public:
         Dedentation, ///< The end of an indented block.
         Newline,     ///< The end of a line.
 
-        Numeric,    ///< A number or a character literal.
+        Integer,    ///< An integer literal (e.g. `42` or `0xFF`).
+        Floating,   ///< A floating-point literal (e.g. `1.5` or `1e3`).
+        Character,  ///< A character literal (e.g. `'a'`).
         Text,       ///< A text literal (e.g. `"Hello"`).
         Identifier, ///< The name of a variable or function.
         Comment,    ///< A comment, which the parser ignores.

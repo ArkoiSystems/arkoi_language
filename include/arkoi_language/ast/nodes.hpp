@@ -594,11 +594,13 @@ private:
 class Immediate final : public Node {
 public:
 #define IMMEDIATE_KIND_TYPES \
-    X(Numeric)               \
+    X(Integer)               \
+    X(Floating)              \
+    X(Character)             \
     X(Boolean)               \
     X(Text)
 
-    /** @brief The kinds of literals, where a character is numeric. */
+    /** @brief The kinds of literals. */
     enum class Kind {
 #define X(element) element,
         IMMEDIATE_KIND_TYPES
@@ -629,6 +631,11 @@ public:
 
     /** @brief Returns the kind of the literal. */
     [[nodiscard]] auto& kind(this auto& self) { return self._kind; }
+
+    /** @brief Checks if the literal is a number, which a character is as well. */
+    [[nodiscard]] bool is_numeric() const {
+        return _kind == Kind::Integer || _kind == Kind::Floating || _kind == Kind::Character;
+    }
 
     /**
      * @brief Returns the type of the literal.
@@ -916,7 +923,7 @@ std::string_view to_string(Identifier::Kind kind);
  * @brief Returns the name of a kind of literal, as the `TreeView` shows it.
  *
  * @param kind The kind to describe.
- * @return The name of the kind (e.g. `Numeric`).
+ * @return The name of the kind (e.g. `Integer`).
  */
 std::string_view to_string(Immediate::Kind kind);
 
