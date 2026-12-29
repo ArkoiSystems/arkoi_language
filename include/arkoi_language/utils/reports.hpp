@@ -384,6 +384,15 @@ struct [[
     pretty_diagnostics::Span divisor_span; ///< Where the divisor is.
 };
 
+/** @brief A calculation with floating-point numbers uses an operator that wraps around (e.g. `+%`). */
+struct [[
+    =pretty_diagnostics::error("E3020", "Only integers can wrap around"),
+    =pretty_diagnostics::note("A floating-point number becomes infinite instead, so the operator without % calculates it")
+]] FloatingWrapAround final {
+    [[=pretty_diagnostics::label("This calculates with @{type}")]]
+    pretty_diagnostics::Spanned<sem::Type> type; ///< The type of the calculation, shown at the calculation.
+};
+
 /** @brief A variable or a parameter that isn't declared with `mut` gets a new value. */
 struct [[
     =pretty_diagnostics::error("E3018", "The variable '{name}' can't be changed, as it isn't mut"),

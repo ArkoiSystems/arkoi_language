@@ -359,6 +359,15 @@ void TypeResolver::_visit_arithmetic(ast::Binary& node) {
         });
     }
 
+    if (node.is_wrapping() && std::holds_alternative<Floating>(type)) {
+        _diagnostics.report(reports::FloatingWrapAround{
+            .type = {
+                .value = type,
+                .span = node.span(),
+            },
+        });
+    }
+
     node.set_op_type(type);
     node.set_result_type(type);
     _current_type = type;

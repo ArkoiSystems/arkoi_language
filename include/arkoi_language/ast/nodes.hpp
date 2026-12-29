@@ -663,6 +663,9 @@ public:
     X(Sub,          Arithmetic)  \
     X(Mul,          Arithmetic)  \
     X(Div,          Arithmetic)  \
+    X(WrappingAdd,  Arithmetic)  \
+    X(WrappingSub,  Arithmetic)  \
+    X(WrappingMul,  Arithmetic)  \
     X(GreaterThan,  Comparison)  \
     X(LessThan,     Comparison)  \
     X(GreaterEqual, Comparison)  \
@@ -781,6 +784,11 @@ public:
     }
     BINARY_OPERATOR_CATEGORIES(X)
 #undef X
+
+    /** @brief Checks if the operator wraps around instead of stopping the program, such as `+%`. */
+    [[nodiscard]] constexpr bool is_wrapping() const {
+        return _op == Operator::WrappingAdd || _op == Operator::WrappingSub || _op == Operator::WrappingMul;
+    }
 
 private:
     std::optional<sem::Type> _result_type;

@@ -813,6 +813,9 @@ ast::Binary::Operator Parser::_to_binary_operator(const Token& token) {
         case Token::Type::Asterisk: return ast::Binary::Operator::Mul;
         case Token::Type::Plus: return ast::Binary::Operator::Add;
         case Token::Type::Minus: return ast::Binary::Operator::Sub;
+        case Token::Type::AsteriskPercent: return ast::Binary::Operator::WrappingMul;
+        case Token::Type::PlusPercent: return ast::Binary::Operator::WrappingAdd;
+        case Token::Type::MinusPercent: return ast::Binary::Operator::WrappingSub;
         case Token::Type::GreaterThan: return ast::Binary::Operator::GreaterThan;
         case Token::Type::LessThan: return ast::Binary::Operator::LessThan;
         case Token::Type::GreaterEqual: return ast::Binary::Operator::GreaterEqual;
@@ -832,7 +835,8 @@ ast::Unary::Operator Parser::_to_unary_operator(const Token& token) {
 }
 
 bool Parser::_is_factor_operator(const Token& token) {
-    return token.type() == Token::Type::Asterisk || token.type() == Token::Type::Slash;
+    return token.type() == Token::Type::Asterisk || token.type() == Token::Type::Slash ||
+        token.type() == Token::Type::AsteriskPercent;
 }
 
 bool Parser::_is_equality_operator(const Token& token) {
@@ -845,7 +849,8 @@ bool Parser::_is_relational_operator(const Token& token) {
 }
 
 bool Parser::_is_term_operator(const Token& token) {
-    return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
+    return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus ||
+        token.type() == Token::Type::PlusPercent || token.type() == Token::Type::MinusPercent;
 }
 
 bool Parser::_is_unary_operator(const Token& token) {

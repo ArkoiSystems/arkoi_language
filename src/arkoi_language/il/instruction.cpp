@@ -9,9 +9,12 @@ using namespace arkoi;
 
 Binary::Operator Binary::node_to_instruction(const ast::Binary::Operator op) {
     switch (op) {
-        case ast::Binary::Operator::Add: return Operator::Add;
-        case ast::Binary::Operator::Sub: return Operator::Sub;
-        case ast::Binary::Operator::Mul: return Operator::Mul;
+        case ast::Binary::Operator::Add:
+        case ast::Binary::Operator::WrappingAdd: return Operator::Add;
+        case ast::Binary::Operator::Sub:
+        case ast::Binary::Operator::WrappingSub: return Operator::Sub;
+        case ast::Binary::Operator::Mul:
+        case ast::Binary::Operator::WrappingMul: return Operator::Mul;
         case ast::Binary::Operator::Div: return Operator::Div;
         case ast::Binary::Operator::GreaterThan: return Operator::GreaterThan;
         case ast::Binary::Operator::LessThan: return Operator::LessThan;

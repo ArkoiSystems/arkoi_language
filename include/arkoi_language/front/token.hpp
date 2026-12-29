@@ -58,24 +58,27 @@ public:
         Auto,   ///< `auto`
 
         // Special characters and operators
-        LParent,      ///< `(`
-        RParent,      ///< `)`
-        LBracket,     ///< `[`
-        RBracket,     ///< `]`
-        At,           ///< `@`
-        Comma,        ///< `,`
-        Plus,         ///< `+`
-        Minus,        ///< `-`
-        Slash,        ///< `/`
-        Asterisk,     ///< `*`
-        GreaterThan,  ///< `>`
-        LessThan,     ///< `<`
-        EqualSign,    ///< `=`
-        GreaterEqual, ///< `>=`
-        LessEqual,    ///< `<=`
-        Equal,        ///< `==`
-        NotEqual,     ///< `!=`
-        Colon,        ///< `:`
+        LParent,         ///< `(`
+        RParent,         ///< `)`
+        LBracket,        ///< `[`
+        RBracket,        ///< `]`
+        At,              ///< `@`
+        Comma,           ///< `,`
+        Plus,            ///< `+`
+        Minus,           ///< `-`
+        Slash,           ///< `/`
+        Asterisk,        ///< `*`
+        PlusPercent,     ///< `+%`
+        MinusPercent,    ///< `-%`
+        AsteriskPercent, ///< `*%`
+        GreaterThan,     ///< `>`
+        LessThan,        ///< `<`
+        EqualSign,       ///< `=`
+        GreaterEqual,    ///< `>=`
+        LessEqual,       ///< `<=`
+        Equal,           ///< `==`
+        NotEqual,        ///< `!=`
+        Colon,           ///< `:`
 
         EndOfFile, ///< The end of the source.
         Unknown,   ///< Not used, as the scanner reports unknown characters.

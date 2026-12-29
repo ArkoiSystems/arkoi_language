@@ -56,7 +56,7 @@ The steps build on each other. The entries of a step are independent wherever po
 - [x] Literals next to a variable
   - Summary: A number with a point becomes an `f64` next to an integer, so `a * 1.5` works if `a` is a `@s32`
   - Needs: Safe conversions
-- [ ] Checked calculations
+- [x] Checked calculations
   - Summary: Stops the program if a result doesn't fit into its type, and adds `+%`, `-%` and `*%` that wrap around on purpose
 - [ ] Functions without a result
   - Summary: The return type can be left out, also for `main`, which then exits with 0

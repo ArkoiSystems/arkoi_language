@@ -49,7 +49,7 @@ This page records the rules that define Arkoi’s behavior.
 
 ## Expressions and operators
 
-- Arithmetic uses `+`, `-`, `*`, and `/`.
+- Arithmetic uses `+`, `-`, `*`, and `/`. `+%`, `-%` and `*%` wrap around instead of stopping the program if the result doesn't fit.
 - Comparisons use `<`, `<=`, `>`, `>=`, `==`, and `!=`.
 - Boolean logic uses `and`, `or` and `not`. The right side of `and` and `or` is only evaluated if the left side doesn't decide the result.
 - The operands of `and`, `or` and `not` are converted to booleans, so a number is `true` unless it's zero.
@@ -63,8 +63,8 @@ From highest to lowest, operator precedence follows this order:
 
 1. Parentheses
 2. Unary `-` and `+`
-3. Multiplication and division
-4. Addition and subtraction
+3. Multiplication and division (`*`, `*%` and `/`)
+4. Addition and subtraction (`+`, `-`, `+%` and `-%`)
 5. Comparison
 6. Equality
 7. Boolean `not`

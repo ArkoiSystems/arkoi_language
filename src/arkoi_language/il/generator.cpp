@@ -271,7 +271,7 @@ void Generator::visit(ast::Binary& node) {
     auto temp = _make_temporary(node.result_type());
     const auto& calculation =
         std::get<Binary>(_current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span()));
-    if (calculation.can_overflow()) {
+    if (calculation.can_overflow() && !node.is_wrapping()) {
         _check_overflow(temp, result_name(type), node.span());
     }
 

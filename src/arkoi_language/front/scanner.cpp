@@ -146,8 +146,11 @@ Token Scanner::_next_token() {
         return _lex_identifier();
     }
 
-    // A sign is only part of a numeric literal if it can't be a binary operator (e.g. `x-1`)
-    const auto is_signed_numeric = is_sign(current) && !_ends_operand(_previous_type);
+    // A sign is only part of a numeric literal if a digit follows it and it can't be a binary operator (e.g. `x-1`).
+    // Otherwise it's an operator of its own, such as `-` in `- x` or `-%`.
+    const auto next = _peek(2);
+    const auto is_signed_numeric =
+        is_sign(current) && next.has_value() && is_dec(next->back()) && !_ends_operand(_previous_type);
     if (is_signed_numeric || is_dec(current)) {
         return _lex_numeric();
     }
@@ -195,13 +198,7 @@ Token Scanner::_lex_identifier() {
 Token Scanner::_lex_numeric() {
     const auto start_location = _current_location();
 
-    if (const auto sign = _try_consume(is_sign)) {
-        // Without a directly following digit the sign is a standalone operator (e.g. `- x`)
-        if (_is_eol() || !is_dec(_current_char())) {
-            const auto type = (*sign == '-') ? Token::Type::Minus : Token::Type::Plus;
-            return { type, { _source, start_location, _current_location() } };
-        }
-    }
+    std::ignore = _try_consume(is_sign);
 
     auto consume_digit_tail = [&](const std::function<bool(char)>& predicate, const std::string_view expected) {
         while (!_is_eol()) {

@@ -585,6 +585,13 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "This divisor is always 0" },
     },
     {
+        .name = "FloatingWrapAround",
+        .code = "E3020",
+        .source = test::in_main("x @f64 = 1.5 +% 2.0"),
+        .message = "Only integers can wrap around",
+        .labels = { "This calculates with @f64" },
+    },
+    {
         .name = "ChangedVariable",
         .code = "E3018",
         .source = test::in_main("x @s32 = 1\n    x = 2"),

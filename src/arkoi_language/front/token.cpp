@@ -94,6 +94,9 @@ std::string Token::describe_expected(const Type type) {
         case Type::Minus: return "'-'";
         case Type::Slash: return "'/'";
         case Type::Asterisk: return "'*'";
+        case Type::PlusPercent: return "'+%'";
+        case Type::MinusPercent: return "'-%'";
+        case Type::AsteriskPercent: return "'*%'";
         case Type::GreaterThan: return "'>'";
         case Type::LessThan: return "'<'";
         case Type::EqualSign: return "'='";
@@ -132,11 +135,13 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
 
 std::optional<Token::Type> Token::lookup_special(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> SPECIAL = {
-        { "!=", Type::NotEqual }, { "==", Type::Equal },   { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual },
-        { "(", Type::LParent },   { ")", Type::RParent },  { "[", Type::LBracket },      { "]", Type::RBracket },
-        { "@", Type::At },        { ",", Type::Comma },    { "+", Type::Plus },          { "-", Type::Minus },
-        { "/", Type::Slash },     { "*", Type::Asterisk }, { ">", Type::GreaterThan },   { "<", Type::LessThan },
-        { "=", Type::EqualSign }, { ":", Type::Colon },
+        { "!=", Type::NotEqual },    { "==", Type::Equal },        { ">=", Type::GreaterEqual },
+        { "<=", Type::LessEqual },   { "(", Type::LParent },       { ")", Type::RParent },
+        { "[", Type::LBracket },     { "]", Type::RBracket },      { "@", Type::At },
+        { ",", Type::Comma },        { "+", Type::Plus },          { "-", Type::Minus },
+        { "/", Type::Slash },        { "*", Type::Asterisk },      { ">", Type::GreaterThan },
+        { "<", Type::LessThan },     { "=", Type::EqualSign },     { ":", Type::Colon },
+        { "+%", Type::PlusPercent }, { "-%", Type::MinusPercent }, { "*%", Type::AsteriskPercent },
     };
 
     const auto special = SPECIAL.find(value);
@@ -197,6 +202,9 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::Minus: return "Minus";
         case Token::Type::Slash: return "Slash";
         case Token::Type::Asterisk: return "Asterisk";
+        case Token::Type::PlusPercent: return "PlusPercent";
+        case Token::Type::MinusPercent: return "MinusPercent";
+        case Token::Type::AsteriskPercent: return "AsteriskPercent";
         case Token::Type::GreaterThan: return "GreaterThan";
         case Token::Type::LessThan: return "LessThan";
         case Token::Type::EqualSign: return "EqualSign";

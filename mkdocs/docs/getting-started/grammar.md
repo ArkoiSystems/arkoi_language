@@ -47,8 +47,8 @@ logical_and   = logical_not { "and" logical_not } ;
 logical_not   = "not" logical_not | equality ;
 equality      = comparison { ( "==" | "!=" ) comparison } ;
 comparison    = term { ( "<" | "<=" | ">" | ">=" ) term } ;
-term          = factor { ( "+" | "-" ) factor } ;
-factor        = unary { ( "*" | "/" ) unary } ;
+term          = factor { ( "+" | "-" | "+%" | "-%" ) factor } ;
+factor        = unary { ( "*" | "*%" | "/" ) unary } ;
 unary         = ( "+" | "-" ) unary | primary ;
 primary       = conversion
               | number

@@ -110,6 +110,23 @@ TEST(TypeResolver, ReportsADivisionByTheLiteralZero) {
     }
 }
 
+static const std::vector<Statement> WRAPPING_CALCULATIONS{
+    { .statement = "x @u8 = @u8(200) +% 100", .errors = { } },
+    { .statement = "x @s32 = 0 -% @s32(1)", .errors = { } },
+    { .statement = "x @u64 = @u64(2) *% 3", .errors = { } },
+    { .statement = "x @s32 = true +% 1", .errors = { } },
+    // A floating-point number becomes infinite instead
+    { .statement = "x @f64 = 1.5 +% 2.0", .errors = { "E3020" } },
+    { .statement = "x @f32 = @f32(1) -% 2", .errors = { "E3020" } },
+    { .statement = "x @f64 = @f64(1) *% 2", .errors = { "E3020" } },
+};
+
+TEST(TypeResolver, WrapsOnlyIntegersAround) {
+    for (const auto& [statement, errors] : WRAPPING_CALCULATIONS) {
+        EXPECT_EQ(test::error_codes(test::analyze(test::in_main(statement))), errors) << statement;
+    }
+}
+
 static const std::vector<Statement> INFERENCES{
     // A whole number is an s32 and a number with a point an f64, as the conversions without loss show
     { .statement = "x @auto = 1\n    y @s32 = x", .errors = { } },

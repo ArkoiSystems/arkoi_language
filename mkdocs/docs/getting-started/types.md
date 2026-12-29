@@ -174,6 +174,13 @@ main.ark:7:12: The sum doesn't fit into @u8
 
 A division by zero stops too, with the message `Division by zero`, and a division by the literal `0` is already an error while compiling. Floating-point numbers don't stop, as they become infinity or NaN instead.
 
+`+%`, `-%` and `*%` wrap around on purpose instead of stopping, so only the bits that fit into the type are kept. They only work with integers, and `0 -% value` negates with wrapping around:
+
+```arkoi
+next @u8 = @u8(255) +% 1    # 0
+hash = hash *% 16777619     # keeps the lower 32 bits of a @u32
+```
+
 Only a type with negative values can be negated, so a `@u8` has to be converted to a signed type first:
 
 ```arkoi

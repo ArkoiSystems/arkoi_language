@@ -248,14 +248,14 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_relation();
 
     /**
-     * @brief Parses a chain of `+` and `-`.
+     * @brief Parses a chain of `+`, `-`, `+%` and `-%`.
      *
      * @return The parsed expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_term();
 
     /**
-     * @brief Parses a chain of `*` and `/`.
+     * @brief Parses a chain of `*`, `*%` and `/`.
      *
      * @return The parsed expression.
      */

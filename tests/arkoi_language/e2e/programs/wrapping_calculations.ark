@@ -1,0 +1,48 @@
+# +%, -% and *% keep only the bits that fit into the type, instead of stopping the program
+fun main() @s32:
+    a @u8 = 200
+    b @u8 = a +% 100
+    if b != 44:
+        return 1
+    # The bits above the type are gone, also after a conversion to a larger one
+    if @s32(a +% 100) != 44:
+        return 2
+    c @s8 = 127
+    if c +% 1 != -128:
+        return 3
+    d @u8 = 0
+    if d -% 1 != 255:
+        return 4
+    e @u8 = 16
+    if e *% e != 0:
+        return 5
+    f @s16 = 300
+    if f *% 300 != 24464:
+        return 6
+    g @s32 = 2147483647
+    if @s64(g +% 1) != -2147483648:
+        return 7
+    h @u64 = 18446744073709551615
+    if h +% 1 != 0:
+        return 8
+    i @s64 = -9223372036854775807 - 1
+    if i -% 1 != 9223372036854775807:
+        return 9
+    # There is no wrapping negation, but subtracting from 0 is one
+    if 0 -% i != i:
+        return 10
+    # Like * and +, *% is calculated before +%
+    if b +% e *% e != 44:
+        return 11
+    if hash(5) != 2684124393:
+        return 12
+    return 0
+
+# A hash relies on the bits that are cut off
+fun hash(count @u32) @u32:
+    mut result @u32 = 2166136261
+    mut index @u32 = 0
+    while index < count:
+        result = result *% 16777619 +% index
+        index = index + 1
+    return result

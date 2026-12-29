@@ -79,7 +79,7 @@ return (bar * foo2) + (foo2 < foo2)
 
 The operators are:
 
-- Arithmetic: `+`, `-`, `*`, `/`
+- Arithmetic: `+`, `-`, `*`, `/`, and `+%`, `-%`, `*%`, which wrap around
 - Comparison: `<`, `<=`, `>`, `>=`, `==`, `!=`
 - Boolean: `and`, `or`
 
