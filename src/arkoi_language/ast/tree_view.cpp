@@ -71,7 +71,7 @@ static void add_node(std::string& text, Node& node, const std::string& indentati
             text += std::format("Immediate[value={}, kind={}]\n", immediate.value().span().substr(), immediate.kind());
         },
         [&](Variable& variable) {
-            text += "Variable\n";
+            text += std::format("Variable[mutable={}]\n", variable.is_mutable());
             add_child(text, variable.name(), indentation, false);
             add_child(text, *variable.expression(), indentation, true);
         },

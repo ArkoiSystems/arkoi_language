@@ -2,7 +2,7 @@
 extern fun[c] putchar(c @s32) @s32
 
 fun main() @s32:
-    n @u32 = 0
+    mut n @u32 = 0
     while n < 20:
         if n > 0:
             putchar(' ')

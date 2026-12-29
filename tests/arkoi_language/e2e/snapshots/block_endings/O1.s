@@ -277,15 +277,15 @@
 	# goto L39
 	jmp .LL39
 .LL39:
-	# $05.0 @bool = lth @s32 $02.0, 10
-	.loc 1 31 0
+	# $07.0 @bool = lth @s32 $02.0, 10
+	.loc 1 32 0
 	cmp ecx, 10
-	# if $05.0 then L40 else L41
+	# if $07.0 then L40 else L41
 	jl .LL40
 	jmp .LL41
 .LL41:
 	# $01.0 @s32 = 99
-	.loc 1 34 0
+	.loc 1 35 0
 	mov eax, 99
 	# $01.1 @s32 = $01.0
 	# goto L38
@@ -294,23 +294,23 @@
 	# ret $01.1
 	ret
 .LL40:
-	# $08.0 @s32 = add @s32 $02.0, 1
-	.loc 1 32 0
+	# $10.0 @s32 = add @s32 $02.0, 1
+	.loc 1 33 0
 	add ecx, 1
-	# $09.0 @bool = status overflow $08.0
-	# if $09.0 then L42 else L43
+	# $11.0 @bool = status overflow $10.0
+	# if $11.0 then L42 else L43
 	jo .LL42
 	jmp .LL43
 .LL43:
-	# $01.2 @s32 = $08.0
-	.loc 1 33 0
+	# $01.2 @s32 = $10.0
+	.loc 1 34 0
 	mov eax, ecx
 	# $01.1 @s32 = $01.2
 	# goto L38
 	jmp .LL38
 .LL42:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 32 0
+	.loc 1 33 0
 	lea rsi, QWORD PTR [rip + .Ltext0]
 	mov rdx, 83
 	jmp .Lstop
@@ -322,14 +322,14 @@
 	# $02.0 @s32 = $n.0
 	mov ecx, edi
 	# $07.0 @bool = equ @s32 $02.0, 0
-	.loc 1 39 0
+	.loc 1 40 0
 	cmp ecx, 0
 	# if $07.0 then L46 else L47
 	je .LL46
 	jmp .LL47
 .LL47:
 	# $17.0 @bool = equ @s32 $02.0, 1
-	.loc 1 42 0
+	.loc 1 43 0
 	cmp ecx, 1
 	# if $17.0 then L54 else L55
 	je .LL54
@@ -353,7 +353,7 @@
 	jmp .LL57
 .LL57:
 	# $20.0 @bool = lth @s32 $03.2, 20
-	.loc 1 43 0
+	.loc 1 44 0
 	cmp eax, 20
 	# if $20.0 then L58 else L59
 	jl .LL58
@@ -364,7 +364,7 @@
 	jmp .LL56
 .LL58:
 	# $23.0 @s32 = add @s32 $03.2, 1
-	.loc 1 44 0
+	.loc 1 45 0
 	mov r10d, eax
 	add r10d, 1
 	mov ecx, r10d
@@ -374,14 +374,14 @@
 	jmp .LL61
 .LL61:
 	# $03.3 @s32 = $23.0
-	.loc 1 44 0
+	.loc 1 45 0
 	mov eax, ecx
 	# $03.2 @s32 = $03.3
 	# goto L57
 	jmp .LL57
 .LL60:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 44 0
+	.loc 1 45 0
 	lea rsi, QWORD PTR [rip + .Ltext1]
 	mov rdx, 83
 	jmp .Lstop
@@ -392,7 +392,7 @@
 	jmp .LL49
 .LL49:
 	# $10.0 @bool = lth @s32 $03.5, 10
-	.loc 1 40 0
+	.loc 1 41 0
 	cmp eax, 10
 	# if $10.0 then L50 else L51
 	jl .LL50
@@ -403,7 +403,7 @@
 	jmp .LL48
 .LL50:
 	# $13.0 @s32 = add @s32 $03.5, 1
-	.loc 1 41 0
+	.loc 1 42 0
 	add eax, 1
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L52 else L53
@@ -411,13 +411,13 @@
 	jmp .LL53
 .LL53:
 	# $03.6 @s32 = $13.0
-	.loc 1 41 0
+	.loc 1 42 0
 	# $03.5 @s32 = $03.6
 	# goto L49
 	jmp .LL49
 .LL52:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 41 0
+	.loc 1 42 0
 	lea rsi, QWORD PTR [rip + .Ltext2]
 	mov rdx, 83
 	jmp .Lstop
@@ -429,10 +429,10 @@
 	# $02.0 @s32 = $limit.0
 	mov ecx, edi
 	# $03.0 @s32 = 0
-	.loc 1 49 0
+	.loc 1 50 0
 	mov eax, 0
 	# $05.0 @s32 = 0
-	.loc 1 50 0
+	.loc 1 51 0
 	mov edx, 0
 	# $05.1 @s32 = $05.0
 	mov esi, edx
@@ -442,7 +442,7 @@
 	jmp .LL64
 .LL64:
 	# $09.0 @bool = lth @s32 $05.1, $02.0
-	.loc 1 51 0
+	.loc 1 52 0
 	cmp esi, ecx
 	# if $09.0 then L65 else L66
 	jl .LL65
@@ -453,7 +453,7 @@
 	ret
 .LL65:
 	# $12.0 @s32 = add @s32 $05.1, 1
-	.loc 1 52 0
+	.loc 1 53 0
 	mov r10d, esi
 	add r10d, 1
 	mov edi, r10d
@@ -463,10 +463,10 @@
 	jmp .LL68
 .LL68:
 	# $05.2 @s32 = $12.0
-	.loc 1 52 0
+	.loc 1 53 0
 	mov esi, edi
 	# $16.0 @bool = equ @s32 2, 0
-	.loc 1 53 0
+	.loc 1 54 0
 	mov r10d, 2
 	cmp r10d, 0
 	# if $16.0 then L72 else L73
@@ -474,7 +474,7 @@
 	jmp .LL73
 .LL73:
 	# $17.0 @bool = equ @s32 2, -1
-	.loc 1 53 0
+	.loc 1 54 0
 	mov r10d, 2
 	cmp r10d, -1
 	# if $17.0 then L76 else L75
@@ -482,7 +482,7 @@
 	jmp .LL75
 .LL75:
 	# $19.0 @s32 = div @s32 $12.0, 2
-	.loc 1 53 0
+	.loc 1 54 0
 	mov r11, rdx
 	mov eax, edi
 	cdq
@@ -498,7 +498,7 @@
 	jmp .LL78
 .LL78:
 	# $24.0 @bool = equ @s32 $21.0, $12.0
-	.loc 1 53 0
+	.loc 1 54 0
 	cmp r8d, edi
 	# if $24.0 then L69 else L70
 	je .LL69
@@ -516,7 +516,7 @@
 	jmp .LL64
 .LL69:
 	# $27.0 @s32 = add @s32 $03.1, 1
-	.loc 1 54 0
+	.loc 1 55 0
 	add edx, 1
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L79 else L80
@@ -524,45 +524,45 @@
 	jmp .LL80
 .LL80:
 	# $03.3 @s32 = $27.0
-	.loc 1 54 0
+	.loc 1 55 0
 	mov eax, edx
 	# $03.2 @s32 = $03.3
 	# goto L71
 	jmp .LL71
 .LL79:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 54 0
+	.loc 1 55 0
 	lea rsi, QWORD PTR [rip + .Ltext4]
 	mov rdx, 83
 	jmp .Lstop
 .LL77:
 	# stop "The product doesn't fit into @s32"
-	.loc 1 53 0
+	.loc 1 54 0
 	lea rsi, QWORD PTR [rip + .Ltext5]
 	mov rdx, 87
 	jmp .Lstop
 .LL76:
 	# $18.0 @bool = equ @s32 $12.0, -2147483648
-	.loc 1 53 0
+	.loc 1 54 0
 	cmp edi, -2147483648
 	# if $18.0 then L74 else L75
 	je .LL74
 	jmp .LL75
 .LL74:
 	# stop "The quotient doesn't fit into @s32"
-	.loc 1 53 0
+	.loc 1 54 0
 	lea rsi, QWORD PTR [rip + .Ltext6]
 	mov rdx, 88
 	jmp .Lstop
 .LL72:
 	# stop "Division by zero"
-	.loc 1 53 0
+	.loc 1 54 0
 	lea rsi, QWORD PTR [rip + .Ltext7]
 	mov rdx, 70
 	jmp .Lstop
 .LL67:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 52 0
+	.loc 1 53 0
 	lea rsi, QWORD PTR [rip + .Ltext8]
 	mov rdx, 83
 	jmp .Lstop
@@ -574,10 +574,10 @@
 	# $02.0 @s32 = $n.0
 	mov edx, edi
 	# $03.0 @s32 = 0
-	.loc 1 58 0
+	.loc 1 59 0
 	mov eax, 0
 	# $05.0 @s32 = 0
-	.loc 1 59 0
+	.loc 1 60 0
 	mov ecx, 0
 	# $05.1 @s32 = $05.0
 	# $03.1 @s32 = $03.0
@@ -586,7 +586,7 @@
 	jmp .LL83
 .LL83:
 	# $09.0 @bool = lth @s32 $05.1, $02.0
-	.loc 1 60 0
+	.loc 1 61 0
 	cmp ecx, edx
 	# if $09.0 then L84 else L85
 	jl .LL84
@@ -597,7 +597,7 @@
 	ret
 .LL84:
 	# $12.0 @s32 = add @s32 $05.1, 1
-	.loc 1 61 0
+	.loc 1 62 0
 	add ecx, 1
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L86 else L87
@@ -605,9 +605,9 @@
 	jmp .LL87
 .LL87:
 	# $05.2 @s32 = $12.0
-	.loc 1 61 0
-	# $14.0 @s32 = 0
 	.loc 1 62 0
+	# $14.0 @s32 = 0
+	.loc 1 63 0
 	mov eax, 0
 	# $14.1 @s32 = $14.0
 	mov edi, eax
@@ -616,7 +616,7 @@
 	jmp .LL88
 .LL88:
 	# $18.0 @bool = lth @s32 $14.1, 3
-	.loc 1 63 0
+	.loc 1 64 0
 	cmp edi, 3
 	# if $18.0 then L89 else L90
 	jl .LL89
@@ -628,7 +628,7 @@
 	jmp .LL83
 .LL89:
 	# $21.0 @s32 = add @s32 $14.1, 1
-	.loc 1 64 0
+	.loc 1 65 0
 	mov r10d, edi
 	add r10d, 1
 	mov eax, r10d
@@ -638,9 +638,9 @@
 	jmp .LL92
 .LL92:
 	# $14.2 @s32 = $21.0
-	.loc 1 64 0
-	# $25.0 @s32 = add @s32 $03.2, 1
 	.loc 1 65 0
+	# $25.0 @s32 = add @s32 $03.2, 1
+	.loc 1 66 0
 	add esi, 1
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L93 else L94
@@ -648,7 +648,7 @@
 	jmp .LL94
 .LL94:
 	# $03.3 @s32 = $25.0
-	.loc 1 65 0
+	.loc 1 66 0
 	# $14.1 @s32 = $14.2
 	mov edi, eax
 	# $03.2 @s32 = $03.3
@@ -656,19 +656,19 @@
 	jmp .LL88
 .LL93:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 65 0
+	.loc 1 66 0
 	lea rsi, QWORD PTR [rip + .Ltext9]
 	mov rdx, 83
 	jmp .Lstop
 .LL91:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 64 0
+	.loc 1 65 0
 	lea rsi, QWORD PTR [rip + .Ltext10]
 	mov rdx, 83
 	jmp .Lstop
 .LL86:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 61 0
+	.loc 1 62 0
 	lea rsi, QWORD PTR [rip + .Ltext11]
 	mov rdx, 83
 	jmp .Lstop
@@ -679,15 +679,15 @@
 "arkoi_unreachable_code":
 	# $02.0 @s32 = $n.0
 	mov eax, edi
-	# $05.0 @bool = equ @s32 $02.0, 1
-	.loc 1 70 0
+	# $07.0 @bool = equ @s32 $02.0, 1
+	.loc 1 72 0
 	cmp eax, 1
-	# if $05.0 then L97 else L98
+	# if $07.0 then L97 else L98
 	je .LL97
 	jmp .LL98
 .LL98:
 	# $01.0 @s32 = 20
-	.loc 1 73 0
+	.loc 1 75 0
 	mov eax, 20
 	# $01.1 @s32 = $01.0
 	# goto L96
@@ -697,7 +697,7 @@
 	ret
 .LL97:
 	# $01.2 @s32 = 10
-	.loc 1 71 0
+	.loc 1 73 0
 	mov eax, 10
 	# $01.1 @s32 = $01.2
 	# goto L96
@@ -715,14 +715,14 @@
 .section .data
 	.Lint3: .long	2
 .section .rodata
-	.Ltext0: .string	"arkoi_language/e2e/programs/block_endings.ark:32:13: The sum doesn't fit into @s32\012"
-	.Ltext1: .string	"arkoi_language/e2e/programs/block_endings.ark:44:17: The sum doesn't fit into @s32\012"
-	.Ltext2: .string	"arkoi_language/e2e/programs/block_endings.ark:41:17: The sum doesn't fit into @s32\012"
-	.Ltext4: .string	"arkoi_language/e2e/programs/block_endings.ark:54:21: The sum doesn't fit into @s32\012"
-	.Ltext5: .string	"arkoi_language/e2e/programs/block_endings.ark:53:12: The product doesn't fit into @s32\012"
-	.Ltext6: .string	"arkoi_language/e2e/programs/block_endings.ark:53:12: The quotient doesn't fit into @s32\012"
-	.Ltext7: .string	"arkoi_language/e2e/programs/block_endings.ark:53:12: Division by zero\012"
-	.Ltext8: .string	"arkoi_language/e2e/programs/block_endings.ark:52:13: The sum doesn't fit into @s32\012"
-	.Ltext9: .string	"arkoi_language/e2e/programs/block_endings.ark:65:21: The sum doesn't fit into @s32\012"
-	.Ltext10: .string	"arkoi_language/e2e/programs/block_endings.ark:64:17: The sum doesn't fit into @s32\012"
-	.Ltext11: .string	"arkoi_language/e2e/programs/block_endings.ark:61:13: The sum doesn't fit into @s32\012"
+	.Ltext0: .string	"arkoi_language/e2e/programs/block_endings.ark:33:13: The sum doesn't fit into @s32\012"
+	.Ltext1: .string	"arkoi_language/e2e/programs/block_endings.ark:45:17: The sum doesn't fit into @s32\012"
+	.Ltext2: .string	"arkoi_language/e2e/programs/block_endings.ark:42:17: The sum doesn't fit into @s32\012"
+	.Ltext4: .string	"arkoi_language/e2e/programs/block_endings.ark:55:21: The sum doesn't fit into @s32\012"
+	.Ltext5: .string	"arkoi_language/e2e/programs/block_endings.ark:54:12: The product doesn't fit into @s32\012"
+	.Ltext6: .string	"arkoi_language/e2e/programs/block_endings.ark:54:12: The quotient doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/block_endings.ark:54:12: Division by zero\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/block_endings.ark:53:13: The sum doesn't fit into @s32\012"
+	.Ltext9: .string	"arkoi_language/e2e/programs/block_endings.ark:66:21: The sum doesn't fit into @s32\012"
+	.Ltext10: .string	"arkoi_language/e2e/programs/block_endings.ark:65:17: The sum doesn't fit into @s32\012"
+	.Ltext11: .string	"arkoi_language/e2e/programs/block_endings.ark:62:13: The sum doesn't fit into @s32\012"

@@ -624,9 +624,9 @@ L138:
   $06.0 @s64 = $e.0
   $07.0 @s64 = $f.0
   $08.0 @s64 = $g.0
-  $11.0 @s64 = mul @s64 $08.0, 2
-  $12.0 @bool = status overflow $11.0
-  if $12.0 then L140 else L141
+  $13.0 @s64 = mul @s64 $08.0, 2
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L140 else L141
 L141:
   arg @s64 $02.0
   arg @s64 $03.0
@@ -635,12 +635,12 @@ L141:
   arg @s64 $06.0
   arg @s64 $07.0
   arg @s64 7
-  $28.0 @s64 = call[arkoi] seven_integers, 7
-  $29.0 @s64 = add @s64 $11.0, $28.0
-  $30.0 @bool = status overflow $29.0
-  if $30.0 then L142 else L143
+  $30.0 @s64 = call[arkoi] seven_integers, 7
+  $31.0 @s64 = add @s64 $13.0, $30.0
+  $32.0 @bool = status overflow $31.0
+  if $32.0 then L142 else L143
 L143:
-  ret $29.0
+  ret $31.0
 L142:
   stop "The sum doesn't fit into @s64"
 L140:

@@ -44,12 +44,13 @@ The steps build on each other. The entries of a step are independent wherever po
 - [x] Words for operators
   - Summary: `and`, `or` and `not` replace `&&` and `||`
   - Precedence: like in Python, `not` binds weaker than a comparison and stronger than `and`, so `not a == b` is `not (a == b)`
-- [ ] Fixed variables
-  - Summary: Variables can only be changed if they are `@mut`
+- [x] Fixed variables
+  - Summary: Variables can only be changed if they are declared with `mut`, as in `mut count @s32 = 0`, and parameters can't be changed
+  - Syntax: modifiers such as `mut`, `const` and `own` stand in front of the name, and everything after the `@` is the type
 - [ ] Inferred types
   - Summary: `@auto` takes the type of the value
 - [ ] Constants
-  - Summary: `@const` for values that are known while compiling, also outside of functions
+  - Summary: `const` for values that are known while compiling, also outside of functions
 - [x] Safe conversions
   - Summary: Only conversions without loss happen by themselves. Others are written as `@u8(value)` and stop the program if the value doesn't fit, and a comparison of two types never gives a wrong answer
 - [ ] Literals next to a variable
@@ -79,7 +80,7 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Structs
   - Summary: Types with several fields, which can also be passed to functions and returned
 - [ ] Methods
-  - Summary: `fun Counts.add(self @mut, ...)`, which is called with a dot
+  - Summary: `fun Counts.add(mut self, ...)`, which is called with a dot
 - [ ] Enums and `match`
   - Summary: Types with several cases that can carry data, `match` over all of them, and `if value is pattern:`
 - [ ] Comparing own types

@@ -17,7 +17,7 @@ Program
       ├─ Parameters
       └─ Block
          └─ Statements
-            ├─ Variable
+            ├─ Variable[mutable=true]
             │  ├─ Identifier[value=text, kind=Variable]
             │  └─ Call
             │     └─ Arguments

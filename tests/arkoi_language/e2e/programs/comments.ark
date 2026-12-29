@@ -2,7 +2,7 @@
 # and another one directly behind it
 fun main() @s32: # behind a function
     # in front of the first statement
-    result @s32 = 0 # behind a variable
+    mut result @s32 = 0 # behind a variable
     if add(1, 2) != 3: # behind an if
         result = 1 # behind an assignment
     else if add(2, 2) != 4: # behind an else if

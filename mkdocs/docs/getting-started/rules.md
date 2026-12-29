@@ -33,6 +33,11 @@ This page records the rules that define Arkoi’s behavior.
 - A variable can have the same name as one of an outer scope. Its initial value can still use the outer one, but never the variable itself.
 - Parameters are available throughout the function body.
 
+## Changing values
+
+- A variable can only get a new value if it's declared with `mut`, such as `mut count @s32 = 0`.
+- Parameters can't be changed. To change a value only inside of a function, copy it into a variable with `mut`.
+
 ## Control flow
 
 - `if` starts a conditional branch.

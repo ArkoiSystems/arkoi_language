@@ -351,6 +351,13 @@ static const std::vector<Mistake> MISTAKES{
         .message = "Unexpected indentation",
         .labels = { "Expected a statement" },
     },
+    {
+        .name = "MutableParameter",
+        .code = "E2002",
+        .source = "fun f(mut a @s32) @s32:\n    return a\n\n" + test::in_main("x @s32 = f(1)"),
+        .message = "A parameter can't be mut yet",
+        .labels = { "This would make the parameter changeable" },
+    },
 
     // Names and numbers
     {
@@ -571,9 +578,23 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "This divisor is always 0" },
     },
     {
+        .name = "ChangedVariable",
+        .code = "E3018",
+        .source = test::in_main("x @s32 = 1\n    x = 2"),
+        .message = "The variable 'x' can't be changed, as it isn't mut",
+        .labels = { "This declares it without mut", "This changes it" },
+    },
+    {
+        .name = "ChangedParameter",
+        .code = "E3018",
+        .source = "fun f(a @s32) @s32:\n    a = 2\n    return a\n\n" + test::in_main("x @s32 = f(1)"),
+        .message = "The variable 'a' can't be changed, as it isn't mut",
+        .labels = { "This declares it without mut", "This changes it" },
+    },
+    {
         .name = "MissingReturn",
         .code = "E3008",
-        .source = "fun f(a @s32) @s32:\n    a = 1\n\n" + test::in_main("x @s32 = f(1)"),
+        .source = "fun f(a @s32) @s32:\n    b @s32 = a\n\n" + test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
     },
@@ -587,7 +608,7 @@ static const std::vector<Mistake> MISTAKES{
     {
         .name = "MissingReturnInBranch",
         .code = "E3008",
-        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        a = 1\n    else:\n        return 1\n\n" +
+        .source = "fun f(a @s32) @s32:\n    if a < 0:\n        b @s32 = a\n    else:\n        return 1\n\n" +
             test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },
@@ -596,7 +617,7 @@ static const std::vector<Mistake> MISTAKES{
         .name = "MissingReturnInElse",
         .code = "E3008",
         .source = "fun f(a @s32) @s32:\n    if a < 0:\n        return 1\n    else if a < 1:\n        return 2\n    "
-                  "else:\n        a = 1\n\n" +
+                  "else:\n        b @s32 = a\n\n" +
             test::in_main("x @s32 = f(1)"),
         .message = "The function 'f' doesn't always return a value",
         .labels = { "Every path must return a value of the type @s32" },

@@ -2334,92 +2334,93 @@
 "arkoi_loop_with_nan":
 	# $02.0 @f64 = $value.0
 	movsd xmm8, xmm0
-	# $04.0 @s32 = 0
+	# $04.0 @f64 = $02.0
 	.loc 1 155 0
+	# $03.0 @f64 = $04.0
+	# $06.0 @s32 = 0
+	.loc 1 156 0
 	mov eax, 0
-	# $03.0 @s32 = 0
+	# $05.0 @s32 = 0
 	mov eax, 0
-	# $03.1 @s32 = $03.0
-	# $02.1 @f64 = $02.0
-	movsd xmm9, xmm8
+	# $05.1 @s32 = $05.0
+	mov ecx, eax
+	# $03.1 @f64 = $03.0
 	# goto L201
 	jmp .LL201
 .LL201:
-	# $05.0 @f64 = $02.1
-	.loc 1 156 0
-	movsd xmm12, xmm9
-	# $06.0 @f64 = 10
-	movsd xmm8, QWORD PTR [rip + .Lfloat132]
-	# $07.0 @bool = lth @f64 $05.0, 10
+	# $07.0 @f64 = $03.1
+	.loc 1 157 0
+	movsd xmm9, xmm8
+	# $08.0 @f64 = 10
+	movsd xmm12, QWORD PTR [rip + .Lfloat132]
+	# $09.0 @bool = lth @f64 $07.0, 10
 	movsd xmm10, QWORD PTR [rip + .Lfloat133]
-	ucomisd xmm10, xmm12
-	# if $07.0 then L202 else L203
+	ucomisd xmm10, xmm9
+	# if $09.0 then L202 else L203
 	ja .LL202
 	jmp .LL203
 .LL203:
-	# $19.0 @s32 = $03.1
-	.loc 1 161 0
-	# $01.0 @s32 = $19.0
+	# $21.0 @s32 = $05.1
+	.loc 1 162 0
+	mov eax, ecx
+	# $01.0 @s32 = $21.0
 	# $01.1 @s32 = $01.0
 	# goto L200
 	jmp .LL200
 .LL200:
-	# $20.0 @s32 = $01.1
-	# ret $20.0
+	# $22.0 @s32 = $01.1
+	# ret $22.0
 	ret
 .LL202:
-	# $08.0 @s32 = $03.1
-	.loc 1 157 0
-	# $09.0 @s32 = 1
-	mov ecx, 1
-	# $10.0 @s32 = add @s32 $08.0, 1
-	mov r10d, eax
-	add r10d, 1
-	mov ecx, r10d
-	# $11.0 @bool = status overflow $10.0
-	# if $11.0 then L204 else L205
+	# $10.0 @s32 = $05.1
+	.loc 1 158 0
+	# $11.0 @s32 = 1
+	mov eax, 1
+	# $12.0 @s32 = add @s32 $10.0, 1
+	add ecx, 1
+	# $13.0 @bool = status overflow $12.0
+	# if $13.0 then L204 else L205
 	jo .LL204
 	jmp .LL205
 .LL205:
-	# $03.2 @s32 = $10.0
-	.loc 1 157 0
-	# $12.0 @f64 = $02.1
+	# $05.2 @s32 = $12.0
 	.loc 1 158 0
-	# $13.0 @f64 = 1
+	# $14.0 @f64 = $03.1
+	.loc 1 159 0
+	movsd xmm9, xmm8
+	# $15.0 @f64 = 1
 	movsd xmm8, QWORD PTR [rip + .Lfloat134]
-	# $14.0 @f64 = add @f64 $12.0, 1
+	# $16.0 @f64 = add @f64 $14.0, 1
 	movsd xmm10, xmm9
 	addsd xmm10, QWORD PTR [rip + .Lfloat135]
 	movsd xmm8, xmm10
-	# $02.2 @f64 = $14.0
-	# $15.0 @s32 = $03.2
-	.loc 1 159 0
+	# $03.2 @f64 = $16.0
+	# $17.0 @s32 = $05.2
+	.loc 1 160 0
 	mov edx, ecx
-	# $16.0 @s32 = 3
+	# $18.0 @s32 = 3
 	mov eax, 3
-	# $17.0 @bool = equ @s32 $15.0, 3
+	# $19.0 @bool = equ @s32 $17.0, 3
 	cmp edx, 3
-	# if $17.0 then L206 else L207
+	# if $19.0 then L206 else L207
 	je .LL206
 	jmp .LL207
 .LL207:
-	# $03.1 @s32 = $03.2
-	mov eax, ecx
-	# $02.1 @f64 = $02.2
-	movsd xmm9, xmm8
+	# $05.1 @s32 = $05.2
+	# $03.1 @f64 = $03.2
 	# goto L201
 	jmp .LL201
 .LL206:
-	# $18.0 @s32 = $03.2
-	.loc 1 160 0
+	# $20.0 @s32 = $05.2
+	.loc 1 161 0
 	mov eax, ecx
-	# $01.2 @s32 = $18.0
+	# $01.2 @s32 = $20.0
 	# $01.1 @s32 = $01.2
 	# goto L200
 	jmp .LL200
 .LL204:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 157 0
+	.loc 1 158 0
 	lea rsi, QWORD PTR [rip + .Ltext136]
 	mov rdx, 86
 	jmp .Lstop
@@ -2571,4 +2572,4 @@
 	.Ltext129: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:145:16: The sum doesn't fit into @s32\012"
 	.Ltext130: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:143:16: The sum doesn't fit into @s32\012"
 	.Ltext131: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:141:16: The sum doesn't fit into @s32\012"
-	.Ltext136: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:157:17: The sum doesn't fit into @s32\012"
+	.Ltext136: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:158:17: The sum doesn't fit into @s32\012"

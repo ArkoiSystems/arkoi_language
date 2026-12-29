@@ -29,18 +29,30 @@ fun add(lhs @s32, rhs @s32) @s32:
 
 ### Variables
 
-Variables are declared with an explicit type annotation.
+Variables are declared with an explicit type annotation. A variable can't be changed, unless it's declared with `mut` in front of its name.
 
 ```arkoi
-result @f32 = 0.0
 flag @bool = true
 count @s32 = 10
+mut result @f32 = 0.0
 ```
 
 Assignments reuse the variable name without repeating the type.
 
 ```arkoi
 result = result + 1.0
+```
+
+Parameters can't be changed either. To change a value only inside of a function, copy it into a variable with `mut`, which can have the same name:
+
+```arkoi
+fun digits(n @u32) @u32:
+    mut n @u32 = n
+    mut count @u32 = 1
+    while n >= 10:
+        n = n / 10
+        count = count + 1
+    return count
 ```
 
 ## Types

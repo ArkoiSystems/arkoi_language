@@ -19,7 +19,7 @@ fun greeting() @*u8:
     return "Hello"
 
 fun show(text @*u8) @s32:
-    copy @*u8 = text
+    mut copy @*u8 = text
     copy = "again"
     return puts(copy)
 

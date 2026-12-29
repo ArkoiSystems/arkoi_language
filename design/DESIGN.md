@@ -19,13 +19,14 @@ What Arkoi should become, and the decisions behind it from 2026-12-21. The order
 ```arkoi
 limit @s32 = 10                  # can't be changed
 name @auto = "Arkoi"             # the type is inferred
-count @mut s32 = 0
+mut count @s32 = 0
 count += 1
 
-INDENTATION_STEP @const usize = 4
+const INDENTATION_STEP @usize = 4
 ```
 
 - Every declaration has an `@`, followed by a type or `auto`. A mistyped name in an assignment therefore stays an error.
+- Modifiers such as `mut`, `const` and `own` stand in front of the name, as they describe the variable or parameter and not its type. Everything after the `@` is the type, so a `mut` inside of it belongs to what the type points to, such as the elements in `@Slice[mut s32]`.
 - With `auto`, a whole number is an `s32` and a number with a point an `f64`. A number that doesn't fit needs a type.
 - Variables can't be changed, unless they are `mut`. The value of a `const` is known while compiling, and it can also be used outside of functions.
 
@@ -57,8 +58,8 @@ tokens.sort(by = fun(token @Token) @usize: return token.span.start)
 | | Parameter | Call |
 |---|---|---|
 | Only reads the value | `file @File` | `inspect(file)` |
-| Changes the value | `file @mut File` | `clear(mut file)` |
-| Takes the value | `file @own File` | `close(move(file))` |
+| Changes the value | `mut file @File` | `clear(mut file)` |
+| Takes the value | `own file @File` | `close(move(file))` |
 
 - `mut` always means that something can be changed. A function that passes its `mut` parameter on writes it as well, so every call shows its changes.
 - `ref` is needed for fields, results and local references: `source @ref Source`, `current @auto = ref blocks[id]`.
@@ -138,7 +139,7 @@ struct Counts:
     lines @usize = 0
     words @usize = 0
 
-fun Counts.add(self @mut, line @string):
+fun Counts.add(mut self, line @string):
     self.lines += 1
 
 enum Node:
@@ -237,7 +238,7 @@ A type with an own cleanup implements an interface, and is never copied by itsel
 pub struct File implements Cleanup:
     handle @s32
 
-fun File.cleanup(self @mut):
+fun File.cleanup(mut self):
     unsafe:
         close(self.handle)
 ```
@@ -276,10 +277,10 @@ fun largest[T @Comparable](items @Slice[T]) @ref T:
 The name of an interface is also a type, which stands for any type that implements it:
 
 ```arkoi
-passes @mut List[Box[Pass]] = []
+mut passes @List[Box[Pass]] = []
 passes.add(Box(SimplifyCFG()))
 
-fun run_pass(pass @mut Pass, function @mut Function) @bool:
+fun run_pass(mut pass @Pass, mut function @Function) @bool:
     return pass.run(mut function)
 ```
 
@@ -292,12 +293,12 @@ fun run_pass(pass @mut Pass, function @mut Function) @bool:
 
 ```arkoi
 sizes @[3]s32 = [1, 2, 3]                  # an array, with a fixed size
-numbers @mut auto = [1, 2, 3].to_list()    # a List[s32], which can grow
-tokens @mut List[Token] = []               # also a list, as the type says so
+mut numbers @auto = [1, 2, 3].to_list()    # a List[s32], which can grow
+mut tokens @List[Token] = []               # also a list, as the type says so
 
 fun sum(values @Slice[s32]) @s32:          # takes arrays, lists and parts of them
 fun double_all(values @Slice[mut s32]):    # can also change the elements
-fun fill(values @mut List[s32]):           # can also add and remove elements
+fun fill(mut values @List[s32]):           # can also add and remove elements
 
 sum(numbers[0..2])
 double_all(mut numbers[0..2])
@@ -352,7 +353,7 @@ struct Version implements Show:
     major @u32
     minor @u32
 
-fun Version.show(self, output @mut Output):
+fun Version.show(self, mut output @Output):
     output.write("{self.major}.{self.minor}")
 
 print("{version}")               # 0.1
@@ -403,14 +404,14 @@ struct Counts:
     lines @usize = 0
     words @usize = 0
 
-fun Counts.add(self @mut, line @string):
+fun Counts.add(mut self, line @string):
     self.lines += 1
     self.words += line.split(" ").count()
 
 fun count(path @string) @Counts fails FileFail:
     text @auto = File.open(path)!.read()!
 
-    counts @mut auto = Counts()
+    mut counts @auto = Counts()
     for line in text.lines():
         counts.add(line)
 

@@ -52,6 +52,7 @@ public:
         And,    ///< `and`
         Or,     ///< `or`
         Not,    ///< `not`
+        Mut,    ///< `mut`
 
         // Special characters and operators
         LParent,      ///< `(`

@@ -307,110 +307,110 @@
 "arkoi_shadow_in_loop":
 	# $02.0 @s32 = $n.0
 	mov eax, edi
-	# $04.0 @s32 = 10
+	# $04.0 @s32 = $02.0
 	.loc 1 30 0
-	mov ecx, 10
-	# $03.0 @s32 = 10
-	mov ecx, 10
-	# $06.0 @s32 = 0
+	# $03.0 @s32 = $04.0
+	mov ecx, eax
+	# $06.0 @s32 = 10
 	.loc 1 31 0
-	mov ecx, 0
-	# $05.0 @s32 = 0
-	mov ecx, 0
-	# $05.1 @s32 = $05.0
-	mov esi, ecx
-	# $02.1 @s32 = $02.0
-	mov edx, eax
+	mov eax, 10
+	# $05.0 @s32 = 10
+	mov eax, 10
+	# $08.0 @s32 = 0
+	.loc 1 32 0
+	mov eax, 0
+	# $07.0 @s32 = 0
+	mov eax, 0
+	# $07.1 @s32 = $07.0
+	mov esi, eax
+	# $03.1 @s32 = $03.0
+	mov edx, ecx
 	# goto L34
 	jmp .LL34
 .LL34:
-	# $07.0 @s32 = $02.1
-	.loc 1 32 0
+	# $09.0 @s32 = $03.1
+	.loc 1 33 0
 	mov ecx, edx
-	# $08.0 @s32 = 0
+	# $10.0 @s32 = 0
 	mov eax, 0
-	# $09.0 @bool = gth @s32 $07.0, 0
+	# $11.0 @bool = gth @s32 $09.0, 0
 	cmp ecx, 0
-	# if $09.0 then L35 else L36
+	# if $11.0 then L35 else L36
 	jg .LL35
 	jmp .LL36
 .LL36:
-	# $23.0 @s32 = $05.1
-	.loc 1 36 0
+	# $25.0 @s32 = $07.1
+	.loc 1 37 0
 	mov eax, esi
-	# $01.0 @s32 = $23.0
-	# $24.0 @s32 = $01.0
-	# ret $24.0
+	# $01.0 @s32 = $25.0
+	# $26.0 @s32 = $01.0
+	# ret $26.0
 	ret
 .LL35:
-	# $11.0 @s32 = 10
-	.loc 1 33 0
+	# $13.0 @s32 = 10
+	.loc 1 34 0
 	mov eax, 10
-	# $12.0 @s32 = 1
+	# $14.0 @s32 = 1
 	mov eax, 1
-	# $13.0 @s32 = add @s32 10, 1
+	# $15.0 @s32 = add @s32 10, 1
 	mov r10d, 10
 	add r10d, 1
 	mov eax, r10d
-	# $14.0 @bool = status overflow $13.0
-	# if $14.0 then L37 else L38
+	# $16.0 @bool = status overflow $15.0
+	# if $16.0 then L37 else L38
 	jo .LL37
 	jmp .LL38
 .LL38:
-	# $10.0 @s32 = $13.0
-	.loc 1 33 0
-	mov ecx, eax
-	# $15.0 @s32 = $05.1
+	# $12.0 @s32 = $15.0
 	.loc 1 34 0
-	mov eax, esi
-	# $16.0 @s32 = $10.0
-	# $17.0 @s32 = add @s32 $15.0, $16.0
-	mov r10d, eax
-	add r10d, ecx
-	mov ecx, r10d
-	# $18.0 @bool = status overflow $17.0
-	# if $18.0 then L39 else L40
+	# $17.0 @s32 = $07.1
+	.loc 1 35 0
+	mov ecx, esi
+	# $18.0 @s32 = $12.0
+	# $19.0 @s32 = add @s32 $17.0, $18.0
+	add ecx, eax
+	# $20.0 @bool = status overflow $19.0
+	# if $20.0 then L39 else L40
 	jo .LL39
 	jmp .LL40
 .LL40:
-	# $05.2 @s32 = $17.0
-	.loc 1 34 0
-	mov eax, ecx
-	# $19.0 @s32 = $02.1
+	# $07.2 @s32 = $19.0
 	.loc 1 35 0
-	mov ecx, edx
-	# $20.0 @s32 = 1
-	mov edx, 1
-	# $21.0 @s32 = sub @s32 $19.0, 1
-	sub ecx, 1
-	# $22.0 @bool = status overflow $21.0
-	# if $22.0 then L41 else L42
+	# $21.0 @s32 = $03.1
+	.loc 1 36 0
+	# $22.0 @s32 = 1
+	mov eax, 1
+	# $23.0 @s32 = sub @s32 $21.0, 1
+	sub edx, 1
+	# $24.0 @bool = status overflow $23.0
+	# if $24.0 then L41 else L42
 	jo .LL41
 	jmp .LL42
 .LL42:
-	# $02.2 @s32 = $21.0
-	.loc 1 35 0
-	# $05.1 @s32 = $05.2
-	mov esi, eax
-	# $02.1 @s32 = $02.2
-	mov edx, ecx
+	# $03.2 @s32 = $23.0
+	.loc 1 36 0
+	mov eax, edx
+	# $07.1 @s32 = $07.2
+	mov esi, ecx
+	# $03.1 @s32 = $03.2
+	mov edx, eax
 	# goto L34
 	jmp .LL34
 .LL41:
 	# stop "The difference doesn't fit into @s32"
-	.loc 1 35 0
+	.loc 1 36 0
 	lea rsi, QWORD PTR [rip + .Ltext6]
 	mov rdx, 86
 	jmp .Lstop
 .LL39:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 34 0
+	.loc 1 35 0
 	lea rsi, QWORD PTR [rip + .Ltext7]
 	mov rdx, 79
 	jmp .Lstop
 .LL37:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 33 0
+	.loc 1 34 0
 	lea rsi, QWORD PTR [rip + .Ltext8]
 	mov rdx, 79
 	jmp .Lstop
@@ -422,13 +422,13 @@
 	# $02.0 @s32 = $n.0
 	mov eax, edi
 	# $04.0 @s32 = $02.0
-	.loc 1 39 0
+	.loc 1 40 0
 	# $05.0 @f64 = cast @s32 $04.0
 	cvtsi2sd xmm10, eax
 	movsd xmm8, xmm10
 	# $03.0 @f64 = $05.0
 	# $06.0 @f64 = $03.0
-	.loc 1 40 0
+	.loc 1 41 0
 	movsd xmm9, xmm8
 	# $07.0 @f64 = 0.5
 	movsd xmm8, QWORD PTR [rip + .Lfloat9]
@@ -449,7 +449,7 @@
 	# $02.0 @s32 = $n.0
 	mov eax, edi
 	# $04.0 @s32 = $02.0
-	.loc 1 43 0
+	.loc 1 44 0
 	# $05.0 @s32 = 10
 	mov ecx, 10
 	# $06.0 @s32 = add @s32 $04.0, 10
@@ -462,16 +462,16 @@
 	jmp .LL48
 .LL48:
 	# $03.0 @s32 = $06.0
-	.loc 1 43 0
+	.loc 1 44 0
 	mov eax, ecx
 	# $08.0 @bool = 1
-	.loc 1 44 0
+	.loc 1 45 0
 	mov cl, 1
 	# goto L49
 	jmp .LL49
 .LL49:
 	# $10.0 @s32 = $03.0
-	.loc 1 45 0
+	.loc 1 46 0
 	mov ecx, eax
 	# $11.0 @s32 = 100
 	mov eax, 100
@@ -485,22 +485,22 @@
 	jmp .LL53
 .LL53:
 	# $09.0 @s32 = $12.0
-	.loc 1 45 0
-	# $14.0 @s32 = $09.0
 	.loc 1 46 0
+	# $14.0 @s32 = $09.0
+	.loc 1 47 0
 	# $01.0 @s32 = $14.0
 	# $15.0 @s32 = $01.0
 	# ret $15.0
 	ret
 .LL52:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 45 0
+	.loc 1 46 0
 	lea rsi, QWORD PTR [rip + .Ltext11]
 	mov rdx, 79
 	jmp .Lstop
 .LL47:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 43 0
+	.loc 1 44 0
 	lea rsi, QWORD PTR [rip + .Ltext12]
 	mov rdx, 79
 	jmp .Lstop
@@ -523,9 +523,9 @@
 	.Ltext2: .string	"arkoi_language/e2e/programs/shadowing.ark:16:14: The sum doesn't fit into @s32\012"
 	.Ltext3: .string	"arkoi_language/e2e/programs/shadowing.ark:26:12: The sum doesn't fit into @s32\012"
 	.Ltext4: .string	"arkoi_language/e2e/programs/shadowing.ark:24:13: The sum doesn't fit into @s32\012"
-	.Ltext5: .string	"arkoi_language/e2e/programs/shadowing.ark:23:18: The product doesn't fit into @s32\012"
-	.Ltext6: .string	"arkoi_language/e2e/programs/shadowing.ark:35:13: The difference doesn't fit into @s32\012"
-	.Ltext7: .string	"arkoi_language/e2e/programs/shadowing.ark:34:15: The sum doesn't fit into @s32\012"
-	.Ltext8: .string	"arkoi_language/e2e/programs/shadowing.ark:33:22: The sum doesn't fit into @s32\012"
-	.Ltext11: .string	"arkoi_language/e2e/programs/shadowing.ark:45:18: The sum doesn't fit into @s32\012"
-	.Ltext12: .string	"arkoi_language/e2e/programs/shadowing.ark:43:14: The sum doesn't fit into @s32\012"
+	.Ltext5: .string	"arkoi_language/e2e/programs/shadowing.ark:23:22: The product doesn't fit into @s32\012"
+	.Ltext6: .string	"arkoi_language/e2e/programs/shadowing.ark:36:13: The difference doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/shadowing.ark:35:15: The sum doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/shadowing.ark:34:22: The sum doesn't fit into @s32\012"
+	.Ltext11: .string	"arkoi_language/e2e/programs/shadowing.ark:46:18: The sum doesn't fit into @s32\012"
+	.Ltext12: .string	"arkoi_language/e2e/programs/shadowing.ark:44:14: The sum doesn't fit into @s32\012"

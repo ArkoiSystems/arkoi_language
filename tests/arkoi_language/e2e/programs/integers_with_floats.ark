@@ -42,7 +42,7 @@ fun nan_f64(zero @f64) @f64:
     return zero / zero
 
 fun mask_s64_f64(a @s64, b @f64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -58,7 +58,7 @@ fun mask_s64_f64(a @s64, b @f64) @s32:
     return mask
 
 fun mask_f64_s64(a @f64, b @s64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -74,7 +74,7 @@ fun mask_f64_s64(a @f64, b @s64) @s32:
     return mask
 
 fun mask_u64_f64(a @u64, b @f64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -90,7 +90,7 @@ fun mask_u64_f64(a @u64, b @f64) @s32:
     return mask
 
 fun mask_s64_f32(a @s64, b @f32) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:

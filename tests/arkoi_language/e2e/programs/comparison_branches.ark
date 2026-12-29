@@ -51,7 +51,7 @@ fun main() @s32:
     return 0
 
 fun branches_s8(a @s8, b @s8) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -67,7 +67,7 @@ fun branches_s8(a @s8, b @s8) @s32:
     return mask
 
 fun branches_u8(a @u8, b @u8) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -83,7 +83,7 @@ fun branches_u8(a @u8, b @u8) @s32:
     return mask
 
 fun branches_s16(a @s16, b @s16) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -99,7 +99,7 @@ fun branches_s16(a @s16, b @s16) @s32:
     return mask
 
 fun branches_u16(a @u16, b @u16) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -115,7 +115,7 @@ fun branches_u16(a @u16, b @u16) @s32:
     return mask
 
 fun branches_s32(a @s32, b @s32) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -131,7 +131,7 @@ fun branches_s32(a @s32, b @s32) @s32:
     return mask
 
 fun branches_u32(a @u32, b @u32) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -147,7 +147,7 @@ fun branches_u32(a @u32, b @u32) @s32:
     return mask
 
 fun branches_s64(a @s64, b @s64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -163,7 +163,7 @@ fun branches_s64(a @s64, b @s64) @s32:
     return mask
 
 fun branches_u64(a @u64, b @u64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:

@@ -742,33 +742,33 @@ L172:
 fun[arkoi] loop_with_nan($value.0 @f64) @s32:
 L199:
   $02.0 @f64 = $value.0
-  $03.0 @s32 = 0
+  $05.0 @s32 = 0
   goto L201
 L201:
-  $03.1 @s32 = phi [ L207: $03.2, L199: $03.0 ]
-  $02.1 @f64 = phi [ L207: $02.2, L199: $02.0 ]
-  $07.0 @bool = lth @f64 $02.1, 10
-  if $07.0 then L202 else L203
+  $05.1 @s32 = phi [ L207: $05.2, L199: $05.0 ]
+  $03.1 @f64 = phi [ L207: $03.2, L199: $02.0 ]
+  $09.0 @bool = lth @f64 $03.1, 10
+  if $09.0 then L202 else L203
 L203:
-  $01.0 @s32 = $03.1
+  $01.0 @s32 = $05.1
   goto L200
 L200:
   $01.1 @s32 = phi [ L206: $01.2, L203: $01.0 ]
   ret $01.1
 L202:
-  $10.0 @s32 = add @s32 $03.1, 1
-  $11.0 @bool = status overflow $10.0
-  if $11.0 then L204 else L205
+  $12.0 @s32 = add @s32 $05.1, 1
+  $13.0 @bool = status overflow $12.0
+  if $13.0 then L204 else L205
 L205:
-  $03.2 @s32 = $10.0
-  $14.0 @f64 = add @f64 $02.1, 1
-  $02.2 @f64 = $14.0
-  $17.0 @bool = equ @s32 $10.0, 3
-  if $17.0 then L206 else L207
+  $05.2 @s32 = $12.0
+  $16.0 @f64 = add @f64 $03.1, 1
+  $03.2 @f64 = $16.0
+  $19.0 @bool = equ @s32 $12.0, 3
+  if $19.0 then L206 else L207
 L207:
   goto L201
 L206:
-  $01.2 @s32 = $10.0
+  $01.2 @s32 = $12.0
   goto L200
 L204:
   stop "The sum doesn't fit into @s32"

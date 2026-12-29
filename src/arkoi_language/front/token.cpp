@@ -78,7 +78,8 @@ std::string Token::describe_expected(const Type type) {
         case Type::While:
         case Type::And:
         case Type::Or:
-        case Type::Not: return std::format("'{}'", type);
+        case Type::Not:
+        case Type::Mut: return std::format("'{}'", type);
 
         case Type::LParent: return "'('";
         case Type::RParent: return "')'";
@@ -115,6 +116,7 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
         { "s64", Type::S64 },       { "usize", Type::USize }, { "ssize", Type::SSize }, { "f64", Type::F64 },
         { "f32", Type::F32 },       { "bool", Type::Bool },   { "true", Type::True },   { "false", Type::False },
         { "while", Type::While },   { "and", Type::And },     { "or", Type::Or },       { "not", Type::Not },
+        { "mut", Type::Mut },
     };
 
     const auto keyword = KEYWORDS.find(value);
@@ -177,6 +179,7 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::And: return "and";
         case Token::Type::Or: return "or";
         case Token::Type::Not: return "not";
+        case Token::Type::Mut: return "mut";
 
         case Token::Type::LParent: return "LParent";
         case Token::Type::RParent: return "RParent";

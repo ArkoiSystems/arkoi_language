@@ -1449,21 +1449,21 @@
 	push rbx
 	# $02.0 @s64 = $a.0
 	# $03.0 @s64 = $b.0
-	mov rax, rsi
 	# $04.0 @s64 = $c.0
 	# $05.0 @s64 = $d.0
 	mov QWORD PTR [rbp - 8], rcx
 	# $06.0 @s64 = $e.0
+	mov rax, r8
 	# $07.0 @s64 = $f.0
 	# $08.0 @s64 = $g.0
 	mov rcx, QWORD PTR [rbp + 16]
-	# $11.0 @s64 = mul @s64 $08.0, 2
-	.loc 1 81 0
+	# $13.0 @s64 = mul @s64 $08.0, 2
+	.loc 1 82 0
 	mov r10, rcx
 	imul r10, 2
 	mov rbx, r10
-	# $12.0 @bool = status overflow $11.0
-	# if $12.0 then L140 else L141
+	# $14.0 @bool = status overflow $13.0
+	# if $14.0 then L140 else L141
 	jo .LL140
 	jmp .LL141
 .LL141:
@@ -1474,38 +1474,38 @@
 	# arg @s64 $06.0
 	# arg @s64 $07.0
 	# arg @s64 7
-	# $28.0 @s64 = call[arkoi] seven_integers, 7
-	.loc 1 82 0
+	# $30.0 @s64 = call[arkoi] seven_integers, 7
+	.loc 1 83 0
 	sub rsp, 16
-	mov rsi, rax
 	mov rcx, QWORD PTR [rbp - 8]
+	mov r8, rax
 	mov QWORD PTR [rsp], 7
 	call "arkoi_seven_integers"
 	add rsp, 16
-	# $29.0 @s64 = add @s64 $11.0, $28.0
-	.loc 1 82 0
+	# $31.0 @s64 = add @s64 $13.0, $30.0
+	.loc 1 83 0
 	mov r10, rbx
 	add r10, rax
 	mov rcx, r10
-	# $30.0 @bool = status overflow $29.0
-	# if $30.0 then L142 else L143
+	# $32.0 @bool = status overflow $31.0
+	# if $32.0 then L142 else L143
 	jo .LL142
 	jmp .LL143
 .LL143:
-	# ret $29.0
+	# ret $31.0
 	mov rax, rcx
 	pop rbx
 	leave
 	ret
 .LL142:
 	# stop "The sum doesn't fit into @s64"
-	.loc 1 82 0
+	.loc 1 83 0
 	lea rsi, QWORD PTR [rip + .Ltext51]
 	mov rdx, 86
 	jmp .Lstop
 .LL140:
 	# stop "The product doesn't fit into @s64"
-	.loc 1 81 0
+	.loc 1 82 0
 	lea rsi, QWORD PTR [rip + .Ltext52]
 	mov rdx, 89
 	jmp .Lstop
@@ -1572,5 +1572,5 @@
 	.Ltext48: .string	"arkoi_language/e2e/programs/stack_parameters.ark:74:53: The sum doesn't fit into @s64\012"
 	.Ltext49: .string	"arkoi_language/e2e/programs/stack_parameters.ark:74:22: The difference doesn't fit into @s64\012"
 	.Ltext50: .string	"arkoi_language/e2e/programs/stack_parameters.ark:78:12: The sum doesn't fit into @s64\012"
-	.Ltext51: .string	"arkoi_language/e2e/programs/stack_parameters.ark:82:12: The sum doesn't fit into @s64\012"
-	.Ltext52: .string	"arkoi_language/e2e/programs/stack_parameters.ark:81:9: The product doesn't fit into @s64\012"
+	.Ltext51: .string	"arkoi_language/e2e/programs/stack_parameters.ark:83:12: The sum doesn't fit into @s64\012"
+	.Ltext52: .string	"arkoi_language/e2e/programs/stack_parameters.ark:82:9: The product doesn't fit into @s64\012"

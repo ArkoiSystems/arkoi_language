@@ -21,7 +21,8 @@ fun factorial_recursive(n @s32) @s32:
     return n * factorial_recursive(n - 1)
 
 fun factorial_while(n @s32) @s32:
-    result @s32 = 1
+    mut n @s32 = n
+    mut result @s32 = 1
     while n > 1:
         result = result * n
         n = n - 1
@@ -43,8 +44,8 @@ fun classify(n @s32) @s32:
 
 # The branch inside of the loop only changes the variable in some iterations
 fun sum_of_even(limit @s32) @s32:
-    sum @s32 = 0
-    i @s32 = 0
+    mut sum @s32 = 0
+    mut i @s32 = 0
     while i <= limit:
         if i - i / 2 * 2 == 0:
             sum = sum + i

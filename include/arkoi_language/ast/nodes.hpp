@@ -504,17 +504,20 @@ public:
      *
      * @param name The name of the variable.
      * @param type The type of the variable, with the span that includes the `@`.
+     * @param is_mutable Whether the variable is declared with `mut`, so it can be changed later.
      * @param expression The initial value.
      * @param span The span of the declaration in the source.
      */
     Variable(Identifier name,
              pretty_diagnostics::Spanned<sem::Type> type,
+             const bool is_mutable,
              std::unique_ptr<Node>&& expression,
              pretty_diagnostics::Span span) :
         _type(std::move(type)),
         _expression(std::move(expression)),
         _span(std::move(span)),
-        _name(std::move(name)) { }
+        _name(std::move(name)),
+        _is_mutable(is_mutable) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -534,11 +537,15 @@ public:
     /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
+    /** @brief Returns whether the variable is declared with `mut`, so it can be changed later. */
+    [[nodiscard]] bool is_mutable() const { return _is_mutable; }
+
 private:
     pretty_diagnostics::Spanned<sem::Type> _type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     Identifier _name;
+    bool _is_mutable;
 };
 
 /** @brief A function call, which can be a statement or a part of an expression. */

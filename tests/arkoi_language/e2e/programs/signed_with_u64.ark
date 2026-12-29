@@ -40,7 +40,7 @@ fun main() @s32:
     return 0
 
 fun mask_s64_u64(a @s64, b @u64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -56,7 +56,7 @@ fun mask_s64_u64(a @s64, b @u64) @s32:
     return mask
 
 fun mask_u64_s64(a @u64, b @s64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -72,7 +72,7 @@ fun mask_u64_s64(a @u64, b @s64) @s32:
     return mask
 
 fun mask_s8_u64(a @s8, b @u64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -88,7 +88,7 @@ fun mask_s8_u64(a @s8, b @u64) @s32:
     return mask
 
 fun mask_s32_u64(a @s32, b @u64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:

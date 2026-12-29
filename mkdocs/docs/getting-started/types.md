@@ -61,7 +61,7 @@ ratio @f32 = 1
 Next to another operand, it gets the type of this operand. Here `1` is a `@u64`:
 
 ```arkoi
-total @u64 = 10
+mut total @u64 = 10
 total = total + 1
 ```
 

@@ -126,8 +126,8 @@ L37:
   $02.0 @s32 = $n.0
   goto L39
 L39:
-  $05.0 @bool = lth @s32 $02.0, 10
-  if $05.0 then L40 else L41
+  $07.0 @bool = lth @s32 $02.0, 10
+  if $07.0 then L40 else L41
 L41:
   $01.0 @s32 = 99
   goto L38
@@ -135,11 +135,11 @@ L38:
   $01.1 @s32 = phi [ L43: $01.2, L41: $01.0 ]
   ret $01.1
 L40:
-  $08.0 @s32 = add @s32 $02.0, 1
-  $09.0 @bool = status overflow $08.0
-  if $09.0 then L42 else L43
+  $10.0 @s32 = add @s32 $02.0, 1
+  $11.0 @bool = status overflow $10.0
+  if $11.0 then L42 else L43
 L43:
-  $01.2 @s32 = $08.0
+  $01.2 @s32 = $10.0
   goto L38
 L42:
   stop "The sum doesn't fit into @s32"
@@ -303,8 +303,8 @@ L86:
 fun[arkoi] unreachable_code($n.0 @s32) @s32:
 L95:
   $02.0 @s32 = $n.0
-  $05.0 @bool = equ @s32 $02.0, 1
-  if $05.0 then L97 else L98
+  $07.0 @bool = equ @s32 $02.0, 1
+  if $07.0 then L97 else L98
 L98:
   $01.0 @s32 = 20
   goto L96

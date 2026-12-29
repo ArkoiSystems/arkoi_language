@@ -183,6 +183,15 @@ struct [[
     std::optional<std::string> explanation{ };         ///< More about what is allowed (e.g. the names of all types).
 };
 
+/** @brief A parameter is declared with `mut`, which only a variable can be for now. */
+struct [[
+    =pretty_diagnostics::error("E2002", "A parameter can't be mut yet"),
+    =pretty_diagnostics::note("Changing the value of the caller comes with ownership. Copy the parameter into a mut variable to change it.")
+]] MutableParameter final {
+    [[=pretty_diagnostics::label("This would make the parameter changeable")]]
+    pretty_diagnostics::Span mut_span; ///< Where the `mut` is.
+};
+
 /** @brief A name is defined twice in the same scope. */
 struct [[
     =pretty_diagnostics::error("E3001", "The identifier '{name}' is already taken")
@@ -358,6 +367,20 @@ struct [[
 ]] DivisionByZero final {
     [[=pretty_diagnostics::label("This divisor is always 0")]]
     pretty_diagnostics::Span divisor_span; ///< Where the divisor is.
+};
+
+/** @brief A variable or a parameter that isn't declared with `mut` gets a new value. */
+struct [[
+    =pretty_diagnostics::error("E3018", "The variable '{name}' can't be changed, as it isn't mut"),
+    =pretty_diagnostics::note("Only a variable that is declared with mut can be changed, so a parameter has to be copied into one first")
+]] FixedVariableChanged final {
+    std::string name;                         ///< The name of the variable.
+
+    [[=pretty_diagnostics::label("This declares it without mut")]]
+    pretty_diagnostics::Span declaration_span; ///< Where the variable is declared.
+
+    [[=pretty_diagnostics::label("This changes it")]]
+    pretty_diagnostics::Span assignment_span;  ///< Where the variable gets a new value.
 };
 
 // NOLINTEND(readability-redundant-member-init)

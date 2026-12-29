@@ -86,7 +86,7 @@ fun logical_not() @s32:
     if not not ready:
         return 21
     # Like the operands of and and or, numbers are converted to booleans first
-    count @s32 = 0
+    mut count @s32 = 0
     empty @bool = not count
     if empty != true:
         return 22

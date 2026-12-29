@@ -49,8 +49,8 @@ fun across_calls(p @s32, q @s32) @s32:
     return result + a + b + c + d + e + f + g + p + q + identity(q) - identity(p)
 
 fun in_loop(count @s32) @s32:
-    result @s32 = 0
-    index @s32 = 0
+    mut result @s32 = 0
+    mut index @s32 = 0
     while index < count:
         a @s32 = index + 1
         b @s32 = index + 2

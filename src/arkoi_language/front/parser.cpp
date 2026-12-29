@@ -249,6 +249,12 @@ void Parser::_recover_parameters() {
 }
 
 ast::Parameter Parser::_parse_parameter() {
+    if (const auto mut = _try_consume(Token::Type::Mut)) {
+        _diagnostics.report(reports::MutableParameter{
+            .mut_span = mut->span(),
+        });
+    }
+
     const auto& name = _consume(Token::Type::Identifier);
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
@@ -363,6 +369,9 @@ std::unique_ptr<ast::Node> Parser::_parse_block_statement() {
             });
         }
         _consume(Token::Type::Newline);
+    } else if (consumed.type() == Token::Type::Mut) {
+        result = _parse_variable(consumed);
+        _consume(Token::Type::Newline);
     } else if (consumed.type() == Token::Type::If) {
         result = _parse_if(consumed);
         // Don't need to consume a newline, as the then node already parsed it
@@ -468,7 +477,9 @@ std::unique_ptr<ast::Assign> Parser::_parse_assign(const Token& name) {
     return std::make_unique<ast::Assign>(identifier, std::move(expression), span);
 }
 
-std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& name) {
+std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& first) {
+    const auto is_mutable = first.type() == Token::Type::Mut;
+    const auto& name = is_mutable ? _consume(Token::Type::Identifier) : first;
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
     const auto type = _parse_type();
@@ -477,9 +488,9 @@ std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& name) {
 
     auto expression = _parse_expression();
 
-    const auto span = name.span().join(expression->span());
+    const auto span = first.span().join(expression->span());
 
-    return std::make_unique<ast::Variable>(identifier, type, std::move(expression), span);
+    return std::make_unique<ast::Variable>(identifier, type, is_mutable, std::move(expression), span);
 }
 
 std::unique_ptr<ast::Call> Parser::_parse_call(const Token& name) {

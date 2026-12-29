@@ -11,7 +11,7 @@ Program
       │     └─ Identifier[value=x, kind=Variable]
       └─ Block
          └─ Statements
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=c, kind=Variable]
             │  └─ Binary[op=Or]
             │     ├─ Binary[op=And]
@@ -19,19 +19,19 @@ Program
             │     │  └─ Identifier[value=b, kind=Variable]
             │     └─ Unary[op=Not]
             │        └─ Identifier[value=a, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=d, kind=Variable]
             │  └─ Unary[op=Not]
             │     └─ Binary[op=Equal]
             │        ├─ Identifier[value=x, kind=Variable]
             │        └─ Immediate[value=1, kind=Numeric]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=e, kind=Variable]
             │  └─ Binary[op=And]
             │     ├─ Unary[op=Not]
             │     │  └─ Identifier[value=a, kind=Variable]
             │     └─ Identifier[value=b, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=f, kind=Variable]
             │  └─ Unary[op=Not]
             │     └─ Unary[op=Not]

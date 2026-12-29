@@ -307,86 +307,86 @@
 .type "arkoi_factorial_while", @function
 "arkoi_factorial_while":
 	# $02.0 @s32 = $n.0
-	mov edx, edi
-	# $04.0 @s32 = 1
+	mov eax, edi
+	# $04.0 @s32 = $02.0
 	.loc 1 24 0
-	mov eax, 1
-	# $03.0 @s32 = 1
-	mov eax, 1
-	# $03.1 @s32 = $03.0
+	# $03.0 @s32 = $04.0
 	mov ecx, eax
-	# $02.1 @s32 = $02.0
+	# $06.0 @s32 = 1
+	.loc 1 25 0
+	mov eax, 1
+	# $05.0 @s32 = 1
+	mov eax, 1
+	# $05.1 @s32 = $05.0
+	mov esi, eax
+	# $03.1 @s32 = $03.0
 	# goto L34
 	jmp .LL34
 .LL34:
-	# $05.0 @s32 = $02.1
-	.loc 1 25 0
-	mov eax, edx
-	# $06.0 @s32 = 1
-	mov esi, 1
-	# $07.0 @bool = gth @s32 $05.0, 1
-	cmp eax, 1
-	# if $07.0 then L35 else L36
+	# $07.0 @s32 = $03.1
+	.loc 1 26 0
+	mov edx, ecx
+	# $08.0 @s32 = 1
+	mov eax, 1
+	# $09.0 @bool = gth @s32 $07.0, 1
+	cmp edx, 1
+	# if $09.0 then L35 else L36
 	jg .LL35
 	jmp .LL36
 .LL36:
-	# $16.0 @s32 = $03.1
-	.loc 1 28 0
-	mov eax, ecx
-	# $01.0 @s32 = $16.0
-	# $17.0 @s32 = $01.0
-	# ret $17.0
+	# $18.0 @s32 = $05.1
+	.loc 1 29 0
+	mov eax, esi
+	# $01.0 @s32 = $18.0
+	# $19.0 @s32 = $01.0
+	# ret $19.0
 	ret
 .LL35:
-	# $08.0 @s32 = $03.1
-	.loc 1 26 0
-	mov eax, ecx
-	# $09.0 @s32 = $02.1
-	mov ecx, edx
-	# $10.0 @s32 = mul @s32 $08.0, $09.0
-	mov r10d, eax
-	imul r10d, ecx
-	mov ecx, r10d
-	# $11.0 @bool = status overflow $10.0
-	# if $11.0 then L37 else L38
+	# $10.0 @s32 = $05.1
+	.loc 1 27 0
+	mov eax, esi
+	# $11.0 @s32 = $03.1
+	mov edx, ecx
+	# $12.0 @s32 = mul @s32 $10.0, $11.0
+	imul eax, edx
+	# $13.0 @bool = status overflow $12.0
+	# if $13.0 then L37 else L38
 	jo .LL37
 	jmp .LL38
 .LL38:
-	# $03.2 @s32 = $10.0
-	.loc 1 26 0
-	mov esi, ecx
-	# $12.0 @s32 = $02.1
+	# $05.2 @s32 = $12.0
 	.loc 1 27 0
-	mov eax, edx
-	# $13.0 @s32 = 1
-	mov ecx, 1
-	# $14.0 @s32 = sub @s32 $12.0, 1
-	mov r10d, eax
+	mov edx, eax
+	# $14.0 @s32 = $03.1
+	.loc 1 28 0
+	# $15.0 @s32 = 1
+	mov eax, 1
+	# $16.0 @s32 = sub @s32 $14.0, 1
+	mov r10d, ecx
 	sub r10d, 1
-	mov ecx, r10d
-	# $15.0 @bool = status overflow $14.0
-	# if $15.0 then L39 else L40
+	mov eax, r10d
+	# $17.0 @bool = status overflow $16.0
+	# if $17.0 then L39 else L40
 	jo .LL39
 	jmp .LL40
 .LL40:
-	# $02.2 @s32 = $14.0
-	.loc 1 27 0
-	mov eax, ecx
+	# $03.2 @s32 = $16.0
+	.loc 1 28 0
+	# $05.1 @s32 = $05.2
+	mov esi, edx
 	# $03.1 @s32 = $03.2
-	mov ecx, esi
-	# $02.1 @s32 = $02.2
-	mov edx, eax
+	mov ecx, eax
 	# goto L34
 	jmp .LL34
 .LL39:
 	# stop "The difference doesn't fit into @s32"
-	.loc 1 27 0
+	.loc 1 28 0
 	lea rsi, QWORD PTR [rip + .Ltext2]
 	mov rdx, 96
 	jmp .Lstop
 .LL37:
 	# stop "The product doesn't fit into @s32"
-	.loc 1 26 0
+	.loc 1 27 0
 	lea rsi, QWORD PTR [rip + .Ltext3]
 	mov rdx, 93
 	jmp .Lstop
@@ -401,7 +401,7 @@
 	# $02.0 @s32 = $n.0
 	mov ebx, edi
 	# $03.0 @s32 = $02.0
-	.loc 1 31 0
+	.loc 1 32 0
 	mov eax, ebx
 	# $04.0 @s32 = 1
 	mov ecx, 1
@@ -415,7 +415,7 @@
 	jmp .LL45
 .LL45:
 	# $07.0 @s32 = $02.0
-	.loc 1 33 0
+	.loc 1 34 0
 	mov ecx, ebx
 	# $08.0 @s32 = 1
 	mov eax, 1
@@ -430,12 +430,12 @@
 .LL47:
 	# arg @s32 $09.0
 	# $12.0 @s32 = call[arkoi] fibonacci, 1
-	.loc 1 33 0
+	.loc 1 34 0
 	mov edi, eax
 	call "arkoi_fibonacci"
 	mov r12d, eax
 	# $13.0 @s32 = $02.0
-	.loc 1 33 0
+	.loc 1 34 0
 	mov ecx, ebx
 	# $14.0 @s32 = 2
 	mov eax, 2
@@ -448,11 +448,11 @@
 .LL49:
 	# arg @s32 $15.0
 	# $18.0 @s32 = call[arkoi] fibonacci, 1
-	.loc 1 33 0
+	.loc 1 34 0
 	mov edi, ecx
 	call "arkoi_fibonacci"
 	# $19.0 @s32 = add @s32 $12.0, $18.0
-	.loc 1 33 0
+	.loc 1 34 0
 	mov r10d, r12d
 	add r10d, eax
 	mov eax, r10d
@@ -462,7 +462,7 @@
 	jmp .LL51
 .LL51:
 	# $01.0 @s32 = $19.0
-	.loc 1 33 0
+	.loc 1 34 0
 	# $01.1 @s32 = $01.0
 	# goto L42
 	jmp .LL42
@@ -475,25 +475,25 @@
 	ret
 .LL50:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 33 0
+	.loc 1 34 0
 	lea rsi, QWORD PTR [rip + .Ltext4]
 	mov rdx, 89
 	jmp .Lstop
 .LL48:
 	# stop "The difference doesn't fit into @s32"
-	.loc 1 33 0
+	.loc 1 34 0
 	lea rsi, QWORD PTR [rip + .Ltext5]
 	mov rdx, 96
 	jmp .Lstop
 .LL46:
 	# stop "The difference doesn't fit into @s32"
-	.loc 1 33 0
+	.loc 1 34 0
 	lea rsi, QWORD PTR [rip + .Ltext6]
 	mov rdx, 96
 	jmp .Lstop
 .LL43:
 	# $06.0 @s32 = $02.0
-	.loc 1 32 0
+	.loc 1 33 0
 	mov eax, ebx
 	# $01.2 @s32 = $06.0
 	# $01.1 @s32 = $01.2
@@ -507,7 +507,7 @@
 	# $02.0 @s32 = $n.0
 	mov ecx, edi
 	# $03.0 @s32 = $02.0
-	.loc 1 37 0
+	.loc 1 38 0
 	mov eax, ecx
 	# $04.0 @s32 = 1
 	mov edx, 1
@@ -518,7 +518,7 @@
 	jmp .LL55
 .LL55:
 	# $07.0 @s32 = $02.0
-	.loc 1 39 0
+	.loc 1 40 0
 	mov eax, ecx
 	# $08.0 @s32 = 2
 	mov ecx, 2
@@ -529,7 +529,7 @@
 	jmp .LL58
 .LL58:
 	# $11.0 @s32 = 30
-	.loc 1 42 0
+	.loc 1 43 0
 	mov eax, 30
 	# $01.0 @s32 = 30
 	mov eax, 30
@@ -542,7 +542,7 @@
 	ret
 .LL57:
 	# $10.0 @s32 = 20
-	.loc 1 40 0
+	.loc 1 41 0
 	mov eax, 20
 	# $01.1 @s32 = 20
 	mov eax, 20
@@ -551,7 +551,7 @@
 	jmp .LL53
 .LL54:
 	# $06.0 @s32 = 10
-	.loc 1 38 0
+	.loc 1 39 0
 	mov eax, 10
 	# $01.3 @s32 = 10
 	mov eax, 10
@@ -566,12 +566,12 @@
 	# $02.0 @s32 = $limit.0
 	mov edx, edi
 	# $04.0 @s32 = 0
-	.loc 1 46 0
+	.loc 1 47 0
 	mov eax, 0
 	# $03.0 @s32 = 0
 	mov ecx, 0
 	# $06.0 @s32 = 0
-	.loc 1 47 0
+	.loc 1 48 0
 	mov eax, 0
 	# $05.0 @s32 = 0
 	mov eax, 0
@@ -583,7 +583,7 @@
 	jmp .LL62
 .LL62:
 	# $07.0 @s32 = $05.1
-	.loc 1 48 0
+	.loc 1 49 0
 	mov ecx, edi
 	# $08.0 @s32 = $02.0
 	mov eax, edx
@@ -594,7 +594,7 @@
 	jmp .LL64
 .LL64:
 	# $32.0 @s32 = $03.1
-	.loc 1 52 0
+	.loc 1 53 0
 	mov eax, esi
 	# $01.0 @s32 = $32.0
 	# $33.0 @s32 = $01.0
@@ -602,7 +602,7 @@
 	ret
 .LL63:
 	# $10.0 @s32 = $05.1
-	.loc 1 49 0
+	.loc 1 50 0
 	mov r8d, edi
 	# $11.0 @s32 = $05.1
 	mov ecx, edi
@@ -616,7 +616,7 @@
 	jmp .LL69
 .LL69:
 	# $14.0 @bool = equ @s32 2, -1
-	.loc 1 49 0
+	.loc 1 50 0
 	mov r10d, 2
 	cmp r10d, -1
 	# if $14.0 then L72 else L71
@@ -624,7 +624,7 @@
 	jmp .LL71
 .LL71:
 	# $16.0 @s32 = div @s32 $11.0, 2
-	.loc 1 49 0
+	.loc 1 50 0
 	mov r11, rdx
 	mov eax, ecx
 	cdq
@@ -640,7 +640,7 @@
 	jmp .LL74
 .LL74:
 	# $20.0 @s32 = sub @s32 $10.0, $18.0
-	.loc 1 49 0
+	.loc 1 50 0
 	mov r10d, r8d
 	sub r10d, eax
 	mov eax, r10d
@@ -650,7 +650,7 @@
 	jmp .LL76
 .LL76:
 	# $22.0 @s32 = 0
-	.loc 1 49 0
+	.loc 1 50 0
 	mov ecx, 0
 	# $23.0 @bool = equ @s32 $20.0, 0
 	cmp eax, 0
@@ -663,7 +663,7 @@
 	jmp .LL67
 .LL67:
 	# $28.0 @s32 = $05.1
-	.loc 1 51 0
+	.loc 1 52 0
 	mov ecx, edi
 	# $29.0 @s32 = 1
 	mov eax, 1
@@ -675,7 +675,7 @@
 	jmp .LL80
 .LL80:
 	# $05.2 @s32 = $30.0
-	.loc 1 51 0
+	.loc 1 52 0
 	mov eax, ecx
 	# $05.1 @s32 = $05.2
 	mov edi, eax
@@ -684,13 +684,13 @@
 	jmp .LL62
 .LL79:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 51 0
+	.loc 1 52 0
 	lea rsi, QWORD PTR [rip + .Ltext8]
 	mov rdx, 89
 	jmp .Lstop
 .LL65:
 	# $24.0 @s32 = $03.1
-	.loc 1 50 0
+	.loc 1 51 0
 	mov eax, esi
 	# $25.0 @s32 = $05.1
 	mov ecx, edi
@@ -704,7 +704,7 @@
 	jmp .LL78
 .LL78:
 	# $03.3 @s32 = $26.0
-	.loc 1 50 0
+	.loc 1 51 0
 	mov eax, ecx
 	# $03.2 @s32 = $03.3
 	mov esi, eax
@@ -712,38 +712,38 @@
 	jmp .LL67
 .LL77:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 50 0
+	.loc 1 51 0
 	lea rsi, QWORD PTR [rip + .Ltext9]
 	mov rdx, 89
 	jmp .Lstop
 .LL75:
 	# stop "The difference doesn't fit into @s32"
-	.loc 1 49 0
+	.loc 1 50 0
 	lea rsi, QWORD PTR [rip + .Ltext10]
 	mov rdx, 96
 	jmp .Lstop
 .LL73:
 	# stop "The product doesn't fit into @s32"
-	.loc 1 49 0
+	.loc 1 50 0
 	lea rsi, QWORD PTR [rip + .Ltext11]
 	mov rdx, 93
 	jmp .Lstop
 .LL72:
 	# $15.0 @bool = equ @s32 $11.0, -2147483648
-	.loc 1 49 0
+	.loc 1 50 0
 	cmp ecx, -2147483648
 	# if $15.0 then L70 else L71
 	je .LL70
 	jmp .LL71
 .LL70:
 	# stop "The quotient doesn't fit into @s32"
-	.loc 1 49 0
+	.loc 1 50 0
 	lea rsi, QWORD PTR [rip + .Ltext12]
 	mov rdx, 94
 	jmp .Lstop
 .LL68:
 	# stop "Division by zero"
-	.loc 1 49 0
+	.loc 1 50 0
 	lea rsi, QWORD PTR [rip + .Ltext13]
 	mov rdx, 76
 	jmp .Lstop
@@ -762,14 +762,14 @@
 .section .rodata
 	.Ltext0: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:21:12: The product doesn't fit into @s32\012"
 	.Ltext1: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:21:36: The difference doesn't fit into @s32\012"
-	.Ltext2: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:27:13: The difference doesn't fit into @s32\012"
-	.Ltext3: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:26:18: The product doesn't fit into @s32\012"
-	.Ltext4: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:33:12: The sum doesn't fit into @s32\012"
-	.Ltext5: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:33:41: The difference doesn't fit into @s32\012"
-	.Ltext6: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:33:22: The difference doesn't fit into @s32\012"
-	.Ltext8: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:51:13: The sum doesn't fit into @s32\012"
-	.Ltext9: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:19: The sum doesn't fit into @s32\012"
-	.Ltext10: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:12: The difference doesn't fit into @s32\012"
-	.Ltext11: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:16: The product doesn't fit into @s32\012"
-	.Ltext12: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:16: The quotient doesn't fit into @s32\012"
-	.Ltext13: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:49:16: Division by zero\012"
+	.Ltext2: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:28:13: The difference doesn't fit into @s32\012"
+	.Ltext3: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:27:18: The product doesn't fit into @s32\012"
+	.Ltext4: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:34:12: The sum doesn't fit into @s32\012"
+	.Ltext5: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:34:41: The difference doesn't fit into @s32\012"
+	.Ltext6: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:34:22: The difference doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:52:13: The sum doesn't fit into @s32\012"
+	.Ltext9: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:51:19: The sum doesn't fit into @s32\012"
+	.Ltext10: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:12: The difference doesn't fit into @s32\012"
+	.Ltext11: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:16: The product doesn't fit into @s32\012"
+	.Ltext12: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:16: The quotient doesn't fit into @s32\012"
+	.Ltext13: .string	"arkoi_language/e2e/programs/recursion_and_loops.ark:50:16: Division by zero\012"

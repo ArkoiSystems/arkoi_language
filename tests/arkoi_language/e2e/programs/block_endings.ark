@@ -28,6 +28,7 @@ fun return_in_loop(n @s32) @s32:
     return 99
 
 fun return_after_loop_body(n @s32) @s32:
+    mut n @s32 = n
     while n < 10:
         n = n + 1
         return n
@@ -35,7 +36,7 @@ fun return_after_loop_body(n @s32) @s32:
 
 # The branches end with a loop, so nothing follows it inside of them
 fun loop_in_branches(n @s32) @s32:
-    i @s32 = n
+    mut i @s32 = n
     if n == 0:
         while i < 10:
             i = i + 1
@@ -46,8 +47,8 @@ fun loop_in_branches(n @s32) @s32:
 
 # The loop ends with a branch, so nothing follows it inside of the loop
 fun branch_ends_loop(limit @s32) @s32:
-    count @s32 = 0
-    i @s32 = 0
+    mut count @s32 = 0
+    mut i @s32 = 0
     while i < limit:
         i = i + 1
         if i / 2 * 2 == i:
@@ -55,11 +56,11 @@ fun branch_ends_loop(limit @s32) @s32:
     return count
 
 fun nested_loops(n @s32) @s32:
-    count @s32 = 0
-    i @s32 = 0
+    mut count @s32 = 0
+    mut i @s32 = 0
     while i < n:
         i = i + 1
-        j @s32 = 0
+        mut j @s32 = 0
         while j < 3:
             j = j + 1
             count = count + 1
@@ -67,6 +68,7 @@ fun nested_loops(n @s32) @s32:
 
 # Both branches return, so the code after them is never reached
 fun unreachable_code(n @s32) @s32:
+    mut n @s32 = n
     if n == 1:
         return 10
     else:

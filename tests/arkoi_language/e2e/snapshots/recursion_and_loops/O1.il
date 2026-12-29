@@ -107,26 +107,26 @@ L25:
 fun[arkoi] factorial_while($n.0 @s32) @s32:
 L32:
   $02.0 @s32 = $n.0
-  $03.0 @s32 = 1
+  $05.0 @s32 = 1
   goto L34
 L34:
-  $03.1 @s32 = phi [ L40: $03.2, L32: $03.0 ]
-  $02.1 @s32 = phi [ L40: $02.2, L32: $02.0 ]
-  $07.0 @bool = gth @s32 $02.1, 1
-  if $07.0 then L35 else L36
+  $05.1 @s32 = phi [ L40: $05.2, L32: $05.0 ]
+  $03.1 @s32 = phi [ L40: $03.2, L32: $02.0 ]
+  $09.0 @bool = gth @s32 $03.1, 1
+  if $09.0 then L35 else L36
 L36:
-  ret $03.1
+  ret $05.1
 L35:
-  $10.0 @s32 = mul @s32 $03.1, $02.1
-  $11.0 @bool = status overflow $10.0
-  if $11.0 then L37 else L38
+  $12.0 @s32 = mul @s32 $05.1, $03.1
+  $13.0 @bool = status overflow $12.0
+  if $13.0 then L37 else L38
 L38:
-  $03.2 @s32 = $10.0
-  $14.0 @s32 = sub @s32 $02.1, 1
-  $15.0 @bool = status overflow $14.0
-  if $15.0 then L39 else L40
+  $05.2 @s32 = $12.0
+  $16.0 @s32 = sub @s32 $03.1, 1
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L39 else L40
 L40:
-  $02.2 @s32 = $14.0
+  $03.2 @s32 = $16.0
   goto L34
 L39:
   stop "The difference doesn't fit into @s32"

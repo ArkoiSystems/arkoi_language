@@ -69,17 +69,17 @@ L20:
   $02.0 @s32 = $n.0
   goto L22
 L22:
-  $06.0 @s32 = add @s32 $02.0, 1
-  $07.0 @bool = status overflow $06.0
-  if $07.0 then L25 else L26
+  $08.0 @s32 = add @s32 $02.0, 1
+  $09.0 @bool = status overflow $08.0
+  if $09.0 then L25 else L26
 L26:
   goto L30
 L30:
-  $19.0 @s32 = add @s32 $06.0, 10
-  $20.0 @bool = status overflow $19.0
-  if $20.0 then L34 else L35
+  $21.0 @s32 = add @s32 $08.0, 10
+  $22.0 @bool = status overflow $21.0
+  if $22.0 then L34 else L35
 L35:
-  ret $19.0
+  ret $21.0
 L34:
   stop "The sum doesn't fit into @s32"
 L25:
@@ -95,53 +95,53 @@ L43:
   $02.0 @s32 = $n.0
   goto L56
 L56:
-  $16.0 @bool = 0
-  $19.0 @bool = lth @s32 $02.0, 2
-  if $19.0 then L60 else L61
+  $18.0 @bool = 0
+  $21.0 @bool = lth @s32 $02.0, 2
+  if $21.0 then L60 else L61
 L61:
-  $16.1 @bool = phi [ L59: $16.2, L60: $16.0, L56: $16.0 ]
-  if $16.1 then L57 else L58
+  $18.1 @bool = phi [ L59: $18.2, L60: $18.0, L56: $18.0 ]
+  if $18.1 then L57 else L58
 L58:
   goto L47
 L47:
-  $25.0 @bool = 0
-  $28.0 @bool = gth @s32 $02.0, 4
-  if $28.0 then L65 else L66
+  $27.0 @bool = 0
+  $30.0 @bool = gth @s32 $02.0, 4
+  if $30.0 then L65 else L66
 L66:
-  $31.0 @bool = equ @s32 $02.0, 2
-  if $31.0 then L65 else L67
+  $33.0 @bool = equ @s32 $02.0, 2
+  if $33.0 then L65 else L67
 L67:
-  $25.1 @bool = phi [ L65: $25.2, L66: $25.0 ]
-  if $25.1 then L62 else L63
+  $27.1 @bool = phi [ L65: $27.2, L66: $27.0 ]
+  if $27.1 then L62 else L63
 L63:
   goto L64
 L64:
-  $02.2 @s32 = phi [ L69: $02.3, L63: $02.0 ]
-  $01.1 @s32 = $02.2
+  $03.2 @s32 = phi [ L69: $03.3, L63: $02.0 ]
+  $01.1 @s32 = $03.2
   goto L44
 L44:
   $01.2 @s32 = phi [ L64: $01.1, L57: $01.0 ]
   ret $01.2
 L62:
-  $35.0 @s32 = add @s32 $02.0, 1
-  $36.0 @bool = status overflow $35.0
-  if $36.0 then L68 else L69
+  $37.0 @s32 = add @s32 $02.0, 1
+  $38.0 @bool = status overflow $37.0
+  if $38.0 then L68 else L69
 L69:
-  $02.3 @s32 = $35.0
+  $03.3 @s32 = $37.0
   goto L64
 L68:
   stop "The sum doesn't fit into @s32"
 L65:
-  $25.2 @bool = 1
+  $27.2 @bool = 1
   goto L67
 L57:
   $01.0 @s32 = $02.0
   goto L44
 L60:
-  $22.0 @bool = neq @s32 $02.0, 3
-  if $22.0 then L59 else L61
+  $24.0 @bool = neq @s32 $02.0, 3
+  if $24.0 then L59 else L61
 L59:
-  $16.2 @bool = 1
+  $18.2 @bool = 1
   goto L61
 
 fun[arkoi] removed_loop($n.0 @s32) @s32:

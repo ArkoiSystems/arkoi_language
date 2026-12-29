@@ -18,17 +18,18 @@ fun shadow_parameter(n @s32) @s32:
 
 # The outer variable keeps its value
 fun shadow_in_branch(n @s32) @s32:
-    result @s32 = 0
+    mut result @s32 = 0
     if n > 0:
-        n @s32 = n * 2
+        mut n @s32 = n * 2
         n = n + 100
         result = n
     return result + n
 
 # Every iteration starts with the value of the outer variable
 fun shadow_in_loop(n @s32) @s32:
+    mut n @s32 = n
     start @s32 = 10
-    sum @s32 = 0
+    mut sum @s32 = 0
     while n > 0:
         start @s32 = start + 1
         sum = sum + start

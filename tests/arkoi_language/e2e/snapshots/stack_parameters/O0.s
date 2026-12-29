@@ -2044,90 +2044,95 @@
 	enter 24, 0
 	push rbx
 	# $02.0 @s64 = $a.0
-	mov rax, rdi
+	mov QWORD PTR [rbp - 8], rdi
 	# $03.0 @s64 = $b.0
 	# $04.0 @s64 = $c.0
+	mov rax, rdx
 	# $05.0 @s64 = $d.0
-	mov QWORD PTR [rbp - 8], rcx
+	mov rdi, rcx
 	# $06.0 @s64 = $e.0
 	mov QWORD PTR [rbp - 16], r8
 	# $07.0 @s64 = $f.0
 	mov rcx, r9
 	# $08.0 @s64 = $g.0
-	mov rdi, QWORD PTR [rbp + 16]
-	# $09.0 @s64 = $08.0
+	mov rdx, QWORD PTR [rbp + 16]
+	# $10.0 @s64 = $08.0
 	.loc 1 81 0
-	mov r8, rdi
-	# $10.0 @s64 = 2
-	mov rdi, 2
-	# $11.0 @s64 = mul @s64 $09.0, 2
-	imul r8, 2
-	# $12.0 @bool = status overflow $11.0
-	# if $12.0 then L140 else L141
+	# $09.0 @s64 = $10.0
+	# $11.0 @s64 = $09.0
+	.loc 1 82 0
+	mov r8, rdx
+	# $12.0 @s64 = 2
+	mov rdx, 2
+	# $13.0 @s64 = mul @s64 $11.0, 2
+	mov r10, r8
+	imul r10, 2
+	mov rdx, r10
+	# $14.0 @bool = status overflow $13.0
+	# if $14.0 then L140 else L141
 	jo .LL140
 	jmp .LL141
 .LL141:
-	# $08.1 @s64 = $11.0
-	.loc 1 81 0
-	mov rdi, r8
-	# $13.0 @s64 = $08.1
+	# $09.1 @s64 = $13.0
 	.loc 1 82 0
-	mov rbx, rdi
-	# $14.0 @s64 = $02.0
-	mov rdi, rax
-	# $15.0 @s64 = $03.0
-	# $16.0 @s64 = $04.0
-	mov rax, rdx
-	# $17.0 @s64 = $05.0
-	mov r8, QWORD PTR [rbp - 8]
-	# $18.0 @s64 = $06.0
-	mov r9, QWORD PTR [rbp - 16]
-	# $19.0 @s64 = $07.0
-	mov QWORD PTR [rbp - 24], rcx
-	# $20.0 @s64 = 7
+	# $15.0 @s64 = $09.1
+	.loc 1 83 0
+	mov rbx, rdx
+	# $16.0 @s64 = $02.0
+	mov rdx, QWORD PTR [rbp - 8]
+	# $17.0 @s64 = $03.0
+	# $18.0 @s64 = $04.0
+	# $19.0 @s64 = $05.0
+	mov r8, rdi
+	# $20.0 @s64 = $06.0
+	mov r10, QWORD PTR [rbp - 16]
+	mov QWORD PTR [rbp - 24], r10
+	# $21.0 @s64 = $07.0
+	mov r9, rcx
+	# $22.0 @s64 = 7
 	mov rcx, 7
-	# arg @s64 $14.0
-	# arg @s64 $15.0
 	# arg @s64 $16.0
 	# arg @s64 $17.0
 	# arg @s64 $18.0
 	# arg @s64 $19.0
+	# arg @s64 $20.0
+	# arg @s64 $21.0
 	# arg @s64 7
-	# $28.0 @s64 = call[arkoi] seven_integers, 7
+	# $30.0 @s64 = call[arkoi] seven_integers, 7
 	sub rsp, 16
+	mov rdi, rdx
 	mov rdx, rax
 	mov rcx, r8
-	mov r8, r9
-	mov r9, QWORD PTR [rbp - 24]
+	mov r8, QWORD PTR [rbp - 24]
 	mov QWORD PTR [rsp], 7
 	call "arkoi_seven_integers"
 	add rsp, 16
-	# $29.0 @s64 = add @s64 $13.0, $28.0
-	.loc 1 82 0
+	# $31.0 @s64 = add @s64 $15.0, $30.0
+	.loc 1 83 0
 	mov r10, rbx
 	add r10, rax
 	mov rax, r10
-	# $30.0 @bool = status overflow $29.0
-	# if $30.0 then L142 else L143
+	# $32.0 @bool = status overflow $31.0
+	# if $32.0 then L142 else L143
 	jo .LL142
 	jmp .LL143
 .LL143:
-	# $01.0 @s64 = $29.0
-	.loc 1 82 0
-	# $31.0 @s64 = $01.0
-	# ret $31.0
+	# $01.0 @s64 = $31.0
+	.loc 1 83 0
+	# $33.0 @s64 = $01.0
+	# ret $33.0
 	pop rbx
 	leave
 	ret
 .LL142:
 	# stop "The sum doesn't fit into @s64"
-	.loc 1 82 0
+	.loc 1 83 0
 	lea rsi, QWORD PTR [rip + .Ltext85]
 	mov rdx, 86
 	jmp .Lstop
 .LL140:
 	# stop "The product doesn't fit into @s64"
-	.loc 1 81 0
+	.loc 1 82 0
 	lea rsi, QWORD PTR [rip + .Ltext86]
 	mov rdx, 89
 	jmp .Lstop
@@ -2228,5 +2233,5 @@
 	.Ltext82: .string	"arkoi_language/e2e/programs/stack_parameters.ark:74:53: The sum doesn't fit into @s64\012"
 	.Ltext83: .string	"arkoi_language/e2e/programs/stack_parameters.ark:74:22: The difference doesn't fit into @s64\012"
 	.Ltext84: .string	"arkoi_language/e2e/programs/stack_parameters.ark:78:12: The sum doesn't fit into @s64\012"
-	.Ltext85: .string	"arkoi_language/e2e/programs/stack_parameters.ark:82:12: The sum doesn't fit into @s64\012"
-	.Ltext86: .string	"arkoi_language/e2e/programs/stack_parameters.ark:81:9: The product doesn't fit into @s64\012"
+	.Ltext85: .string	"arkoi_language/e2e/programs/stack_parameters.ark:83:12: The sum doesn't fit into @s64\012"
+	.Ltext86: .string	"arkoi_language/e2e/programs/stack_parameters.ark:82:9: The product doesn't fit into @s64\012"

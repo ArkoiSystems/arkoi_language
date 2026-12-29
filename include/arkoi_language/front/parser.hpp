@@ -179,12 +179,12 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Assign> _parse_assign(const Token& name);
 
     /**
-     * @brief Parses the declaration of a variable after its name.
+     * @brief Parses the declaration of a variable after its first token.
      *
-     * @param name The name of the new variable.
+     * @param first The `mut` of a variable that can be changed, or the name of one that can't.
      * @return The parsed variable, which always has an initial value.
      */
-    [[nodiscard]] std::unique_ptr<ast::Variable> _parse_variable(const Token& name);
+    [[nodiscard]] std::unique_ptr<ast::Variable> _parse_variable(const Token& first);
 
     /**
      * @brief Parses a function call after its name, either as a statement or as part of an expression.

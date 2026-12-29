@@ -101,30 +101,30 @@ L26:
 fun[arkoi] shadow_in_loop($n.0 @s32) @s32:
 L32:
   $02.0 @s32 = $n.0
-  $05.0 @s32 = 0
+  $07.0 @s32 = 0
   goto L34
 L34:
-  $05.1 @s32 = phi [ L42: $05.2, L32: $05.0 ]
-  $02.1 @s32 = phi [ L42: $02.2, L32: $02.0 ]
-  $09.0 @bool = gth @s32 $02.1, 0
-  if $09.0 then L35 else L36
+  $07.1 @s32 = phi [ L42: $07.2, L32: $07.0 ]
+  $03.1 @s32 = phi [ L42: $03.2, L32: $02.0 ]
+  $11.0 @bool = gth @s32 $03.1, 0
+  if $11.0 then L35 else L36
 L36:
-  ret $05.1
+  ret $07.1
 L35:
-  $13.0 @s32 = add @s32 10, 1
-  $14.0 @bool = status overflow $13.0
-  if $14.0 then L37 else L38
+  $15.0 @s32 = add @s32 10, 1
+  $16.0 @bool = status overflow $15.0
+  if $16.0 then L37 else L38
 L38:
-  $17.0 @s32 = add @s32 $05.1, $13.0
-  $18.0 @bool = status overflow $17.0
-  if $18.0 then L39 else L40
+  $19.0 @s32 = add @s32 $07.1, $15.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L39 else L40
 L40:
-  $05.2 @s32 = $17.0
-  $21.0 @s32 = sub @s32 $02.1, 1
-  $22.0 @bool = status overflow $21.0
-  if $22.0 then L41 else L42
+  $07.2 @s32 = $19.0
+  $23.0 @s32 = sub @s32 $03.1, 1
+  $24.0 @bool = status overflow $23.0
+  if $24.0 then L41 else L42
 L42:
-  $02.2 @s32 = $21.0
+  $03.2 @s32 = $23.0
   goto L34
 L41:
   stop "The difference doesn't fit into @s32"

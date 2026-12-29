@@ -94,7 +94,7 @@ void NameResolver::visit(ast::Block& node) {
 }
 
 void NameResolver::visit(ast::Parameter& node) {
-    _check_non_existence<Variable>(node.name().value());
+    _check_non_existence<Variable>(node.name().value(), false);
     node.name().accept(*this);
 }
 
@@ -113,7 +113,7 @@ void NameResolver::visit(ast::Identifier& node) {
 void NameResolver::visit(ast::Variable& node) {
     node.expression()->accept(*this);
 
-    _check_non_existence<Variable>(node.name().value());
+    _check_non_existence<Variable>(node.name().value(), node.is_mutable());
     node.name().accept(*this);
 }
 
@@ -136,6 +136,17 @@ void NameResolver::visit(ast::Cast& node) {
 
 void NameResolver::visit(ast::Assign& node) {
     node.name().accept(*this);
+
+    // A name that wasn't found has no symbol, and is already reported
+    const auto& symbol = node.name().symbol();
+    const auto* variable = symbol ? std::get_if<Variable>(symbol.get()) : nullptr;
+    if (variable && !variable->is_mutable()) {
+        _diagnostics.report(reports::FixedVariableChanged{
+            .name = node.name().value().span().substr(),
+            .declaration_span = variable->name().span(),
+            .assignment_span = node.name().span(),
+        });
+    }
 
     node.expression()->accept(*this);
 }

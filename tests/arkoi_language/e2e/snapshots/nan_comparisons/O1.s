@@ -1746,26 +1746,24 @@
 "arkoi_loop_with_nan":
 	# $02.0 @f64 = $value.0
 	movsd xmm8, xmm0
-	# $03.0 @s32 = 0
-	.loc 1 155 0
+	# $05.0 @s32 = 0
+	.loc 1 156 0
 	mov eax, 0
-	# $03.1 @s32 = $03.0
-	mov ecx, eax
-	# $02.1 @f64 = $02.0
+	# $05.1 @s32 = $05.0
+	# $03.1 @f64 = $02.0
 	# goto L201
 	jmp .LL201
 .LL201:
-	# $07.0 @bool = lth @f64 $02.1, 10
-	.loc 1 156 0
+	# $09.0 @bool = lth @f64 $03.1, 10
+	.loc 1 157 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat75]
 	ucomisd xmm10, xmm8
-	# if $07.0 then L202 else L203
+	# if $09.0 then L202 else L203
 	ja .LL202
 	jmp .LL203
 .LL203:
-	# $01.0 @s32 = $03.1
-	.loc 1 161 0
-	mov eax, ecx
+	# $01.0 @s32 = $05.1
+	.loc 1 162 0
 	# $01.1 @s32 = $01.0
 	# goto L200
 	jmp .LL200
@@ -1773,43 +1771,44 @@
 	# ret $01.1
 	ret
 .LL202:
-	# $10.0 @s32 = add @s32 $03.1, 1
-	.loc 1 157 0
-	add ecx, 1
-	# $11.0 @bool = status overflow $10.0
-	# if $11.0 then L204 else L205
+	# $12.0 @s32 = add @s32 $05.1, 1
+	.loc 1 158 0
+	mov r10d, eax
+	add r10d, 1
+	mov ecx, r10d
+	# $13.0 @bool = status overflow $12.0
+	# if $13.0 then L204 else L205
 	jo .LL204
 	jmp .LL205
 .LL205:
-	# $03.2 @s32 = $10.0
-	.loc 1 157 0
-	mov edx, ecx
-	# $14.0 @f64 = add @f64 $02.1, 1
+	# $05.2 @s32 = $12.0
 	.loc 1 158 0
-	addsd xmm8, QWORD PTR [rip + .Lfloat76]
-	# $02.2 @f64 = $14.0
-	# $17.0 @bool = equ @s32 $10.0, 3
+	mov eax, ecx
+	# $16.0 @f64 = add @f64 $03.1, 1
 	.loc 1 159 0
+	addsd xmm8, QWORD PTR [rip + .Lfloat76]
+	# $03.2 @f64 = $16.0
+	# $19.0 @bool = equ @s32 $12.0, 3
+	.loc 1 160 0
 	cmp ecx, 3
-	# if $17.0 then L206 else L207
+	# if $19.0 then L206 else L207
 	je .LL206
 	jmp .LL207
 .LL207:
-	# $03.1 @s32 = $03.2
-	mov ecx, edx
-	# $02.1 @f64 = $02.2
+	# $05.1 @s32 = $05.2
+	# $03.1 @f64 = $03.2
 	# goto L201
 	jmp .LL201
 .LL206:
-	# $01.2 @s32 = $10.0
-	.loc 1 160 0
+	# $01.2 @s32 = $12.0
+	.loc 1 161 0
 	mov eax, ecx
 	# $01.1 @s32 = $01.2
 	# goto L200
 	jmp .LL200
 .LL204:
 	# stop "The sum doesn't fit into @s32"
-	.loc 1 157 0
+	.loc 1 158 0
 	lea rsi, QWORD PTR [rip + .Ltext77]
 	mov rdx, 86
 	jmp .Lstop
@@ -1902,4 +1901,4 @@
 	.Ltext72: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:145:16: The sum doesn't fit into @s32\012"
 	.Ltext73: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:143:16: The sum doesn't fit into @s32\012"
 	.Ltext74: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:141:16: The sum doesn't fit into @s32\012"
-	.Ltext77: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:157:17: The sum doesn't fit into @s32\012"
+	.Ltext77: .string	"arkoi_language/e2e/programs/nan_comparisons.ark:158:17: The sum doesn't fit into @s32\012"

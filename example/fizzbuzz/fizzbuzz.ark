@@ -3,7 +3,7 @@ extern fun[c] putchar(c @s32) @s32
 extern fun[c] puts(text @*u8) @s32
 
 fun main() @s32:
-    n @u32 = 1
+    mut n @u32 = 1
     while n <= 30:
         if remainder(n, 15) == 0:
             puts("FizzBuzz")
