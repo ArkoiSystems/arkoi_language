@@ -11,9 +11,9 @@ This page records the rules that define Arkoi’s behavior.
 ## Typing
 
 - Function parameters carry explicit type annotations.
-- Variable declarations carry explicit type annotations.
+- Variable declarations carry a type annotation, or `@auto` to take the type of their value. Only a variable can be `@auto`.
 - Function return types carry explicit type annotations.
-- A number gets its type from its place in the program, or from a conversion such as `@u8(5)`.
+- A number gets its type from its place in the program, or from a conversion such as `@u8(5)`. Otherwise a whole number is an `@s32` and a number with a point an `@f64`, and a whole number that doesn't fit into an `@s32` needs a conversion.
 - A text has the type `@*u8`, and is the only kind of pointer for now.
 - The page about [types](types.md) lists all types.
 

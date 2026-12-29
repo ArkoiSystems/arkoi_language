@@ -110,6 +110,32 @@ TEST(TypeResolver, ReportsADivisionByTheLiteralZero) {
     }
 }
 
+static const std::vector<Statement> INFERENCES{
+    // A whole number is an s32 and a number with a point an f64, as the conversions without loss show
+    { .statement = "x @auto = 1\n    y @s32 = x", .errors = { } },
+    { .statement = "x @auto = 1\n    y @s16 = x", .errors = { "E3014" } },
+    { .statement = "x @auto = 1.5\n    y @f64 = x", .errors = { } },
+    { .statement = "x @auto = 1.5\n    y @f32 = x", .errors = { "E3014" } },
+    // Otherwise the variable takes the type of its value
+    { .statement = "x @auto = 'a'\n    y @u8 = x", .errors = { } },
+    { .statement = "x @auto = true\n    y @bool = x", .errors = { } },
+    { .statement = "x @auto = \"text\"\n    y @*u8 = x", .errors = { } },
+    { .statement = "x @auto = @u8(1) + @u16(2)\n    y @u8 = x", .errors = { "E3014" } },
+    { .statement = "mut x @auto = 1\n    x = 2", .errors = { } },
+    // A whole number that doesn't fit into an s32 needs a type, and is checked as the suggested one afterwards
+    { .statement = "x @auto = 5000000000", .errors = { "E3019" } },
+    { .statement = "x @auto = 5000000000\n    y @s64 = x", .errors = { "E3019" } },
+    { .statement = "x @auto = @s64(5000000000)\n    y @s64 = x", .errors = { } },
+    { .statement = "x @bool = 5000000000 == 1", .errors = { "E3019" } },
+    { .statement = "x @auto = -9223372036854775809", .errors = { "E3004" } },
+};
+
+TEST(TypeResolver, InfersTheTypeOfAutoFromTheValue) {
+    for (const auto& [statement, errors] : INFERENCES) {
+        EXPECT_EQ(test::error_codes(test::analyze(test::in_main(statement))), errors) << statement;
+    }
+}
+
 //==============================================================================
 // BSD 3-Clause License
 //

@@ -239,6 +239,18 @@ struct [[
     pretty_diagnostics::Spanned<std::string> reason; ///< Why the type can't represent it, shown at the literal.
 };
 
+/** @brief An integer without an expected type doesn't fit into its default type `s32`, but into a larger one. */
+struct [[
+    =pretty_diagnostics::error("E3019", "The numeric literal '{literal}' needs a type"),
+    =pretty_diagnostics::note("A whole number without an expected type is an @s32. A conversion such as @{type}({literal}) gives it a larger type.")
+]] NumericLiteralNeedsType final {
+    std::string literal;                ///< The literal as it is written in the source.
+    sem::Type type;                     ///< The smallest type that holds the literal.
+
+    [[=pretty_diagnostics::label("This doesn't fit into @s32")]]
+    pretty_diagnostics::Span literal_span; ///< Where the literal is.
+};
+
 /** @brief A function is called with too many or too few arguments. */
 struct [[
     =pretty_diagnostics::error("E3005", "Wrong number of arguments for the function '{name}'")

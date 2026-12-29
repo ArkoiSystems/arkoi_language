@@ -230,6 +230,14 @@ void TypeResolver::_visit_numeric(ast::Immediate& node) {
 
         if (fits_numeric_type(parsed, resolved)) {
             type = resolved;
+        } else if (const auto larger = hint ? std::nullopt : smallest_integer_type(parsed)) {
+            // The rest of the program is checked as if the suggested conversion were written
+            type = *larger;
+            _diagnostics.report(reports::NumericLiteralNeedsType{
+                .literal = node.value().span().substr(),
+                .type = *larger,
+                .literal_span = node.value().span(),
+            });
         } else {
             _diagnostics.report(describe_not_representable(node.value(), parsed, resolved));
         }
@@ -252,19 +260,18 @@ void TypeResolver::_visit_text(ast::Immediate& node) {
 }
 
 void TypeResolver::visit(ast::Variable& node) {
-    const auto& var_type = node.type().value;
-
-    // Set the symbols type to the nodes type
     auto& variable_symbol = std::get<Variable>(*node.name().symbol());
-    variable_symbol.set_type(var_type);
+    node.type().value.visit(match{
+        [&](const Type& type) {
+            variable_symbol.set_type(type);
 
-    const auto expr_type = _resolve_type(*node.expression(), var_type);
-    if (expr_type == var_type) {
-        return;
-    }
-
-    auto casted_expression = _cast(node.expression(), expr_type, var_type);
-    node.set_expression(std::move(casted_expression));
+            const auto expr_type = _resolve_type(*node.expression(), type);
+            if (expr_type != type) {
+                node.set_expression(_cast(node.expression(), expr_type, type));
+            }
+        },
+        [&](const ast::Auto&) { variable_symbol.set_type(_resolve_type(*node.expression(), std::nullopt)); },
+    });
 }
 
 void TypeResolver::visit(ast::Return& node) {

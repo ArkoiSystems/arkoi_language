@@ -47,8 +47,8 @@ The steps build on each other. The entries of a step are independent wherever po
 - [x] Fixed variables
   - Summary: Variables can only be changed if they are declared with `mut`, as in `mut count @s32 = 0`, and parameters can't be changed
   - Syntax: modifiers such as `mut`, `const` and `own` stand in front of the name, and everything after the `@` is the type
-- [ ] Inferred types
-  - Summary: `@auto` takes the type of the value
+- [x] Inferred types
+  - Summary: `@auto` takes the type of the value. A whole number without an expected type is always an `@s32`, and one that doesn't fit needs a conversion such as `@s64(5000000000)`
 - [ ] Constants
   - Summary: `const` for values that are known while compiling, also outside of functions
 - [x] Safe conversions

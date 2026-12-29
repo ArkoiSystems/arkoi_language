@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <variant>
 
 #include "arkoi_language/ast/nodes.hpp"
@@ -51,16 +52,23 @@ using ResolvedNumeric = std::variant<ResolvedInteger, ResolvedFloating>;
 /**
  * @brief Chooses the type of a literal if nothing else determines it.
  *
- * An integer gets `s32`, `s64` if it's too large for `s32`, and `u64` if it's too large for `s64`. A character
- * gets `u8` and a floating-point literal `f64`.
- *
- * An integer below the minimum of `s64` gets `s64` as well, although it doesn't fit. The result must therefore be
- * checked with `fits_numeric_type`.
+ * An integer gets `s32`, a character `u8` and a floating-point literal `f64`. The literal doesn't have to fit, so
+ * the result must be checked with `fits_numeric_type`.
  *
  * @param resolved The value of the literal.
  * @return The default type of the literal.
  */
 [[nodiscard]] Type infer_default_numeric_type(const ResolvedNumeric& resolved);
+
+/**
+ * @brief Chooses the smallest of `s32`, `s64` and `u64` that holds an integer literal.
+ *
+ * It's the type that is suggested for an integer that doesn't fit into its default type.
+ *
+ * @param resolved The value of the literal.
+ * @return The smallest type, or nothing for a character, a floating-point literal or an integer that none holds.
+ */
+[[nodiscard]] std::optional<Type> smallest_integer_type(const ResolvedNumeric& resolved);
 
 /**
  * @brief Checks if a type can represent the value of a literal.

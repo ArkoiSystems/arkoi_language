@@ -208,7 +208,8 @@ void Generator::_visit_text(const ast::Immediate& node) {
 }
 
 void Generator::visit(ast::Variable& node) {
-    auto temp = _make_memory(node.type().value);
+    const auto& variable = std::get<sem::Variable>(*node.name().symbol());
+    auto temp = _make_memory(variable.type());
     _allocas.emplace(node.name().symbol(), temp);
     _current_block->emplace_back<Alloca>(temp, node.span());
 

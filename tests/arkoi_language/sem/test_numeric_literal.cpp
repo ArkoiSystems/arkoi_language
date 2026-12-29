@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -86,12 +87,10 @@ TEST(NumericLiteral, InfersDefaultTypes) {
     EXPECT_EQ(sem::infer_default_numeric_type(parse("32768")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483647")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483648")), sem::Type(sem::S32_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483648")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483649")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775807")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775808")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775809")), sem::Type(sem::S64_TYPE));
+
+    // A larger integer keeps the default type, and gets an error that it doesn't fit
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483648")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::S32_TYPE));
 
     // Character literals default to u8, even though s8 could represent every ASCII character
     EXPECT_EQ(sem::infer_default_numeric_type(parse("'a'")), sem::Type(sem::U8_TYPE));
@@ -99,6 +98,20 @@ TEST(NumericLiteral, InfersDefaultTypes) {
 
     // Floating-point literals default to f64, regardless of whether f32 could represent them
     EXPECT_EQ(sem::infer_default_numeric_type(parse("0.5")), sem::Type(sem::F64_TYPE));
+}
+
+TEST(NumericLiteral, ChoosesTheSmallestIntegerType) {
+    EXPECT_EQ(sem::smallest_integer_type(parse("2147483647")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("-2147483648")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("2147483648")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("-2147483649")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("18446744073709551615")), sem::Type(sem::U64_TYPE));
+
+    // None of them holds it
+    EXPECT_EQ(sem::smallest_integer_type(parse("-9223372036854775809")), std::nullopt);
+    EXPECT_EQ(sem::smallest_integer_type(parse("'a'")), std::nullopt);
+    EXPECT_EQ(sem::smallest_integer_type(parse("0.5")), std::nullopt);
 }
 
 TEST(NumericLiteral, ChecksRepresentability) {

@@ -37,6 +37,14 @@ count @s32 = 10
 mut result @f32 = 0.0
 ```
 
+With `@auto`, a variable takes the type of its value. A whole number is an `@s32` then, and a number with a point an `@f64`.
+
+```arkoi
+name @auto = "Arkoi"          # a @*u8
+ratio @auto = 0.5             # an @f64
+mut total @auto = count + 1   # the type of count
+```
+
 Assignments reuse the variable name without repeating the type.
 
 ```arkoi

@@ -99,7 +99,11 @@ private:
      */
     void _visit_text(ast::Immediate& node);
 
-    /** @brief Sets the type in the symbol of the variable and casts the initial value to it. */
+    /**
+     * @brief Sets the type in the symbol of the variable and casts the initial value to it.
+     *
+     * With `@auto`, the variable takes the type of its initial value instead.
+     */
     void visit(ast::Variable& node) override;
 
     /** @brief Casts the returned expression to the return type of the function. */

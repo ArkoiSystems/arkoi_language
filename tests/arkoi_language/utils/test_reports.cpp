@@ -212,6 +212,13 @@ static const std::vector<Mistake> MISTAKES{
         .labels = { "Expected the name of a type" },
     },
     {
+        .name = "AutoParameter",
+        .code = "E2001",
+        .source = "fun f(a @auto) @s32:\n    return 0\n\n" + test::in_main("x @s32 = 0"),
+        .message = "Unexpected 'auto'",
+        .labels = { "Expected the name of a type" },
+    },
+    {
         .name = "PointerToAnotherType",
         .code = "E2001",
         .source = test::in_main("x @*s32 = 0"),
@@ -590,6 +597,13 @@ static const std::vector<Mistake> MISTAKES{
         .source = "fun f(a @s32) @s32:\n    a = 2\n    return a\n\n" + test::in_main("x @s32 = f(1)"),
         .message = "The variable 'a' can't be changed, as it isn't mut",
         .labels = { "This declares it without mut", "This changes it" },
+    },
+    {
+        .name = "NumericLiteralNeedsType",
+        .code = "E3019",
+        .source = test::in_main("x @auto = 5000000000"),
+        .message = "The numeric literal '5000000000' needs a type",
+        .labels = { "This doesn't fit into @s32" },
     },
     {
         .name = "MissingReturn",

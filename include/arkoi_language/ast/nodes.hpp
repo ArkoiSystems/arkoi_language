@@ -5,6 +5,7 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 #include "arkoi_language/ast/visitor.hpp"
 #include "arkoi_language/front/token.hpp"
@@ -496,6 +497,14 @@ private:
     Identifier _name;
 };
 
+/** @brief The type `auto`, with which a variable takes the type of its initial value. */
+struct Auto final { };
+
+/** @brief The type that is written for a variable: a type, or `auto`. */
+struct VariableType final : std::variant<sem::Type, Auto> {
+    using variant::variant;
+};
+
 /** @brief The declaration of a variable, which always has a type and an initial value. */
 class Variable final : public Node {
 public:
@@ -503,13 +512,13 @@ public:
      * @brief Constructs a `Variable`.
      *
      * @param name The name of the variable.
-     * @param type The type of the variable, with the span that includes the `@`.
+     * @param type The written type of the variable, with the span that includes the `@`.
      * @param is_mutable Whether the variable is declared with `mut`, so it can be changed later.
      * @param expression The initial value.
      * @param span The span of the declaration in the source.
      */
     Variable(Identifier name,
-             pretty_diagnostics::Spanned<sem::Type> type,
+             pretty_diagnostics::Spanned<VariableType> type,
              const bool is_mutable,
              std::unique_ptr<Node>&& expression,
              pretty_diagnostics::Span span) :
@@ -531,7 +540,7 @@ public:
     /** @brief Sets the initial value. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
-    /** @brief Returns the type of the variable, with the span that includes the `@`. */
+    /** @brief Returns the written type of the variable, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /** @brief Returns the name of the variable. */
@@ -541,7 +550,7 @@ public:
     [[nodiscard]] bool is_mutable() const { return _is_mutable; }
 
 private:
-    pretty_diagnostics::Spanned<sem::Type> _type;
+    pretty_diagnostics::Spanned<VariableType> _type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     Identifier _name;

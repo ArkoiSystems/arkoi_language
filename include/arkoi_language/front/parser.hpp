@@ -187,6 +187,14 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Variable> _parse_variable(const Token& first);
 
     /**
+     * @brief Parses the type of a variable, which can also be `@auto`.
+     *
+     * @return The type with the span that includes the `@`.
+     * @throws utils::Error<reports::UnexpectedToken> If the name of a type is missing.
+     */
+    [[nodiscard]] pretty_diagnostics::Spanned<ast::VariableType> _parse_variable_type();
+
+    /**
      * @brief Parses a function call after its name, either as a statement or as part of an expression.
      *
      * @param name The name of the called function.
@@ -326,6 +334,13 @@ private:
      * @return The current token.
      */
     [[nodiscard]] const Token& _current();
+
+    /**
+     * @brief Returns the token after the current one without consuming anything.
+     *
+     * @return The next token, or the end of the file if the current token is the end already.
+     */
+    [[nodiscard]] const Token& _peek();
 
     /** @brief Skips the current token, unless it's the end of the file. */
     void _next();

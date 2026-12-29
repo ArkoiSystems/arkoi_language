@@ -65,11 +65,18 @@ mut total @u64 = 10
 total = total + 1
 ```
 
-If nothing determines the type, as in `300 == 300`, the number gets a default type:
+If nothing determines the type, as in `300 == 300` or `count @auto = 300`, the number gets a default type:
 
-- an integer gets `@s32`, or `@s64` if it's too large for it, or `@u64` if it's too large for `@s64`
+- an integer gets `@s32`
 - a floating-point number gets `@f64`
 - a character gets `@u8`
+
+An integer that doesn't fit into `@s32` is an error then, and needs a conversion that gives it a larger type:
+
+```arkoi
+a @auto = 5000000000       # Error: it doesn't fit into an s32
+b @auto = @s64(5000000000) # Fine
+```
 
 A number must be representable as its type, otherwise it's an error. An integer can be used as a floating-point number, but not the other way around:
 

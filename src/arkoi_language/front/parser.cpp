@@ -1,5 +1,7 @@
 #include "arkoi_language/front/parser.hpp"
 
+#include <algorithm>
+
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
@@ -281,7 +283,9 @@ Spanned<sem::Type> Parser::_parse_type() {
                 .value = "the name of a type",
                 .span = token.span(),
             },
-            .explanation = "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool and *u8",
+            .explanation = token.type() == Token::Type::Auto
+                ? "Only a variable can be @auto, as only its value tells the type"
+                : "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool and *u8",
         });
     }
 
@@ -482,7 +486,7 @@ std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& first) {
     const auto& name = is_mutable ? _consume(Token::Type::Identifier) : first;
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
-    const auto type = _parse_type();
+    const auto type = _parse_variable_type();
 
     _consume(Token::Type::EqualSign);
 
@@ -491,6 +495,23 @@ std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& first) {
     const auto span = first.span().join(expression->span());
 
     return std::make_unique<ast::Variable>(identifier, type, is_mutable, std::move(expression), span);
+}
+
+Spanned<ast::VariableType> Parser::_parse_variable_type() {
+    if (_peek().type() != Token::Type::Auto) {
+        const auto type = _parse_type();
+        return {
+            .value = type.value,
+            .span = type.span,
+        };
+    }
+
+    const auto& start_token = _consume(Token::Type::At);
+    const auto& auto_token = _consume(Token::Type::Auto);
+    return {
+        .value = ast::Auto{ },
+        .span = start_token.span().join(auto_token.span()),
+    };
 }
 
 std::unique_ptr<ast::Call> Parser::_parse_call(const Token& name) {
@@ -723,6 +744,11 @@ void Parser::_exit_scope() {
 
 const Token& Parser::_current() {
     return _tokens[_position];
+}
+
+const Token& Parser::_peek() {
+    // The end of the file is the last token, so it is also the one after itself
+    return _tokens[std::min(_position + 1, _tokens.size() - 1)];
 }
 
 void Parser::_next() {

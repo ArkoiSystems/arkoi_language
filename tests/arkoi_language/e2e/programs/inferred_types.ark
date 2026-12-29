@@ -1,0 +1,50 @@
+# Variables with @auto take the type of their value, which the snapshots show
+fun main() @s32:
+    # A whole number is an s32, and so is its sum with another s32
+    count @auto = 2_147_483_000
+    sum @auto = count + 600
+    if sum != 2_147_483_600:
+        return 1
+
+    # A number with a point is an f64, which holds 2^24 + 1 exactly, unlike an f32
+    precise @auto = 16_777_217.0
+    if precise - 16_777_216.0 != 1.0:
+        return 2
+
+    # The type of a conversion and of a calculation with it
+    widest @auto = @u64(18_446_744_073_709_551_615)
+    if widest != 18_446_744_073_709_551_615:
+        return 3
+    small @auto = @u8(200) + @u8(55)
+    if small != 255:
+        return 4
+
+    # A character is a u8, a comparison a bool and a text a pointer to u8
+    letter @auto = 'A'
+    if letter + 1 != 'B':
+        return 5
+    bigger @auto = sum > count
+    if not bigger:
+        return 6
+    text @auto = "auto"
+    keep(text)
+
+    # The type of a call
+    half @auto = halve(@u16(10))
+    if half != 5:
+        return 7
+
+    # A variable with mut can be changed, and keeps its type
+    mut steps @auto = 0
+    while steps < 10:
+        steps = steps + 1
+    if steps != 10:
+        return 8
+
+    return 0
+
+fun halve(value @u16) @u16:
+    return value / 2
+
+fun keep(text @*u8) @*u8:
+    return text

@@ -239,27 +239,26 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
     return parse_integer(literal, text);
 }
 
-static Integral default_integer_type(const ResolvedInteger& literal) {
-    for (const auto& type : { S32_TYPE, S64_TYPE }) {
-        if (fits_integral(literal, type)) {
+Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
+    return resolved.visit(match{
+        [](const ResolvedInteger& value) -> Type { return value.character ? CHARACTER_TYPE : S32_TYPE; },
+        [](const ResolvedFloating&) -> Type { return F64_TYPE; },
+    });
+}
+
+std::optional<Type> sem::smallest_integer_type(const ResolvedNumeric& resolved) {
+    const auto* integer = std::get_if<ResolvedInteger>(&resolved);
+    if (!integer || integer->character) {
+        return std::nullopt;
+    }
+
+    for (const auto& type : { S32_TYPE, S64_TYPE, U64_TYPE }) {
+        if (fits_integral(*integer, type)) {
             return type;
         }
     }
 
-    // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
-    return literal.negative ? S64_TYPE : U64_TYPE;
-}
-
-Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
-    return resolved.visit(match{
-        [](const ResolvedInteger& value) -> Type {
-            if (value.character) {
-                return CHARACTER_TYPE;
-            }
-            return default_integer_type(value);
-        },
-        [](const ResolvedFloating&) -> Type { return F64_TYPE; },
-    });
+    return std::nullopt;
 }
 
 bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {
