@@ -460,10 +460,10 @@
 	# $09.0 @bool = lth @s64 $02.0, 0
 	.loc 1 44 0
 	cmp rdx, 0
-	# if $09.0 then L61 else L62
-	jl .LL61
-	jmp .LL62
-.LL62:
+	# if $09.0 then L62 else L63
+	jl .LL62
+	jmp .LL63
+.LL63:
 	# $10.0 @u64 = cast @s64 $02.0
 	.loc 1 44 0
 	mov r10, rdx
@@ -472,9 +472,9 @@
 	cmp rcx, rsi
 	setb cl
 	# $08.1 @bool = $11.0
-	# goto L63
-	jmp .LL63
-.LL63:
+	# goto L61
+	jmp .LL61
+.LL61:
 	# if $08.1 then L58 else L59
 	.loc 1 44 0
 	test cl, cl
@@ -489,10 +489,10 @@
 	# $20.0 @bool = lth @s64 $02.0, 0
 	.loc 1 46 0
 	cmp rdx, 0
-	# if $20.0 then L69 else L70
-	jl .LL69
-	jmp .LL70
-.LL70:
+	# if $20.0 then L70 else L71
+	jl .LL70
+	jmp .LL71
+.LL71:
 	# $21.0 @u64 = cast @s64 $02.0
 	.loc 1 46 0
 	mov r10, rdx
@@ -501,9 +501,9 @@
 	cmp rax, rsi
 	setbe al
 	# $19.1 @bool = $22.0
-	# goto L71
-	jmp .LL71
-.LL71:
+	# goto L69
+	jmp .LL69
+.LL69:
 	# if $19.1 then L66 else L67
 	.loc 1 46 0
 	test al, al
@@ -517,10 +517,10 @@
 	# $31.0 @bool = lth @s64 $02.0, 0
 	.loc 1 48 0
 	cmp rdx, 0
-	# if $31.0 then L77 else L78
-	jl .LL77
-	jmp .LL78
-.LL78:
+	# if $31.0 then L78 else L79
+	jl .LL78
+	jmp .LL79
+.LL79:
 	# $32.0 @u64 = cast @s64 $02.0
 	.loc 1 48 0
 	mov r10, rdx
@@ -529,9 +529,9 @@
 	cmp rax, rsi
 	seta al
 	# $30.1 @bool = $33.0
-	# goto L79
-	jmp .LL79
-.LL79:
+	# goto L77
+	jmp .LL77
+.LL77:
 	# if $30.1 then L74 else L75
 	.loc 1 48 0
 	test al, al
@@ -545,10 +545,10 @@
 	# $42.0 @bool = lth @s64 $02.0, 0
 	.loc 1 50 0
 	cmp rdx, 0
-	# if $42.0 then L85 else L86
-	jl .LL85
-	jmp .LL86
-.LL86:
+	# if $42.0 then L86 else L87
+	jl .LL86
+	jmp .LL87
+.LL87:
 	# $43.0 @u64 = cast @s64 $02.0
 	.loc 1 50 0
 	mov r10, rdx
@@ -557,9 +557,9 @@
 	cmp rax, rsi
 	setae al
 	# $41.1 @bool = $44.0
-	# goto L87
-	jmp .LL87
-.LL87:
+	# goto L85
+	jmp .LL85
+.LL85:
 	# if $41.1 then L82 else L83
 	.loc 1 50 0
 	test al, al
@@ -573,10 +573,10 @@
 	# $53.0 @bool = lth @s64 $02.0, 0
 	.loc 1 52 0
 	cmp rdx, 0
-	# if $53.0 then L93 else L94
-	jl .LL93
-	jmp .LL94
-.LL94:
+	# if $53.0 then L94 else L95
+	jl .LL94
+	jmp .LL95
+.LL95:
 	# $54.0 @u64 = cast @s64 $02.0
 	.loc 1 52 0
 	mov r10, rdx
@@ -585,9 +585,9 @@
 	cmp rax, rsi
 	sete al
 	# $52.1 @bool = $55.0
-	# goto L95
-	jmp .LL95
-.LL95:
+	# goto L93
+	jmp .LL93
+.LL93:
 	# if $52.1 then L90 else L91
 	.loc 1 52 0
 	test al, al
@@ -601,10 +601,10 @@
 	# $64.0 @bool = lth @s64 $02.0, 0
 	.loc 1 54 0
 	cmp rdx, 0
-	# if $64.0 then L101 else L102
-	jl .LL101
-	jmp .LL102
-.LL102:
+	# if $64.0 then L102 else L103
+	jl .LL102
+	jmp .LL103
+.LL103:
 	# $65.0 @u64 = cast @s64 $02.0
 	.loc 1 54 0
 	mov r10, rdx
@@ -613,9 +613,9 @@
 	cmp rax, rsi
 	setne al
 	# $63.1 @bool = $66.0
-	# goto L103
-	jmp .LL103
-.LL103:
+	# goto L101
+	jmp .LL101
+.LL101:
 	# if $63.1 then L98 else L99
 	.loc 1 54 0
 	test al, al
@@ -651,13 +651,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext0]
 	mov rdx, 85
 	jmp .Lstop
-.LL101:
+.LL102:
 	# $63.2 @bool = 1
 	.loc 1 54 0
 	mov al, 1
 	# $63.1 @bool = $63.2
-	# goto L103
-	jmp .LL103
+	# goto L101
+	jmp .LL101
 .LL90:
 	# $59.0 @s32 = add @s32 $04.4, 16
 	.loc 1 53 0
@@ -680,13 +680,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext1]
 	mov rdx, 85
 	jmp .Lstop
-.LL93:
+.LL94:
 	# $52.2 @bool = 0
 	.loc 1 52 0
 	mov al, 0
 	# $52.1 @bool = $52.2
-	# goto L95
-	jmp .LL95
+	# goto L93
+	jmp .LL93
 .LL82:
 	# $48.0 @s32 = add @s32 $04.3, 8
 	.loc 1 51 0
@@ -709,13 +709,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext2]
 	mov rdx, 85
 	jmp .Lstop
-.LL85:
+.LL86:
 	# $41.2 @bool = 0
 	.loc 1 50 0
 	mov al, 0
 	# $41.1 @bool = $41.2
-	# goto L87
-	jmp .LL87
+	# goto L85
+	jmp .LL85
 .LL74:
 	# $37.0 @s32 = add @s32 $04.2, 4
 	.loc 1 49 0
@@ -739,13 +739,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext3]
 	mov rdx, 85
 	jmp .Lstop
-.LL77:
+.LL78:
 	# $30.2 @bool = 0
 	.loc 1 48 0
 	mov al, 0
 	# $30.1 @bool = $30.2
-	# goto L79
-	jmp .LL79
+	# goto L77
+	jmp .LL77
 .LL66:
 	# $26.0 @s32 = add @s32 $04.1, 2
 	.loc 1 47 0
@@ -769,13 +769,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext4]
 	mov rdx, 85
 	jmp .Lstop
-.LL69:
+.LL70:
 	# $19.2 @bool = 1
 	.loc 1 46 0
 	mov al, 1
 	# $19.1 @bool = $19.2
-	# goto L71
-	jmp .LL71
+	# goto L69
+	jmp .LL69
 .LL58:
 	# $15.0 @s32 = add @s32 0, 1
 	.loc 1 45 0
@@ -800,13 +800,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext5]
 	mov rdx, 85
 	jmp .Lstop
-.LL61:
+.LL62:
 	# $08.2 @bool = 1
 	.loc 1 44 0
 	mov cl, 1
 	# $08.1 @bool = $08.2
-	# goto L63
-	jmp .LL63
+	# goto L61
+	jmp .LL61
 .size "arkoi_mask_s64_u64", .-"arkoi_mask_s64_u64"
 
 .global "arkoi_mask_u64_s64"
@@ -821,10 +821,10 @@
 	# $09.0 @bool = lth @s64 $03.0, 0
 	.loc 1 60 0
 	cmp rsi, 0
-	# if $09.0 then L111 else L112
-	jl .LL111
-	jmp .LL112
-.LL112:
+	# if $09.0 then L112 else L113
+	jl .LL112
+	jmp .LL113
+.LL113:
 	# $10.0 @u64 = cast @s64 $03.0
 	.loc 1 60 0
 	mov r10, rsi
@@ -833,9 +833,9 @@
 	cmp rcx, rdx
 	seta cl
 	# $08.1 @bool = $11.0
-	# goto L113
-	jmp .LL113
-.LL113:
+	# goto L111
+	jmp .LL111
+.LL111:
 	# if $08.1 then L108 else L109
 	.loc 1 60 0
 	test cl, cl
@@ -850,10 +850,10 @@
 	# $20.0 @bool = lth @s64 $03.0, 0
 	.loc 1 62 0
 	cmp rsi, 0
-	# if $20.0 then L119 else L120
-	jl .LL119
-	jmp .LL120
-.LL120:
+	# if $20.0 then L120 else L121
+	jl .LL120
+	jmp .LL121
+.LL121:
 	# $21.0 @u64 = cast @s64 $03.0
 	.loc 1 62 0
 	mov r10, rsi
@@ -862,9 +862,9 @@
 	cmp rax, rdx
 	setae al
 	# $19.1 @bool = $22.0
-	# goto L121
-	jmp .LL121
-.LL121:
+	# goto L119
+	jmp .LL119
+.LL119:
 	# if $19.1 then L116 else L117
 	.loc 1 62 0
 	test al, al
@@ -878,10 +878,10 @@
 	# $31.0 @bool = lth @s64 $03.0, 0
 	.loc 1 64 0
 	cmp rsi, 0
-	# if $31.0 then L127 else L128
-	jl .LL127
-	jmp .LL128
-.LL128:
+	# if $31.0 then L128 else L129
+	jl .LL128
+	jmp .LL129
+.LL129:
 	# $32.0 @u64 = cast @s64 $03.0
 	.loc 1 64 0
 	mov r10, rsi
@@ -890,9 +890,9 @@
 	cmp rax, rdx
 	setb al
 	# $30.1 @bool = $33.0
-	# goto L129
-	jmp .LL129
-.LL129:
+	# goto L127
+	jmp .LL127
+.LL127:
 	# if $30.1 then L124 else L125
 	.loc 1 64 0
 	test al, al
@@ -906,10 +906,10 @@
 	# $42.0 @bool = lth @s64 $03.0, 0
 	.loc 1 66 0
 	cmp rsi, 0
-	# if $42.0 then L135 else L136
-	jl .LL135
-	jmp .LL136
-.LL136:
+	# if $42.0 then L136 else L137
+	jl .LL136
+	jmp .LL137
+.LL137:
 	# $43.0 @u64 = cast @s64 $03.0
 	.loc 1 66 0
 	mov r10, rsi
@@ -918,9 +918,9 @@
 	cmp rax, rdx
 	setbe al
 	# $41.1 @bool = $44.0
-	# goto L137
-	jmp .LL137
-.LL137:
+	# goto L135
+	jmp .LL135
+.LL135:
 	# if $41.1 then L132 else L133
 	.loc 1 66 0
 	test al, al
@@ -934,10 +934,10 @@
 	# $53.0 @bool = lth @s64 $03.0, 0
 	.loc 1 68 0
 	cmp rsi, 0
-	# if $53.0 then L143 else L144
-	jl .LL143
-	jmp .LL144
-.LL144:
+	# if $53.0 then L144 else L145
+	jl .LL144
+	jmp .LL145
+.LL145:
 	# $54.0 @u64 = cast @s64 $03.0
 	.loc 1 68 0
 	mov r10, rsi
@@ -946,9 +946,9 @@
 	cmp rax, rdx
 	sete al
 	# $52.1 @bool = $55.0
-	# goto L145
-	jmp .LL145
-.LL145:
+	# goto L143
+	jmp .LL143
+.LL143:
 	# if $52.1 then L140 else L141
 	.loc 1 68 0
 	test al, al
@@ -962,10 +962,10 @@
 	# $64.0 @bool = lth @s64 $03.0, 0
 	.loc 1 70 0
 	cmp rsi, 0
-	# if $64.0 then L151 else L152
-	jl .LL151
-	jmp .LL152
-.LL152:
+	# if $64.0 then L152 else L153
+	jl .LL152
+	jmp .LL153
+.LL153:
 	# $65.0 @u64 = cast @s64 $03.0
 	.loc 1 70 0
 	mov r10, rsi
@@ -974,9 +974,9 @@
 	cmp rax, rdx
 	setne al
 	# $63.1 @bool = $66.0
-	# goto L153
-	jmp .LL153
-.LL153:
+	# goto L151
+	jmp .LL151
+.LL151:
 	# if $63.1 then L148 else L149
 	.loc 1 70 0
 	test al, al
@@ -1012,13 +1012,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext6]
 	mov rdx, 85
 	jmp .Lstop
-.LL151:
+.LL152:
 	# $63.2 @bool = 1
 	.loc 1 70 0
 	mov al, 1
 	# $63.1 @bool = $63.2
-	# goto L153
-	jmp .LL153
+	# goto L151
+	jmp .LL151
 .LL140:
 	# $59.0 @s32 = add @s32 $04.4, 16
 	.loc 1 69 0
@@ -1041,13 +1041,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext7]
 	mov rdx, 85
 	jmp .Lstop
-.LL143:
+.LL144:
 	# $52.2 @bool = 0
 	.loc 1 68 0
 	mov al, 0
 	# $52.1 @bool = $52.2
-	# goto L145
-	jmp .LL145
+	# goto L143
+	jmp .LL143
 .LL132:
 	# $48.0 @s32 = add @s32 $04.3, 8
 	.loc 1 67 0
@@ -1070,13 +1070,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext8]
 	mov rdx, 85
 	jmp .Lstop
-.LL135:
+.LL136:
 	# $41.2 @bool = 1
 	.loc 1 66 0
 	mov al, 1
 	# $41.1 @bool = $41.2
-	# goto L137
-	jmp .LL137
+	# goto L135
+	jmp .LL135
 .LL124:
 	# $37.0 @s32 = add @s32 $04.2, 4
 	.loc 1 65 0
@@ -1100,13 +1100,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext9]
 	mov rdx, 85
 	jmp .Lstop
-.LL127:
+.LL128:
 	# $30.2 @bool = 1
 	.loc 1 64 0
 	mov al, 1
 	# $30.1 @bool = $30.2
-	# goto L129
-	jmp .LL129
+	# goto L127
+	jmp .LL127
 .LL116:
 	# $26.0 @s32 = add @s32 $04.1, 2
 	.loc 1 63 0
@@ -1130,13 +1130,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext10]
 	mov rdx, 85
 	jmp .Lstop
-.LL119:
+.LL120:
 	# $19.2 @bool = 0
 	.loc 1 62 0
 	mov al, 0
 	# $19.1 @bool = $19.2
-	# goto L121
-	jmp .LL121
+	# goto L119
+	jmp .LL119
 .LL108:
 	# $15.0 @s32 = add @s32 0, 1
 	.loc 1 61 0
@@ -1161,13 +1161,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext11]
 	mov rdx, 85
 	jmp .Lstop
-.LL111:
+.LL112:
 	# $08.2 @bool = 0
 	.loc 1 60 0
 	mov cl, 0
 	# $08.1 @bool = $08.2
-	# goto L113
-	jmp .LL113
+	# goto L111
+	jmp .LL111
 .size "arkoi_mask_u64_s64", .-"arkoi_mask_u64_s64"
 
 .global "arkoi_mask_s8_u64"
@@ -1182,10 +1182,10 @@
 	# $09.0 @bool = lth @s8 $02.0, 0
 	.loc 1 76 0
 	cmp dl, 0
-	# if $09.0 then L161 else L162
-	jl .LL161
-	jmp .LL162
-.LL162:
+	# if $09.0 then L162 else L163
+	jl .LL162
+	jmp .LL163
+.LL163:
 	# $10.0 @u64 = cast @s8 $02.0
 	.loc 1 76 0
 	movsx rcx, dl
@@ -1193,9 +1193,9 @@
 	cmp rcx, rsi
 	setb cl
 	# $08.1 @bool = $11.0
-	# goto L163
-	jmp .LL163
-.LL163:
+	# goto L161
+	jmp .LL161
+.LL161:
 	# if $08.1 then L158 else L159
 	.loc 1 76 0
 	test cl, cl
@@ -1210,10 +1210,10 @@
 	# $20.0 @bool = lth @s8 $02.0, 0
 	.loc 1 78 0
 	cmp dl, 0
-	# if $20.0 then L169 else L170
-	jl .LL169
-	jmp .LL170
-.LL170:
+	# if $20.0 then L170 else L171
+	jl .LL170
+	jmp .LL171
+.LL171:
 	# $21.0 @u64 = cast @s8 $02.0
 	.loc 1 78 0
 	movsx rax, dl
@@ -1221,9 +1221,9 @@
 	cmp rax, rsi
 	setbe al
 	# $19.1 @bool = $22.0
-	# goto L171
-	jmp .LL171
-.LL171:
+	# goto L169
+	jmp .LL169
+.LL169:
 	# if $19.1 then L166 else L167
 	.loc 1 78 0
 	test al, al
@@ -1237,10 +1237,10 @@
 	# $31.0 @bool = lth @s8 $02.0, 0
 	.loc 1 80 0
 	cmp dl, 0
-	# if $31.0 then L177 else L178
-	jl .LL177
-	jmp .LL178
-.LL178:
+	# if $31.0 then L178 else L179
+	jl .LL178
+	jmp .LL179
+.LL179:
 	# $32.0 @u64 = cast @s8 $02.0
 	.loc 1 80 0
 	movsx rax, dl
@@ -1248,9 +1248,9 @@
 	cmp rax, rsi
 	seta al
 	# $30.1 @bool = $33.0
-	# goto L179
-	jmp .LL179
-.LL179:
+	# goto L177
+	jmp .LL177
+.LL177:
 	# if $30.1 then L174 else L175
 	.loc 1 80 0
 	test al, al
@@ -1264,10 +1264,10 @@
 	# $42.0 @bool = lth @s8 $02.0, 0
 	.loc 1 82 0
 	cmp dl, 0
-	# if $42.0 then L185 else L186
-	jl .LL185
-	jmp .LL186
-.LL186:
+	# if $42.0 then L186 else L187
+	jl .LL186
+	jmp .LL187
+.LL187:
 	# $43.0 @u64 = cast @s8 $02.0
 	.loc 1 82 0
 	movsx rax, dl
@@ -1275,9 +1275,9 @@
 	cmp rax, rsi
 	setae al
 	# $41.1 @bool = $44.0
-	# goto L187
-	jmp .LL187
-.LL187:
+	# goto L185
+	jmp .LL185
+.LL185:
 	# if $41.1 then L182 else L183
 	.loc 1 82 0
 	test al, al
@@ -1291,10 +1291,10 @@
 	# $53.0 @bool = lth @s8 $02.0, 0
 	.loc 1 84 0
 	cmp dl, 0
-	# if $53.0 then L193 else L194
-	jl .LL193
-	jmp .LL194
-.LL194:
+	# if $53.0 then L194 else L195
+	jl .LL194
+	jmp .LL195
+.LL195:
 	# $54.0 @u64 = cast @s8 $02.0
 	.loc 1 84 0
 	movsx rax, dl
@@ -1302,9 +1302,9 @@
 	cmp rax, rsi
 	sete al
 	# $52.1 @bool = $55.0
-	# goto L195
-	jmp .LL195
-.LL195:
+	# goto L193
+	jmp .LL193
+.LL193:
 	# if $52.1 then L190 else L191
 	.loc 1 84 0
 	test al, al
@@ -1318,10 +1318,10 @@
 	# $64.0 @bool = lth @s8 $02.0, 0
 	.loc 1 86 0
 	cmp dl, 0
-	# if $64.0 then L201 else L202
-	jl .LL201
-	jmp .LL202
-.LL202:
+	# if $64.0 then L202 else L203
+	jl .LL202
+	jmp .LL203
+.LL203:
 	# $65.0 @u64 = cast @s8 $02.0
 	.loc 1 86 0
 	movsx rax, dl
@@ -1329,9 +1329,9 @@
 	cmp rax, rsi
 	setne al
 	# $63.1 @bool = $66.0
-	# goto L203
-	jmp .LL203
-.LL203:
+	# goto L201
+	jmp .LL201
+.LL201:
 	# if $63.1 then L198 else L199
 	.loc 1 86 0
 	test al, al
@@ -1367,13 +1367,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext12]
 	mov rdx, 85
 	jmp .Lstop
-.LL201:
+.LL202:
 	# $63.2 @bool = 1
 	.loc 1 86 0
 	mov al, 1
 	# $63.1 @bool = $63.2
-	# goto L203
-	jmp .LL203
+	# goto L201
+	jmp .LL201
 .LL190:
 	# $59.0 @s32 = add @s32 $04.4, 16
 	.loc 1 85 0
@@ -1396,13 +1396,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext13]
 	mov rdx, 85
 	jmp .Lstop
-.LL193:
+.LL194:
 	# $52.2 @bool = 0
 	.loc 1 84 0
 	mov al, 0
 	# $52.1 @bool = $52.2
-	# goto L195
-	jmp .LL195
+	# goto L193
+	jmp .LL193
 .LL182:
 	# $48.0 @s32 = add @s32 $04.3, 8
 	.loc 1 83 0
@@ -1425,13 +1425,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext14]
 	mov rdx, 85
 	jmp .Lstop
-.LL185:
+.LL186:
 	# $41.2 @bool = 0
 	.loc 1 82 0
 	mov al, 0
 	# $41.1 @bool = $41.2
-	# goto L187
-	jmp .LL187
+	# goto L185
+	jmp .LL185
 .LL174:
 	# $37.0 @s32 = add @s32 $04.2, 4
 	.loc 1 81 0
@@ -1455,13 +1455,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext15]
 	mov rdx, 85
 	jmp .Lstop
-.LL177:
+.LL178:
 	# $30.2 @bool = 0
 	.loc 1 80 0
 	mov al, 0
 	# $30.1 @bool = $30.2
-	# goto L179
-	jmp .LL179
+	# goto L177
+	jmp .LL177
 .LL166:
 	# $26.0 @s32 = add @s32 $04.1, 2
 	.loc 1 79 0
@@ -1485,13 +1485,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext16]
 	mov rdx, 85
 	jmp .Lstop
-.LL169:
+.LL170:
 	# $19.2 @bool = 1
 	.loc 1 78 0
 	mov al, 1
 	# $19.1 @bool = $19.2
-	# goto L171
-	jmp .LL171
+	# goto L169
+	jmp .LL169
 .LL158:
 	# $15.0 @s32 = add @s32 0, 1
 	.loc 1 77 0
@@ -1516,13 +1516,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext17]
 	mov rdx, 85
 	jmp .Lstop
-.LL161:
+.LL162:
 	# $08.2 @bool = 1
 	.loc 1 76 0
 	mov cl, 1
 	# $08.1 @bool = $08.2
-	# goto L163
-	jmp .LL163
+	# goto L161
+	jmp .LL161
 .size "arkoi_mask_s8_u64", .-"arkoi_mask_s8_u64"
 
 .global "arkoi_mask_s32_u64"
@@ -1537,10 +1537,10 @@
 	# $09.0 @bool = lth @s32 $02.0, 0
 	.loc 1 92 0
 	cmp edx, 0
-	# if $09.0 then L211 else L212
-	jl .LL211
-	jmp .LL212
-.LL212:
+	# if $09.0 then L212 else L213
+	jl .LL212
+	jmp .LL213
+.LL213:
 	# $10.0 @u64 = cast @s32 $02.0
 	.loc 1 92 0
 	movsxd rcx, edx
@@ -1548,9 +1548,9 @@
 	cmp rcx, rsi
 	setb cl
 	# $08.1 @bool = $11.0
-	# goto L213
-	jmp .LL213
-.LL213:
+	# goto L211
+	jmp .LL211
+.LL211:
 	# if $08.1 then L208 else L209
 	.loc 1 92 0
 	test cl, cl
@@ -1565,10 +1565,10 @@
 	# $20.0 @bool = lth @s32 $02.0, 0
 	.loc 1 94 0
 	cmp edx, 0
-	# if $20.0 then L219 else L220
-	jl .LL219
-	jmp .LL220
-.LL220:
+	# if $20.0 then L220 else L221
+	jl .LL220
+	jmp .LL221
+.LL221:
 	# $21.0 @u64 = cast @s32 $02.0
 	.loc 1 94 0
 	movsxd rax, edx
@@ -1576,9 +1576,9 @@
 	cmp rax, rsi
 	setbe al
 	# $19.1 @bool = $22.0
-	# goto L221
-	jmp .LL221
-.LL221:
+	# goto L219
+	jmp .LL219
+.LL219:
 	# if $19.1 then L216 else L217
 	.loc 1 94 0
 	test al, al
@@ -1592,10 +1592,10 @@
 	# $31.0 @bool = lth @s32 $02.0, 0
 	.loc 1 96 0
 	cmp edx, 0
-	# if $31.0 then L227 else L228
-	jl .LL227
-	jmp .LL228
-.LL228:
+	# if $31.0 then L228 else L229
+	jl .LL228
+	jmp .LL229
+.LL229:
 	# $32.0 @u64 = cast @s32 $02.0
 	.loc 1 96 0
 	movsxd rax, edx
@@ -1603,9 +1603,9 @@
 	cmp rax, rsi
 	seta al
 	# $30.1 @bool = $33.0
-	# goto L229
-	jmp .LL229
-.LL229:
+	# goto L227
+	jmp .LL227
+.LL227:
 	# if $30.1 then L224 else L225
 	.loc 1 96 0
 	test al, al
@@ -1619,10 +1619,10 @@
 	# $42.0 @bool = lth @s32 $02.0, 0
 	.loc 1 98 0
 	cmp edx, 0
-	# if $42.0 then L235 else L236
-	jl .LL235
-	jmp .LL236
-.LL236:
+	# if $42.0 then L236 else L237
+	jl .LL236
+	jmp .LL237
+.LL237:
 	# $43.0 @u64 = cast @s32 $02.0
 	.loc 1 98 0
 	movsxd rax, edx
@@ -1630,9 +1630,9 @@
 	cmp rax, rsi
 	setae al
 	# $41.1 @bool = $44.0
-	# goto L237
-	jmp .LL237
-.LL237:
+	# goto L235
+	jmp .LL235
+.LL235:
 	# if $41.1 then L232 else L233
 	.loc 1 98 0
 	test al, al
@@ -1646,10 +1646,10 @@
 	# $53.0 @bool = lth @s32 $02.0, 0
 	.loc 1 100 0
 	cmp edx, 0
-	# if $53.0 then L243 else L244
-	jl .LL243
-	jmp .LL244
-.LL244:
+	# if $53.0 then L244 else L245
+	jl .LL244
+	jmp .LL245
+.LL245:
 	# $54.0 @u64 = cast @s32 $02.0
 	.loc 1 100 0
 	movsxd rax, edx
@@ -1657,9 +1657,9 @@
 	cmp rax, rsi
 	sete al
 	# $52.1 @bool = $55.0
-	# goto L245
-	jmp .LL245
-.LL245:
+	# goto L243
+	jmp .LL243
+.LL243:
 	# if $52.1 then L240 else L241
 	.loc 1 100 0
 	test al, al
@@ -1673,10 +1673,10 @@
 	# $64.0 @bool = lth @s32 $02.0, 0
 	.loc 1 102 0
 	cmp edx, 0
-	# if $64.0 then L251 else L252
-	jl .LL251
-	jmp .LL252
-.LL252:
+	# if $64.0 then L252 else L253
+	jl .LL252
+	jmp .LL253
+.LL253:
 	# $65.0 @u64 = cast @s32 $02.0
 	.loc 1 102 0
 	movsxd rax, edx
@@ -1684,9 +1684,9 @@
 	cmp rax, rsi
 	setne al
 	# $63.1 @bool = $66.0
-	# goto L253
-	jmp .LL253
-.LL253:
+	# goto L251
+	jmp .LL251
+.LL251:
 	# if $63.1 then L248 else L249
 	.loc 1 102 0
 	test al, al
@@ -1722,13 +1722,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext18]
 	mov rdx, 86
 	jmp .Lstop
-.LL251:
+.LL252:
 	# $63.2 @bool = 1
 	.loc 1 102 0
 	mov al, 1
 	# $63.1 @bool = $63.2
-	# goto L253
-	jmp .LL253
+	# goto L251
+	jmp .LL251
 .LL240:
 	# $59.0 @s32 = add @s32 $04.4, 16
 	.loc 1 101 0
@@ -1751,13 +1751,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext19]
 	mov rdx, 86
 	jmp .Lstop
-.LL243:
+.LL244:
 	# $52.2 @bool = 0
 	.loc 1 100 0
 	mov al, 0
 	# $52.1 @bool = $52.2
-	# goto L245
-	jmp .LL245
+	# goto L243
+	jmp .LL243
 .LL232:
 	# $48.0 @s32 = add @s32 $04.3, 8
 	.loc 1 99 0
@@ -1780,13 +1780,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext20]
 	mov rdx, 85
 	jmp .Lstop
-.LL235:
+.LL236:
 	# $41.2 @bool = 0
 	.loc 1 98 0
 	mov al, 0
 	# $41.1 @bool = $41.2
-	# goto L237
-	jmp .LL237
+	# goto L235
+	jmp .LL235
 .LL224:
 	# $37.0 @s32 = add @s32 $04.2, 4
 	.loc 1 97 0
@@ -1810,13 +1810,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext21]
 	mov rdx, 85
 	jmp .Lstop
-.LL227:
+.LL228:
 	# $30.2 @bool = 0
 	.loc 1 96 0
 	mov al, 0
 	# $30.1 @bool = $30.2
-	# goto L229
-	jmp .LL229
+	# goto L227
+	jmp .LL227
 .LL216:
 	# $26.0 @s32 = add @s32 $04.1, 2
 	.loc 1 95 0
@@ -1840,13 +1840,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext22]
 	mov rdx, 85
 	jmp .Lstop
-.LL219:
+.LL220:
 	# $19.2 @bool = 1
 	.loc 1 94 0
 	mov al, 1
 	# $19.1 @bool = $19.2
-	# goto L221
-	jmp .LL221
+	# goto L219
+	jmp .LL219
 .LL208:
 	# $15.0 @s32 = add @s32 0, 1
 	.loc 1 93 0
@@ -1871,13 +1871,13 @@
 	lea rsi, QWORD PTR [rip + .Ltext23]
 	mov rdx, 85
 	jmp .Lstop
-.LL211:
+.LL212:
 	# $08.2 @bool = 1
 	.loc 1 92 0
 	mov cl, 1
 	# $08.1 @bool = $08.2
-	# goto L213
-	jmp .LL213
+	# goto L211
+	jmp .LL211
 .size "arkoi_mask_s32_u64", .-"arkoi_mask_s32_u64"
 
 .Lstop:

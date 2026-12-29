@@ -60,13 +60,13 @@ static const std::vector<Statement> CONVERSIONS{
     // A calculation has the type of the operand that holds the other one
     { .statement = "x @u16 = @u8(1) + @u16(2)", .errors = { } },
     { .statement = "x @u8 = @u8(1) + @u16(2)", .errors = { "E3014" } },
-    // A comparison can also use a larger type than both operands, and checks the sign of a signed integer next to a
-    // u64, which no integer holds both of
+    // A comparison can also use a larger type than both operands, and compares exactly if there is none
     { .statement = "x @bool = @s32(1) < @u32(2)", .errors = { } },
     { .statement = "x @bool = @f32(1) < @s32(2)", .errors = { } },
     { .statement = "x @bool = @s64(1) < @u64(2)", .errors = { } },
     { .statement = "x @bool = @u64(2) >= @s8(1)", .errors = { } },
-    { .statement = "x @bool = @s64(1) < @f64(2)", .errors = { "E3015" } },
+    { .statement = "x @bool = @s64(1) < @f64(2)", .errors = { } },
+    { .statement = "x @bool = @f32(1) >= @u64(2)", .errors = { } },
 };
 
 TEST(TypeResolver, ConvertsOnlyWithoutLossByItself) {

@@ -119,15 +119,55 @@ private:
     void _visit_or(ast::Binary& node);
 
     /**
-     * @brief Compares a signed integer with a u64, which no integer holds both of, by checking its sign first.
+     * @brief Generates a comparison whose type doesn't hold every value of one operand, which keeps its own type.
      *
-     * A negative value is smaller than every u64, and every other one is compared as u64.
+     * That is a signed integer next to a u64, or a 64-bit integer next to a floating-point number. The answer is
+     * written into memory, which promoting to SSA turns into a phi.
      *
      * @param left The left operand.
      * @param right The right operand.
-     * @param node The comparison, whose type is u64.
+     * @param node The comparison.
      */
-    void _compare_signed_with_u64(Operand left, Operand right, const ast::Binary& node);
+    void _visit_exact_comparison(Operand left, Operand right, const ast::Binary& node);
+
+    /**
+     * @brief Compares a signed integer with a u64 by checking its sign first.
+     *
+     * A negative value is smaller than every u64, and every other one is compared as u64.
+     *
+     * @param value The signed integer.
+     * @param other The u64.
+     * @param op The comparison of both.
+     * @param result The memory that gets the answer.
+     * @param merge The block that every path continues with.
+     * @param span The place in the source.
+     */
+    void _compare_signed_with_u64(const Operand& value,
+                                  const Operand& other,
+                                  Binary::Operator op,
+                                  const Memory& result,
+                                  BasicBlock* merge,
+                                  const pretty_diagnostics::Span& span);
+
+    /**
+     * @brief Compares a 64-bit integer with an f64, which can't hold every 64-bit integer.
+     *
+     * The integer is rounded to an f64 first, which keeps the order, so the answer is already right if both differ.
+     * Otherwise the f64 is a whole number, and they're compared as integers.
+     *
+     * @param integer The 64-bit integer.
+     * @param number The f64.
+     * @param op The comparison of both.
+     * @param result The memory that gets the answer.
+     * @param merge The block that every path continues with.
+     * @param span The place in the source.
+     */
+    void _compare_integer_with_float(const Operand& integer,
+                                     const Operand& number,
+                                     Binary::Operator op,
+                                     const Memory& result,
+                                     BasicBlock* merge,
+                                     const pretty_diagnostics::Span& span);
 
     /** @brief Generates the value and its conversion. */
     void visit(ast::Cast& node) override;

@@ -134,6 +134,24 @@ Binary::Operator il::mirror(const Binary::Operator op) {
     std::unreachable();
 }
 
+bool il::holds_if_less(const Binary::Operator op) {
+    switch (op) {
+        case Binary::Operator::LessThan:
+        case Binary::Operator::LessEqual:
+        case Binary::Operator::NotEqual: return true;
+        case Binary::Operator::GreaterThan:
+        case Binary::Operator::GreaterEqual:
+        case Binary::Operator::Equal: return false;
+        case Binary::Operator::Add:
+        case Binary::Operator::Sub:
+        case Binary::Operator::Mul:
+        case Binary::Operator::Div: throw utils::InternalError("A calculation doesn't hold or fail");
+    }
+
+    // As the -Wswitch flag is set, this will never be reached.
+    std::unreachable();
+}
+
 std::string_view il::result_name(const Binary::Operator op) {
     switch (op) {
         case Binary::Operator::Add: return "sum";

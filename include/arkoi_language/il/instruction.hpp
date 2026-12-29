@@ -821,6 +821,14 @@ std::string_view to_string(Binary::Operator op);
 Binary::Operator mirror(Binary::Operator op);
 
 /**
+ * @brief Returns whether a comparison holds if its left operand is less than the right one.
+ *
+ * @param op The comparison, which mustn't be a calculation.
+ * @return True for `lth`, `leq` and `neq`.
+ */
+bool holds_if_less(Binary::Operator op);
+
+/**
  * @brief Returns the name of the result of a calculation, such as "sum" for `+`, which messages use.
  *
  * @param op The operator of the calculation, which mustn't be a comparison.

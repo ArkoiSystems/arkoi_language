@@ -69,9 +69,9 @@ static std::optional<Type> comparison_type(const Type& left, const Type& right) 
         return type;
     }
 
-    // A floating-point number and an integer are compared as f64, which holds f32 and every integer up to 32 bits
-    const auto has_floating = std::holds_alternative<Floating>(left) || std::holds_alternative<Floating>(right);
-    if (has_floating && holds_both(F64_TYPE, left, right)) {
+    // A floating-point number and an integer are compared as f64, which holds f32 and every integer up to 32 bits. A
+    // 64-bit integer keeps its type, and is compared again as an integer if it rounds to the floating-point number.
+    if (std::holds_alternative<Floating>(left) || std::holds_alternative<Floating>(right)) {
         return F64_TYPE;
     }
 
@@ -590,8 +590,8 @@ TypeResolver::_resolve_operands(ast::Binary& node, const std::optional<Type>& hi
         return std::nullopt;
     }
 
-    // An operand is only converted without loss. Only a signed integer that is compared with a u64 keeps its type, as
-    // the comparison checks its sign first.
+    // An operand is only converted without loss. Only an operand of a comparison keeps its type if the type of the
+    // comparison doesn't hold all its values, which the comparison then checks exactly.
     if (left != *type && type->holds_all_values_of(left)) {
         node.left() = _cast(node.left(), left, *type);
     }

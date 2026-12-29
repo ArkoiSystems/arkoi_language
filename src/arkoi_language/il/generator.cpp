@@ -255,9 +255,9 @@ void Generator::visit(ast::Binary& node) {
     const auto left = _generate_operand(*node.left());
     const auto right = _generate_operand(*node.right());
 
-    // Only a signed integer that is compared with a u64 keeps its type
+    // Only an operand of a comparison keeps its type if the type of the comparison doesn't hold all its values
     if (node.is_comparison() && (left.type() != node.op_type() || right.type() != node.op_type())) {
-        return _compare_signed_with_u64(left, right, node);
+        return _visit_exact_comparison(left, right, node);
     }
 
     const auto type = Binary::node_to_instruction(node.op());
@@ -275,67 +275,138 @@ void Generator::visit(ast::Binary& node) {
     _current_operand = temp;
 }
 
-void Generator::_compare_signed_with_u64(Operand left, Operand right, const ast::Binary& node) {
+void Generator::_visit_exact_comparison(Operand left, Operand right, const ast::Binary& node) {
     auto op = Binary::node_to_instruction(node.op());
 
-    // The signed operand is moved to the left, which mirrors the comparison (e.g. u < s becomes s > u)
+    // The operand that keeps its type is moved to the left, which mirrors the comparison (e.g. u < s becomes s > u)
     if (left.type() == node.op_type()) {
         std::swap(left, right);
         op = mirror(op);
     }
 
-    const auto signed_type = left.type();
     const auto& span = node.span();
-    auto result = _make_memory(sem::BOOL_TYPE);
+    const auto result = _make_memory(sem::BOOL_TYPE);
+    _current_block->emplace_back<Alloca>(result, span);
 
-    const auto negative_label = _make_label_symbol();
-    auto* negative_block = _current_function->emplace_back(negative_label);
+    auto* merge_block = _current_function->emplace_back(_make_label_symbol());
+    if (std::holds_alternative<sem::Floating>(node.op_type())) {
+        _compare_integer_with_float(left, right, op, result, merge_block, span);
+    } else {
+        _compare_signed_with_u64(left, right, op, result, merge_block, span);
+    }
 
-    const auto compare_label = _make_label_symbol();
-    auto* compare_block = _current_function->emplace_back(compare_label);
+    // Block where the control flow merges
+    _current_block = merge_block;
 
-    const auto merge_label = _make_label_symbol();
-    auto* merge_block = _current_function->emplace_back(merge_label);
+    auto temp = _make_temporary(result.type());
+    _current_block->emplace_back<Load>(temp, result, span);
+    _current_operand = temp;
+}
 
-    { // Current entry block, which checks the sign
-        _current_block->emplace_back<Alloca>(result, span);
+void Generator::_compare_signed_with_u64(const Operand& value,
+                                         const Operand& other,
+                                         const Binary::Operator op,
+                                         const Memory& result,
+                                         BasicBlock* merge,
+                                         const pretty_diagnostics::Span& span) {
+    auto* negative_block = _current_function->emplace_back(_make_label_symbol());
+    auto* compare_block = _current_function->emplace_back(_make_label_symbol());
+
+    { // Current block, which checks the sign
+        const auto type = value.type();
+        const auto zero = make_integral_immediate(INTEGER_ZERO, std::get<sem::Integral>(type));
 
         auto negative = _make_temporary(sem::BOOL_TYPE);
-        const auto zero = make_integral_immediate(INTEGER_ZERO, std::get<sem::Integral>(signed_type));
-        _current_block->emplace_back<Binary>(negative, left, Binary::Operator::LessThan, zero, signed_type, span);
+        _current_block->emplace_back<Binary>(negative, value, Binary::Operator::LessThan, zero, type, span);
 
-        _current_block->emplace_back<If>(negative, compare_label, negative_label, span);
+        _current_block->emplace_back<If>(negative, compare_block->label(), negative_block->label(), span);
         _current_block->set_branch(negative_block);
         _current_block->set_next(compare_block);
     }
 
     { // A negative value is smaller than every u64
         _current_block = negative_block;
-
-        const auto is_smaller =
-            op == Binary::Operator::LessThan || op == Binary::Operator::LessEqual || op == Binary::Operator::NotEqual;
-        _current_block->emplace_back<Store>(result, is_smaller, span);
-        _connect(merge_block, span);
+        _current_block->emplace_back<Store>(result, holds_if_less(op), span);
+        _connect(merge, span);
     }
 
     { // Every other value fits into a u64 as it is
         _current_block = compare_block;
 
-        auto converted = _make_temporary(node.op_type());
-        _current_block->emplace_back<Cast>(converted, left, signed_type, span);
+        auto converted = _make_temporary(other.type());
+        _current_block->emplace_back<Cast>(converted, value, value.type(), span);
 
         auto answer = _make_temporary(sem::BOOL_TYPE);
-        _current_block->emplace_back<Binary>(answer, converted, op, right, node.op_type(), span);
+        _current_block->emplace_back<Binary>(answer, converted, op, other, other.type(), span);
         _current_block->emplace_back<Store>(result, answer, span);
-        _connect(merge_block, span);
+        _connect(merge, span);
+    }
+}
+
+void Generator::_compare_integer_with_float(const Operand& integer,
+                                            const Operand& number,
+                                            const Binary::Operator op,
+                                            const Memory& result,
+                                            BasicBlock* merge,
+                                            const pretty_diagnostics::Span& span) {
+    const auto integer_type = integer.type();
+    const auto float_type = number.type();
+
+    auto* rounded_block = _current_function->emplace_back(_make_label_symbol());
+    auto* exact_block = _current_function->emplace_back(_make_label_symbol());
+    auto* limit_block = _current_function->emplace_back(_make_label_symbol());
+    auto* integer_block = _current_function->emplace_back(_make_label_symbol());
+
+    auto rounded = _make_temporary(float_type);
+    { // Current block, which rounds the integer to the floating-point number
+        _current_block->emplace_back<Cast>(rounded, integer, integer_type, span);
+
+        auto same = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(same, rounded, Binary::Operator::Equal, number, float_type, span);
+
+        _current_block->emplace_back<If>(same, rounded_block->label(), exact_block->label(), span);
+        _current_block->set_branch(exact_block);
+        _current_block->set_next(rounded_block);
     }
 
-    { // Block where the control flow merges
-        _current_block = merge_block;
+    { // Rounding keeps the order, so a rounded integer that differs from the number already gives the answer
+        _current_block = rounded_block;
 
-        auto temp = _make_temporary(result.type());
-        _current_block->emplace_back<Load>(temp, result, span);
-        _current_operand = temp;
+        auto answer = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(answer, rounded, op, number, float_type, span);
+        _current_block->emplace_back<Store>(result, answer, span);
+        _connect(merge, span);
+    }
+
+    { // Otherwise the number is whole, and only the power of two above every integer doesn't fit into the integer
+        _current_block = exact_block;
+
+        const Immediate limit = std::ldexp(1.0, std::get<sem::Integral>(integer_type).digits());
+
+        auto above = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(above, number, Binary::Operator::Equal, limit, float_type, span);
+
+        _current_block->emplace_back<If>(above, integer_block->label(), limit_block->label(), span);
+        _current_block->set_branch(limit_block);
+        _current_block->set_next(integer_block);
+    }
+
+    { // That power of two is larger than every integer
+        _current_block = limit_block;
+        _current_block->emplace_back<Store>(result, holds_if_less(op), span);
+        _connect(merge, span);
+    }
+
+    { // Every other whole number fits into the integer as it is
+        _current_block = integer_block;
+
+        auto converted = _make_temporary(integer_type);
+        _current_block->emplace_back<Cast>(converted, number, float_type, span);
+
+        auto answer = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(answer, integer, op, converted, integer_type, span);
+        _current_block->emplace_back<Store>(result, answer, span);
+        _connect(merge, span);
     }
 }
 

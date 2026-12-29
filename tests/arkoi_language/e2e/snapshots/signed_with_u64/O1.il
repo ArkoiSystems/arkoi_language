@@ -208,78 +208,78 @@ L56:
   $03.0 @u64 = $b.0
   $04.0 @s32 = 0
   $09.0 @bool = lth @s64 $02.0, 0
-  if $09.0 then L61 else L62
-L62:
+  if $09.0 then L62 else L63
+L63:
   $10.0 @u64 = cast @s64 $02.0
   $11.0 @bool = lth @u64 $10.0, $03.0
-  goto L63
-L63:
-  $08.1 @bool = phi [ L61: $08.2, L62: $11.0 ]
+  goto L61
+L61:
+  $08.1 @bool = phi [ L62: $08.2, L63: $11.0 ]
   if $08.1 then L58 else L59
 L59:
   goto L60
 L60:
   $04.1 @s32 = phi [ L65: $04.12, L59: $04.0 ]
   $20.0 @bool = lth @s64 $02.0, 0
-  if $20.0 then L69 else L70
-L70:
+  if $20.0 then L70 else L71
+L71:
   $21.0 @u64 = cast @s64 $02.0
   $22.0 @bool = loe @u64 $21.0, $03.0
-  goto L71
-L71:
-  $19.1 @bool = phi [ L69: $19.2, L70: $22.0 ]
+  goto L69
+L69:
+  $19.1 @bool = phi [ L70: $19.2, L71: $22.0 ]
   if $19.1 then L66 else L67
 L67:
   goto L68
 L68:
   $04.2 @s32 = phi [ L73: $04.11, L67: $04.1 ]
   $31.0 @bool = lth @s64 $02.0, 0
-  if $31.0 then L77 else L78
-L78:
+  if $31.0 then L78 else L79
+L79:
   $32.0 @u64 = cast @s64 $02.0
   $33.0 @bool = gth @u64 $32.0, $03.0
-  goto L79
-L79:
-  $30.1 @bool = phi [ L77: $30.2, L78: $33.0 ]
+  goto L77
+L77:
+  $30.1 @bool = phi [ L78: $30.2, L79: $33.0 ]
   if $30.1 then L74 else L75
 L75:
   goto L76
 L76:
   $04.3 @s32 = phi [ L81: $04.10, L75: $04.2 ]
   $42.0 @bool = lth @s64 $02.0, 0
-  if $42.0 then L85 else L86
-L86:
+  if $42.0 then L86 else L87
+L87:
   $43.0 @u64 = cast @s64 $02.0
   $44.0 @bool = goe @u64 $43.0, $03.0
-  goto L87
-L87:
-  $41.1 @bool = phi [ L85: $41.2, L86: $44.0 ]
+  goto L85
+L85:
+  $41.1 @bool = phi [ L86: $41.2, L87: $44.0 ]
   if $41.1 then L82 else L83
 L83:
   goto L84
 L84:
   $04.4 @s32 = phi [ L89: $04.9, L83: $04.3 ]
   $53.0 @bool = lth @s64 $02.0, 0
-  if $53.0 then L93 else L94
-L94:
+  if $53.0 then L94 else L95
+L95:
   $54.0 @u64 = cast @s64 $02.0
   $55.0 @bool = equ @u64 $54.0, $03.0
-  goto L95
-L95:
-  $52.1 @bool = phi [ L93: $52.2, L94: $55.0 ]
+  goto L93
+L93:
+  $52.1 @bool = phi [ L94: $52.2, L95: $55.0 ]
   if $52.1 then L90 else L91
 L91:
   goto L92
 L92:
   $04.5 @s32 = phi [ L97: $04.8, L91: $04.4 ]
   $64.0 @bool = lth @s64 $02.0, 0
-  if $64.0 then L101 else L102
-L102:
+  if $64.0 then L102 else L103
+L103:
   $65.0 @u64 = cast @s64 $02.0
   $66.0 @bool = neq @u64 $65.0, $03.0
-  goto L103
-L103:
-  $63.1 @bool = phi [ L101: $63.2, L102: $66.0 ]
+  goto L101
+L101:
+  $63.1 @bool = phi [ L102: $63.2, L103: $66.0 ]
   if $63.1 then L98 else L99
 L99:
   goto L100
@@ -295,9 +295,9 @@ L105:
   goto L100
 L104:
   stop "The sum doesn't fit into @s32"
-L101:
+L102:
   $63.2 @bool = 1
-  goto L103
+  goto L101
 L90:
   $59.0 @s32 = add @s32 $04.4, 16
   $60.0 @bool = status overflow $59.0
@@ -307,9 +307,9 @@ L97:
   goto L92
 L96:
   stop "The sum doesn't fit into @s32"
-L93:
+L94:
   $52.2 @bool = 0
-  goto L95
+  goto L93
 L82:
   $48.0 @s32 = add @s32 $04.3, 8
   $49.0 @bool = status overflow $48.0
@@ -319,9 +319,9 @@ L89:
   goto L84
 L88:
   stop "The sum doesn't fit into @s32"
-L85:
+L86:
   $41.2 @bool = 0
-  goto L87
+  goto L85
 L74:
   $37.0 @s32 = add @s32 $04.2, 4
   $38.0 @bool = status overflow $37.0
@@ -331,9 +331,9 @@ L81:
   goto L76
 L80:
   stop "The sum doesn't fit into @s32"
-L77:
+L78:
   $30.2 @bool = 0
-  goto L79
+  goto L77
 L66:
   $26.0 @s32 = add @s32 $04.1, 2
   $27.0 @bool = status overflow $26.0
@@ -343,9 +343,9 @@ L73:
   goto L68
 L72:
   stop "The sum doesn't fit into @s32"
-L69:
+L70:
   $19.2 @bool = 1
-  goto L71
+  goto L69
 L58:
   $15.0 @s32 = add @s32 0, 1
   $16.0 @bool = status overflow $15.0
@@ -355,9 +355,9 @@ L65:
   goto L60
 L64:
   stop "The sum doesn't fit into @s32"
-L61:
+L62:
   $08.2 @bool = 1
-  goto L63
+  goto L61
 
 fun[arkoi] mask_u64_s64($a.0 @u64, $b.0 @s64) @s32:
 L106:
@@ -365,78 +365,78 @@ L106:
   $03.0 @s64 = $b.0
   $04.0 @s32 = 0
   $09.0 @bool = lth @s64 $03.0, 0
-  if $09.0 then L111 else L112
-L112:
+  if $09.0 then L112 else L113
+L113:
   $10.0 @u64 = cast @s64 $03.0
   $11.0 @bool = gth @u64 $10.0, $02.0
-  goto L113
-L113:
-  $08.1 @bool = phi [ L111: $08.2, L112: $11.0 ]
+  goto L111
+L111:
+  $08.1 @bool = phi [ L112: $08.2, L113: $11.0 ]
   if $08.1 then L108 else L109
 L109:
   goto L110
 L110:
   $04.1 @s32 = phi [ L115: $04.12, L109: $04.0 ]
   $20.0 @bool = lth @s64 $03.0, 0
-  if $20.0 then L119 else L120
-L120:
+  if $20.0 then L120 else L121
+L121:
   $21.0 @u64 = cast @s64 $03.0
   $22.0 @bool = goe @u64 $21.0, $02.0
-  goto L121
-L121:
-  $19.1 @bool = phi [ L119: $19.2, L120: $22.0 ]
+  goto L119
+L119:
+  $19.1 @bool = phi [ L120: $19.2, L121: $22.0 ]
   if $19.1 then L116 else L117
 L117:
   goto L118
 L118:
   $04.2 @s32 = phi [ L123: $04.11, L117: $04.1 ]
   $31.0 @bool = lth @s64 $03.0, 0
-  if $31.0 then L127 else L128
-L128:
+  if $31.0 then L128 else L129
+L129:
   $32.0 @u64 = cast @s64 $03.0
   $33.0 @bool = lth @u64 $32.0, $02.0
-  goto L129
-L129:
-  $30.1 @bool = phi [ L127: $30.2, L128: $33.0 ]
+  goto L127
+L127:
+  $30.1 @bool = phi [ L128: $30.2, L129: $33.0 ]
   if $30.1 then L124 else L125
 L125:
   goto L126
 L126:
   $04.3 @s32 = phi [ L131: $04.10, L125: $04.2 ]
   $42.0 @bool = lth @s64 $03.0, 0
-  if $42.0 then L135 else L136
-L136:
+  if $42.0 then L136 else L137
+L137:
   $43.0 @u64 = cast @s64 $03.0
   $44.0 @bool = loe @u64 $43.0, $02.0
-  goto L137
-L137:
-  $41.1 @bool = phi [ L135: $41.2, L136: $44.0 ]
+  goto L135
+L135:
+  $41.1 @bool = phi [ L136: $41.2, L137: $44.0 ]
   if $41.1 then L132 else L133
 L133:
   goto L134
 L134:
   $04.4 @s32 = phi [ L139: $04.9, L133: $04.3 ]
   $53.0 @bool = lth @s64 $03.0, 0
-  if $53.0 then L143 else L144
-L144:
+  if $53.0 then L144 else L145
+L145:
   $54.0 @u64 = cast @s64 $03.0
   $55.0 @bool = equ @u64 $54.0, $02.0
-  goto L145
-L145:
-  $52.1 @bool = phi [ L143: $52.2, L144: $55.0 ]
+  goto L143
+L143:
+  $52.1 @bool = phi [ L144: $52.2, L145: $55.0 ]
   if $52.1 then L140 else L141
 L141:
   goto L142
 L142:
   $04.5 @s32 = phi [ L147: $04.8, L141: $04.4 ]
   $64.0 @bool = lth @s64 $03.0, 0
-  if $64.0 then L151 else L152
-L152:
+  if $64.0 then L152 else L153
+L153:
   $65.0 @u64 = cast @s64 $03.0
   $66.0 @bool = neq @u64 $65.0, $02.0
-  goto L153
-L153:
-  $63.1 @bool = phi [ L151: $63.2, L152: $66.0 ]
+  goto L151
+L151:
+  $63.1 @bool = phi [ L152: $63.2, L153: $66.0 ]
   if $63.1 then L148 else L149
 L149:
   goto L150
@@ -452,9 +452,9 @@ L155:
   goto L150
 L154:
   stop "The sum doesn't fit into @s32"
-L151:
+L152:
   $63.2 @bool = 1
-  goto L153
+  goto L151
 L140:
   $59.0 @s32 = add @s32 $04.4, 16
   $60.0 @bool = status overflow $59.0
@@ -464,9 +464,9 @@ L147:
   goto L142
 L146:
   stop "The sum doesn't fit into @s32"
-L143:
+L144:
   $52.2 @bool = 0
-  goto L145
+  goto L143
 L132:
   $48.0 @s32 = add @s32 $04.3, 8
   $49.0 @bool = status overflow $48.0
@@ -476,9 +476,9 @@ L139:
   goto L134
 L138:
   stop "The sum doesn't fit into @s32"
-L135:
+L136:
   $41.2 @bool = 1
-  goto L137
+  goto L135
 L124:
   $37.0 @s32 = add @s32 $04.2, 4
   $38.0 @bool = status overflow $37.0
@@ -488,9 +488,9 @@ L131:
   goto L126
 L130:
   stop "The sum doesn't fit into @s32"
-L127:
+L128:
   $30.2 @bool = 1
-  goto L129
+  goto L127
 L116:
   $26.0 @s32 = add @s32 $04.1, 2
   $27.0 @bool = status overflow $26.0
@@ -500,9 +500,9 @@ L123:
   goto L118
 L122:
   stop "The sum doesn't fit into @s32"
-L119:
+L120:
   $19.2 @bool = 0
-  goto L121
+  goto L119
 L108:
   $15.0 @s32 = add @s32 0, 1
   $16.0 @bool = status overflow $15.0
@@ -512,9 +512,9 @@ L115:
   goto L110
 L114:
   stop "The sum doesn't fit into @s32"
-L111:
+L112:
   $08.2 @bool = 0
-  goto L113
+  goto L111
 
 fun[arkoi] mask_s8_u64($a.0 @s8, $b.0 @u64) @s32:
 L156:
@@ -522,78 +522,78 @@ L156:
   $03.0 @u64 = $b.0
   $04.0 @s32 = 0
   $09.0 @bool = lth @s8 $02.0, 0
-  if $09.0 then L161 else L162
-L162:
+  if $09.0 then L162 else L163
+L163:
   $10.0 @u64 = cast @s8 $02.0
   $11.0 @bool = lth @u64 $10.0, $03.0
-  goto L163
-L163:
-  $08.1 @bool = phi [ L161: $08.2, L162: $11.0 ]
+  goto L161
+L161:
+  $08.1 @bool = phi [ L162: $08.2, L163: $11.0 ]
   if $08.1 then L158 else L159
 L159:
   goto L160
 L160:
   $04.1 @s32 = phi [ L165: $04.12, L159: $04.0 ]
   $20.0 @bool = lth @s8 $02.0, 0
-  if $20.0 then L169 else L170
-L170:
+  if $20.0 then L170 else L171
+L171:
   $21.0 @u64 = cast @s8 $02.0
   $22.0 @bool = loe @u64 $21.0, $03.0
-  goto L171
-L171:
-  $19.1 @bool = phi [ L169: $19.2, L170: $22.0 ]
+  goto L169
+L169:
+  $19.1 @bool = phi [ L170: $19.2, L171: $22.0 ]
   if $19.1 then L166 else L167
 L167:
   goto L168
 L168:
   $04.2 @s32 = phi [ L173: $04.11, L167: $04.1 ]
   $31.0 @bool = lth @s8 $02.0, 0
-  if $31.0 then L177 else L178
-L178:
+  if $31.0 then L178 else L179
+L179:
   $32.0 @u64 = cast @s8 $02.0
   $33.0 @bool = gth @u64 $32.0, $03.0
-  goto L179
-L179:
-  $30.1 @bool = phi [ L177: $30.2, L178: $33.0 ]
+  goto L177
+L177:
+  $30.1 @bool = phi [ L178: $30.2, L179: $33.0 ]
   if $30.1 then L174 else L175
 L175:
   goto L176
 L176:
   $04.3 @s32 = phi [ L181: $04.10, L175: $04.2 ]
   $42.0 @bool = lth @s8 $02.0, 0
-  if $42.0 then L185 else L186
-L186:
+  if $42.0 then L186 else L187
+L187:
   $43.0 @u64 = cast @s8 $02.0
   $44.0 @bool = goe @u64 $43.0, $03.0
-  goto L187
-L187:
-  $41.1 @bool = phi [ L185: $41.2, L186: $44.0 ]
+  goto L185
+L185:
+  $41.1 @bool = phi [ L186: $41.2, L187: $44.0 ]
   if $41.1 then L182 else L183
 L183:
   goto L184
 L184:
   $04.4 @s32 = phi [ L189: $04.9, L183: $04.3 ]
   $53.0 @bool = lth @s8 $02.0, 0
-  if $53.0 then L193 else L194
-L194:
+  if $53.0 then L194 else L195
+L195:
   $54.0 @u64 = cast @s8 $02.0
   $55.0 @bool = equ @u64 $54.0, $03.0
-  goto L195
-L195:
-  $52.1 @bool = phi [ L193: $52.2, L194: $55.0 ]
+  goto L193
+L193:
+  $52.1 @bool = phi [ L194: $52.2, L195: $55.0 ]
   if $52.1 then L190 else L191
 L191:
   goto L192
 L192:
   $04.5 @s32 = phi [ L197: $04.8, L191: $04.4 ]
   $64.0 @bool = lth @s8 $02.0, 0
-  if $64.0 then L201 else L202
-L202:
+  if $64.0 then L202 else L203
+L203:
   $65.0 @u64 = cast @s8 $02.0
   $66.0 @bool = neq @u64 $65.0, $03.0
-  goto L203
-L203:
-  $63.1 @bool = phi [ L201: $63.2, L202: $66.0 ]
+  goto L201
+L201:
+  $63.1 @bool = phi [ L202: $63.2, L203: $66.0 ]
   if $63.1 then L198 else L199
 L199:
   goto L200
@@ -609,9 +609,9 @@ L205:
   goto L200
 L204:
   stop "The sum doesn't fit into @s32"
-L201:
+L202:
   $63.2 @bool = 1
-  goto L203
+  goto L201
 L190:
   $59.0 @s32 = add @s32 $04.4, 16
   $60.0 @bool = status overflow $59.0
@@ -621,9 +621,9 @@ L197:
   goto L192
 L196:
   stop "The sum doesn't fit into @s32"
-L193:
+L194:
   $52.2 @bool = 0
-  goto L195
+  goto L193
 L182:
   $48.0 @s32 = add @s32 $04.3, 8
   $49.0 @bool = status overflow $48.0
@@ -633,9 +633,9 @@ L189:
   goto L184
 L188:
   stop "The sum doesn't fit into @s32"
-L185:
+L186:
   $41.2 @bool = 0
-  goto L187
+  goto L185
 L174:
   $37.0 @s32 = add @s32 $04.2, 4
   $38.0 @bool = status overflow $37.0
@@ -645,9 +645,9 @@ L181:
   goto L176
 L180:
   stop "The sum doesn't fit into @s32"
-L177:
+L178:
   $30.2 @bool = 0
-  goto L179
+  goto L177
 L166:
   $26.0 @s32 = add @s32 $04.1, 2
   $27.0 @bool = status overflow $26.0
@@ -657,9 +657,9 @@ L173:
   goto L168
 L172:
   stop "The sum doesn't fit into @s32"
-L169:
+L170:
   $19.2 @bool = 1
-  goto L171
+  goto L169
 L158:
   $15.0 @s32 = add @s32 0, 1
   $16.0 @bool = status overflow $15.0
@@ -669,9 +669,9 @@ L165:
   goto L160
 L164:
   stop "The sum doesn't fit into @s32"
-L161:
+L162:
   $08.2 @bool = 1
-  goto L163
+  goto L161
 
 fun[arkoi] mask_s32_u64($a.0 @s32, $b.0 @u64) @s32:
 L206:
@@ -679,78 +679,78 @@ L206:
   $03.0 @u64 = $b.0
   $04.0 @s32 = 0
   $09.0 @bool = lth @s32 $02.0, 0
-  if $09.0 then L211 else L212
-L212:
+  if $09.0 then L212 else L213
+L213:
   $10.0 @u64 = cast @s32 $02.0
   $11.0 @bool = lth @u64 $10.0, $03.0
-  goto L213
-L213:
-  $08.1 @bool = phi [ L211: $08.2, L212: $11.0 ]
+  goto L211
+L211:
+  $08.1 @bool = phi [ L212: $08.2, L213: $11.0 ]
   if $08.1 then L208 else L209
 L209:
   goto L210
 L210:
   $04.1 @s32 = phi [ L215: $04.12, L209: $04.0 ]
   $20.0 @bool = lth @s32 $02.0, 0
-  if $20.0 then L219 else L220
-L220:
+  if $20.0 then L220 else L221
+L221:
   $21.0 @u64 = cast @s32 $02.0
   $22.0 @bool = loe @u64 $21.0, $03.0
-  goto L221
-L221:
-  $19.1 @bool = phi [ L219: $19.2, L220: $22.0 ]
+  goto L219
+L219:
+  $19.1 @bool = phi [ L220: $19.2, L221: $22.0 ]
   if $19.1 then L216 else L217
 L217:
   goto L218
 L218:
   $04.2 @s32 = phi [ L223: $04.11, L217: $04.1 ]
   $31.0 @bool = lth @s32 $02.0, 0
-  if $31.0 then L227 else L228
-L228:
+  if $31.0 then L228 else L229
+L229:
   $32.0 @u64 = cast @s32 $02.0
   $33.0 @bool = gth @u64 $32.0, $03.0
-  goto L229
-L229:
-  $30.1 @bool = phi [ L227: $30.2, L228: $33.0 ]
+  goto L227
+L227:
+  $30.1 @bool = phi [ L228: $30.2, L229: $33.0 ]
   if $30.1 then L224 else L225
 L225:
   goto L226
 L226:
   $04.3 @s32 = phi [ L231: $04.10, L225: $04.2 ]
   $42.0 @bool = lth @s32 $02.0, 0
-  if $42.0 then L235 else L236
-L236:
+  if $42.0 then L236 else L237
+L237:
   $43.0 @u64 = cast @s32 $02.0
   $44.0 @bool = goe @u64 $43.0, $03.0
-  goto L237
-L237:
-  $41.1 @bool = phi [ L235: $41.2, L236: $44.0 ]
+  goto L235
+L235:
+  $41.1 @bool = phi [ L236: $41.2, L237: $44.0 ]
   if $41.1 then L232 else L233
 L233:
   goto L234
 L234:
   $04.4 @s32 = phi [ L239: $04.9, L233: $04.3 ]
   $53.0 @bool = lth @s32 $02.0, 0
-  if $53.0 then L243 else L244
-L244:
+  if $53.0 then L244 else L245
+L245:
   $54.0 @u64 = cast @s32 $02.0
   $55.0 @bool = equ @u64 $54.0, $03.0
-  goto L245
-L245:
-  $52.1 @bool = phi [ L243: $52.2, L244: $55.0 ]
+  goto L243
+L243:
+  $52.1 @bool = phi [ L244: $52.2, L245: $55.0 ]
   if $52.1 then L240 else L241
 L241:
   goto L242
 L242:
   $04.5 @s32 = phi [ L247: $04.8, L241: $04.4 ]
   $64.0 @bool = lth @s32 $02.0, 0
-  if $64.0 then L251 else L252
-L252:
+  if $64.0 then L252 else L253
+L253:
   $65.0 @u64 = cast @s32 $02.0
   $66.0 @bool = neq @u64 $65.0, $03.0
-  goto L253
-L253:
-  $63.1 @bool = phi [ L251: $63.2, L252: $66.0 ]
+  goto L251
+L251:
+  $63.1 @bool = phi [ L252: $63.2, L253: $66.0 ]
   if $63.1 then L248 else L249
 L249:
   goto L250
@@ -766,9 +766,9 @@ L255:
   goto L250
 L254:
   stop "The sum doesn't fit into @s32"
-L251:
+L252:
   $63.2 @bool = 1
-  goto L253
+  goto L251
 L240:
   $59.0 @s32 = add @s32 $04.4, 16
   $60.0 @bool = status overflow $59.0
@@ -778,9 +778,9 @@ L247:
   goto L242
 L246:
   stop "The sum doesn't fit into @s32"
-L243:
+L244:
   $52.2 @bool = 0
-  goto L245
+  goto L243
 L232:
   $48.0 @s32 = add @s32 $04.3, 8
   $49.0 @bool = status overflow $48.0
@@ -790,9 +790,9 @@ L239:
   goto L234
 L238:
   stop "The sum doesn't fit into @s32"
-L235:
+L236:
   $41.2 @bool = 0
-  goto L237
+  goto L235
 L224:
   $37.0 @s32 = add @s32 $04.2, 4
   $38.0 @bool = status overflow $37.0
@@ -802,9 +802,9 @@ L231:
   goto L226
 L230:
   stop "The sum doesn't fit into @s32"
-L227:
+L228:
   $30.2 @bool = 0
-  goto L229
+  goto L227
 L216:
   $26.0 @s32 = add @s32 $04.1, 2
   $27.0 @bool = status overflow $26.0
@@ -814,9 +814,9 @@ L223:
   goto L218
 L222:
   stop "The sum doesn't fit into @s32"
-L219:
+L220:
   $19.2 @bool = 1
-  goto L221
+  goto L219
 L208:
   $15.0 @s32 = add @s32 0, 1
   $16.0 @bool = status overflow $15.0
@@ -826,7 +826,7 @@ L215:
   goto L210
 L214:
   stop "The sum doesn't fit into @s32"
-L211:
+L212:
   $08.2 @bool = 1
-  goto L213
+  goto L211
 
