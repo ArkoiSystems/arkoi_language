@@ -65,6 +65,16 @@ mut total @u64 = 10
 total = total + 1
 ```
 
+A number with a point next to an integer stays an `@f64` instead, and the integer is converted to it. That only happens by itself if the integer loses nothing, so an `@s64` needs a conversion:
+
+```arkoi
+a @s32 = 3
+b @auto = a * 1.5        # 4.5, an f64
+g @s64 = 3
+h @auto = g * 1.5        # Error: an s64 can lose digits as an f64
+h @auto = @f64(g) * 1.5  # Fine
+```
+
 If nothing determines the type, as in `300 == 300` or `count @auto = 300`, the number gets a default type:
 
 - an integer gets `@s32`

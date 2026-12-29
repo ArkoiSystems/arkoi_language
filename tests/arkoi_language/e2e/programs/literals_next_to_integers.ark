@@ -1,0 +1,30 @@
+# A number with a point next to an integer is an f64, and the integer is converted to it
+fun main() @s32:
+    a @s32 = 3
+    product @auto = a * 1.5
+    if product != 4.5:
+        return 1
+
+    # Unlike the division of two integers, which gives -3
+    negative @s16 = -7
+    if negative / 2.0 != -3.5:
+        return 2
+
+    largest @u8 = 255
+    if 0.5 + largest != 255.5:
+        return 3
+
+    # Also inside of a calculation of literals
+    if a * (0.5 + 1) != 4.5:
+        return 4
+
+    # An s64 is compared exactly, although it can lose digits as an f64
+    above @s64 = 9_007_199_254_740_993
+    if above <= 9_007_199_254_740_992.0:
+        return 5
+
+    # A whole number still takes the type of the integer
+    if a / 2 != 1:
+        return 6
+
+    return 0

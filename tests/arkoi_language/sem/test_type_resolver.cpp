@@ -136,6 +136,29 @@ TEST(TypeResolver, InfersTheTypeOfAutoFromTheValue) {
     }
 }
 
+static const std::vector<Statement> LITERALS_NEXT_TO_VARIABLES{
+    // A number with a point next to an integer is an f64, as the conversions without loss show
+    { .statement = "a @s32 = 3\n    b @auto = a * 1.5\n    c @f64 = b", .errors = { } },
+    { .statement = "a @s32 = 3\n    b @auto = a * 1.5\n    c @f32 = b", .errors = { "E3014" } },
+    { .statement = "a @u8 = 3\n    b @auto = 0.5 + a\n    c @f64 = b", .errors = { } },
+    { .statement = "a @s32 = 3\n    b @auto = a * (1.5 + 2)\n    c @f64 = b", .errors = { } },
+    { .statement = "a @s32 = 3\n    b @s32 = a * 1.5", .errors = { "E3014" } },
+    // Next to a floating-point number, it takes its type
+    { .statement = "a @f32 = 3\n    b @auto = a * 1.5\n    c @f32 = b", .errors = { } },
+    // An s64 can lose digits as an f64, but is compared with it exactly
+    { .statement = "a @s64 = 3\n    b @auto = a * 1.5", .errors = { "E3015" } },
+    { .statement = "a @s64 = 3\n    b @auto = @f64(a) * 1.5", .errors = { } },
+    { .statement = "a @s64 = 3\n    b @bool = a < 1.5", .errors = { } },
+    // A whole number still takes the type of the other operand
+    { .statement = "a @u8 = 200\n    b @auto = a + 300", .errors = { "E3004" } },
+};
+
+TEST(TypeResolver, KeepsANumberWithAPointNextToAnIntegerAnF64) {
+    for (const auto& [statement, errors] : LITERALS_NEXT_TO_VARIABLES) {
+        EXPECT_EQ(test::error_codes(test::analyze(test::in_main(statement))), errors) << statement;
+    }
+}
+
 //==============================================================================
 // BSD 3-Clause License
 //

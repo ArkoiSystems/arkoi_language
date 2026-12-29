@@ -92,6 +92,26 @@ static std::optional<Type> comparison_type(const Type& left, const Type& right) 
     return std::nullopt;
 }
 
+static bool has_floating_literal(ast::Node& node) {
+    return node.visit(match{
+        [](const ast::Immediate& immediate) { return immediate.kind() == ast::Immediate::Kind::Floating; },
+        [](const ast::Binary& binary) {
+            return has_floating_literal(*binary.left()) || has_floating_literal(*binary.right());
+        },
+        [](const ast::Unary& unary) { return has_floating_literal(*unary.expression()); },
+        [](const auto&) { return false; },
+    });
+}
+
+// A floating-point number doesn't take the type of an integer next to it, but keeps its default type f64
+static std::optional<Type> hint_from_other_operand(ast::Node& operand, const Type& other) {
+    if (std::holds_alternative<Integral>(other) && has_floating_literal(operand)) {
+        return std::nullopt;
+    }
+
+    return other;
+}
+
 static bool is_literal_zero(ast::Node& node) {
     return node.visit(match{
         [](const ast::Immediate& immediate) {
@@ -563,12 +583,12 @@ std::pair<Type, Type> TypeResolver::_resolve_operand_types(ast::Binary& node, co
     // An operand that requires a hint is resolved after the other one and takes its type
     if (left_requires_hint && !right_requires_hint) {
         const auto right = _resolve_type(*node.right(), std::nullopt);
-        return { _resolve_type(*node.left(), right), right };
+        return { _resolve_type(*node.left(), hint_from_other_operand(*node.left(), right)), right };
     }
 
     if (!left_requires_hint && right_requires_hint) {
         const auto left = _resolve_type(*node.left(), std::nullopt);
-        return { left, _resolve_type(*node.right(), left) };
+        return { left, _resolve_type(*node.right(), hint_from_other_operand(*node.right(), left)) };
     }
 
     return { _resolve_type(*node.left(), hint), _resolve_type(*node.right(), hint) };
@@ -586,6 +606,8 @@ TypeResolver::_resolve_operands(ast::Binary& node, const std::optional<Type>& hi
 
     auto type = choose_type(left, right);
     if (!type) {
+        // An integer next to a floating-point number is the operand that has to be converted
+        const auto converts_left = std::holds_alternative<Integral>(left) && std::holds_alternative<Floating>(right);
         _diagnostics.report(reports::IncompatibleOperands{
             .left = {
                 .value = left,
@@ -595,6 +617,8 @@ TypeResolver::_resolve_operands(ast::Binary& node, const std::optional<Type>& hi
                 .value = right,
                 .span = node.right()->span(),
             },
+            .converted = converts_left ? "left" : "right",
+            .target = converts_left ? right : left,
         });
         return std::nullopt;
     }

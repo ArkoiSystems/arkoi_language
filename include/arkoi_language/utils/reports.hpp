@@ -352,13 +352,16 @@ struct [[
 /** @brief The operands of an operation have no type that can represent all values of both (e.g. a s32 and a u32). */
 struct [[
     =pretty_diagnostics::error("E3015", "The types @{left} and @{right} have no common type"),
-    =pretty_diagnostics::note("Neither type can represent all values of the other, so one operand has to be converted to the type of the other, such as the right one with @{left}(value)")
+    =pretty_diagnostics::note("Neither type can represent all values of the other, so one operand has to be converted to the type of the other, such as the {converted} one with @{target}(value)")
 ]] IncompatibleOperands final {
     [[=pretty_diagnostics::label("This has the type @{left}")]]
     pretty_diagnostics::Spanned<sem::Type> left;  ///< The type of the left operand, shown at the operand.
 
     [[=pretty_diagnostics::label("This has the type @{right}")]]
     pretty_diagnostics::Spanned<sem::Type> right; ///< The type of the right operand, shown at the operand.
+
+    std::string converted;                        ///< The operand that the note converts, "left" or "right".
+    sem::Type target;                             ///< The type that the note converts it to.
 };
 
 /** @brief A value whose type has no negative values is negated (e.g. a u8). */
