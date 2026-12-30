@@ -22,7 +22,9 @@ public:
         Dedentation, ///< The end of an indented block.
         Newline,     ///< The end of a line.
 
-        Numeric,    ///< A number or a character literal.
+        Integer,    ///< An integer literal (e.g. `42` or `0xFF`).
+        Floating,   ///< A floating-point literal (e.g. `1.5` or `1e3`).
+        Character,  ///< A character literal (e.g. `'a'`).
         Text,       ///< A text literal (e.g. `"Hello"`).
         Identifier, ///< The name of a variable or function.
         Comment,    ///< A comment, which the parser ignores.
@@ -49,28 +51,34 @@ public:
         True,   ///< `true`
         False,  ///< `false`
         While,  ///< `while`
+        And,    ///< `and`
+        Or,     ///< `or`
+        Not,    ///< `not`
+        Mut,    ///< `mut`
+        Auto,   ///< `auto`
 
         // Special characters and operators
-        LParent,      ///< `(`
-        RParent,      ///< `)`
-        LBracket,     ///< `[`
-        RBracket,     ///< `]`
-        At,           ///< `@`
-        Comma,        ///< `,`
-        Plus,         ///< `+`
-        Minus,        ///< `-`
-        Slash,        ///< `/`
-        Asterisk,     ///< `*`
-        GreaterThan,  ///< `>`
-        LessThan,     ///< `<`
-        EqualSign,    ///< `=`
-        GreaterEqual, ///< `>=`
-        LessEqual,    ///< `<=`
-        Equal,        ///< `==`
-        NotEqual,     ///< `!=`
-        And,          ///< `&&`
-        Or,           ///< `||`
-        Colon,        ///< `:`
+        LParent,         ///< `(`
+        RParent,         ///< `)`
+        LBracket,        ///< `[`
+        RBracket,        ///< `]`
+        At,              ///< `@`
+        Comma,           ///< `,`
+        Plus,            ///< `+`
+        Minus,           ///< `-`
+        Slash,           ///< `/`
+        Asterisk,        ///< `*`
+        PlusPercent,     ///< `+%`
+        MinusPercent,    ///< `-%`
+        AsteriskPercent, ///< `*%`
+        GreaterThan,     ///< `>`
+        LessThan,        ///< `<`
+        EqualSign,       ///< `=`
+        GreaterEqual,    ///< `>=`
+        LessEqual,       ///< `<=`
+        Equal,           ///< `==`
+        NotEqual,        ///< `!=`
+        Colon,           ///< `:`
 
         EndOfFile, ///< The end of the source.
         Unknown,   ///< Not used, as the scanner reports unknown characters.

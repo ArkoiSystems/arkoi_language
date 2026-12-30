@@ -1,6 +1,7 @@
 #include "arkoi_language/x86_64/assembly.hpp"
 
 #include "arkoi_language/il/instruction.hpp"
+#include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 
 using namespace arkoi::x86_64;
@@ -33,10 +34,13 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::MULSD: return "mulsd";
         case Instruction::Opcode::MULSS: return "mulss";
         case Instruction::Opcode::IMUL: return "imul";
+        case Instruction::Opcode::MUL: return "mul";
         case Instruction::Opcode::DIVSD: return "divsd";
         case Instruction::Opcode::DIVSS: return "divss";
         case Instruction::Opcode::IDIV: return "idiv";
         case Instruction::Opcode::DIV: return "div";
+        case Instruction::Opcode::CBW: return "cbw";
+        case Instruction::Opcode::CWD: return "cwd";
         case Instruction::Opcode::CDQ: return "cdq";
         case Instruction::Opcode::CQO: return "cqo";
         case Instruction::Opcode::UCOMISD: return "ucomisd";
@@ -62,6 +66,8 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::SETNE: return "setne";
         case Instruction::Opcode::SETNP: return "setnp";
         case Instruction::Opcode::SETP: return "setp";
+        case Instruction::Opcode::SETC: return "setc";
+        case Instruction::Opcode::SETO: return "seto";
         case Instruction::Opcode::OR: return "or";
         case Instruction::Opcode::XOR: return "xor";
         case Instruction::Opcode::AND: return "and";
@@ -70,14 +76,73 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::CVTSI2SD: return "cvtsi2sd";
         case Instruction::Opcode::CVTSI2SS: return "cvtsi2ss";
         case Instruction::Opcode::TEST: return "test";
-        case Instruction::Opcode::JNZ: return "jnz";
-        case Instruction::Opcode::JS: return "js";
+        case Instruction::Opcode::JE: return "je";
+        case Instruction::Opcode::JNE: return "jne";
+        case Instruction::Opcode::JG: return "jg";
+        case Instruction::Opcode::JGE: return "jge";
+        case Instruction::Opcode::JL: return "jl";
+        case Instruction::Opcode::JLE: return "jle";
+        case Instruction::Opcode::JA: return "ja";
         case Instruction::Opcode::JAE: return "jae";
+        case Instruction::Opcode::JB: return "jb";
+        case Instruction::Opcode::JBE: return "jbe";
+        case Instruction::Opcode::JO: return "jo";
+        case Instruction::Opcode::JC: return "jc";
+        case Instruction::Opcode::JS: return "js";
+        case Instruction::Opcode::JP: return "jp";
         case Instruction::Opcode::JMP: return "jmp";
         case Instruction::Opcode::MOVSD: return "movsd";
         case Instruction::Opcode::MOVSS: return "movss";
         case Instruction::Opcode::PUSH: return "push";
         case Instruction::Opcode::POP: return "pop";
+    }
+
+    std::unreachable();
+}
+
+Instruction::Opcode x86_64::set_opcode(const Condition condition) {
+    switch (condition) {
+        case Condition::Equal: return Instruction::Opcode::SETE;
+        case Condition::NotEqual: return Instruction::Opcode::SETNE;
+        case Condition::Greater: return Instruction::Opcode::SETG;
+        case Condition::GreaterEqual: return Instruction::Opcode::SETGE;
+        case Condition::Less: return Instruction::Opcode::SETL;
+        case Condition::LessEqual: return Instruction::Opcode::SETLE;
+        case Condition::Above: return Instruction::Opcode::SETA;
+        case Condition::AboveEqual: return Instruction::Opcode::SETAE;
+        case Condition::Below: return Instruction::Opcode::SETB;
+        case Condition::BelowEqual: return Instruction::Opcode::SETBE;
+        case Condition::Overflow: return Instruction::Opcode::SETO;
+        case Condition::Carry: return Instruction::Opcode::SETC;
+        case Condition::Sign: throw utils::InternalError("Nothing sets a value from the sign flag");
+        case Condition::Parity: return Instruction::Opcode::SETP;
+        case Condition::NoParity: return Instruction::Opcode::SETNP;
+        case Condition::OrderedEqual:
+        case Condition::UnorderedOrNotEqual: throw utils::InternalError("A condition of two flags has no single setcc");
+    }
+
+    std::unreachable();
+}
+
+Instruction::Opcode x86_64::jump_opcode(const Condition condition) {
+    switch (condition) {
+        case Condition::Equal: return Instruction::Opcode::JE;
+        case Condition::NotEqual: return Instruction::Opcode::JNE;
+        case Condition::Greater: return Instruction::Opcode::JG;
+        case Condition::GreaterEqual: return Instruction::Opcode::JGE;
+        case Condition::Less: return Instruction::Opcode::JL;
+        case Condition::LessEqual: return Instruction::Opcode::JLE;
+        case Condition::Above: return Instruction::Opcode::JA;
+        case Condition::AboveEqual: return Instruction::Opcode::JAE;
+        case Condition::Below: return Instruction::Opcode::JB;
+        case Condition::BelowEqual: return Instruction::Opcode::JBE;
+        case Condition::Overflow: return Instruction::Opcode::JO;
+        case Condition::Carry: return Instruction::Opcode::JC;
+        case Condition::Sign: return Instruction::Opcode::JS;
+        case Condition::Parity: return Instruction::Opcode::JP;
+        case Condition::NoParity: throw utils::InternalError("Nothing jumps if a comparison had no NaN");
+        case Condition::OrderedEqual:
+        case Condition::UnorderedOrNotEqual: throw utils::InternalError("A condition of two flags has no single jcc");
     }
 
     std::unreachable();

@@ -18,6 +18,7 @@ fun main() @s32:
     return 0
 
 fun return_in_loop(n @s32) @s32:
+    mut n @s32 = n
     while true:
         n = n + 1
         if n == 10:
@@ -25,6 +26,7 @@ fun return_in_loop(n @s32) @s32:
 
 # Both branches end the first iteration or continue with the next one
 fun return_in_branches(n @s32) @s32:
+    mut n @s32 = n
     while true:
         if n > 2:
             return n
@@ -32,6 +34,7 @@ fun return_in_branches(n @s32) @s32:
             n = n + 1
 
 fun return_in_inner_loop(n @s32) @s32:
+    mut n @s32 = n
     while true:
         while n < 6:
             n = n + 1
@@ -40,6 +43,7 @@ fun return_in_inner_loop(n @s32) @s32:
 
 # The loops are never left, so the function needs no return after them
 fun loop_in_branch(n @s32) @s32:
+    mut n @s32 = n
     if n == 1:
         return n
     else if n == 2:
@@ -59,8 +63,9 @@ fun literal_condition(n @s32) @s32:
 
 # Nothing leaves the loop, so it consists of a single block that jumps to itself
 fun loop_in_single_block(n @s32) @s32:
-    a @s32 = 1
-    b @s32 = 2
+    mut n @s32 = n
+    mut a @s32 = 1
+    mut b @s32 = 2
     if n == 0:
         return n
     while true:

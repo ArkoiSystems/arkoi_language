@@ -1,6 +1,6 @@
 #pragma once
 
-#include <unordered_set>
+#include <unordered_map>
 
 #include "arkoi_language/opt/pass.hpp"
 
@@ -8,7 +8,8 @@ namespace arkoi::opt {
 /**
  * @brief Removes instructions whose result is never used in the function.
  *
- * Calls, their arguments, jumps and `il::Phi` instructions are always kept.
+ * Calls, their arguments and `il::Phi` instructions are always kept, as are instructions without a result, such as
+ * jumps.
  */
 class DeadCodeElimination final : public Pass {
 public:
@@ -41,7 +42,7 @@ public:
     bool on_block(il::BasicBlock& block) override;
 
 private:
-    std::unordered_set<il::Operand> _used;
+    std::unordered_map<il::Operand, size_t> _use_counts;
 };
 } // namespace arkoi::opt
 

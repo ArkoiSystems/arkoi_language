@@ -5,6 +5,7 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 #include "arkoi_language/ast/visitor.hpp"
 #include "arkoi_language/front/token.hpp"
@@ -496,6 +497,14 @@ private:
     Identifier _name;
 };
 
+/** @brief The type `auto`, with which a variable takes the type of its initial value. */
+struct Auto final { };
+
+/** @brief The type that is written for a variable: a type, or `auto`. */
+struct VariableType final : std::variant<sem::Type, Auto> {
+    using variant::variant;
+};
+
 /** @brief The declaration of a variable, which always has a type and an initial value. */
 class Variable final : public Node {
 public:
@@ -503,18 +512,21 @@ public:
      * @brief Constructs a `Variable`.
      *
      * @param name The name of the variable.
-     * @param type The type of the variable, with the span that includes the `@`.
+     * @param type The written type of the variable, with the span that includes the `@`.
+     * @param is_mutable Whether the variable is declared with `mut`, so it can be changed later.
      * @param expression The initial value.
      * @param span The span of the declaration in the source.
      */
     Variable(Identifier name,
-             pretty_diagnostics::Spanned<sem::Type> type,
+             pretty_diagnostics::Spanned<VariableType> type,
+             const bool is_mutable,
              std::unique_ptr<Node>&& expression,
              pretty_diagnostics::Span span) :
         _type(std::move(type)),
         _expression(std::move(expression)),
         _span(std::move(span)),
-        _name(std::move(name)) { }
+        _name(std::move(name)),
+        _is_mutable(is_mutable) { }
 
     /** @brief Calls the `visit()` of the visitor that belongs to this node. */
     void accept(Visitor& visitor) override { visitor.visit(*this); }
@@ -528,17 +540,21 @@ public:
     /** @brief Sets the initial value. */
     void set_expression(std::unique_ptr<Node>&& node) { _expression = std::move(node); }
 
-    /** @brief Returns the type of the variable, with the span that includes the `@`. */
+    /** @brief Returns the written type of the variable, with the span that includes the `@`. */
     [[nodiscard]] auto& type(this auto& self) { return self._type; }
 
     /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
+    /** @brief Returns whether the variable is declared with `mut`, so it can be changed later. */
+    [[nodiscard]] bool is_mutable() const { return _is_mutable; }
+
 private:
-    pretty_diagnostics::Spanned<sem::Type> _type;
+    pretty_diagnostics::Spanned<VariableType> _type;
     std::unique_ptr<Node> _expression;
     pretty_diagnostics::Span _span;
     Identifier _name;
+    bool _is_mutable;
 };
 
 /** @brief A function call, which can be a statement or a part of an expression. */
@@ -578,11 +594,13 @@ private:
 class Immediate final : public Node {
 public:
 #define IMMEDIATE_KIND_TYPES \
-    X(Numeric)               \
+    X(Integer)               \
+    X(Floating)              \
+    X(Character)             \
     X(Boolean)               \
     X(Text)
 
-    /** @brief The kinds of literals, where a character is numeric. */
+    /** @brief The kinds of literals. */
     enum class Kind {
 #define X(element) element,
         IMMEDIATE_KIND_TYPES
@@ -614,6 +632,11 @@ public:
     /** @brief Returns the kind of the literal. */
     [[nodiscard]] auto& kind(this auto& self) { return self._kind; }
 
+    /** @brief Checks if the literal is a number, which a character is as well. */
+    [[nodiscard]] bool is_numeric() const {
+        return _kind == Kind::Integer || _kind == Kind::Floating || _kind == Kind::Character;
+    }
+
     /**
      * @brief Returns the type of the literal.
      *
@@ -640,6 +663,9 @@ public:
     X(Sub,          Arithmetic)  \
     X(Mul,          Arithmetic)  \
     X(Div,          Arithmetic)  \
+    X(WrappingAdd,  Arithmetic)  \
+    X(WrappingSub,  Arithmetic)  \
+    X(WrappingMul,  Arithmetic)  \
     X(GreaterThan,  Comparison)  \
     X(LessThan,     Comparison)  \
     X(GreaterEqual, Comparison)  \
@@ -759,6 +785,11 @@ public:
     BINARY_OPERATOR_CATEGORIES(X)
 #undef X
 
+    /** @brief Checks if the operator wraps around instead of stopping the program, such as `+%`. */
+    [[nodiscard]] constexpr bool is_wrapping() const {
+        return _op == Operator::WrappingAdd || _op == Operator::WrappingSub || _op == Operator::WrappingMul;
+    }
+
 private:
     std::optional<sem::Type> _result_type;
     std::optional<sem::Type> _op_type;
@@ -775,6 +806,7 @@ public:
     enum class Operator {
         Negate, ///< `-`
         Plus,   ///< `+`
+        Not,    ///< `not`
     };
 
 public:
@@ -825,7 +857,7 @@ private:
 /**
  * @brief The conversion of a value to another type.
  *
- * It's either written in the source (e.g. `5@u8`) or inserted by the `sem::TypeResolver`.
+ * It's either written in the source (e.g. `@u8(value)`) or inserted by the `sem::TypeResolver`.
  */
 class Cast final : public Node {
 public:
@@ -899,7 +931,7 @@ std::string_view to_string(Identifier::Kind kind);
  * @brief Returns the name of a kind of literal, as the `TreeView` shows it.
  *
  * @param kind The kind to describe.
- * @return The name of the kind (e.g. `Numeric`).
+ * @return The name of the kind (e.g. `Integer`).
  */
 std::string_view to_string(Immediate::Kind kind);
 

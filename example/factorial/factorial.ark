@@ -2,7 +2,7 @@
 extern fun[c] putchar(c @s32) @s32
 
 fun main() @s32:
-    n @u32 = 1
+    mut n @u32 = 1
     while n <= 12:
         result @u32 = factorial_recursive(n)
 
@@ -26,7 +26,8 @@ fun factorial_recursive(n @u32) @u32:
     return n * factorial_recursive(n - 1)
 
 fun factorial_while(n @u32) @u32:
-    result @u32 = 1
+    mut n @u32 = n
+    mut result @u32 = 1
     while n != 0:
         result = result * n
         n = n - 1
@@ -36,7 +37,7 @@ fun factorial_while(n @u32) @u32:
 fun print_number(n @u32) @s32:
     if n >= 10:
         print_number(n / 10)
-    return putchar('0' + remainder(n, 10))
+    return putchar(@s32('0' + remainder(n, 10)))
 
 # The remainder of the division, until Arkoi has the operator %
 fun remainder(a @u32, b @u32) @u32:

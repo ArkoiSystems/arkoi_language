@@ -7,48 +7,48 @@ Program
       │     └─ Identifier[value=x, kind=Variable]
       └─ Block
          └─ Statements
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=a, kind=Variable]
             │  └─ Unary[op=Negate]
             │     └─ Identifier[value=x, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=b, kind=Variable]
             │  └─ Unary[op=Negate]
             │     └─ Unary[op=Negate]
             │        └─ Identifier[value=x, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=c, kind=Variable]
             │  └─ Binary[op=Mul]
             │     ├─ Unary[op=Negate]
             │     │  └─ Identifier[value=x, kind=Variable]
-            │     └─ Immediate[value=2, kind=Numeric]
-            ├─ Variable
+            │     └─ Immediate[value=2, kind=Integer]
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=d, kind=Variable]
             │  └─ Binary[op=Mul]
-            │     ├─ Immediate[value=2, kind=Numeric]
+            │     ├─ Immediate[value=2, kind=Integer]
             │     └─ Unary[op=Negate]
             │        └─ Identifier[value=x, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=e, kind=Variable]
             │  └─ Unary[op=Negate]
             │     └─ Binary[op=Add]
             │        ├─ Identifier[value=x, kind=Variable]
-            │        └─ Immediate[value=1, kind=Numeric]
-            ├─ Variable
+            │        └─ Immediate[value=1, kind=Integer]
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=f, kind=Variable]
             │  └─ Binary[op=Sub]
-            │     ├─ Immediate[value=10, kind=Numeric]
+            │     ├─ Immediate[value=10, kind=Integer]
             │     └─ Unary[op=Negate]
             │        └─ Identifier[value=x, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=g, kind=Variable]
             │  └─ Unary[op=Plus]
             │     └─ Identifier[value=x, kind=Variable]
-            ├─ Variable
+            ├─ Variable[mutable=false]
             │  ├─ Identifier[value=h, kind=Variable]
             │  └─ Unary[op=Negate]
             │     └─ Unary[op=Plus]
             │        └─ Identifier[value=x, kind=Variable]
             └─ Return
                └─ Unary[op=Negate]
-                  └─ Immediate[value=5, kind=Numeric]
+                  └─ Immediate[value=5, kind=Integer]

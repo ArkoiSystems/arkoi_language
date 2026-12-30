@@ -6,11 +6,7 @@
 .global "main"
 .type "main", @function
 "main":
-	enter 8, 0
-	push rbx
-	# $02.0 @s32 = 0
-	.loc 1 5 0
-	mov ebx, 0
+	enter 0, 0
 	# arg @s32 1
 	# arg @s32 2
 	# $08.0 @s32 = call[arkoi] add, 2
@@ -21,10 +17,8 @@
 	# $10.0 @bool = neq @s32 $08.0, 3
 	.loc 1 6 0
 	cmp eax, 3
-	setne al
 	# if $10.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# arg @s32 2
@@ -37,15 +31,13 @@
 	# $18.0 @bool = neq @s32 $16.0, 4
 	.loc 1 8 0
 	cmp eax, 4
-	setne al
 	# if $18.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
-	# $02.1 @s32 = $02.0
+	# $02.1 @s32 = 0
 	.loc 1 13 0
-	mov eax, ebx
+	mov eax, 0
 	# $02.2 @s32 = $02.1
 	# goto L7
 	jmp .LL7
@@ -61,10 +53,8 @@
 	# $23.0 @bool = gth @s32 $02.4, 0
 	.loc 1 19 0
 	cmp ecx, 0
-	setg al
 	# if $23.0 then L9 else L10
-	test al, al
-	jnz .LL9
+	jg .LL9
 	jmp .LL10
 .LL10:
 	# $25.0 @s32 = call[arkoi] print_nothing, 0
@@ -78,7 +68,6 @@
 	jmp .LL1
 .LL1:
 	# ret $01.1
-	pop rbx
 	leave
 	ret
 .LL9:
@@ -114,11 +103,21 @@
 	mov eax, esi
 	# $06.0 @s32 = add @s32 $02.0, $03.0
 	.loc 1 26 0
-	mov r10d, ecx
-	add r10d, eax
-	mov eax, r10d
+	add ecx, eax
+	# $07.0 @bool = status overflow $06.0
+	# if $07.0 then L13 else L14
+	jo .LL13
+	jmp .LL14
+.LL14:
 	# ret $06.0
+	mov eax, ecx
 	ret
+.LL13:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 26 0
+	lea rsi, QWORD PTR [rip + .Ltext0]
+	mov rdx, 78
+	jmp .Lstop
 .size "arkoi_add", .-"arkoi_add"
 
 .global "arkoi_print_nothing"
@@ -129,4 +128,14 @@
 	ret
 .size "arkoi_print_nothing", .-"arkoi_print_nothing"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
+.section .rodata
+	.Ltext0: .string	"arkoi_language/e2e/programs/comments.ark:26:12: The sum doesn't fit into @s32\012"

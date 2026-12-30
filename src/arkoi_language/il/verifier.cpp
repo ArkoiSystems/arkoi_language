@@ -40,6 +40,7 @@ Verifier::Violations Verifier::verify() {
 
         _verify_predecessors(*block);
         _verify_phis(*block);
+        _verify_statuses(*block);
     }
 
     // The order of the blocks is unspecified, thus sort the violations to keep the output stable.
@@ -140,6 +141,27 @@ void Verifier::_verify_phis(const BasicBlock& block) {
                             phi->result().name(),
                             quote_all(incoming),
                             quote_all(predecessors)));
+    }
+}
+
+void Verifier::_verify_statuses(const BasicBlock& block) {
+    const Binary* calculation = nullptr;
+
+    for (const auto& instruction : block.instructions()) {
+        // A status keeps the flags, so further statuses of the same calculation can follow it
+        const auto* status = std::get_if<Status>(&instruction);
+        if (!status) {
+            calculation = std::get_if<Binary>(&instruction);
+            continue;
+        }
+
+        if (calculation && status->belongs_to(*calculation)) {
+            continue;
+        }
+
+        _report(block,
+                std::format("has a status of '{}', which doesn't directly follow its calculation",
+                            status->operand().name()));
     }
 }
 

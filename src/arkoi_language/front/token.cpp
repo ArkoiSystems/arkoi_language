@@ -33,15 +33,15 @@ std::string Token::describe() const {
         return std::format("text literal {}", text);
     }
 
-    if (_type != Type::Numeric) {
-        return std::format("'{}'", text);
-    }
-
-    if (text.starts_with('\'')) {
+    if (_type == Type::Character) {
         return std::format("character literal {}", text);
     }
 
-    return std::format("number '{}'", text);
+    if (_type == Type::Integer || _type == Type::Floating) {
+        return std::format("number '{}'", text);
+    }
+
+    return std::format("'{}'", text);
 }
 
 std::string Token::describe_expected(const Type type) {
@@ -50,7 +50,9 @@ std::string Token::describe_expected(const Type type) {
         case Type::Dedentation: return "the end of the block";
         case Type::Newline: return "the end of the line";
 
-        case Type::Numeric: return "a number";
+        case Type::Integer: return "an integer";
+        case Type::Floating: return "a floating-point number";
+        case Type::Character: return "a character";
         case Type::Text: return "a text";
         case Type::Identifier: return "an identifier";
         case Type::Comment: return "a comment";
@@ -75,7 +77,12 @@ std::string Token::describe_expected(const Type type) {
         case Type::Bool:
         case Type::True:
         case Type::False:
-        case Type::While: return std::format("'{}'", type);
+        case Type::While:
+        case Type::And:
+        case Type::Or:
+        case Type::Not:
+        case Type::Mut:
+        case Type::Auto: return std::format("'{}'", type);
 
         case Type::LParent: return "'('";
         case Type::RParent: return "')'";
@@ -87,6 +94,9 @@ std::string Token::describe_expected(const Type type) {
         case Type::Minus: return "'-'";
         case Type::Slash: return "'/'";
         case Type::Asterisk: return "'*'";
+        case Type::PlusPercent: return "'+%'";
+        case Type::MinusPercent: return "'-%'";
+        case Type::AsteriskPercent: return "'*%'";
         case Type::GreaterThan: return "'>'";
         case Type::LessThan: return "'<'";
         case Type::EqualSign: return "'='";
@@ -94,8 +104,6 @@ std::string Token::describe_expected(const Type type) {
         case Type::LessEqual: return "'<='";
         case Type::Equal: return "'=='";
         case Type::NotEqual: return "'!='";
-        case Type::And: return "'&&'";
-        case Type::Or: return "'||'";
         case Type::Colon: return "':'";
 
         case Type::EndOfFile: return "the end of the file";
@@ -113,7 +121,8 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
         { "s16", Type::S16 },       { "u32", Type::U32 },     { "s32", Type::S32 },     { "u64", Type::U64 },
         { "s64", Type::S64 },       { "usize", Type::USize }, { "ssize", Type::SSize }, { "f64", Type::F64 },
         { "f32", Type::F32 },       { "bool", Type::Bool },   { "true", Type::True },   { "false", Type::False },
-        { "while", Type::While },
+        { "while", Type::While },   { "and", Type::And },     { "or", Type::Or },       { "not", Type::Not },
+        { "mut", Type::Mut },       { "auto", Type::Auto },
     };
 
     const auto keyword = KEYWORDS.find(value);
@@ -126,11 +135,13 @@ std::optional<Token::Type> Token::lookup_keyword(const std::string_view& value) 
 
 std::optional<Token::Type> Token::lookup_special(const std::string_view& value) {
     static const std::unordered_map<std::string_view, Type> SPECIAL = {
-        { "&&", Type::And },          { "||", Type::Or },        { "!=", Type::NotEqual }, { "==", Type::Equal },
-        { ">=", Type::GreaterEqual }, { "<=", Type::LessEqual }, { "(", Type::LParent },   { ")", Type::RParent },
-        { "[", Type::LBracket },      { "]", Type::RBracket },   { "@", Type::At },        { ",", Type::Comma },
-        { "+", Type::Plus },          { "-", Type::Minus },      { "/", Type::Slash },     { "*", Type::Asterisk },
-        { ">", Type::GreaterThan },   { "<", Type::LessThan },   { "=", Type::EqualSign }, { ":", Type::Colon },
+        { "!=", Type::NotEqual },    { "==", Type::Equal },        { ">=", Type::GreaterEqual },
+        { "<=", Type::LessEqual },   { "(", Type::LParent },       { ")", Type::RParent },
+        { "[", Type::LBracket },     { "]", Type::RBracket },      { "@", Type::At },
+        { ",", Type::Comma },        { "+", Type::Plus },          { "-", Type::Minus },
+        { "/", Type::Slash },        { "*", Type::Asterisk },      { ">", Type::GreaterThan },
+        { "<", Type::LessThan },     { "=", Type::EqualSign },     { ":", Type::Colon },
+        { "+%", Type::PlusPercent }, { "-%", Type::MinusPercent }, { "*%", Type::AsteriskPercent },
     };
 
     const auto special = SPECIAL.find(value);
@@ -147,7 +158,9 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::Dedentation: return "Dedentation";
         case Token::Type::Newline: return "Newline";
 
-        case Token::Type::Numeric: return "Numeric";
+        case Token::Type::Integer: return "Integer";
+        case Token::Type::Floating: return "Floating";
+        case Token::Type::Character: return "Character";
         case Token::Type::Text: return "Text";
         case Token::Type::Identifier: return "Identifier";
         case Token::Type::Comment: return "Comment";
@@ -173,6 +186,11 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::True: return "true";
         case Token::Type::False: return "false";
         case Token::Type::While: return "while";
+        case Token::Type::And: return "and";
+        case Token::Type::Or: return "or";
+        case Token::Type::Not: return "not";
+        case Token::Type::Mut: return "mut";
+        case Token::Type::Auto: return "auto";
 
         case Token::Type::LParent: return "LParent";
         case Token::Type::RParent: return "RParent";
@@ -184,6 +202,9 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::Minus: return "Minus";
         case Token::Type::Slash: return "Slash";
         case Token::Type::Asterisk: return "Asterisk";
+        case Token::Type::PlusPercent: return "PlusPercent";
+        case Token::Type::MinusPercent: return "MinusPercent";
+        case Token::Type::AsteriskPercent: return "AsteriskPercent";
         case Token::Type::GreaterThan: return "GreaterThan";
         case Token::Type::LessThan: return "LessThan";
         case Token::Type::EqualSign: return "EqualSign";
@@ -191,8 +212,6 @@ std::string_view front::to_string(Token::Type type) {
         case Token::Type::LessEqual: return "LessEqual";
         case Token::Type::Equal: return "Equal";
         case Token::Type::NotEqual: return "NotEqual";
-        case Token::Type::And: return "And";
-        case Token::Type::Or: return "Or";
         case Token::Type::Colon: return "Colon";
 
         case Token::Type::EndOfFile: return "EndOfFile";

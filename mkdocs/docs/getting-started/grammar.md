@@ -30,7 +30,7 @@ statement            = variable_declaration NEWLINE
                      | return_statement NEWLINE
                      | if_statement
                      | while_statement ;
-variable_declaration = identifier type_annotation "=" expression ;
+variable_declaration = [ "mut" ] identifier ( "@" "auto" | type_annotation ) "=" expression ;
 assignment           = identifier "=" expression ;
 return_statement     = "return" expression ;
 if_statement         = "if" expression ":" body [ "else" ( if_statement | ":" body ) ] ;
@@ -42,20 +42,23 @@ body                 = NEWLINE block | statement ;
 
 ```ebnf
 expression    = logical_or ;
-logical_or    = logical_and { "||" logical_and } ;
-logical_and   = equality { "&&" equality } ;
+logical_or    = logical_and { "or" logical_and } ;
+logical_and   = logical_not { "and" logical_not } ;
+logical_not   = "not" logical_not | equality ;
 equality      = comparison { ( "==" | "!=" ) comparison } ;
 comparison    = term { ( "<" | "<=" | ">" | ">=" ) term } ;
-term          = factor { ( "+" | "-" ) factor } ;
-factor        = unary { ( "*" | "/" ) unary } ;
+term          = factor { ( "+" | "-" | "+%" | "-%" ) factor } ;
+factor        = unary { ( "*" | "*%" | "/" ) unary } ;
 unary         = ( "+" | "-" ) unary | primary ;
-primary       = number [ type_annotation ]
+primary       = conversion
+              | number
               | text
               | "true" | "false"
               | identifier
               | function_call
               | "(" expression ")" ;
 function_call = identifier "(" [ expression { "," expression } ] ")" ;
+conversion    = type_annotation "(" expression ")" ;
 ```
 
 ## Names, numbers and texts
@@ -83,5 +86,6 @@ escape_sequence = "\" ( "n" | "t" | "r" | "0" | "\" | "'" | '"' ) ;
 - A function always needs an indented block, while `if`, `else` and `while` can also be followed by a single statement. Only a function with `extern` has no block, as it's defined elsewhere.
 - A `text_character` is any character of UTF-8 except a double quote, a backslash and the end of the line. A text can't contain a zero byte, neither written directly nor as `\0`.
 - A sign directly in front of a digit belongs to the number, unless it follows an operand. So `-5` is a number, but `x-5` is a subtraction.
-- The names of types and the words `fun`, `extern`, `return`, `if`, `else`, `while`, `true` and `false` can't be used as identifiers.
+- The names of types and the words `fun`, `extern`, `return`, `if`, `else`, `while`, `and`, `or`, `not`, `mut`, `auto`, `true` and `false` can't be used as identifiers.
+- A parameter can't have `mut` in front of it yet. It's reserved for parameters that change the value of the caller, which come with ownership.
 - `arkoi` and `c` only name a [calling convention](functions.md#calling-conventions) between the brackets, so they can still be used as identifiers.

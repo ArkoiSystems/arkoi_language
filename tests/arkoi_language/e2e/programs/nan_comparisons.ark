@@ -63,7 +63,7 @@ fun nan_f64(zero @f64) @f64:
     return zero / zero
 
 fun branches_f64(a @f64, b @f64) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -101,7 +101,7 @@ fun nan_f32(zero @f32) @f32:
     return zero / zero
 
 fun branches_f32(a @f32, b @f32) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if a < b:
         mask = mask + 1
     if a <= b:
@@ -136,7 +136,7 @@ fun values_f32(a @f32, b @f32) @s32:
     return first
 
 fun combine(less @bool, less_equal @bool, greater @bool, greater_equal @bool, equal @bool, not_equal @bool) @s32:
-    mask @s32 = 0
+    mut mask @s32 = 0
     if less:
         mask = mask + 1
     if less_equal:
@@ -152,7 +152,8 @@ fun combine(less @bool, less_equal @bool, greater @bool, greater_equal @bool, eq
     return mask
 
 fun loop_with_nan(value @f64) @s32:
-    count @s32 = 0
+    mut value @f64 = value
+    mut count @s32 = 0
     while value < 10.0:
         count = count + 1
         value = value + 1.0

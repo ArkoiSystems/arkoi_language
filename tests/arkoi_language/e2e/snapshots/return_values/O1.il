@@ -67,9 +67,8 @@ L26:
   goto L27
 L27:
   $22.0 @bool = call[arkoi] yes, 0
-  $23.0 @s32 = cast @bool $22.0
-  $26.0 @bool = equ @s32 $23.0, 0
-  if $26.0 then L28 else L29
+  $24.0 @bool = equ @bool $22.0, 0
+  if $24.0 then L28 else L29
 L29:
   $01.0 @s32 = 0
   goto L12
@@ -193,10 +192,15 @@ fun[arkoi] increment($a.0 @s32) @s32:
 L65:
   $02.0 @s32 = $a.0
   $05.0 @s32 = add @s32 $02.0, 1
+  $06.0 @bool = status overflow $05.0
+  if $06.0 then L67 else L68
+L68:
   ret $05.0
+L67:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] returned_after_call($a.0 @s32) @s32:
-L67:
+L69:
   $02.0 @s32 = $a.0
   arg @s32 $02.0
   $06.0 @s32 = call[arkoi] increment, 1

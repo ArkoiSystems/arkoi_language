@@ -53,9 +53,9 @@ fun nested(a @f64) @f64:
     return a + half(a + half(a * 8.0) * a + identity(a)) + identity(a) - half(a) * 0.0 + half(a * 2.0) + half(a)
 
 fun in_loop(count @s32) @f64:
-    sum @f64 = 0.0
-    step @f64 = 0.5
-    index @s32 = 0
+    mut sum @f64 = 0.0
+    mut step @f64 = 0.5
+    mut index @s32 = 0
     while index < count:
         step = step + 0.5
         sum = sum + identity(step) + step * 0.5 + half(step)
@@ -90,11 +90,11 @@ fun compared(a @f64, b @f64) @s32:
     return 1
 
 fun converted(a @f64) @s32:
-    b @f32 = a
-    c @s32 = identity(a)
-    d @s32 = a
-    e @s32 = identity_f32(b)
-    f @s32 = b
+    b @f32 = @f32(a)
+    c @s32 = @s32(identity(a))
+    d @s32 = @s32(a)
+    e @s32 = @s32(identity_f32(b))
+    f @s32 = @s32(b)
     return c + d + e + f - 3
 
 fun half(x @f64) @f64:

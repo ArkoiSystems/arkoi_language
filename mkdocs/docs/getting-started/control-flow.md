@@ -56,7 +56,7 @@ The code after `while true` is never reached, so no `return` is needed there:
 
 ```arkoi
 fun next_power(n @u32) @u32:
-    power @u32 = 1
+    mut power @u32 = 1
     while true:
         if power >= n: return power
         power = power * 2

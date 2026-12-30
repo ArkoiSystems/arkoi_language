@@ -88,14 +88,11 @@ void Resolver::_resolve(il::Instruction& instruction) {
     instruction.visit(match{
         [&](il::Argument& argument) { _current_arguments.push_back(&argument); },
         [&](il::Call& call) { _resolve_call(call); },
-        [&](const il::Binary& binary) { _add_local(binary.result()); },
-        [&](const il::Cast& cast) { _add_local(cast.result()); },
-        [&](const il::Alloca& alloca) { _add_local(alloca.result()); },
-        [&](const il::Load& load) { _add_local(load.result()); },
-        [&](const il::Phi& phi) { _add_local(phi.result()); },
-        [&](const il::Assign& assign) { _add_local(assign.result()); },
-        [&](const il::Text& text) { _add_local(text.result()); },
-        [](const auto&) { },
+        [&](const auto& other) {
+            for (const auto& result : other.defs()) {
+                _add_local(result);
+            }
+        },
     });
 }
 

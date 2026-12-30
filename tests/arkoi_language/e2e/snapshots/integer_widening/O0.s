@@ -19,10 +19,8 @@
 	mov rcx, 1
 	# $06.0 @bool = neq @s64 $04.0, 1
 	cmp rax, 1
-	setne al
 	# if $06.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -42,10 +40,8 @@
 	# $12.0 @bool = neq @s64 $10.0, 4294967295
 	mov r11, 4294967295
 	cmp rcx, r11
-	setne al
 	# if $12.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# goto L7
@@ -63,10 +59,8 @@
 	mov rcx, 0
 	# $18.0 @bool = lth @s64 $16.0, 0
 	cmp rax, 0
-	setl al
 	# if $18.0 then L8 else L9
-	test al, al
-	jnz .LL8
+	jl .LL8
 	jmp .LL9
 .LL9:
 	# goto L10
@@ -85,10 +79,8 @@
 	# $24.0 @bool = neq @u64 $22.0, 4294967295
 	mov r11, 4294967295
 	cmp rax, r11
-	setne al
 	# if $24.0 then L11 else L12
-	test al, al
-	jnz .LL11
+	jne .LL11
 	jmp .LL12
 .LL12:
 	# goto L13
@@ -107,31 +99,27 @@
 	mov rax, -1
 	# $30.0 @bool = neq @s64 $28.0, -1
 	cmp rcx, -1
-	setne al
 	# if $30.0 then L14 else L15
-	test al, al
-	jnz .LL14
+	jne .LL14
 	jmp .LL15
 .LL15:
 	# goto L16
 	jmp .LL16
 .LL16:
-	# $32.0 @s32 = -1
+	# $32.0 @s32 = 2147483647
 	.loc 1 15 0
-	mov eax, -1
-	# arg @s32 -1
+	mov eax, 2147483647
+	# arg @s32 2147483647
 	# $34.0 @u64 = call[arkoi] signed_to_unsigned, 1
-	mov edi, -1
+	mov edi, 2147483647
 	call "arkoi_signed_to_unsigned"
-	# $35.0 @u64 = 18446744073709551615
+	# $35.0 @u64 = 2147483647
 	.loc 1 15 0
-	mov rcx, 18446744073709551615
-	# $36.0 @bool = neq @u64 $34.0, 18446744073709551615
-	cmp rax, 18446744073709551615
-	setne al
+	mov rcx, 2147483647
+	# $36.0 @bool = neq @u64 $34.0, 2147483647
+	cmp rax, 2147483647
 	# if $36.0 then L17 else L18
-	test al, al
-	jnz .LL17
+	jne .LL17
 	jmp .LL18
 .LL18:
 	# goto L19
@@ -149,10 +137,8 @@
 	mov rcx, 1
 	# $42.0 @bool = neq @u64 $40.0, 1
 	cmp rax, 1
-	setne al
 	# if $42.0 then L20 else L21
-	test al, al
-	jnz .LL20
+	jne .LL20
 	jmp .LL21
 .LL21:
 	# $44.0 @s32 = 0
@@ -296,15 +282,39 @@
 	mov eax, edi
 	# $04.0 @s32 = $02.0
 	.loc 1 35 0
-	# $05.0 @u64 = cast @s32 $04.0
-	movsxd rax, eax
-	# $03.0 @u64 = $05.0
-	# $06.0 @u64 = $03.0
+	mov ecx, eax
+	# $05.0 @bool = lth @s32 $04.0, 0
+	cmp ecx, 0
+	# if $05.0 then L31 else L32
+	jl .LL31
+	jmp .LL32
+.LL32:
+	# $06.0 @u64 = cast @s32 $04.0
+	.loc 1 35 0
+	movsxd rax, ecx
+	# $03.0 @u64 = $06.0
+	# $07.0 @u64 = $03.0
 	.loc 1 36 0
-	# $01.0 @u64 = $06.0
-	# $07.0 @u64 = $01.0
-	# ret $07.0
+	# $01.0 @u64 = $07.0
+	# $08.0 @u64 = $01.0
+	# ret $08.0
 	ret
+.LL31:
+	# stop "The value doesn't fit into @u64"
+	.loc 1 35 0
+	lea rsi, QWORD PTR [rip + .Ltext0]
+	mov rdx, 88
+	jmp .Lstop
 .size "arkoi_signed_to_unsigned", .-"arkoi_signed_to_unsigned"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
+.section .rodata
+	.Ltext0: .string	"arkoi_language/e2e/programs/integer_widening.ark:35:19: The value doesn't fit into @u64\012"

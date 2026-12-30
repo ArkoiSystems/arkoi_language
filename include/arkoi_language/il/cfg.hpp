@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -344,6 +345,13 @@ public:
 
     /** @brief Returns whether the function never calls another one, where only reachable blocks count. */
     [[nodiscard]] bool is_leaf();
+
+    /**
+     * @brief Counts how often the instructions of the reachable blocks read each operand.
+     *
+     * @return The number of reads of every operand that is read at least once.
+     */
+    [[nodiscard]] std::unordered_map<Operand, size_t> use_counts() const;
 
     /**
      * @brief Removes a block with its outgoing edges and deletes it.

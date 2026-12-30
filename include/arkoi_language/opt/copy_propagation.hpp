@@ -9,11 +9,12 @@ namespace arkoi::opt {
 /**
  * @brief Replaces copies of a variable with the variable itself.
  *
- * For example, `$03.0 = $02.0` becomes `$03.0 = $01.0` after `$02.0 = $01.0`. This only applies to usages in the same
- * block as the copy.
+ * For example, `$03.0 = $02.0` becomes `$03.0 = $01.0` after `$02.0 = $01.0`. After the promotion to SSA, every
+ * variable is assigned once, before all its usages, so this applies to the whole function.
  *
- * Copies of parameters are kept, as a parameter is bound to its argument register, which is overwritten by the next
- * call.
+ * A copy of an `il::Phi` result only applies to usages in the same block, as lowering the phi assigns its result again
+ * at the end of every predecessor. Copies of parameters are kept, as a parameter is bound to its argument register,
+ * which is overwritten by the next call.
  */
 class CopyPropagation final : public Pass {
 public:
@@ -27,7 +28,7 @@ public:
     bool exit_module([[maybe_unused]] il::Module& module) override { return false; }
 
     /**
-     * @brief Collects the parameters of the function, as their copies must be kept.
+     * @brief Collects the parameters and phi results of the function, whose copies are handled differently.
      *
      * @param function The function to optimize.
      * @return Always false, as nothing is changed.
@@ -71,7 +72,9 @@ private:
     [[nodiscard]] bool _propagate(il::Variable& variable);
 
 private:
-    std::unordered_map<il::Variable, il::Variable> _copy_map;
+    std::unordered_map<il::Variable, il::Variable> _function_copy_map;
+    std::unordered_map<il::Variable, il::Variable> _block_copy_map;
+    std::unordered_set<il::Variable> _phi_results;
     std::unordered_set<il::Variable> _parameters;
 };
 } // namespace arkoi::opt

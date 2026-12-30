@@ -27,6 +27,11 @@ bool Memory::operator!=(const Memory& other) const {
     return !(other == *this);
 }
 
+bool Operand::is_register(const Register::Base base) const {
+    const auto* reg = std::get_if<Register>(this);
+    return reg && reg->base() == base;
+}
+
 std::string x86_64::to_string(const Register& reg) {
     if (reg.base() >= Register::Base::R8 && reg.base() <= Register::Base::R15) {
         switch (reg.size()) {

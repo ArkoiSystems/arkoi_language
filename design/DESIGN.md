@@ -19,13 +19,14 @@ What Arkoi should become, and the decisions behind it from 2026-12-21. The order
 ```arkoi
 limit @s32 = 10                  # can't be changed
 name @auto = "Arkoi"             # the type is inferred
-count @mut s32 = 0
+mut count @s32 = 0
 count += 1
 
-INDENTATION_STEP @const usize = 4
+const INDENTATION_STEP @usize = 4
 ```
 
 - Every declaration has an `@`, followed by a type or `auto`. A mistyped name in an assignment therefore stays an error.
+- Modifiers such as `mut`, `const` and `own` stand in front of the name, as they describe the variable or parameter and not its type. Everything after the `@` is the type, so a `mut` inside of it belongs to what the type points to, such as the elements in `@Slice[mut s32]`.
 - With `auto`, a whole number is an `s32` and a number with a point an `f64`. A number that doesn't fit needs a type.
 - Variables can't be changed, unless they are `mut`. The value of a `const` is known while compiling, and it can also be used outside of functions.
 
@@ -57,8 +58,8 @@ tokens.sort(by = fun(token @Token) @usize: return token.span.start)
 | | Parameter | Call |
 |---|---|---|
 | Only reads the value | `file @File` | `inspect(file)` |
-| Changes the value | `file @mut File` | `clear(mut file)` |
-| Takes the value | `file @own File` | `close(move(file))` |
+| Changes the value | `mut file @File` | `clear(mut file)` |
+| Takes the value | `own file @File` | `close(move(file))` |
 
 - `mut` always means that something can be changed. A function that passes its `mut` parameter on writes it as well, so every call shows its changes.
 - `ref` is needed for fields, results and local references: `source @ref Source`, `current @auto = ref blocks[id]`.
@@ -81,15 +82,15 @@ other @auto = move(text)         # text can't be used anymore
 ## Numbers
 
 ```arkoi
-small @u8 = u8(large)            # stops the program if it doesn't fit
-small @u8 = large.wrap(u8)       # cuts off bits
-small @?u8 = large.fit(u8)       # none if it doesn't fit
+small @u8 = @u8(large)           # stops the program if it doesn't fit
+small @u8 = large.wrap(@u8)      # cuts off bits
+small @?u8 = large.fit(@u8)      # none if it doesn't fit
 ```
 
-- Only conversions without loss happen by themselves, such as `u8` to `s32`. The type is a function for all others. It always checks the range, but cuts off a fraction, so `s32(2.9)` is `2`.
+- Only conversions without loss happen by themselves, such as `u8` to `s32`. All others are written as the type followed by the value in parentheses. It always checks the range, but cuts off a fraction, so `@s32(ratio)` is `2` if `ratio` is `2.9`.
 - If neither type fits into the other, such as `s32` and `u32`, they can be compared, but not calculated with. A comparison always gives the right answer.
 - Dividing two integers gives an integer, so `7 / 2` is `3`, and `-7 / 2` is `-3`.
-- Suffixes such as `5@u8` are removed, as `u8(5)` does the same. A literal that doesn't fit is still an error while compiling.
+- The type is the expected type of the value, so a literal gets it directly, and `@u8(300)` is an error while compiling.
 - A calculation that doesn't fit into its type stops the program with a message, at every optimization level. `+%`, `-%` and `*%` wrap around on purpose.
 
 A literal gets its type from the other operand:
@@ -104,7 +105,7 @@ e @auto = c + 300                # error: 300 doesn't fit into a u8
 
 g @s64 = 3
 h @auto = g * 1.5                # error: an s64 can lose digits as an f64
-h @auto = f64(g) * 1.5           # 4.5
+h @auto = @f64(g) * 1.5          # 4.5
 ```
 
 - A whole number gets the type of the other operand, and a number with a point becomes an `f64` next to an integer. The integer is then converted, which must be possible without loss.
@@ -124,7 +125,7 @@ limit @s32 = 10 if small else 100
 ```
 
 - `and`, `or` and `not` are used instead of `&&`, `||` and `!`. `else if` stays.
-- A condition must be a `bool`. Numbers, texts and lists are neither true nor false, and `true + 1` is an error. `s32(true)` is `1`.
+- A condition must be a `bool`. Numbers, texts and lists are neither true nor false, and `true + 1` is an error. `@s32(true)` is `1`.
 - `a if condition else b` chooses between two values. A normal `if` or `match` has no value.
 - `loop:` is the endless loop, with `break` and `continue`. `pass` is an empty block.
 - Ranges use dots, and don't include their end.
@@ -138,7 +139,7 @@ struct Counts:
     lines @usize = 0
     words @usize = 0
 
-fun Counts.add(self @mut, line @string):
+fun Counts.add(mut self, line @string):
     self.lines += 1
 
 enum Node:
@@ -237,7 +238,7 @@ A type with an own cleanup implements an interface, and is never copied by itsel
 pub struct File implements Cleanup:
     handle @s32
 
-fun File.cleanup(self @mut):
+fun File.cleanup(mut self):
     unsafe:
         close(self.handle)
 ```
@@ -276,10 +277,10 @@ fun largest[T @Comparable](items @Slice[T]) @ref T:
 The name of an interface is also a type, which stands for any type that implements it:
 
 ```arkoi
-passes @mut List[Box[Pass]] = []
+mut passes @List[Box[Pass]] = []
 passes.add(Box(SimplifyCFG()))
 
-fun run_pass(pass @mut Pass, function @mut Function) @bool:
+fun run_pass(mut pass @Pass, mut function @Function) @bool:
     return pass.run(mut function)
 ```
 
@@ -292,12 +293,12 @@ fun run_pass(pass @mut Pass, function @mut Function) @bool:
 
 ```arkoi
 sizes @[3]s32 = [1, 2, 3]                  # an array, with a fixed size
-numbers @mut auto = [1, 2, 3].to_list()    # a List[s32], which can grow
-tokens @mut List[Token] = []               # also a list, as the type says so
+mut numbers @auto = [1, 2, 3].to_list()    # a List[s32], which can grow
+mut tokens @List[Token] = []               # also a list, as the type says so
 
 fun sum(values @Slice[s32]) @s32:          # takes arrays, lists and parts of them
 fun double_all(values @Slice[mut s32]):    # can also change the elements
-fun fill(values @mut List[s32]):           # can also add and remove elements
+fun fill(mut values @List[s32]):           # can also add and remove elements
 
 sum(numbers[0..2])
 double_all(mut numbers[0..2])
@@ -352,7 +353,7 @@ struct Version implements Show:
     major @u32
     minor @u32
 
-fun Version.show(self, output @mut Output):
+fun Version.show(self, mut output @Output):
     output.write("{self.major}.{self.minor}")
 
 print("{version}")               # 0.1
@@ -403,14 +404,14 @@ struct Counts:
     lines @usize = 0
     words @usize = 0
 
-fun Counts.add(self @mut, line @string):
+fun Counts.add(mut self, line @string):
     self.lines += 1
     self.words += line.split(" ").count()
 
 fun count(path @string) @Counts fails FileFail:
     text @auto = File.open(path)!.read()!
 
-    counts @mut auto = Counts()
+    mut counts @auto = Counts()
     for line in text.lines():
         counts.add(line)
 

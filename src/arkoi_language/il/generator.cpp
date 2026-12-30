@@ -1,8 +1,10 @@
 #include "arkoi_language/il/generator.hpp"
 
 #include <cassert>
+#include <cmath>
 #include <format>
 #include <limits>
+#include <optional>
 
 #include "arkoi_language/ast/nodes.hpp"
 #include "arkoi_language/front/scanner.hpp"
@@ -21,6 +23,7 @@ static constexpr sem::ResolvedInteger INTEGER_ZERO{
 };
 
 static constexpr long double FLOATING_NEGATIVE_ZERO = -0.0L;
+static constexpr int64_t INTEGER_MINUS_ONE = -1;
 
 static int64_t signed_value(const sem::ResolvedInteger& value) {
     if (!value.negative) {
@@ -61,6 +64,18 @@ static Immediate make_floating_immediate(const long double value, const sem::Flo
         case Size::QWORD: return static_cast<double>(value);
         default: throw utils::InternalError("Invalid floating-point literal type");
     }
+}
+
+// Every bound is the smallest or largest value of a type other than u64, so it fits into an int64_t
+static Immediate make_integral_bound(const int64_t value, const sem::Integral& type) {
+    return make_integral_immediate(
+        {
+            .magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value),
+            .base = sem::NumericBase::Decimal,
+            .negative = value < 0,
+            .character = false,
+        },
+        type);
 }
 
 Module Generator::generate() {
@@ -142,7 +157,9 @@ void Generator::visit(ast::Block& node) {
 
 void Generator::visit(ast::Immediate& node) {
     switch (node.kind()) {
-        case ast::Immediate::Kind::Numeric: return _visit_numeric(node);
+        case ast::Immediate::Kind::Integer:
+        case ast::Immediate::Kind::Floating:
+        case ast::Immediate::Kind::Character: return _visit_numeric(node);
         case ast::Immediate::Kind::Boolean: return _visit_boolean(node);
         case ast::Immediate::Kind::Text: return _visit_text(node);
     }
@@ -193,7 +210,8 @@ void Generator::_visit_text(const ast::Immediate& node) {
 }
 
 void Generator::visit(ast::Variable& node) {
-    auto temp = _make_memory(node.type().value);
+    const auto& variable = std::get<sem::Variable>(*node.name().symbol());
+    auto temp = _make_memory(variable.type());
     _allocas.emplace(node.name().symbol(), temp);
     _current_block->emplace_back<Alloca>(temp, node.span());
 
@@ -240,11 +258,159 @@ void Generator::visit(ast::Binary& node) {
     const auto left = _generate_operand(*node.left());
     const auto right = _generate_operand(*node.right());
 
+    // Only an operand of a comparison keeps its type if the type of the comparison doesn't hold all its values
+    if (node.is_comparison() && (left.type() != node.op_type() || right.type() != node.op_type())) {
+        return _visit_exact_comparison(left, right, node);
+    }
+
     const auto type = Binary::node_to_instruction(node.op());
+    if (type == Binary::Operator::Div) {
+        _check_division(left, right, node.op_type(), node.span());
+    }
 
     auto temp = _make_temporary(node.result_type());
-    _current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span());
+    const auto& calculation =
+        std::get<Binary>(_current_block->emplace_back<Binary>(temp, left, type, right, node.op_type(), node.span()));
+    if (calculation.can_overflow() && !node.is_wrapping()) {
+        _check_overflow(temp, result_name(type), node.span());
+    }
+
     _current_operand = temp;
+}
+
+void Generator::_visit_exact_comparison(Operand left, Operand right, const ast::Binary& node) {
+    auto op = Binary::node_to_instruction(node.op());
+
+    // The operand that keeps its type is moved to the left, which mirrors the comparison (e.g. u < s becomes s > u)
+    if (left.type() == node.op_type()) {
+        std::swap(left, right);
+        op = mirror(op);
+    }
+
+    const auto& span = node.span();
+    const auto result = _make_memory(sem::BOOL_TYPE);
+    _current_block->emplace_back<Alloca>(result, span);
+
+    auto* merge_block = _current_function->emplace_back(_make_label_symbol());
+    if (std::holds_alternative<sem::Floating>(node.op_type())) {
+        _compare_integer_with_float(left, right, op, result, merge_block, span);
+    } else {
+        _compare_signed_with_u64(left, right, op, result, merge_block, span);
+    }
+
+    // Block where the control flow merges
+    _current_block = merge_block;
+
+    auto temp = _make_temporary(result.type());
+    _current_block->emplace_back<Load>(temp, result, span);
+    _current_operand = temp;
+}
+
+void Generator::_compare_signed_with_u64(const Operand& value,
+                                         const Operand& other,
+                                         const Binary::Operator op,
+                                         const Memory& result,
+                                         BasicBlock* merge,
+                                         const pretty_diagnostics::Span& span) {
+    auto* negative_block = _current_function->emplace_back(_make_label_symbol());
+    auto* compare_block = _current_function->emplace_back(_make_label_symbol());
+
+    { // Current block, which checks the sign
+        const auto type = value.type();
+        const auto zero = make_integral_immediate(INTEGER_ZERO, std::get<sem::Integral>(type));
+
+        auto negative = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(negative, value, Binary::Operator::LessThan, zero, type, span);
+
+        _current_block->emplace_back<If>(negative, compare_block->label(), negative_block->label(), span);
+        _current_block->set_branch(negative_block);
+        _current_block->set_next(compare_block);
+    }
+
+    { // A negative value is smaller than every u64
+        _current_block = negative_block;
+        _current_block->emplace_back<Store>(result, holds_if_less(op), span);
+        _connect(merge, span);
+    }
+
+    { // Every other value fits into a u64 as it is
+        _current_block = compare_block;
+
+        auto converted = _make_temporary(other.type());
+        _current_block->emplace_back<Cast>(converted, value, value.type(), span);
+
+        auto answer = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(answer, converted, op, other, other.type(), span);
+        _current_block->emplace_back<Store>(result, answer, span);
+        _connect(merge, span);
+    }
+}
+
+void Generator::_compare_integer_with_float(const Operand& integer,
+                                            const Operand& number,
+                                            const Binary::Operator op,
+                                            const Memory& result,
+                                            BasicBlock* merge,
+                                            const pretty_diagnostics::Span& span) {
+    const auto integer_type = integer.type();
+    const auto float_type = number.type();
+
+    auto* rounded_block = _current_function->emplace_back(_make_label_symbol());
+    auto* exact_block = _current_function->emplace_back(_make_label_symbol());
+    auto* limit_block = _current_function->emplace_back(_make_label_symbol());
+    auto* integer_block = _current_function->emplace_back(_make_label_symbol());
+
+    auto rounded = _make_temporary(float_type);
+    { // Current block, which rounds the integer to the floating-point number
+        _current_block->emplace_back<Cast>(rounded, integer, integer_type, span);
+
+        auto same = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(same, rounded, Binary::Operator::Equal, number, float_type, span);
+
+        _current_block->emplace_back<If>(same, rounded_block->label(), exact_block->label(), span);
+        _current_block->set_branch(exact_block);
+        _current_block->set_next(rounded_block);
+    }
+
+    { // Rounding keeps the order, so a rounded integer that differs from the number already gives the answer
+        _current_block = rounded_block;
+
+        auto answer = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(answer, rounded, op, number, float_type, span);
+        _current_block->emplace_back<Store>(result, answer, span);
+        _connect(merge, span);
+    }
+
+    { // Otherwise the number is whole, and only the power of two above every integer doesn't fit into the integer
+        _current_block = exact_block;
+
+        const Immediate limit = std::ldexp(1.0, std::get<sem::Integral>(integer_type).digits());
+
+        auto above = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(above, number, Binary::Operator::Equal, limit, float_type, span);
+
+        _current_block->emplace_back<If>(above, integer_block->label(), limit_block->label(), span);
+        _current_block->set_branch(limit_block);
+        _current_block->set_next(integer_block);
+    }
+
+    { // That power of two is larger than every integer
+        _current_block = limit_block;
+        _current_block->emplace_back<Store>(result, holds_if_less(op), span);
+        _connect(merge, span);
+    }
+
+    { // Every other whole number fits into the integer as it is
+        _current_block = integer_block;
+
+        auto converted = _make_temporary(integer_type);
+        _current_block->emplace_back<Cast>(converted, number, float_type, span);
+
+        auto answer = _make_temporary(sem::BOOL_TYPE);
+        _current_block->emplace_back<Binary>(answer, integer, op, converted, integer_type, span);
+        _current_block->emplace_back<Store>(result, answer, span);
+        _connect(merge, span);
+    }
 }
 
 void Generator::_visit_and(ast::Binary& node) {
@@ -347,28 +513,51 @@ void Generator::visit(ast::Unary& node) {
     const auto expression = _generate_operand(*node.expression());
     const auto& type = node.result_type();
 
-    // The plus only promotes its operand, which the type resolver already did with a cast.
-    if (node.op() == ast::Unary::Operator::Plus) {
-        _current_operand = expression;
-        return;
+    switch (node.op()) {
+        // The plus only converts a boolean to an integer, which the type resolver already did with a cast.
+        case ast::Unary::Operator::Plus: {
+            _current_operand = expression;
+            break;
+        }
+
+        // There is no not instruction, thus it is generated as a comparison with false (e.g. x == false).
+        case ast::Unary::Operator::Not: {
+            auto temp = _make_temporary(type);
+            _current_block->emplace_back<Binary>(temp, expression, Binary::Operator::Equal, false, type, node.span());
+            _current_operand = temp;
+            break;
+        }
+
+        // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
+        case ast::Unary::Operator::Negate: {
+            const auto zero = type.visit(match{
+                [](const sem::Integral& integral) -> Immediate {
+                    return make_integral_immediate(INTEGER_ZERO, integral);
+                },
+                [](const sem::Floating& floating) -> Immediate {
+                    return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
+                },
+                [](const auto&) -> Immediate {
+                    throw utils::InternalError("Negation resolved to a type that isn't a number");
+                },
+            });
+
+            auto temp = _make_temporary(type);
+            const auto& negation = std::get<Binary>(
+                _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span()));
+            if (negation.can_overflow()) {
+                _check_overflow(temp, "negated value", node.span());
+            }
+            _current_operand = temp;
+            break;
+        }
     }
-
-    // There is no negation instruction, thus it is generated as a subtraction from zero (e.g. 0 - x).
-    const auto zero = type.visit(match{
-        [](const sem::Integral& integral) -> Immediate { return make_integral_immediate(INTEGER_ZERO, integral); },
-        [](const sem::Floating& floating) -> Immediate {
-            return make_floating_immediate(FLOATING_NEGATIVE_ZERO, floating);
-        },
-        [](const auto&) -> Immediate { throw utils::InternalError("Negation resolved to a type that isn't a number"); },
-    });
-
-    auto temp = _make_temporary(type);
-    _current_block->emplace_back<Binary>(temp, zero, Binary::Operator::Sub, expression, type, node.span());
-    _current_operand = temp;
 }
 
 void Generator::visit(ast::Cast& node) {
     const auto expression = _generate_operand(*node.expression());
+
+    _check_range(expression, node.from(), node.to().value, node.span());
 
     auto temp = _make_temporary(node.to().value);
     _current_block->emplace_back<Cast>(temp, expression, node.from(), node.span());
@@ -492,6 +681,192 @@ void Generator::visit(ast::While& node) {
     }
 
     _current_block = after_block;
+}
+
+void Generator::_stop_if_any(const sem::Type& type,
+                             const std::vector<StopConditions>& groups,
+                             std::string message,
+                             const pretty_diagnostics::Span& span) {
+    auto* stop_block = _current_function->emplace_back(_make_label_symbol());
+    stop_block->emplace_back<Stop>(std::move(message), span);
+
+    for (const auto& conditions : groups) {
+        // As soon as one condition doesn't hold, the program goes on with the next group
+        auto* next_block = _current_function->emplace_back(_make_label_symbol());
+
+        for (const auto& condition : conditions) {
+            const auto is_last = &condition == &conditions.back();
+            auto* holds_block = is_last ? stop_block : _current_function->emplace_back(_make_label_symbol());
+
+            auto result = _make_temporary(sem::BOOL_TYPE);
+            _current_block->emplace_back<Binary>(result, condition.value, condition.op, condition.bound, type, span);
+
+            auto* true_block = condition.negated ? next_block : holds_block;
+            auto* false_block = condition.negated ? holds_block : next_block;
+            _current_block->emplace_back<If>(result, false_block->label(), true_block->label(), span);
+            _current_block->set_branch(true_block);
+            _current_block->set_next(false_block);
+
+            _current_block = holds_block;
+        }
+
+        _current_block = next_block;
+    }
+}
+
+void Generator::_stop_if(const Operand& condition, std::string message, const pretty_diagnostics::Span& span) {
+    auto* stop_block = _current_function->emplace_back(_make_label_symbol());
+    stop_block->emplace_back<Stop>(std::move(message), span);
+
+    auto* continue_block = _current_function->emplace_back(_make_label_symbol());
+    _current_block->emplace_back<If>(condition, continue_block->label(), stop_block->label(), span);
+    _current_block->set_branch(stop_block);
+    _current_block->set_next(continue_block);
+
+    _current_block = continue_block;
+}
+
+void Generator::_check_overflow(const Variable& result,
+                                const std::string_view name,
+                                const pretty_diagnostics::Span& span) {
+    // The status directly follows the calculation, which only it can ask about
+    auto overflowed = _make_temporary(sem::BOOL_TYPE);
+    _current_block->emplace_back<Status>(overflowed, Status::Kind::Overflow, result, span);
+    _stop_if(overflowed, std::format("The {} doesn't fit into @{}", name, result.type()), span);
+}
+
+void Generator::_check_division(const Operand& dividend,
+                                const Operand& divisor,
+                                const sem::Type& type,
+                                const pretty_diagnostics::Span& span) {
+    const auto* integral = std::get_if<sem::Integral>(&type);
+    if (!integral) {
+        return;
+    }
+
+    const StopCondition by_zero{
+        .value = divisor,
+        .op = Binary::Operator::Equal,
+        .bound = make_integral_immediate(INTEGER_ZERO, *integral),
+    };
+    _stop_if_any(type, { { by_zero } }, "Division by zero", span);
+
+    if (!integral->sign()) {
+        return;
+    }
+
+    const StopCondition by_minus_one{
+        .value = divisor,
+        .op = Binary::Operator::Equal,
+        .bound = make_integral_bound(INTEGER_MINUS_ONE, *integral),
+    };
+
+    const StopCondition smallest_dividend{
+        .value = dividend,
+        .op = Binary::Operator::Equal,
+        .bound = make_integral_bound(integral->min(), *integral),
+    };
+
+    const auto message = std::format("The {} doesn't fit into @{}", result_name(Binary::Operator::Div), type);
+    _stop_if_any(type, { { by_minus_one, smallest_dividend } }, message, span);
+}
+
+void Generator::_check_range(const Operand& value,
+                             const sem::Type& from,
+                             const sem::Type& to,
+                             const pretty_diagnostics::Span& span) {
+    if (to.holds_all_values_of(from)) {
+        return;
+    }
+
+    const auto groups = std::visit(
+        match{
+            [&](const sem::Integral& source, const sem::Integral& target) {
+                std::vector<StopConditions> result;
+
+                if (source.min() < target.min()) {
+                    const auto minimum = make_integral_bound(target.min(), source);
+                    result.push_back({ { .value = value, .op = Binary::Operator::LessThan, .bound = minimum } });
+                }
+
+                if (source.max() > target.max()) {
+                    const auto maximum = make_integral_bound(static_cast<int64_t>(target.max()), source);
+                    result.push_back({ { .value = value, .op = Binary::Operator::GreaterThan, .bound = maximum } });
+                }
+
+                return result;
+            },
+            [&](const sem::Floating& source, const sem::Integral& target) {
+                // The fraction is cut off, so a value fits if it lies between the first values outside the range. Both
+                // comparisons are false for NaN, which stops too.
+                const auto limit = std::ldexp(1.0L, target.digits());
+
+                // The smallest value that fits is 0 or -2^digits. The value below it by one is the first one outside,
+                // if the floating-point type can represent it exactly, and otherwise the smallest value is the bound.
+                const auto minimum = target.sign() ? -limit : 0.0L;
+                const auto exact = !target.sign() || target.digits() < source.digits();
+                const auto lowest = exact ? minimum - 1 : minimum;
+                const auto above = exact ? Binary::Operator::GreaterThan : Binary::Operator::GreaterEqual;
+
+                const StopCondition below_limit{
+                    .value = value,
+                    .op = Binary::Operator::LessThan,
+                    .bound = make_floating_immediate(limit, source),
+                    .negated = true,
+                };
+                const StopCondition above_lowest{
+                    .value = value,
+                    .op = above,
+                    .bound = make_floating_immediate(lowest, source),
+                    .negated = true,
+                };
+                return std::vector<StopConditions>{ { below_limit }, { above_lowest } };
+            },
+            [&](const sem::Floating& source, const sem::Floating& target) {
+                // The largest f32 is 2^128 - 2^104, and every value from the middle to the next power of two,
+                // 2^128 - 2^103, rounds to 2^128, which is infinity as an f32. Infinity and NaN exist in both types, so
+                // only finite values stop.
+                const auto rounds_to_infinity = std::ldexp(1.0L, target.max_exponent()) -
+                    std::ldexp(1.0L, target.max_exponent() - target.digits() - 1);
+                const auto largest_finite =
+                    std::ldexp(1.0L, source.max_exponent()) - std::ldexp(1.0L, source.max_exponent() - source.digits());
+
+                const StopCondition too_large{
+                    .value = value,
+                    .op = Binary::Operator::GreaterEqual,
+                    .bound = make_floating_immediate(rounds_to_infinity, source),
+                };
+                const StopCondition below_infinity{
+                    .value = value,
+                    .op = Binary::Operator::LessEqual,
+                    .bound = make_floating_immediate(largest_finite, source),
+                };
+                const StopCondition too_small{
+                    .value = value,
+                    .op = Binary::Operator::LessEqual,
+                    .bound = make_floating_immediate(-rounds_to_infinity, source),
+                };
+                const StopCondition above_negative_infinity{
+                    .value = value,
+                    .op = Binary::Operator::GreaterEqual,
+                    .bound = make_floating_immediate(-largest_finite, source),
+                };
+                return std::vector<StopConditions>{
+                    { too_large, below_infinity },
+                    { too_small, above_negative_infinity },
+                };
+            },
+            // An integer always lies in the range of a floating-point number, and every number becomes a boolean
+            [](const auto&, const auto&) { return std::vector<StopConditions>{ }; },
+        },
+        from,
+        to);
+
+    if (groups.empty()) {
+        return;
+    }
+
+    _stop_if_any(from, groups, std::format("The value doesn't fit into @{}", to), span);
 }
 
 bool Generator::_is_terminated() const {

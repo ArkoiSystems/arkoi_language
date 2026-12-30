@@ -13,10 +13,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 0
 	.loc 1 2 0
 	cmp eax, 0
-	setne al
 	# if $04.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -28,10 +26,8 @@
 	# $08.0 @bool = neq @s32 $06.0, 0
 	.loc 1 4 0
 	cmp eax, 0
-	setne al
 	# if $08.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# goto L7
@@ -43,10 +39,8 @@
 	# $12.0 @bool = neq @s32 $10.0, 0
 	.loc 1 6 0
 	cmp eax, 0
-	setne al
 	# if $12.0 then L8 else L9
-	test al, al
-	jnz .LL8
+	jne .LL8
 	jmp .LL9
 .LL9:
 	# $01.0 @s32 = 0
@@ -98,10 +92,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 7
 	.loc 1 12 0
 	cmp eax, 7
-	setne al
 	# if $04.0 then L13 else L14
-	test al, al
-	jnz .LL13
+	jne .LL13
 	jmp .LL14
 .LL14:
 	# goto L15
@@ -113,10 +105,8 @@
 	# $08.0 @bool = neq @s32 $06.0, -7
 	.loc 1 14 0
 	cmp eax, -7
-	setne al
 	# if $08.0 then L16 else L17
-	test al, al
-	jnz .LL16
+	jne .LL16
 	jmp .LL17
 .LL17:
 	# goto L18
@@ -129,10 +119,8 @@
 	.loc 1 16 0
 	mov r11, -5000000000
 	cmp rax, r11
-	setne al
 	# if $12.0 then L19 else L20
-	test al, al
-	jnz .LL19
+	jne .LL19
 	jmp .LL20
 .LL20:
 	# goto L21
@@ -145,12 +133,9 @@
 	# $16.0 @bool = neq @f64 $14.0, 0.5
 	.loc 1 18 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat0]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $16.0 then L22 else L23
-	test al, al
-	jnz .LL22
+	jp .LL22
+	jne .LL22
 	jmp .LL23
 .LL23:
 	# goto L24
@@ -163,12 +148,9 @@
 	# $20.0 @bool = neq @f32 $18.0, 0.5
 	.loc 1 20 0
 	ucomiss xmm8, DWORD PTR [rip + .Lfloat1]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $20.0 then L25 else L26
-	test al, al
-	jnz .LL25
+	jp .LL25
+	jne .LL25
 	jmp .LL26
 .LL26:
 	# goto L27
@@ -177,16 +159,11 @@
 	# $22.0 @bool = call[arkoi] yes, 0
 	.loc 1 22 0
 	call "arkoi_yes"
-	# $23.0 @s32 = cast @bool $22.0
+	# $24.0 @bool = equ @bool $22.0, 0
 	.loc 1 22 0
-	movzx r10d, al
-	mov eax, r10d
-	# $26.0 @bool = equ @s32 $23.0, 0
-	cmp eax, 0
-	sete al
-	# if $26.0 then L28 else L29
-	test al, al
-	jnz .LL28
+	cmp al, 0
+	# if $24.0 then L28 else L29
+	je .LL28
 	jmp .LL29
 .LL29:
 	# $01.0 @s32 = 0
@@ -257,10 +234,8 @@
 	# $08.0 @bool = neq @s32 $06.0, 42
 	.loc 1 28 0
 	cmp eax, 42
-	setne al
 	# if $08.0 then L33 else L34
-	test al, al
-	jnz .LL33
+	jne .LL33
 	jmp .LL34
 .LL34:
 	# goto L35
@@ -276,10 +251,8 @@
 	# $16.0 @bool = neq @s32 $14.0, 42
 	.loc 1 30 0
 	cmp eax, 42
-	setne al
 	# if $16.0 then L36 else L37
-	test al, al
-	jnz .LL36
+	jne .LL36
 	jmp .LL37
 .LL37:
 	# goto L38
@@ -296,12 +269,9 @@
 	# $24.0 @bool = neq @f64 $22.0, 42.5
 	.loc 1 32 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat4]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $24.0 then L39 else L40
-	test al, al
-	jnz .LL39
+	jp .LL39
+	jne .LL39
 	jmp .LL40
 .LL40:
 	# $01.0 @s32 = 0
@@ -349,10 +319,8 @@
 	# $06.0 @bool = neq @s32 $04.0, 42
 	.loc 1 38 0
 	cmp eax, 42
-	setne al
 	# if $06.0 then L44 else L45
-	test al, al
-	jnz .LL44
+	jne .LL44
 	jmp .LL45
 .LL45:
 	# $01.0 @s32 = 0
@@ -458,8 +426,19 @@
 	# $05.0 @s32 = add @s32 $02.0, 1
 	.loc 1 70 0
 	add eax, 1
+	# $06.0 @bool = status overflow $05.0
+	# if $06.0 then L67 else L68
+	jo .LL67
+	jmp .LL68
+.LL68:
 	# ret $05.0
 	ret
+.LL67:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 70 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 83
+	jmp .Lstop
 .size "arkoi_increment", .-"arkoi_increment"
 
 .global "arkoi_returned_after_call"
@@ -487,6 +466,14 @@
 	ret
 .size "arkoi_returned_after_call", .-"arkoi_returned_after_call"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
 	.Lfloat0: .double	0.5
 	.Lfloat1: .float	0.5
@@ -495,3 +482,5 @@
 	.Lfloat4: .double	42.5
 	.Lfloat5: .double	0.5
 	.Lfloat6: .float	0.5
+.section .rodata
+	.Ltext7: .string	"arkoi_language/e2e/programs/return_values.ark:70:12: The sum doesn't fit into @s32\012"

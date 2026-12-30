@@ -15,10 +15,8 @@
 	# $06.0 @bool = neq @s32 $04.0, 42
 	.loc 1 2 0
 	cmp eax, 42
-	setne al
 	# if $06.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -34,10 +32,8 @@
 	# $14.0 @bool = neq @s32 $12.0, 42
 	.loc 1 4 0
 	cmp eax, 42
-	setne al
 	# if $14.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# goto L7
@@ -53,10 +49,8 @@
 	# $22.0 @bool = neq @s32 $20.0, 42
 	.loc 1 6 0
 	cmp eax, 42
-	setne al
 	# if $22.0 then L8 else L9
-	test al, al
-	jnz .LL8
+	jne .LL8
 	jmp .LL9
 .LL9:
 	# goto L10
@@ -74,10 +68,8 @@
 	# $32.0 @bool = neq @s32 $30.0, 231
 	.loc 1 8 0
 	cmp eax, 231
-	setne al
 	# if $32.0 then L11 else L12
-	test al, al
-	jnz .LL11
+	jne .LL11
 	jmp .LL12
 .LL12:
 	# goto L13
@@ -93,10 +85,8 @@
 	# $40.0 @bool = neq @s32 $38.0, 123
 	.loc 1 10 0
 	cmp eax, 123
-	setne al
 	# if $40.0 then L14 else L15
-	test al, al
-	jnz .LL14
+	jne .LL14
 	jmp .LL15
 .LL15:
 	# goto L16
@@ -113,12 +103,9 @@
 	# $48.0 @bool = neq @f64 $46.0, 42
 	.loc 1 12 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat2]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $48.0 then L17 else L18
-	test al, al
-	jnz .LL17
+	jp .LL17
+	jne .LL17
 	jmp .LL18
 .LL18:
 	# $01.0 @s32 = 0
@@ -190,10 +177,21 @@
 	# $07.0 @s32 = add @s32 $05.0, $02.0
 	.loc 1 18 0
 	add eax, ebx
+	# $08.0 @bool = status overflow $07.0
+	# if $08.0 then L22 else L23
+	jo .LL22
+	jmp .LL23
+.LL23:
 	# ret $07.0
 	pop rbx
 	leave
 	ret
+.LL22:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 18 0
+	lea rsi, QWORD PTR [rip + .Ltext3]
+	mov rdx, 80
+	jmp .Lstop
 .size "arkoi_used_after_call", .-"arkoi_used_after_call"
 
 .global "arkoi_used_after_several_calls"
@@ -216,22 +214,57 @@
 	mov r10d, eax
 	add r10d, r12d
 	mov r12d, r10d
+	# $09.0 @bool = status overflow $08.0
+	# if $09.0 then L26 else L27
+	jo .LL26
+	jmp .LL27
+.LL27:
 	# arg @s32 1
-	# $11.0 @s32 = call[arkoi] identity, 1
+	# $12.0 @s32 = call[arkoi] identity, 1
+	.loc 1 21 0
 	mov edi, 1
 	call "arkoi_identity"
-	# $12.0 @s32 = add @s32 $08.0, $11.0
+	# $13.0 @s32 = add @s32 $08.0, $12.0
 	.loc 1 21 0
 	mov r10d, r12d
 	add r10d, eax
 	mov eax, r10d
-	# $14.0 @s32 = add @s32 $12.0, $03.0
+	# $14.0 @bool = status overflow $13.0
+	# if $14.0 then L28 else L29
+	jo .LL28
+	jmp .LL29
+.LL29:
+	# $16.0 @s32 = add @s32 $13.0, $03.0
+	.loc 1 21 0
 	add eax, ebx
-	# ret $14.0
+	# $17.0 @bool = status overflow $16.0
+	# if $17.0 then L30 else L31
+	jo .LL30
+	jmp .LL31
+.LL31:
+	# ret $16.0
 	pop r12
 	pop rbx
 	leave
 	ret
+.LL30:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext4]
+	mov rdx, 80
+	jmp .Lstop
+.LL28:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext4]
+	mov rdx, 80
+	jmp .Lstop
+.LL26:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 21 0
+	lea rsi, QWORD PTR [rip + .Ltext4]
+	mov rdx, 80
+	jmp .Lstop
 .size "arkoi_used_after_several_calls", .-"arkoi_used_after_several_calls"
 
 .global "arkoi_reversed"
@@ -340,36 +373,95 @@
 	mov eax, esi
 	# $06.0 @s32 = sub @s32 $02.0, $03.0
 	.loc 1 40 0
-	mov r10d, ecx
-	sub r10d, eax
-	mov eax, r10d
+	sub ecx, eax
+	# $07.0 @bool = status overflow $06.0
+	# if $07.0 then L44 else L45
+	jo .LL44
+	jmp .LL45
+.LL45:
 	# ret $06.0
+	mov eax, ecx
 	ret
+.LL44:
+	# stop "The difference doesn't fit into @s32"
+	.loc 1 40 0
+	lea rsi, QWORD PTR [rip + .Ltext5]
+	mov rdx, 87
+	jmp .Lstop
 .size "arkoi_sub", .-"arkoi_sub"
 
 .global "arkoi_digits"
 .type "arkoi_digits", @function
 "arkoi_digits":
 	# $02.0 @s32 = $a.0
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $c.0
-	mov ecx, edx
 	# $07.0 @s32 = mul @s32 $02.0, 100
 	.loc 1 43 0
-	mov r10d, edi
+	mov r10d, eax
 	imul r10d, 100
-	mov edx, r10d
-	# $10.0 @s32 = mul @s32 $03.0, 10
-	imul eax, 10
-	# $11.0 @s32 = add @s32 $07.0, $10.0
-	mov r10d, edx
-	add r10d, eax
+	mov esi, r10d
+	# $08.0 @bool = status overflow $07.0
+	# if $08.0 then L48 else L49
+	jo .LL48
+	jmp .LL49
+.LL49:
+	# $11.0 @s32 = mul @s32 $03.0, 10
+	.loc 1 43 0
+	imul ecx, 10
+	# $12.0 @bool = status overflow $11.0
+	# if $12.0 then L50 else L51
+	jo .LL50
+	jmp .LL51
+.LL51:
+	# $13.0 @s32 = add @s32 $07.0, $11.0
+	.loc 1 43 0
+	mov r10d, esi
+	add r10d, ecx
+	mov ecx, r10d
+	# $14.0 @bool = status overflow $13.0
+	# if $14.0 then L52 else L53
+	jo .LL52
+	jmp .LL53
+.LL53:
+	# $16.0 @s32 = add @s32 $13.0, $04.0
+	.loc 1 43 0
+	mov r10d, ecx
+	add r10d, edx
 	mov eax, r10d
-	# $13.0 @s32 = add @s32 $11.0, $04.0
-	add eax, ecx
-	# ret $13.0
+	# $17.0 @bool = status overflow $16.0
+	# if $17.0 then L54 else L55
+	jo .LL54
+	jmp .LL55
+.LL55:
+	# ret $16.0
 	ret
+.LL54:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext6]
+	mov rdx, 80
+	jmp .Lstop
+.LL52:
+	# stop "The sum doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext6]
+	mov rdx, 80
+	jmp .Lstop
+.LL50:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext7]
+	mov rdx, 84
+	jmp .Lstop
+.LL48:
+	# stop "The product doesn't fit into @s32"
+	.loc 1 43 0
+	lea rsi, QWORD PTR [rip + .Ltext8]
+	mov rdx, 84
+	jmp .Lstop
 .size "arkoi_digits", .-"arkoi_digits"
 
 .global "arkoi_sub_float"
@@ -389,7 +481,22 @@
 	ret
 .size "arkoi_sub_float", .-"arkoi_sub_float"
 
+.Lstop:
+	mov rdi, 2
+	mov rax, 1
+	syscall
+	mov rdi, 101
+	and rsp, -16
+	call "exit"
+
 .section .data
 	.Lfloat0: .double	8.5
 	.Lfloat1: .double	50.5
 	.Lfloat2: .double	42
+.section .rodata
+	.Ltext3: .string	"arkoi_language/e2e/programs/parameters.ark:18:12: The sum doesn't fit into @s32\012"
+	.Ltext4: .string	"arkoi_language/e2e/programs/parameters.ark:21:12: The sum doesn't fit into @s32\012"
+	.Ltext5: .string	"arkoi_language/e2e/programs/parameters.ark:40:12: The difference doesn't fit into @s32\012"
+	.Ltext6: .string	"arkoi_language/e2e/programs/parameters.ark:43:12: The sum doesn't fit into @s32\012"
+	.Ltext7: .string	"arkoi_language/e2e/programs/parameters.ark:43:22: The product doesn't fit into @s32\012"
+	.Ltext8: .string	"arkoi_language/e2e/programs/parameters.ark:43:12: The product doesn't fit into @s32\012"

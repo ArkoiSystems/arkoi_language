@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -9,22 +10,35 @@
 
 #include "pretty_diagnostics/pretty_diagnostics.hpp"
 
+#include "arkoi_language/ast/nodes.hpp"
+#include "arkoi_language/front/scanner.hpp"
+#include "arkoi_language/front/token.hpp"
 #include "arkoi_language/sem/numeric_literal.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/reports.hpp"
 
 #include "support/analyze.hpp"
 #include "support/programs.hpp"
+#include "support/report_collector.hpp"
 
 using testing::ElementsAre;
 using testing::IsEmpty;
 using namespace arkoi;
 
+static ast::Immediate::Kind kind_of(const front::Token& token) {
+    switch (token.type()) {
+        case front::Token::Type::Floating: return ast::Immediate::Kind::Floating;
+        case front::Token::Type::Character: return ast::Immediate::Kind::Character;
+        default: return ast::Immediate::Kind::Integer;
+    }
+}
+
+// Scans the literal on its own, so it is the kind of number that the scanner sees in it
 static sem::ResolvedNumeric parse(const std::string& literal) {
-    const auto source = pretty_diagnostics::make_source(literal);
-    const auto span = pretty_diagnostics::Span(source, 0, literal.size());
-    const auto token = front::Token(front::Token::Type::Numeric, span);
-    const auto node = ast::Immediate(token, ast::Immediate::Kind::Numeric, span);
+    test::ReportCollector collector;
+    pretty_diagnostics::DiagnosticSink diagnostics(collector);
+    const auto token = front::Scanner(pretty_diagnostics::make_source(literal), diagnostics).tokenize().front();
+    const auto node = ast::Immediate(token, kind_of(token), token.span());
     return sem::parse_numeric(node);
 }
 
@@ -81,22 +95,15 @@ TEST(NumericLiteral, RejectsLiteralsBeyondTheSupportedRange) {
 }
 
 TEST(NumericLiteral, InfersDefaultTypes) {
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("127")), sem::Type(sem::S8_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(sem::S8_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("128")), sem::Type(sem::S16_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-129")), sem::Type(sem::S16_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("32767")), sem::Type(sem::S16_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-32768")), sem::Type(sem::S16_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("0")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("-128")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("32768")), sem::Type(sem::S32_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-32769")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483647")), sem::Type(sem::S32_TYPE));
     EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483648")), sem::Type(sem::S32_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483648")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-2147483649")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775807")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775808")), sem::Type(sem::S64_TYPE));
-    EXPECT_EQ(sem::infer_default_numeric_type(parse("-9223372036854775809")), sem::Type(sem::S64_TYPE));
+
+    // A larger integer keeps the default type, and gets an error that it doesn't fit
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("2147483648")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::infer_default_numeric_type(parse("9223372036854775808")), sem::Type(sem::S32_TYPE));
 
     // Character literals default to u8, even though s8 could represent every ASCII character
     EXPECT_EQ(sem::infer_default_numeric_type(parse("'a'")), sem::Type(sem::U8_TYPE));
@@ -104,6 +111,20 @@ TEST(NumericLiteral, InfersDefaultTypes) {
 
     // Floating-point literals default to f64, regardless of whether f32 could represent them
     EXPECT_EQ(sem::infer_default_numeric_type(parse("0.5")), sem::Type(sem::F64_TYPE));
+}
+
+TEST(NumericLiteral, ChoosesTheSmallestIntegerType) {
+    EXPECT_EQ(sem::smallest_integer_type(parse("2147483647")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("-2147483648")), sem::Type(sem::S32_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("2147483648")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("-2147483649")), sem::Type(sem::S64_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("9223372036854775808")), sem::Type(sem::U64_TYPE));
+    EXPECT_EQ(sem::smallest_integer_type(parse("18446744073709551615")), sem::Type(sem::U64_TYPE));
+
+    // None of them holds it
+    EXPECT_EQ(sem::smallest_integer_type(parse("-9223372036854775809")), std::nullopt);
+    EXPECT_EQ(sem::smallest_integer_type(parse("'a'")), std::nullopt);
+    EXPECT_EQ(sem::smallest_integer_type(parse("0.5")), std::nullopt);
 }
 
 TEST(NumericLiteral, ChecksRepresentability) {
@@ -134,7 +155,7 @@ TEST(NumericLiteral, AcceptsValidLiterals) {
 TEST(NumericLiteral, ReportsLiteralsThatDontFitTheirType) {
     EXPECT_THAT(test::error_codes(test::analyze(test::in_main("x @u8 = 256"))), ElementsAre("E3004"));
     EXPECT_THAT(test::error_codes(test::analyze(test::in_main("x @s32 = 1.5"))), ElementsAre("E3004"));
-    EXPECT_THAT(test::error_codes(test::analyze(test::function_returning("main", "300@u8"))), ElementsAre("E3004"));
+    EXPECT_THAT(test::error_codes(test::analyze(test::function_returning("main", "@u8(300)"))), ElementsAre("E3004"));
 }
 
 TEST(NumericLiteral, ReportsLiteralsOutOfRange) {
@@ -146,7 +167,7 @@ TEST(NumericLiteral, ContinuesAfterAnError) {
     const auto errors = test::error_codes(test::analyze("fun main() @s32:\n"
                                                         "    x @u8 = 256\n"
                                                         "    y @u64 = 99999999999999999999\n"
-                                                        "    return 2.5@s32\n"));
+                                                        "    return @s32(2.5)\n"));
     EXPECT_THAT(errors, ElementsAre("E3004", "E3003", "E3004"));
 }
 

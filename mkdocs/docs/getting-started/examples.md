@@ -30,7 +30,7 @@ Both print numbers with a small recursive function, which prints the higher digi
 fun print_number(n @u32) @s32:
     if n >= 10:
         print_number(n / 10)
-    return putchar('0' + remainder(n, 10))
+    return putchar(@s32('0' + remainder(n, 10)))
 ```
 
 Arkoi doesn't have the operator `%` yet, so the examples compute the remainder with `a - a / b * b`. Files can't share functions yet either, so every example defines the functions it needs itself.

@@ -1,0 +1,104 @@
+# No integer holds every value of a signed integer and a u64, so the sign of the signed one is checked first. A
+# comparison without it would see -1 as the largest u64. The masks are 35 for less, 26 for equal and 44 for greater.
+fun main() @s32:
+    if mask_s64_u64(-9223372036854775808, 0) != 35:
+        return 1
+    if mask_s64_u64(-1, 18446744073709551615) != 35:
+        return 2
+    if mask_s64_u64(0, 0) != 26:
+        return 3
+    if mask_s64_u64(9223372036854775807, 9223372036854775807) != 26:
+        return 4
+    if mask_s64_u64(9223372036854775807, 9223372036854775808) != 35:
+        return 5
+    if mask_s64_u64(5, 3) != 44:
+        return 6
+    if mask_u64_s64(18446744073709551615, -1) != 44:
+        return 7
+    if mask_u64_s64(0, -9223372036854775808) != 44:
+        return 8
+    if mask_u64_s64(9223372036854775808, 9223372036854775807) != 44:
+        return 9
+    if mask_u64_s64(7, 7) != 26:
+        return 10
+    if mask_u64_s64(3, 5) != 35:
+        return 11
+    if mask_s8_u64(-1, 255) != 35:
+        return 12
+    if mask_s8_u64(-128, 0) != 35:
+        return 13
+    if mask_s8_u64(127, 127) != 26:
+        return 14
+    if mask_s8_u64(127, 18446744073709551615) != 35:
+        return 15
+    if mask_s32_u64(-1, 4294967295) != 35:
+        return 16
+    if mask_s32_u64(2147483647, 2147483647) != 26:
+        return 17
+    if mask_s32_u64(2147483647, 0) != 44:
+        return 18
+    return 0
+
+fun mask_s64_u64(a @s64, b @u64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun mask_u64_s64(a @u64, b @s64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun mask_s8_u64(a @s8, b @u64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun mask_s32_u64(a @s32, b @u64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask

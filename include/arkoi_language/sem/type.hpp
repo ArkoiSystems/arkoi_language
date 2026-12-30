@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <format>
 #include <memory>
+#include <optional>
 #include <string_view>
 #include <variant>
 
@@ -47,6 +48,19 @@ public:
     /** @brief Returns the largest value that the type can represent. */
     [[nodiscard]] uint64_t max() const;
 
+    /** @brief Returns the smallest value that the type can represent, which is 0 for an unsigned type. */
+    [[nodiscard]] int64_t min() const;
+
+    /** @brief Returns the number of binary digits of a value, without its sign (e.g. 7 for `s8`). */
+    [[nodiscard]] int digits() const;
+
+    /**
+     * @brief Returns the smallest signed integer that can represent every value of this one (e.g. `s16` for `u8`).
+     *
+     * @return The type itself if it's signed, and nothing for `u64`, as no signed integer holds all of its values.
+     */
+    [[nodiscard]] std::optional<Integral> smallest_signed_holder() const;
+
     /** @brief Returns whether the integer is signed. */
     [[nodiscard]] auto sign(this auto& self) { return self._sign; }
 
@@ -84,6 +98,15 @@ public:
      * @return True if the types differ.
      */
     bool operator!=(const Floating& other) const;
+
+    /**
+     * @brief Returns the number of binary digits that a value keeps exactly (e.g. 24 for `f32`), so every integer with
+     * at most as many digits can be represented.
+     */
+    [[nodiscard]] int digits() const;
+
+    /** @brief Returns the exponent of the first power of two that is too large to be finite (e.g. 128 for `f32`). */
+    [[nodiscard]] int max_exponent() const;
 
 private:
     Size _size;
@@ -159,6 +182,20 @@ struct Type final : std::variant<Integral, Floating, Boolean, Pointer> {
 
     /** @brief Returns whether the type is an integer or a floating-point number. */
     [[nodiscard]] bool is_arithmetic() const;
+
+    /** @brief Returns whether the type is a number or a boolean, which can be converted into each other. */
+    [[nodiscard]] bool is_scalar() const;
+
+    /** @brief Returns whether the type has negative values, which signed integers and floating-point numbers have. */
+    [[nodiscard]] bool is_signed() const;
+
+    /**
+     * @brief Checks if the type can represent every value of another one, so a conversion to it loses nothing.
+     *
+     * @param other The type whose values are converted.
+     * @return True if no value of the other type is lost.
+     */
+    [[nodiscard]] bool holds_all_values_of(const Type& other) const;
 };
 
 static constexpr Integral U8_TYPE(Size::BYTE, false);

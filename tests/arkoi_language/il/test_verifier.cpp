@@ -15,6 +15,11 @@ using testing::ElementsAre;
 using testing::IsEmpty;
 using namespace arkoi;
 
+// The result of a calculation in the left block, and whether it overflowed
+static const il::Variable SUM("sum", sem::S32_TYPE, 0);
+static const il::Variable OVERFLOWED("overflowed", sem::BOOL_TYPE, 0);
+static const il::Variable OVERFLOWED_AGAIN("overflowed", sem::BOOL_TYPE, 1);
+
 /*
  * Every test breaks this valid function in a different way, where the exit block selects the result of both sides:
  *
@@ -116,6 +121,92 @@ TEST_F(Verifier, RejectsARemovedPredecessor) {
     ASSERT_TRUE(_function.remove(removed));
 
     EXPECT_THAT(verify(), ElementsAre("Block 'left' has a predecessor that doesn't exist anymore."));
+}
+
+TEST_F(Verifier, AcceptsAStatusDirectlyAfterItsCalculation) {
+    auto& instructions = _left->instructions();
+    instructions.insert(instructions.end() - 1,
+                        {
+                            il::Binary(SUM,
+                                       test::LEFT_RESULT,
+                                       il::Binary::Operator::Add,
+                                       il::Immediate(1),
+                                       sem::S32_TYPE,
+                                       std::nullopt),
+                            il::Status(OVERFLOWED, il::Status::Kind::Overflow, SUM, std::nullopt),
+                        });
+
+    EXPECT_THAT(verify(), IsEmpty());
+}
+
+TEST_F(Verifier, AcceptsStatusesOfTheSameCalculationInARow) {
+    auto& instructions = _left->instructions();
+    instructions.insert(instructions.end() - 1,
+                        {
+                            il::Binary(SUM,
+                                       test::LEFT_RESULT,
+                                       il::Binary::Operator::Add,
+                                       il::Immediate(1),
+                                       sem::S32_TYPE,
+                                       std::nullopt),
+                            il::Status(OVERFLOWED, il::Status::Kind::Overflow, SUM, std::nullopt),
+                            il::Status(OVERFLOWED_AGAIN, il::Status::Kind::Overflow, SUM, std::nullopt),
+                        });
+
+    EXPECT_THAT(verify(), IsEmpty());
+}
+
+TEST_F(Verifier, RejectsAStatusOfAnotherVariableAfterAStatus) {
+    auto& instructions = _left->instructions();
+    instructions.insert(instructions.end() - 1,
+                        {
+                            il::Binary(SUM,
+                                       test::LEFT_RESULT,
+                                       il::Binary::Operator::Add,
+                                       il::Immediate(1),
+                                       sem::S32_TYPE,
+                                       std::nullopt),
+                            il::Status(OVERFLOWED, il::Status::Kind::Overflow, SUM, std::nullopt),
+                            il::Status(OVERFLOWED_AGAIN, il::Status::Kind::Overflow, test::LEFT_RESULT, std::nullopt),
+                        });
+
+    EXPECT_THAT(verify(),
+                ElementsAre("Block 'left' has a status of 'result', which doesn't directly follow its calculation."));
+}
+
+TEST_F(Verifier, RejectsAStatusAfterAnotherInstruction) {
+    auto& instructions = _left->instructions();
+    instructions.insert(instructions.end() - 1,
+                        {
+                            il::Binary(SUM,
+                                       test::LEFT_RESULT,
+                                       il::Binary::Operator::Add,
+                                       il::Immediate(1),
+                                       sem::S32_TYPE,
+                                       std::nullopt),
+                            il::Assign(test::RESULT, il::Immediate(3), std::nullopt),
+                            il::Status(OVERFLOWED, il::Status::Kind::Overflow, SUM, std::nullopt),
+                        });
+
+    EXPECT_THAT(verify(),
+                ElementsAre("Block 'left' has a status of 'sum', which doesn't directly follow its calculation."));
+}
+
+TEST_F(Verifier, RejectsAStatusOfADivision) {
+    auto& instructions = _left->instructions();
+    instructions.insert(instructions.end() - 1,
+                        {
+                            il::Binary(SUM,
+                                       test::LEFT_RESULT,
+                                       il::Binary::Operator::Div,
+                                       il::Immediate(1),
+                                       sem::S32_TYPE,
+                                       std::nullopt),
+                            il::Status(OVERFLOWED, il::Status::Kind::Overflow, SUM, std::nullopt),
+                        });
+
+    EXPECT_THAT(verify(),
+                ElementsAre("Block 'left' has a status of 'sum', which doesn't directly follow its calculation."));
 }
 
 TEST_F(Verifier, RejectsAPhiWithAMissingValue) {

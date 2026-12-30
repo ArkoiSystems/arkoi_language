@@ -1,6 +1,5 @@
 fun[c] main() @s32:
 L0:
-  $02.0 @s32 = 0
   arg @s32 1
   arg @s32 2
   $08.0 @s32 = call[arkoi] add, 2
@@ -13,7 +12,7 @@ L3:
   $18.0 @bool = neq @s32 $16.0, 4
   if $18.0 then L5 else L6
 L6:
-  $02.1 @s32 = $02.0
+  $02.1 @s32 = 0
   goto L7
 L7:
   $02.2 @s32 = phi [ L5: $02.3, L6: $02.1 ]
@@ -46,9 +45,14 @@ L11:
   $02.0 @s32 = $left.0
   $03.0 @s32 = $right.0
   $06.0 @s32 = add @s32 $02.0, $03.0
+  $07.0 @bool = status overflow $06.0
+  if $07.0 then L13 else L14
+L14:
   ret $06.0
+L13:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] print_nothing() @s32:
-L13:
+L15:
   ret 0
 

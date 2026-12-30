@@ -6,8 +6,19 @@ using namespace arkoi::opt;
 using namespace arkoi;
 
 bool CopyPropagation::enter_function(il::Function& function) {
+    _function_copy_map.clear();
+    _phi_results.clear();
+
     const auto& parameters = function.parameters();
     _parameters = { parameters.begin(), parameters.end() };
+
+    for (const auto& block : function) {
+        for (const auto& instruction : block) {
+            if (const auto* phi = std::get_if<il::Phi>(&instruction)) {
+                _phi_results.insert(phi->result());
+            }
+        }
+    }
 
     return false;
 }
@@ -15,7 +26,7 @@ bool CopyPropagation::enter_function(il::Function& function) {
 bool CopyPropagation::on_block(il::BasicBlock& block) {
     bool changed = false;
 
-    _copy_map.clear();
+    _block_copy_map.clear();
 
     for (auto& instruction : block.instructions()) {
         if (auto* assign = std::get_if<il::Assign>(&instruction)) {
@@ -30,13 +41,14 @@ bool CopyPropagation::on_block(il::BasicBlock& block) {
             }
 
             il::Variable resolved_variable = *source_variable;
-            if (_copy_map.contains(*source_variable)) {
-                resolved_variable = _copy_map.at(*source_variable);
+            if (_propagate(resolved_variable)) {
                 assign->set_value(resolved_variable);
                 changed = true;
             }
 
-            _copy_map.insert_or_assign(assign->result(), resolved_variable);
+            // A phi result is assigned again at the end of every predecessor, which a later block could see
+            auto& copies = _phi_results.contains(resolved_variable) ? _block_copy_map : _function_copy_map;
+            copies.insert_or_assign(assign->result(), resolved_variable);
         } else {
             changed |= _propagate(instruction);
         }
@@ -74,6 +86,8 @@ bool CopyPropagation::_propagate(il::Instruction& target) {
         [&](il::Load&) { },
         [&](il::Goto&) { },
         [&](il::Unreachable&) { },
+        [&](il::Stop&) { },
+        [&](il::Status&) { },
     });
 
     return propagated;
@@ -88,13 +102,15 @@ bool CopyPropagation::_propagate(il::Operand& operand) {
 }
 
 bool CopyPropagation::_propagate(il::Variable& variable) {
-    const auto result = _copy_map.find(variable);
-    if (result == _copy_map.end()) {
-        return false;
+    for (const auto* copies : { &_function_copy_map, &_block_copy_map }) {
+        const auto result = copies->find(variable);
+        if (result != copies->end()) {
+            variable = result->second;
+            return true;
+        }
     }
 
-    variable = result->second;
-    return true;
+    return false;
 }
 
 //==============================================================================

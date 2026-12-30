@@ -16,10 +16,8 @@
 	mov eax, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
 	cmp ecx, 0
-	setne al
 	# if $04.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -34,10 +32,8 @@
 	mov eax, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
 	cmp ecx, 0
-	setne al
 	# if $08.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# $10.0 @s32 = 0
@@ -89,12 +85,9 @@
 	# $06.0 @bool = equ @f64 1e-07, 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat4]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat5]
-	sete al
-	setnp r10b
-	and al, r10b
 	# if $06.0 then L10 else L11
-	test al, al
-	jnz .LL10
+	jp .LL11
+	je .LL10
 	jmp .LL11
 .LL11:
 	# goto L12
@@ -113,12 +106,9 @@
 	# $12.0 @bool = equ @f64 1.0000001, 1
 	movsd xmm10, QWORD PTR [rip + .Lfloat10]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat11]
-	sete al
-	setnp r10b
-	and al, r10b
 	# if $12.0 then L13 else L14
-	test al, al
-	jnz .LL13
+	jp .LL14
+	je .LL13
 	jmp .LL14
 .LL14:
 	# goto L15
@@ -142,10 +132,8 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat18]
 	# $20.0 @bool = gth @f64 $18.0, 3141592654
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat19]
-	seta al
 	# if $20.0 then L16 else L17
-	test al, al
-	jnz .LL16
+	ja .LL16
 	jmp .LL17
 .LL17:
 	# $22.0 @s32 = 0
@@ -205,12 +193,9 @@
 	# $06.0 @bool = equ @f32 1.5e-07, 0
 	movss xmm10, DWORD PTR [rip + .Lfloat24]
 	ucomiss xmm10, DWORD PTR [rip + .Lfloat25]
-	sete al
-	setnp r10b
-	and al, r10b
 	# if $06.0 then L21 else L22
-	test al, al
-	jnz .LL21
+	jp .LL22
+	je .LL21
 	jmp .LL22
 .LL22:
 	# goto L23
@@ -229,12 +214,9 @@
 	# $12.0 @bool = equ @f32 1.0000001, 1
 	movss xmm10, DWORD PTR [rip + .Lfloat30]
 	ucomiss xmm10, DWORD PTR [rip + .Lfloat31]
-	sete al
-	setnp r10b
-	and al, r10b
 	# if $12.0 then L24 else L25
-	test al, al
-	jnz .LL24
+	jp .LL25
+	je .LL24
 	jmp .LL25
 .LL25:
 	# $14.0 @s32 = 0

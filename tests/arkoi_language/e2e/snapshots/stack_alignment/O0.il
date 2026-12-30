@@ -336,12 +336,17 @@ L58:
   $15.0 @s64 = call[arkoi] six, 6
   $16.0 @s64 = $02.0
   $17.0 @s64 = add @s64 $15.0, $16.0
+  $18.0 @bool = status overflow $17.0
+  if $18.0 then L60 else L61
+L61:
   $01.0 @s64 = $17.0
-  $18.0 @s64 = $01.0
-  ret $18.0
+  $19.0 @s64 = $01.0
+  ret $19.0
+L60:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_1_stack_1($a.0 @s64) @s64:
-L60:
+L62:
   $02.0 @s64 = $a.0
   $03.0 @s64 = 1
   $04.0 @s64 = 2
@@ -360,12 +365,17 @@ L60:
   $17.0 @s64 = call[arkoi] seven, 7
   $18.0 @s64 = $02.0
   $19.0 @s64 = add @s64 $17.0, $18.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L64 else L65
+L65:
   $01.0 @s64 = $19.0
-  $20.0 @s64 = $01.0
-  ret $20.0
+  $21.0 @s64 = $01.0
+  ret $21.0
+L64:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_1_stack_2($a.0 @s64) @s64:
-L62:
+L66:
   $02.0 @s64 = $a.0
   $03.0 @s64 = 1
   $04.0 @s64 = 2
@@ -386,12 +396,17 @@ L62:
   $19.0 @s64 = call[arkoi] eight, 8
   $20.0 @s64 = $02.0
   $21.0 @s64 = add @s64 $19.0, $20.0
+  $22.0 @bool = status overflow $21.0
+  if $22.0 then L68 else L69
+L69:
   $01.0 @s64 = $21.0
-  $22.0 @s64 = $01.0
-  ret $22.0
+  $23.0 @s64 = $01.0
+  ret $23.0
+L68:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_1_stack_3($a.0 @s64) @s64:
-L64:
+L70:
   $02.0 @s64 = $a.0
   $03.0 @s64 = 1
   $04.0 @s64 = 2
@@ -414,12 +429,17 @@ L64:
   $21.0 @s64 = call[arkoi] nine, 9
   $22.0 @s64 = $02.0
   $23.0 @s64 = add @s64 $21.0, $22.0
+  $24.0 @bool = status overflow $23.0
+  if $24.0 then L72 else L73
+L73:
   $01.0 @s64 = $23.0
-  $24.0 @s64 = $01.0
-  ret $24.0
+  $25.0 @s64 = $01.0
+  ret $25.0
+L72:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_2_stack_0($a.0 @s64, $b.0 @s64) @s64:
-L66:
+L74:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = 1
@@ -437,14 +457,24 @@ L66:
   $16.0 @s64 = call[arkoi] six, 6
   $17.0 @s64 = $02.0
   $18.0 @s64 = add @s64 $16.0, $17.0
-  $19.0 @s64 = $03.0
-  $20.0 @s64 = add @s64 $18.0, $19.0
-  $01.0 @s64 = $20.0
-  $21.0 @s64 = $01.0
-  ret $21.0
+  $19.0 @bool = status overflow $18.0
+  if $19.0 then L76 else L77
+L77:
+  $20.0 @s64 = $03.0
+  $21.0 @s64 = add @s64 $18.0, $20.0
+  $22.0 @bool = status overflow $21.0
+  if $22.0 then L78 else L79
+L79:
+  $01.0 @s64 = $21.0
+  $23.0 @s64 = $01.0
+  ret $23.0
+L78:
+  stop "The sum doesn't fit into @s64"
+L76:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_2_stack_1($a.0 @s64, $b.0 @s64) @s64:
-L68:
+L80:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = 1
@@ -464,14 +494,24 @@ L68:
   $18.0 @s64 = call[arkoi] seven, 7
   $19.0 @s64 = $02.0
   $20.0 @s64 = add @s64 $18.0, $19.0
-  $21.0 @s64 = $03.0
-  $22.0 @s64 = add @s64 $20.0, $21.0
-  $01.0 @s64 = $22.0
-  $23.0 @s64 = $01.0
-  ret $23.0
+  $21.0 @bool = status overflow $20.0
+  if $21.0 then L82 else L83
+L83:
+  $22.0 @s64 = $03.0
+  $23.0 @s64 = add @s64 $20.0, $22.0
+  $24.0 @bool = status overflow $23.0
+  if $24.0 then L84 else L85
+L85:
+  $01.0 @s64 = $23.0
+  $25.0 @s64 = $01.0
+  ret $25.0
+L84:
+  stop "The sum doesn't fit into @s64"
+L82:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_2_stack_2($a.0 @s64, $b.0 @s64) @s64:
-L70:
+L86:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = 1
@@ -493,14 +533,24 @@ L70:
   $20.0 @s64 = call[arkoi] eight, 8
   $21.0 @s64 = $02.0
   $22.0 @s64 = add @s64 $20.0, $21.0
-  $23.0 @s64 = $03.0
-  $24.0 @s64 = add @s64 $22.0, $23.0
-  $01.0 @s64 = $24.0
-  $25.0 @s64 = $01.0
-  ret $25.0
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L88 else L89
+L89:
+  $24.0 @s64 = $03.0
+  $25.0 @s64 = add @s64 $22.0, $24.0
+  $26.0 @bool = status overflow $25.0
+  if $26.0 then L90 else L91
+L91:
+  $01.0 @s64 = $25.0
+  $27.0 @s64 = $01.0
+  ret $27.0
+L90:
+  stop "The sum doesn't fit into @s64"
+L88:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_2_stack_3($a.0 @s64, $b.0 @s64) @s64:
-L72:
+L92:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = 1
@@ -524,14 +574,24 @@ L72:
   $22.0 @s64 = call[arkoi] nine, 9
   $23.0 @s64 = $02.0
   $24.0 @s64 = add @s64 $22.0, $23.0
-  $25.0 @s64 = $03.0
-  $26.0 @s64 = add @s64 $24.0, $25.0
-  $01.0 @s64 = $26.0
-  $27.0 @s64 = $01.0
-  ret $27.0
+  $25.0 @bool = status overflow $24.0
+  if $25.0 then L94 else L95
+L95:
+  $26.0 @s64 = $03.0
+  $27.0 @s64 = add @s64 $24.0, $26.0
+  $28.0 @bool = status overflow $27.0
+  if $28.0 then L96 else L97
+L97:
+  $01.0 @s64 = $27.0
+  $29.0 @s64 = $01.0
+  ret $29.0
+L96:
+  stop "The sum doesn't fit into @s64"
+L94:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_3_stack_0($a.0 @s64, $b.0 @s64, $c.0 @s64) @s64:
-L74:
+L98:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -550,16 +610,31 @@ L74:
   $17.0 @s64 = call[arkoi] six, 6
   $18.0 @s64 = $02.0
   $19.0 @s64 = add @s64 $17.0, $18.0
-  $20.0 @s64 = $03.0
-  $21.0 @s64 = add @s64 $19.0, $20.0
-  $22.0 @s64 = $04.0
-  $23.0 @s64 = add @s64 $21.0, $22.0
-  $01.0 @s64 = $23.0
-  $24.0 @s64 = $01.0
-  ret $24.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L100 else L101
+L101:
+  $21.0 @s64 = $03.0
+  $22.0 @s64 = add @s64 $19.0, $21.0
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L102 else L103
+L103:
+  $24.0 @s64 = $04.0
+  $25.0 @s64 = add @s64 $22.0, $24.0
+  $26.0 @bool = status overflow $25.0
+  if $26.0 then L104 else L105
+L105:
+  $01.0 @s64 = $25.0
+  $27.0 @s64 = $01.0
+  ret $27.0
+L104:
+  stop "The sum doesn't fit into @s64"
+L102:
+  stop "The sum doesn't fit into @s64"
+L100:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_3_stack_1($a.0 @s64, $b.0 @s64, $c.0 @s64) @s64:
-L76:
+L106:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -580,16 +655,31 @@ L76:
   $19.0 @s64 = call[arkoi] seven, 7
   $20.0 @s64 = $02.0
   $21.0 @s64 = add @s64 $19.0, $20.0
-  $22.0 @s64 = $03.0
-  $23.0 @s64 = add @s64 $21.0, $22.0
-  $24.0 @s64 = $04.0
-  $25.0 @s64 = add @s64 $23.0, $24.0
-  $01.0 @s64 = $25.0
-  $26.0 @s64 = $01.0
-  ret $26.0
+  $22.0 @bool = status overflow $21.0
+  if $22.0 then L108 else L109
+L109:
+  $23.0 @s64 = $03.0
+  $24.0 @s64 = add @s64 $21.0, $23.0
+  $25.0 @bool = status overflow $24.0
+  if $25.0 then L110 else L111
+L111:
+  $26.0 @s64 = $04.0
+  $27.0 @s64 = add @s64 $24.0, $26.0
+  $28.0 @bool = status overflow $27.0
+  if $28.0 then L112 else L113
+L113:
+  $01.0 @s64 = $27.0
+  $29.0 @s64 = $01.0
+  ret $29.0
+L112:
+  stop "The sum doesn't fit into @s64"
+L110:
+  stop "The sum doesn't fit into @s64"
+L108:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_3_stack_2($a.0 @s64, $b.0 @s64, $c.0 @s64) @s64:
-L78:
+L114:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -612,16 +702,31 @@ L78:
   $21.0 @s64 = call[arkoi] eight, 8
   $22.0 @s64 = $02.0
   $23.0 @s64 = add @s64 $21.0, $22.0
-  $24.0 @s64 = $03.0
-  $25.0 @s64 = add @s64 $23.0, $24.0
-  $26.0 @s64 = $04.0
-  $27.0 @s64 = add @s64 $25.0, $26.0
-  $01.0 @s64 = $27.0
-  $28.0 @s64 = $01.0
-  ret $28.0
+  $24.0 @bool = status overflow $23.0
+  if $24.0 then L116 else L117
+L117:
+  $25.0 @s64 = $03.0
+  $26.0 @s64 = add @s64 $23.0, $25.0
+  $27.0 @bool = status overflow $26.0
+  if $27.0 then L118 else L119
+L119:
+  $28.0 @s64 = $04.0
+  $29.0 @s64 = add @s64 $26.0, $28.0
+  $30.0 @bool = status overflow $29.0
+  if $30.0 then L120 else L121
+L121:
+  $01.0 @s64 = $29.0
+  $31.0 @s64 = $01.0
+  ret $31.0
+L120:
+  stop "The sum doesn't fit into @s64"
+L118:
+  stop "The sum doesn't fit into @s64"
+L116:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] saved_3_stack_3($a.0 @s64, $b.0 @s64, $c.0 @s64) @s64:
-L80:
+L122:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -646,16 +751,31 @@ L80:
   $23.0 @s64 = call[arkoi] nine, 9
   $24.0 @s64 = $02.0
   $25.0 @s64 = add @s64 $23.0, $24.0
-  $26.0 @s64 = $03.0
-  $27.0 @s64 = add @s64 $25.0, $26.0
-  $28.0 @s64 = $04.0
-  $29.0 @s64 = add @s64 $27.0, $28.0
-  $01.0 @s64 = $29.0
-  $30.0 @s64 = $01.0
-  ret $30.0
+  $26.0 @bool = status overflow $25.0
+  if $26.0 then L124 else L125
+L125:
+  $27.0 @s64 = $03.0
+  $28.0 @s64 = add @s64 $25.0, $27.0
+  $29.0 @bool = status overflow $28.0
+  if $29.0 then L126 else L127
+L127:
+  $30.0 @s64 = $04.0
+  $31.0 @s64 = add @s64 $28.0, $30.0
+  $32.0 @bool = status overflow $31.0
+  if $32.0 then L128 else L129
+L129:
+  $01.0 @s64 = $31.0
+  $33.0 @s64 = $01.0
+  ret $33.0
+L128:
+  stop "The sum doesn't fit into @s64"
+L126:
+  stop "The sum doesn't fit into @s64"
+L124:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] six($a.0 @s64, $b.0 @s64, $c.0 @s64, $d.0 @s64, $e.0 @s64, $f.0 @s64) @s64:
-L82:
+L130:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -665,20 +785,45 @@ L82:
   $08.0 @s64 = $02.0
   $09.0 @s64 = $03.0
   $10.0 @s64 = add @s64 $08.0, $09.0
-  $11.0 @s64 = $04.0
-  $12.0 @s64 = add @s64 $10.0, $11.0
-  $13.0 @s64 = $05.0
-  $14.0 @s64 = add @s64 $12.0, $13.0
-  $15.0 @s64 = $06.0
-  $16.0 @s64 = add @s64 $14.0, $15.0
-  $17.0 @s64 = $07.0
-  $18.0 @s64 = add @s64 $16.0, $17.0
-  $01.0 @s64 = $18.0
-  $19.0 @s64 = $01.0
-  ret $19.0
+  $11.0 @bool = status overflow $10.0
+  if $11.0 then L132 else L133
+L133:
+  $12.0 @s64 = $04.0
+  $13.0 @s64 = add @s64 $10.0, $12.0
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L134 else L135
+L135:
+  $15.0 @s64 = $05.0
+  $16.0 @s64 = add @s64 $13.0, $15.0
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L136 else L137
+L137:
+  $18.0 @s64 = $06.0
+  $19.0 @s64 = add @s64 $16.0, $18.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L138 else L139
+L139:
+  $21.0 @s64 = $07.0
+  $22.0 @s64 = add @s64 $19.0, $21.0
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L140 else L141
+L141:
+  $01.0 @s64 = $22.0
+  $24.0 @s64 = $01.0
+  ret $24.0
+L140:
+  stop "The sum doesn't fit into @s64"
+L138:
+  stop "The sum doesn't fit into @s64"
+L136:
+  stop "The sum doesn't fit into @s64"
+L134:
+  stop "The sum doesn't fit into @s64"
+L132:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] seven($a.0 @s64, $b.0 @s64, $c.0 @s64, $d.0 @s64, $e.0 @s64, $f.0 @s64, $g.0 @s64) @s64:
-L84:
+L142:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -689,22 +834,52 @@ L84:
   $09.0 @s64 = $02.0
   $10.0 @s64 = $03.0
   $11.0 @s64 = add @s64 $09.0, $10.0
-  $12.0 @s64 = $04.0
-  $13.0 @s64 = add @s64 $11.0, $12.0
-  $14.0 @s64 = $05.0
-  $15.0 @s64 = add @s64 $13.0, $14.0
-  $16.0 @s64 = $06.0
-  $17.0 @s64 = add @s64 $15.0, $16.0
-  $18.0 @s64 = $07.0
-  $19.0 @s64 = add @s64 $17.0, $18.0
-  $20.0 @s64 = $08.0
-  $21.0 @s64 = add @s64 $19.0, $20.0
-  $01.0 @s64 = $21.0
-  $22.0 @s64 = $01.0
-  ret $22.0
+  $12.0 @bool = status overflow $11.0
+  if $12.0 then L144 else L145
+L145:
+  $13.0 @s64 = $04.0
+  $14.0 @s64 = add @s64 $11.0, $13.0
+  $15.0 @bool = status overflow $14.0
+  if $15.0 then L146 else L147
+L147:
+  $16.0 @s64 = $05.0
+  $17.0 @s64 = add @s64 $14.0, $16.0
+  $18.0 @bool = status overflow $17.0
+  if $18.0 then L148 else L149
+L149:
+  $19.0 @s64 = $06.0
+  $20.0 @s64 = add @s64 $17.0, $19.0
+  $21.0 @bool = status overflow $20.0
+  if $21.0 then L150 else L151
+L151:
+  $22.0 @s64 = $07.0
+  $23.0 @s64 = add @s64 $20.0, $22.0
+  $24.0 @bool = status overflow $23.0
+  if $24.0 then L152 else L153
+L153:
+  $25.0 @s64 = $08.0
+  $26.0 @s64 = add @s64 $23.0, $25.0
+  $27.0 @bool = status overflow $26.0
+  if $27.0 then L154 else L155
+L155:
+  $01.0 @s64 = $26.0
+  $28.0 @s64 = $01.0
+  ret $28.0
+L154:
+  stop "The sum doesn't fit into @s64"
+L152:
+  stop "The sum doesn't fit into @s64"
+L150:
+  stop "The sum doesn't fit into @s64"
+L148:
+  stop "The sum doesn't fit into @s64"
+L146:
+  stop "The sum doesn't fit into @s64"
+L144:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] eight($a.0 @s64, $b.0 @s64, $c.0 @s64, $d.0 @s64, $e.0 @s64, $f.0 @s64, $g.0 @s64, $h.0 @s64) @s64:
-L86:
+L156:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -716,24 +891,59 @@ L86:
   $10.0 @s64 = $02.0
   $11.0 @s64 = $03.0
   $12.0 @s64 = add @s64 $10.0, $11.0
-  $13.0 @s64 = $04.0
-  $14.0 @s64 = add @s64 $12.0, $13.0
-  $15.0 @s64 = $05.0
-  $16.0 @s64 = add @s64 $14.0, $15.0
-  $17.0 @s64 = $06.0
-  $18.0 @s64 = add @s64 $16.0, $17.0
-  $19.0 @s64 = $07.0
-  $20.0 @s64 = add @s64 $18.0, $19.0
-  $21.0 @s64 = $08.0
-  $22.0 @s64 = add @s64 $20.0, $21.0
-  $23.0 @s64 = $09.0
-  $24.0 @s64 = add @s64 $22.0, $23.0
-  $01.0 @s64 = $24.0
-  $25.0 @s64 = $01.0
-  ret $25.0
+  $13.0 @bool = status overflow $12.0
+  if $13.0 then L158 else L159
+L159:
+  $14.0 @s64 = $04.0
+  $15.0 @s64 = add @s64 $12.0, $14.0
+  $16.0 @bool = status overflow $15.0
+  if $16.0 then L160 else L161
+L161:
+  $17.0 @s64 = $05.0
+  $18.0 @s64 = add @s64 $15.0, $17.0
+  $19.0 @bool = status overflow $18.0
+  if $19.0 then L162 else L163
+L163:
+  $20.0 @s64 = $06.0
+  $21.0 @s64 = add @s64 $18.0, $20.0
+  $22.0 @bool = status overflow $21.0
+  if $22.0 then L164 else L165
+L165:
+  $23.0 @s64 = $07.0
+  $24.0 @s64 = add @s64 $21.0, $23.0
+  $25.0 @bool = status overflow $24.0
+  if $25.0 then L166 else L167
+L167:
+  $26.0 @s64 = $08.0
+  $27.0 @s64 = add @s64 $24.0, $26.0
+  $28.0 @bool = status overflow $27.0
+  if $28.0 then L168 else L169
+L169:
+  $29.0 @s64 = $09.0
+  $30.0 @s64 = add @s64 $27.0, $29.0
+  $31.0 @bool = status overflow $30.0
+  if $31.0 then L170 else L171
+L171:
+  $01.0 @s64 = $30.0
+  $32.0 @s64 = $01.0
+  ret $32.0
+L170:
+  stop "The sum doesn't fit into @s64"
+L168:
+  stop "The sum doesn't fit into @s64"
+L166:
+  stop "The sum doesn't fit into @s64"
+L164:
+  stop "The sum doesn't fit into @s64"
+L162:
+  stop "The sum doesn't fit into @s64"
+L160:
+  stop "The sum doesn't fit into @s64"
+L158:
+  stop "The sum doesn't fit into @s64"
 
 fun[arkoi] nine($a.0 @s64, $b.0 @s64, $c.0 @s64, $d.0 @s64, $e.0 @s64, $f.0 @s64, $g.0 @s64, $h.0 @s64, $i.0 @s64) @s64:
-L88:
+L172:
   $02.0 @s64 = $a.0
   $03.0 @s64 = $b.0
   $04.0 @s64 = $c.0
@@ -746,21 +956,61 @@ L88:
   $11.0 @s64 = $02.0
   $12.0 @s64 = $03.0
   $13.0 @s64 = add @s64 $11.0, $12.0
-  $14.0 @s64 = $04.0
-  $15.0 @s64 = add @s64 $13.0, $14.0
-  $16.0 @s64 = $05.0
-  $17.0 @s64 = add @s64 $15.0, $16.0
-  $18.0 @s64 = $06.0
-  $19.0 @s64 = add @s64 $17.0, $18.0
-  $20.0 @s64 = $07.0
-  $21.0 @s64 = add @s64 $19.0, $20.0
-  $22.0 @s64 = $08.0
-  $23.0 @s64 = add @s64 $21.0, $22.0
-  $24.0 @s64 = $09.0
-  $25.0 @s64 = add @s64 $23.0, $24.0
-  $26.0 @s64 = $10.0
-  $27.0 @s64 = add @s64 $25.0, $26.0
-  $01.0 @s64 = $27.0
-  $28.0 @s64 = $01.0
-  ret $28.0
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L174 else L175
+L175:
+  $15.0 @s64 = $04.0
+  $16.0 @s64 = add @s64 $13.0, $15.0
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L176 else L177
+L177:
+  $18.0 @s64 = $05.0
+  $19.0 @s64 = add @s64 $16.0, $18.0
+  $20.0 @bool = status overflow $19.0
+  if $20.0 then L178 else L179
+L179:
+  $21.0 @s64 = $06.0
+  $22.0 @s64 = add @s64 $19.0, $21.0
+  $23.0 @bool = status overflow $22.0
+  if $23.0 then L180 else L181
+L181:
+  $24.0 @s64 = $07.0
+  $25.0 @s64 = add @s64 $22.0, $24.0
+  $26.0 @bool = status overflow $25.0
+  if $26.0 then L182 else L183
+L183:
+  $27.0 @s64 = $08.0
+  $28.0 @s64 = add @s64 $25.0, $27.0
+  $29.0 @bool = status overflow $28.0
+  if $29.0 then L184 else L185
+L185:
+  $30.0 @s64 = $09.0
+  $31.0 @s64 = add @s64 $28.0, $30.0
+  $32.0 @bool = status overflow $31.0
+  if $32.0 then L186 else L187
+L187:
+  $33.0 @s64 = $10.0
+  $34.0 @s64 = add @s64 $31.0, $33.0
+  $35.0 @bool = status overflow $34.0
+  if $35.0 then L188 else L189
+L189:
+  $01.0 @s64 = $34.0
+  $36.0 @s64 = $01.0
+  ret $36.0
+L188:
+  stop "The sum doesn't fit into @s64"
+L186:
+  stop "The sum doesn't fit into @s64"
+L184:
+  stop "The sum doesn't fit into @s64"
+L182:
+  stop "The sum doesn't fit into @s64"
+L180:
+  stop "The sum doesn't fit into @s64"
+L178:
+  stop "The sum doesn't fit into @s64"
+L176:
+  stop "The sum doesn't fit into @s64"
+L174:
+  stop "The sum doesn't fit into @s64"
 

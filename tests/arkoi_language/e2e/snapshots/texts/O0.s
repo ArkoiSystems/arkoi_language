@@ -16,10 +16,8 @@
 	mov eax, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
 	cmp ecx, 0
-	setne al
 	# if $04.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -34,10 +32,8 @@
 	mov eax, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
 	cmp ecx, 0
-	setne al
 	# if $08.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# goto L7
@@ -51,10 +47,8 @@
 	mov ecx, 0
 	# $12.0 @bool = neq @s32 $10.0, 0
 	cmp eax, 0
-	setne al
 	# if $12.0 then L8 else L9
-	test al, al
-	jnz .LL8
+	jne .LL8
 	jmp .LL9
 .LL9:
 	# $14.0 @s32 = 0
@@ -124,10 +118,8 @@
 	mov eax, 42
 	# $10.0 @bool = neq @s32 $08.0, 42
 	cmp ecx, 42
-	setne al
 	# if $10.0 then L13 else L14
-	test al, al
-	jnz .LL13
+	jne .LL13
 	jmp .LL14
 .LL14:
 	# goto L15
@@ -170,10 +162,8 @@
 	mov eax, 42
 	# $30.0 @bool = neq @s32 $28.0, 42
 	cmp ecx, 42
-	setne al
 	# if $30.0 then L16 else L17
-	test al, al
-	jnz .LL16
+	jne .LL16
 	jmp .LL17
 .LL17:
 	# goto L18
@@ -202,10 +192,8 @@
 	mov ecx, 42
 	# $42.0 @bool = neq @s32 $40.0, 42
 	cmp eax, 42
-	setne al
 	# if $42.0 then L19 else L20
-	test al, al
-	jnz .LL19
+	jne .LL19
 	jmp .LL20
 .LL20:
 	# $44.0 @s32 = 0
@@ -346,10 +334,8 @@
 	mov ecx, 42
 	# $19.0 @bool = neq @s32 $17.0, 42
 	cmp eax, 42
-	setne al
 	# if $19.0 then L28 else L29
-	test al, al
-	jnz .LL28
+	jne .LL28
 	jmp .LL29
 .LL29:
 	# $21.0 @s32 = 0
@@ -386,7 +372,7 @@
 	.loc 1 36 0
 	# if $03.0 then L33 else L34
 	test al, al
-	jnz .LL33
+	jne .LL33
 	jmp .LL34
 .LL34:
 	# $05.0 @*u8 = "Hello world"
@@ -538,10 +524,8 @@
 	mov eax, 42
 	# $52.0 @bool = neq @s32 $50.0, 42
 	cmp ecx, 42
-	setne al
 	# if $52.0 then L38 else L39
-	test al, al
-	jnz .LL38
+	jne .LL38
 	jmp .LL39
 .LL39:
 	# goto L40
@@ -588,10 +572,8 @@
 	mov eax, 42
 	# $72.0 @bool = neq @s32 $70.0, 42
 	cmp ecx, 42
-	setne al
 	# if $72.0 then L41 else L42
-	test al, al
-	jnz .LL41
+	jne .LL41
 	jmp .LL42
 .LL42:
 	# goto L43
@@ -633,10 +615,8 @@
 	mov ecx, 42
 	# $92.0 @bool = neq @s32 $90.0, 42
 	cmp eax, 42
-	setne al
 	# if $92.0 then L44 else L45
-	test al, al
-	jnz .LL44
+	jne .LL44
 	jmp .LL45
 .LL45:
 	# $94.0 @s32 = 0

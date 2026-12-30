@@ -24,12 +24,9 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat2]
 	# $08.0 @bool = equ @f64 $06.0, 42.5
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat3]
-	sete al
-	setnp r10b
-	and al, r10b
 	# if $08.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jp .LL3
+	je .LL2
 	jmp .LL3
 .LL3:
 	# $10.0 @s32 = 1
@@ -67,7 +64,7 @@
 	.loc 1 6 0
 	# if $04.0 then L7 else L8
 	test al, al
-	jnz .LL7
+	jne .LL7
 	jmp .LL8
 .LL8:
 	# $06.0 @f64 = 0

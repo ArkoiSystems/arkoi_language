@@ -16,12 +16,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat0]
 	# $04.0 @bool = neq @f64 $02.0, 0.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat1]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $04.0 then L2 else L3
-	test al, al
-	jnz .LL2
+	jp .LL2
+	jne .LL2
 	jmp .LL3
 .LL3:
 	# goto L4
@@ -36,12 +33,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat2]
 	# $08.0 @bool = neq @f64 $06.0, 1.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat3]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $08.0 then L5 else L6
-	test al, al
-	jnz .LL5
+	jp .LL5
+	jne .LL5
 	jmp .LL6
 .LL6:
 	# goto L7
@@ -56,12 +50,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat4]
 	# $12.0 @bool = neq @f64 $10.0, 2.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat5]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $12.0 then L8 else L9
-	test al, al
-	jnz .LL8
+	jp .LL8
+	jne .LL8
 	jmp .LL9
 .LL9:
 	# goto L10
@@ -76,32 +67,26 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat6]
 	# $16.0 @bool = neq @f64 $14.0, 3.5
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat7]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $16.0 then L11 else L12
-	test al, al
-	jnz .LL11
+	jp .LL11
+	jne .LL11
 	jmp .LL12
 .LL12:
 	# goto L13
 	jmp .LL13
 .LL13:
-	# $18.0 @f64 = call[arkoi] and, 0
+	# $18.0 @f64 = call[arkoi] xor, 0
 	.loc 1 10 0
-	call "arkoi_and"
+	call "arkoi_xor"
 	movsd xmm8, xmm0
 	# $19.0 @f64 = 4.5
 	.loc 1 10 0
 	movsd xmm9, QWORD PTR [rip + .Lfloat8]
 	# $20.0 @bool = neq @f64 $18.0, 4.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat9]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $20.0 then L14 else L15
-	test al, al
-	jnz .LL14
+	jp .LL14
+	jne .LL14
 	jmp .LL15
 .LL15:
 	# goto L16
@@ -116,12 +101,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat10]
 	# $24.0 @bool = neq @f64 $22.0, 5.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat11]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $24.0 then L17 else L18
-	test al, al
-	jnz .LL17
+	jp .LL17
+	jne .LL17
 	jmp .LL18
 .LL18:
 	# goto L19
@@ -136,12 +118,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat12]
 	# $28.0 @bool = neq @f64 $26.0, 6.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat13]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $28.0 then L20 else L21
-	test al, al
-	jnz .LL20
+	jp .LL20
+	jne .LL20
 	jmp .LL21
 .LL21:
 	# goto L22
@@ -156,12 +135,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat14]
 	# $32.0 @bool = neq @f64 $30.0, 7.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat15]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $32.0 then L23 else L24
-	test al, al
-	jnz .LL23
+	jp .LL23
+	jne .LL23
 	jmp .LL24
 .LL24:
 	# goto L25
@@ -176,12 +152,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat16]
 	# $36.0 @bool = neq @f64 $34.0, 8.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat17]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $36.0 then L26 else L27
-	test al, al
-	jnz .LL26
+	jp .LL26
+	jne .LL26
 	jmp .LL27
 .LL27:
 	# goto L28
@@ -196,12 +169,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat18]
 	# $40.0 @bool = neq @f64 $38.0, 9.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat19]
-	setne al
-	setp r10b
-	or al, r10b
 	# if $40.0 then L29 else L30
-	test al, al
-	jnz .LL29
+	jp .LL29
+	jne .LL29
 	jmp .LL30
 .LL30:
 	# $42.0 @s32 = 0
@@ -369,9 +339,9 @@
 	ret
 .size "arkoi_byte", .-"arkoi_byte"
 
-.global "arkoi_and"
-.type "arkoi_and", @function
-"arkoi_and":
+.global "arkoi_xor"
+.type "arkoi_xor", @function
+"arkoi_xor":
 	# $02.0 @f64 = 4.5
 	.loc 1 37 0
 	movsd xmm8, QWORD PTR [rip + .Lfloat36]
@@ -382,7 +352,7 @@
 	# ret 4.5
 	movsd xmm0, QWORD PTR [rip + .Lfloat39]
 	ret
-.size "arkoi_and", .-"arkoi_and"
+.size "arkoi_xor", .-"arkoi_xor"
 
 .global "arkoi_mod"
 .type "arkoi_mod", @function

@@ -34,10 +34,6 @@ static std::string remove_digit_separators(const std::string_view text) {
     return result;
 }
 
-static bool is_char(const std::string_view text) {
-    return text.starts_with('\'');
-}
-
 static bool is_hex(std::string_view text) {
     if (text.starts_with('+') || text.starts_with('-')) {
         text.remove_prefix(1);
@@ -60,18 +56,6 @@ static bool is_oct(std::string_view text) {
     }
 
     return text.starts_with("0o") || text.starts_with("0O");
-}
-
-static bool is_floating(std::string_view text) {
-    if (text.starts_with('+') || text.starts_with('-')) {
-        text.remove_prefix(1);
-    }
-
-    if (is_hex(text)) {
-        return text.contains('.') || text.contains('p') || text.contains('P');
-    }
-
-    return text.contains('.') || text.contains('e') || text.contains('E');
 }
 
 static bool fits_integral(const ResolvedInteger& value, const Integral& target) {
@@ -227,39 +211,34 @@ ResolvedNumeric sem::parse_numeric(const ast::Immediate& node) {
     const auto& literal = node.value();
     const auto text = literal.span().substr();
 
-    // Must be checked first, as characters like 'e' or '.' would be seen as floating-point
-    if (is_char(text)) {
-        return parse_char(text);
+    switch (node.kind()) {
+        case ast::Immediate::Kind::Integer: return parse_integer(literal, text);
+        case ast::Immediate::Kind::Floating: return parse_floating(literal, text);
+        case ast::Immediate::Kind::Character: return parse_char(text);
+        default: throw utils::InternalError("Only a numeric literal can be parsed as a number");
     }
-
-    if (is_floating(text)) {
-        return parse_floating(literal, text);
-    }
-
-    return parse_integer(literal, text);
-}
-
-static Integral smallest_integer_type(const ResolvedInteger& literal) {
-    for (const auto& type : { S8_TYPE, S16_TYPE, S32_TYPE, S64_TYPE }) {
-        if (fits_integral(literal, type)) {
-            return type;
-        }
-    }
-
-    // Literals below the s64 minimum also fall back to s64, `fits_numeric_type` reports them
-    return literal.negative ? S64_TYPE : U64_TYPE;
 }
 
 Type sem::infer_default_numeric_type(const ResolvedNumeric& resolved) {
     return resolved.visit(match{
-        [](const ResolvedInteger& value) -> Type {
-            if (value.character) {
-                return CHARACTER_TYPE;
-            }
-            return smallest_integer_type(value);
-        },
+        [](const ResolvedInteger& value) -> Type { return value.character ? CHARACTER_TYPE : S32_TYPE; },
         [](const ResolvedFloating&) -> Type { return F64_TYPE; },
     });
+}
+
+std::optional<Type> sem::smallest_integer_type(const ResolvedNumeric& resolved) {
+    const auto* integer = std::get_if<ResolvedInteger>(&resolved);
+    if (!integer || integer->character) {
+        return std::nullopt;
+    }
+
+    for (const auto& type : { S32_TYPE, S64_TYPE, U64_TYPE }) {
+        if (fits_integral(*integer, type)) {
+            return type;
+        }
+    }
+
+    return std::nullopt;
 }
 
 bool sem::fits_numeric_type(const ResolvedNumeric& value, const Type& target) {

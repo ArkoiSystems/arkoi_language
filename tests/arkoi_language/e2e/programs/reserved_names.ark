@@ -7,7 +7,7 @@ fun main() @s32:
         return 3
     if byte() != 3.5:
         return 4
-    if and() != 4.5:
+    if xor() != 4.5:
         return 5
     if mod() != 5.5:
         return 6
@@ -33,7 +33,7 @@ fun offset() @f64:
 fun byte() @f64:
     return 3.5
 
-fun and() @f64:
+fun xor() @f64:
     return 4.5
 
 fun mod() @f64:

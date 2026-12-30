@@ -45,6 +45,7 @@ std::string_view ast::to_string(Unary::Operator op) {
     switch (op) {
         case Unary::Operator::Negate: return "Negate";
         case Unary::Operator::Plus: return "Plus";
+        case Unary::Operator::Not: return "Not";
     }
 
     // As the -Wswitch flag is set, this will never be reached.

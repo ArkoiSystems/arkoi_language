@@ -83,6 +83,42 @@ private:
     pretty_diagnostics::Span _span;
 };
 
+/** @brief Stops the program with a message, as it can't continue (e.g. a value doesn't fit into its new type). */
+class Stop final {
+public:
+    /**
+     * @brief Constructs a `Stop`.
+     *
+     * @param message The message that the program writes before it stops.
+     * @param span The place in the source, which the message names.
+     */
+    Stop(std::string message, pretty_diagnostics::Span span) :
+        _span(std::move(span)),
+        _message(std::move(message)) { }
+
+    /** @brief Returns nothing, as the instruction doesn't assign a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> defs() const { return { }; }
+
+    /** @brief Returns nothing, as the instruction doesn't read a value. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] std::vector<Operand> uses() const { return { }; }
+
+    /** @brief Returns false, as the instruction can't be evaluated by the compiler. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] bool is_constant() const { return false; }
+
+    /** @brief Returns the message that the program writes before it stops. */
+    [[nodiscard]] const std::string& message() const { return _message; }
+
+    /** @brief Returns the place in the source, which is always known. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+private:
+    pretty_diagnostics::Span _span;
+    std::string _message;
+};
+
 /** @brief Jumps to one of two blocks, depending on a condition. */
 class If final {
 public:
@@ -280,6 +316,16 @@ public:
         return std::holds_alternative<Immediate>(_left) && std::holds_alternative<Immediate>(_right);
     }
 
+    /** @brief Returns whether the operator compares the operands, which gives a boolean instead of a calculation. */
+    [[nodiscard]] bool is_comparison() const;
+
+    /**
+     * @brief Returns whether a `Status` can tell that the result doesn't fit into its type.
+     *
+     * Only a calculation of integers can overflow, as a floating-point number becomes infinity instead.
+     */
+    [[nodiscard]] bool can_overflow() const;
+
     /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
     [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
 
@@ -316,6 +362,69 @@ private:
     Operand _left;
     Operand _right;
     Operator _op;
+};
+
+/**
+ * @brief Gives a status of the calculation that assigned a variable, such as whether its result fits into its type.
+ *
+ * The status directly follows the calculation, as the processor only keeps it until the next one.
+ */
+class Status final {
+public:
+    /** @brief The statuses that a calculation can have. */
+    enum class Kind {
+        Overflow, ///< The result doesn't fit into its type, so it wrapped around.
+    };
+
+    /**
+     * @brief Constructs a `Status`.
+     *
+     * @param result The variable that gets whether the calculation has the status.
+     * @param kind The status to check.
+     * @param operand The variable that the calculation directly before assigned.
+     * @param span The place in the source, or std::nullopt if there is none.
+     */
+    Status(Variable result, const Kind kind, Variable operand, std::optional<pretty_diagnostics::Span> span) :
+        _span(std::move(span)),
+        _result(std::move(result)),
+        _operand(std::move(operand)),
+        _kind(kind) { }
+
+    /** @brief Returns the operand that gets a new value. */
+    [[nodiscard]] std::vector<Operand> defs() const { return { _result }; }
+
+    /** @brief Returns the variable of the calculation, which stays alive as long as its status is needed. */
+    [[nodiscard]] std::vector<Operand> uses() const { return { _operand }; }
+
+    /** @brief Returns false, as only the calculation before knows the status. */
+    // ReSharper disable once CppMemberFunctionMayBeStatic
+    [[nodiscard]] bool is_constant() const { return false; }
+
+    /** @brief Returns the place in the source that the instruction belongs to, or std::nullopt if there is none. */
+    [[nodiscard]] std::optional<pretty_diagnostics::Span> span() const { return _span; }
+
+    /** @brief Returns the variable that gets whether the calculation has the status. */
+    [[nodiscard]] auto& result(this auto& self) { return self._result; }
+
+    /** @brief Returns the status to check. */
+    [[nodiscard]] Kind kind() const { return _kind; }
+
+    /** @brief Returns the variable that the calculation directly before assigned. */
+    [[nodiscard]] const Variable& operand() const { return _operand; }
+
+    /**
+     * @brief Returns whether this is a status of the calculation, which assigns its operand and can provide its kind.
+     *
+     * @param calculation The calculation directly before.
+     * @return True if the calculation has this status.
+     */
+    [[nodiscard]] bool belongs_to(const Binary& calculation) const;
+
+private:
+    std::optional<pretty_diagnostics::Span> _span;
+    Variable _result;
+    Variable _operand;
+    Kind _kind;
 };
 
 /** @brief Converts a value to another type. */
@@ -660,7 +769,22 @@ private:
 
 /** @brief Any instruction of the intermediate language. */
 struct Instruction final :
-    std::variant<Goto, If, Cast, Call, Return, Binary, Alloca, Store, Load, Argument, Phi, Assign, Text, Unreachable> {
+    std::variant<Goto,
+                 If,
+                 Cast,
+                 Call,
+                 Return,
+                 Binary,
+                 Alloca,
+                 Store,
+                 Load,
+                 Argument,
+                 Phi,
+                 Assign,
+                 Text,
+                 Unreachable,
+                 Stop,
+                 Status> {
     using variant::variant;
 
 
@@ -689,6 +813,38 @@ struct Instruction final :
 std::string_view to_string(Binary::Operator op);
 
 /**
+ * @brief Returns the comparison that gives the same answer if the operands are swapped.
+ *
+ * @param op The comparison to mirror, which mustn't be a calculation.
+ * @return The mirrored comparison (e.g. `gth` for `lth`, and `equ` for `equ`).
+ */
+Binary::Operator mirror(Binary::Operator op);
+
+/**
+ * @brief Returns whether a comparison holds if its left operand is less than the right one.
+ *
+ * @param op The comparison, which mustn't be a calculation.
+ * @return True for `lth`, `leq` and `neq`.
+ */
+bool holds_if_less(Binary::Operator op);
+
+/**
+ * @brief Returns the name of the result of a calculation, such as "sum" for `+`, which messages use.
+ *
+ * @param op The operator of the calculation, which mustn't be a comparison.
+ * @return The name of its result.
+ */
+std::string_view result_name(Binary::Operator op);
+
+/**
+ * @brief Returns the name of a status, as the IL writes it.
+ *
+ * @param kind The status to describe.
+ * @return The name of the status (e.g. `overflow`).
+ */
+std::string_view to_string(Status::Kind kind);
+
+/**
  * @brief Returns an instruction as the IL writes it.
  *
  * @param instruction The instruction to describe.
@@ -700,6 +856,9 @@ std::string to_string(const Instruction& instruction);
 namespace std {
 template <>
 struct formatter<arkoi::il::Binary::Operator> : TextFormatter<arkoi::il::Binary::Operator> { };
+
+template <>
+struct formatter<arkoi::il::Status::Kind> : TextFormatter<arkoi::il::Status::Kind> { };
 
 template <>
 struct formatter<arkoi::il::Instruction> : TextFormatter<arkoi::il::Instruction> { };

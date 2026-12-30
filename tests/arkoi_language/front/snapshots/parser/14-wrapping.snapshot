@@ -1,0 +1,19 @@
+Program
+└─ Statements
+   └─ Function
+      ├─ Identifier[value=main, kind=Function]
+      ├─ Parameters
+      │  ├─ Parameter
+      │  │  └─ Identifier[value=a, kind=Variable]
+      │  └─ Parameter
+      │     └─ Identifier[value=b, kind=Variable]
+      └─ Block
+         └─ Statements
+            └─ Return
+               └─ Binary[op=WrappingSub]
+                  ├─ Binary[op=WrappingAdd]
+                  │  ├─ Identifier[value=a, kind=Variable]
+                  │  └─ Binary[op=WrappingMul]
+                  │     ├─ Identifier[value=b, kind=Variable]
+                  │     └─ Immediate[value=2, kind=Integer]
+                  └─ Immediate[value=1, kind=Integer]

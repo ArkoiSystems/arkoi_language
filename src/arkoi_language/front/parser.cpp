@@ -1,5 +1,7 @@
 #include "arkoi_language/front/parser.hpp"
 
+#include <algorithm>
+
 #include "arkoi_language/il/instruction.hpp"
 #include "arkoi_language/sem/symbol_table.hpp"
 #include "arkoi_language/utils/diagnostics.hpp"
@@ -249,6 +251,12 @@ void Parser::_recover_parameters() {
 }
 
 ast::Parameter Parser::_parse_parameter() {
+    if (const auto mut = _try_consume(Token::Type::Mut)) {
+        _diagnostics.report(reports::MutableParameter{
+            .mut_span = mut->span(),
+        });
+    }
+
     const auto& name = _consume(Token::Type::Identifier);
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
@@ -275,7 +283,9 @@ Spanned<sem::Type> Parser::_parse_type() {
                 .value = "the name of a type",
                 .span = token.span(),
             },
-            .explanation = "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool and *u8",
+            .explanation = token.type() == Token::Type::Auto
+                ? "Only a variable can be @auto, as only its value tells the type"
+                : "The types are u8, s8, u16, s16, u32, s32, u64, s64, usize, ssize, f32, f64, bool and *u8",
         });
     }
 
@@ -362,6 +372,9 @@ std::unique_ptr<ast::Node> Parser::_parse_block_statement() {
                 .explanation = "A statement that starts with a name is a call, assignment or variable",
             });
         }
+        _consume(Token::Type::Newline);
+    } else if (consumed.type() == Token::Type::Mut) {
+        result = _parse_variable(consumed);
         _consume(Token::Type::Newline);
     } else if (consumed.type() == Token::Type::If) {
         result = _parse_if(consumed);
@@ -468,18 +481,37 @@ std::unique_ptr<ast::Assign> Parser::_parse_assign(const Token& name) {
     return std::make_unique<ast::Assign>(identifier, std::move(expression), span);
 }
 
-std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& name) {
+std::unique_ptr<ast::Variable> Parser::_parse_variable(const Token& first) {
+    const auto is_mutable = first.type() == Token::Type::Mut;
+    const auto& name = is_mutable ? _consume(Token::Type::Identifier) : first;
     const auto identifier = ast::Identifier(name, ast::Identifier::Kind::Variable, name.span());
 
-    const auto type = _parse_type();
+    const auto type = _parse_variable_type();
 
     _consume(Token::Type::EqualSign);
 
     auto expression = _parse_expression();
 
-    const auto span = name.span().join(expression->span());
+    const auto span = first.span().join(expression->span());
 
-    return std::make_unique<ast::Variable>(identifier, type, std::move(expression), span);
+    return std::make_unique<ast::Variable>(identifier, type, is_mutable, std::move(expression), span);
+}
+
+Spanned<ast::VariableType> Parser::_parse_variable_type() {
+    if (_peek().type() != Token::Type::Auto) {
+        const auto type = _parse_type();
+        return {
+            .value = type.value,
+            .span = type.span,
+        };
+    }
+
+    const auto& start_token = _consume(Token::Type::At);
+    const auto& auto_token = _consume(Token::Type::Auto);
+    return {
+        .value = ast::Auto{ },
+        .span = start_token.span().join(auto_token.span()),
+    };
 }
 
 std::unique_ptr<ast::Call> Parser::_parse_call(const Token& name) {
@@ -528,10 +560,10 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_or() {
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_logical_and() {
-    auto expression = _parse_equality();
+    auto expression = _parse_logical_not();
 
     while (const auto op = _try_consume(Token::Type::And)) {
-        auto rhs = _parse_equality();
+        auto rhs = _parse_logical_not();
 
         const auto span = expression->span().join(rhs->span());
 
@@ -540,6 +572,19 @@ std::unique_ptr<ast::Node> Parser::_parse_logical_and() {
     }
 
     return expression;
+}
+
+std::unique_ptr<ast::Node> Parser::_parse_logical_not() {
+    const auto op = _try_consume(Token::Type::Not);
+    if (!op) {
+        return _parse_equality();
+    }
+
+    auto expression = _parse_logical_not();
+
+    const auto span = op->span().join(expression->span());
+
+    return std::make_unique<ast::Unary>(ast::Unary::Operator::Not, std::move(expression), span);
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_equality() {
@@ -622,49 +667,61 @@ std::unique_ptr<ast::Node> Parser::_parse_unary() {
 }
 
 std::unique_ptr<ast::Node> Parser::_parse_primary() {
+    switch (_current().type()) {
+        case Token::Type::At: return _parse_cast();
+        case Token::Type::Integer: return _parse_immediate(ast::Immediate::Kind::Integer);
+        case Token::Type::Floating: return _parse_immediate(ast::Immediate::Kind::Floating);
+        case Token::Type::Character: return _parse_immediate(ast::Immediate::Kind::Character);
+        case Token::Type::True:
+        case Token::Type::False: return _parse_immediate(ast::Immediate::Kind::Boolean);
+        case Token::Type::Text: return _parse_immediate(ast::Immediate::Kind::Text);
+        case Token::Type::Identifier: return _parse_identifier();
+        case Token::Type::LParent: return _parse_group();
+        default: {
+            const auto& consumed = _consume_any();
+            throw utils::Error(reports::UnexpectedToken{
+                .got = consumed.describe(),
+                .expected = {
+                    .value = "an expression",
+                    .span = consumed.span(),
+                },
+            });
+        }
+    }
+}
+
+std::unique_ptr<ast::Cast> Parser::_parse_cast() {
+    const auto type = _parse_type();
+
+    _consume(Token::Type::LParent);
+    auto expression = _parse_expression();
+    const auto& end = _consume(Token::Type::RParent);
+
+    const auto span = type.span.join(end.span());
+
+    return std::make_unique<ast::Cast>(std::move(expression), type, span);
+}
+
+std::unique_ptr<ast::Immediate> Parser::_parse_immediate(const ast::Immediate::Kind kind) {
     const auto& consumed = _consume_any();
-    if (consumed.type() == Token::Type::Numeric) {
-        auto node = std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Numeric, consumed.span());
-        if (_current().type() != Token::Type::At) {
-            return node;
-        }
+    return std::make_unique<ast::Immediate>(consumed, kind, consumed.span());
+}
 
-        const auto type = _parse_type();
-
-        const auto span = consumed.span().join(type.span);
-
-        return std::make_unique<ast::Cast>(std::move(node), type, span);
+std::unique_ptr<ast::Node> Parser::_parse_identifier() {
+    const auto& name = _consume(Token::Type::Identifier);
+    if (_current().type() == Token::Type::LParent) {
+        return _parse_call(name);
     }
 
-    if (consumed.type() == Token::Type::Identifier) {
-        if (_current().type() == Token::Type::LParent) {
-            return _parse_call(consumed);
-        }
+    return std::make_unique<ast::Identifier>(name, ast::Identifier::Kind::Variable, name.span());
+}
 
-        return std::make_unique<ast::Identifier>(consumed, ast::Identifier::Kind::Variable, consumed.span());
-    }
+std::unique_ptr<ast::Node> Parser::_parse_group() {
+    _consume(Token::Type::LParent);
+    auto expression = _parse_expression();
+    _consume(Token::Type::RParent);
 
-    if (consumed.type() == Token::Type::True || consumed.type() == Token::Type::False) {
-        return std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Boolean, consumed.span());
-    }
-
-    if (consumed.type() == Token::Type::Text) {
-        return std::make_unique<ast::Immediate>(consumed, ast::Immediate::Kind::Text, consumed.span());
-    }
-
-    if (consumed.type() == Token::Type::LParent) {
-        auto expression = _parse_expression();
-        _consume(Token::Type::RParent);
-        return expression;
-    }
-
-    throw utils::Error(reports::UnexpectedToken{
-        .got = consumed.describe(),
-        .expected = {
-            .value = "an expression",
-            .span = consumed.span(),
-        },
-    });
+    return expression;
 }
 
 std::shared_ptr<sem::SymbolTable> Parser::_current_scope() {
@@ -689,6 +746,11 @@ void Parser::_exit_scope() {
 
 const Token& Parser::_current() {
     return _tokens[_position];
+}
+
+const Token& Parser::_peek() {
+    // The end of the file is the last token, so it is also the one after itself
+    return _tokens[std::min(_position + 1, _tokens.size() - 1)];
 }
 
 void Parser::_next() {
@@ -751,6 +813,9 @@ ast::Binary::Operator Parser::_to_binary_operator(const Token& token) {
         case Token::Type::Asterisk: return ast::Binary::Operator::Mul;
         case Token::Type::Plus: return ast::Binary::Operator::Add;
         case Token::Type::Minus: return ast::Binary::Operator::Sub;
+        case Token::Type::AsteriskPercent: return ast::Binary::Operator::WrappingMul;
+        case Token::Type::PlusPercent: return ast::Binary::Operator::WrappingAdd;
+        case Token::Type::MinusPercent: return ast::Binary::Operator::WrappingSub;
         case Token::Type::GreaterThan: return ast::Binary::Operator::GreaterThan;
         case Token::Type::LessThan: return ast::Binary::Operator::LessThan;
         case Token::Type::GreaterEqual: return ast::Binary::Operator::GreaterEqual;
@@ -770,7 +835,8 @@ ast::Unary::Operator Parser::_to_unary_operator(const Token& token) {
 }
 
 bool Parser::_is_factor_operator(const Token& token) {
-    return token.type() == Token::Type::Asterisk || token.type() == Token::Type::Slash;
+    return token.type() == Token::Type::Asterisk || token.type() == Token::Type::Slash ||
+        token.type() == Token::Type::AsteriskPercent;
 }
 
 bool Parser::_is_equality_operator(const Token& token) {
@@ -783,7 +849,8 @@ bool Parser::_is_relational_operator(const Token& token) {
 }
 
 bool Parser::_is_term_operator(const Token& token) {
-    return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus;
+    return token.type() == Token::Type::Plus || token.type() == Token::Type::Minus ||
+        token.type() == Token::Type::PlusPercent || token.type() == Token::Type::MinusPercent;
 }
 
 bool Parser::_is_unary_operator(const Token& token) {

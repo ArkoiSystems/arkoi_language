@@ -16,6 +16,8 @@ namespace arkoi::il {
  * - Every block ends with a terminator, which is the only one of the block.
  * - The edges of a block lead to the targets of its terminator, and both ends of an edge know each other.
  * - Every `Phi` has exactly one value for each predecessor of its block.
+ * - Every `Status` directly follows the calculation of its operand or another status of it, as the processor only keeps
+ *   the status until the next calculation.
  *
  * A block that isn't a part of the function may already be deleted, thus only its address is used.
  */
@@ -81,6 +83,14 @@ private:
      * @param block The block to check.
      */
     void _verify_phis(const BasicBlock& block);
+
+    /**
+     * @brief Checks that every `Status` of a block directly follows the calculation of its operand or another status of
+     * it.
+     *
+     * @param block The block to check.
+     */
+    void _verify_statuses(const BasicBlock& block);
 
     /**
      * @brief Adds a violation.

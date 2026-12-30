@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+#include <span>
 #include <string>
 #include <unordered_map>
 
@@ -8,6 +10,15 @@
 #include "arkoi_language/x86_64/resolver.hpp"
 
 namespace arkoi::x86_64 {
+/** @brief The exit code of a program that stops because it can't continue, such as with a value that doesn't fit. */
+static constexpr int STOP_EXIT_CODE = 101;
+
+/** @brief The calculation whose flags are still valid, and the condition that tells whether it didn't fit. */
+struct Flags final {
+    il::Variable variable;
+    Condition overflow;
+};
+
 /**
  * @brief Translates the intermediate language into x86-64 assembly for the GNU assembler.
  *
@@ -55,10 +66,29 @@ private:
      */
     void _generate(il::BasicBlock& block);
 
+    /** @brief Generates a single instruction with its comment and its debug line. */
+    void _generate(il::Instruction& instruction);
+
+    /**
+     * @brief Writes the comment and the debug line of an instruction, and forgets the flags unless it reads them.
+     *
+     * @param instruction The instruction that is generated next.
+     */
+    void _begin(const il::Instruction& instruction);
+
+    /**
+     * @brief Generates the comparison or status at the end of a block together with the if that jumps on its answer.
+     *
+     * The if jumps on the flags directly, so the answer is only written if another instruction reads it too.
+     *
+     * @param instructions The comparison or status, the copies after it, which keep the flags, and the if.
+     */
+    void _generate_branch(std::span<il::Instruction> instructions);
+
     /** @brief Moves the value into the register for the result, as the exit block generates the actual return. */
     void _generate(il::Return& instruction);
 
-    /** @brief Generates the operation for the operator. */
+    /** @brief Generates the operation for the operator, where a comparison writes its answer from the flags. */
     void _generate(il::Binary& instruction);
 
     /**
@@ -68,8 +98,9 @@ private:
      * @param left The left operand.
      * @param right The right operand.
      * @param type The type of both operands.
+     * @return The condition that tells whether an integer result didn't fit, or nothing for floating-point numbers.
      */
-    void _add(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    std::optional<Condition> _add(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Subtracts the right operand from the left one.
@@ -78,31 +109,69 @@ private:
      * @param left The left operand.
      * @param right The right operand.
      * @param type The type of both operands.
+     * @return The condition that tells whether an integer result didn't fit, or nothing for floating-point numbers.
      */
-    void _sub(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    std::optional<Condition> _sub(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Multiplies two integers or floating-point numbers.
      *
+     * An unsigned product and one of 8 bits are calculated with `_calculate_in_a`, so the flags tell whether the
+     * product fits into the type.
+     *
      * @param result The place that gets the result.
      * @param left The left operand.
      * @param right The right operand.
      * @param type The type of both operands.
+     * @return The condition that tells whether an integer result didn't fit, or nothing for floating-point numbers.
      */
-    void _mul(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    std::optional<Condition> _mul(const Operand& result, Operand left, Operand right, const sem::Type& type);
 
     /**
      * @brief Divides the left operand by the right one.
      *
-     * The division of integers overwrites `RAX` and `RDX`. Both are saved in temporary registers and restored
-     * afterwards, except for the one that gets the result.
+     * Integers are divided with `_calculate_in_a`.
      *
      * @param result The place that gets the result.
      * @param left The left operand.
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _div(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    void _div(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+
+    /**
+     * @brief Calculates with an instruction that reads the left operand from `A` and writes its result there.
+     *
+     * Such an instruction, like `DIV` or `MUL`, also overwrites `D` for more than 8 bits. Both registers are saved in
+     * temporary registers and restored afterwards, unless they get the result.
+     *
+     * @param result The place that gets the result.
+     * @param left The left operand, which is moved into `A`.
+     * @param right The right operand.
+     * @param type The type of both operands.
+     * @param calculate Adds the instructions that calculate, given the right operand in a register or memory.
+     */
+    void _calculate_in_a(const Operand& result,
+                         const Operand& left,
+                         Operand right,
+                         const sem::Type& type,
+                         void (Generator::*calculate)(const Operand&, const sem::Type&));
+
+    /**
+     * @brief Multiplies the integer in `A`, which sets the carry and overflow flags if the product doesn't fit into it.
+     *
+     * @param factor The right operand in a register or memory.
+     * @param type The type of both operands.
+     */
+    void _multiply_a(const Operand& factor, const sem::Type& type);
+
+    /**
+     * @brief Extends the integer in `A` to twice its size and divides it.
+     *
+     * @param divisor The right operand in a register or memory.
+     * @param type The type of both operands.
+     */
+    void _divide_a(const Operand& divisor, const sem::Type& type);
 
     /**
      * @brief Compares two operands, where the result is only stored in the flags of the processor.
@@ -114,64 +183,12 @@ private:
     void _compare(Operand first, Operand second, const sem::Type& type);
 
     /**
-     * @brief Checks if the left operand is greater than the right one.
+     * @brief Compares the operands of a comparison, so the flags tell whether it holds.
      *
-     * @param result The place that gets the result.
-     * @param left The left operand.
-     * @param right The right operand.
-     * @param type The type of both operands.
+     * @param instruction The comparison, which mustn't be a calculation.
+     * @return The condition that holds if the comparison does.
      */
-    void _gth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
-
-    /**
-     * @brief Checks if the left operand is less than the right one.
-     *
-     * @param result The place that gets the result.
-     * @param left The left operand.
-     * @param right The right operand.
-     * @param type The type of both operands.
-     */
-    void _lth(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
-
-    /**
-     * @brief Checks if the left operand is greater than or equal to the right one.
-     *
-     * @param result The place that gets the result.
-     * @param left The left operand.
-     * @param right The right operand.
-     * @param type The type of both operands.
-     */
-    void _goe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
-
-    /**
-     * @brief Checks if the left operand is less than or equal to the right one.
-     *
-     * @param result The place that gets the result.
-     * @param left The left operand.
-     * @param right The right operand.
-     * @param type The type of both operands.
-     */
-    void _loe(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
-
-    /**
-     * @brief Checks if both operands are equal.
-     *
-     * @param result The place that gets the result.
-     * @param left The left operand.
-     * @param right The right operand.
-     * @param type The type of both operands.
-     */
-    void _equ(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
-
-    /**
-     * @brief Checks if both operands differ.
-     *
-     * @param result The place that gets the result.
-     * @param left The left operand.
-     * @param right The right operand.
-     * @param type The type of both operands.
-     */
-    void _neq(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
+    Condition _comparison(const il::Binary& instruction);
 
     /** @brief Generates the conversion for the two types. */
     void _generate(il::Cast& instruction);
@@ -224,10 +241,8 @@ private:
      * @param result The place that gets the result.
      * @param source The value to convert.
      * @param from The type of the value.
-     * @param to The type to convert to.
      */
-    void
-    _float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from, const sem::Boolean& to);
+    void _float_to_bool(const Operand& result, const Operand& source, const sem::Floating& from);
 
     /**
      * @brief Converts an integer to a floating-point number, which can be rounded.
@@ -298,6 +313,28 @@ private:
 
     /** @brief Generates an invalid instruction, which stops the program instead of executing what follows. */
     void _generate(il::Unreachable& instruction);
+
+    /** @brief Loads the message with the place in the source, and jumps to the routine that writes it and stops. */
+    void _generate(il::Stop& instruction);
+
+    /** @brief Writes the status from the flags, which the calculation directly before has set. */
+    void _generate(il::Status& instruction);
+
+    /**
+     * @brief Returns the condition that tells the status, which the flags of the calculation directly before hold.
+     *
+     * @param instruction The status, which must directly follow its calculation or another status of it.
+     * @return The condition that holds if the status does.
+     */
+    Condition _status(const il::Status& instruction);
+
+    /**
+     * @brief Generates the routine that every `il::Stop` of the module jumps to, if there is one.
+     *
+     * It writes the message to stderr and exits with `STOP_EXIT_CODE`. With libc, it exits through C, so the output
+     * that C still buffers isn't lost.
+     */
+    void _generate_stop();
 
     /** @brief Moves the value to its place in the memory. */
     void _generate(il::Store& instruction);
@@ -416,26 +453,23 @@ private:
     void _jmp(const std::string& name);
 
     /**
-     * @brief Adds a `JNZ`, which jumps if the last result wasn't zero.
+     * @brief Adds a `jcc`, which jumps if the condition holds.
      *
+     * @param condition The condition, which must be one of a single flag.
      * @param name The label to jump to.
      */
-    void _jnz(const std::string& name);
+    void _jump(Condition condition, const std::string& name);
 
     /**
-     * @brief Adds a `JS`, which jumps if the last result was negative.
+     * @brief Jumps to one block if the condition holds and to the other one otherwise.
      *
-     * @param name The label to jump to.
-     */
-    void _js(const std::string& name);
-
-    /**
-     * @brief Adds a `JAE`, which jumps if the last comparison was greater than or equal for unsigned or floating-point
-     * values.
+     * A condition of two flags needs two jumps, which first sort out NaN.
      *
-     * @param name The label to jump to.
+     * @param condition The condition.
+     * @param branch The label to jump to if the condition holds.
+     * @param next The label to jump to otherwise.
      */
-    void _jae(const std::string& name);
+    void _branch(Condition condition, const std::string& branch, const std::string& next);
 
     /**
      * @brief Adds a `CALL`, which calls a function.
@@ -587,6 +621,24 @@ private:
     void _imul(const Operand& destination, const Operand& source);
 
     /**
+     * @brief Adds an `IMUL` with one operand, which multiplies the signed integer in `A`.
+     *
+     * The whole product is written to `AX`, or to `D:A` for more than 8 bits.
+     *
+     * @param source The factor.
+     */
+    void _imul(const Operand& source);
+
+    /**
+     * @brief Adds a `MUL`, which multiplies the unsigned integer in `A`.
+     *
+     * The whole product is written to `AX`, or to `D:A` for more than 8 bits.
+     *
+     * @param source The factor.
+     */
+    void _umul(const Operand& source);
+
+    /**
      * @brief Adds a `DIVSD`, which divides two `f64` values.
      *
      * @param destination The left operand, which also gets the result.
@@ -619,6 +671,12 @@ private:
      * @param source The divisor.
      */
     void _udiv(const Operand& source);
+
+    /** @brief Adds a `CBW`, which extends `AL` with its sign to `AX`. */
+    void _cbw();
+
+    /** @brief Adds a `CWD`, which extends `AX` with its sign to `DX:AX`. */
+    void _cwd();
 
     /** @brief Adds a `CDQ`, which extends `EAX` with its sign to `EDX:EAX`. */
     void _cdq();
@@ -755,90 +813,14 @@ private:
     void _cmp(const Operand& first, const Operand& second);
 
     /**
-     * @brief Adds a `SETE`, which checks if the last comparison was equal.
+     * @brief Sets the destination to 1 if the condition holds and to 0 otherwise.
      *
-     * @param destination The place that gets the result.
-     */
-    void _sete(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETNE`, which checks if the last comparison was not equal.
+     * A condition of two flags needs a temporary register, in which the second flag is combined.
      *
-     * @param destination The place that gets the result.
+     * @param condition The condition.
+     * @param destination The place that gets the result, which has 8 bits.
      */
-    void _setne(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETG`, which checks if the last comparison was greater for signed integers.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setg(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETGE`, which checks if the last comparison was greater than or equal for signed integers.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setge(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETA`, which checks if the last comparison was greater for unsigned or floating-point values.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _seta(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETAE`, which checks if the last comparison was greater than or equal for unsigned or
-     * floating-point values.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setae(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETB`, which checks if the last comparison was less for unsigned or floating-point values.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setb(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETBE`, which checks if the last comparison was less than or equal for unsigned or floating-point
-     * values.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setbe(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETL`, which checks if the last comparison was less for signed integers.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setl(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETLE`, which checks if the last comparison was less than or equal for signed integers.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setle(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETNP`, which checks if the last comparison of floating-point values didn't contain a NaN.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setnp(const Operand& destination);
-
-    /**
-     * @brief Adds a `SETP`, which checks if the last comparison of floating-point values contained a NaN.
-     *
-     * @param destination The place that gets the result.
-     */
-    void _setp(const Operand& destination);
+    void _set(Condition condition, const Operand& destination);
 
     /**
      * @brief Creates the stack frame of a function.
@@ -879,6 +861,9 @@ private:
     std::optional<pretty_diagnostics::Span> _debug_span;
     il::Function* _function{ nullptr };
 
+    std::optional<Flags> _flags;
+    std::unordered_map<il::Operand, size_t> _use_counts;
+
     std::vector<AssemblyItem> _rodata;
     std::vector<AssemblyItem> _data;
     std::vector<AssemblyItem> _text;
@@ -886,6 +871,7 @@ private:
     std::unordered_map<std::string, std::string> _text_labels;
 
     size_t _constants{ };
+    bool _stops{ false };
     size_t _labels{ };
     bool _own_start;
 };

@@ -11,9 +11,9 @@ This page records the rules that define Arkoi’s behavior.
 ## Typing
 
 - Function parameters carry explicit type annotations.
-- Variable declarations carry explicit type annotations.
+- Variable declarations carry a type annotation, or `@auto` to take the type of their value. Only a variable can be `@auto`.
 - Function return types carry explicit type annotations.
-- A number gets its type from its place in the program, or from a suffix such as `5@u8`.
+- A number gets its type from its place in the program, or from a conversion such as `@u8(5)`. Otherwise a whole number is an `@s32` and a number with a point an `@f64`, and a whole number that doesn't fit into an `@s32` needs a conversion.
 - A text has the type `@*u8`, and is the only kind of pointer for now.
 - The page about [types](types.md) lists all types.
 
@@ -33,6 +33,11 @@ This page records the rules that define Arkoi’s behavior.
 - A variable can have the same name as one of an outer scope. Its initial value can still use the outer one, but never the variable itself.
 - Parameters are available throughout the function body.
 
+## Changing values
+
+- A variable can only get a new value if it's declared with `mut`, such as `mut count @s32 = 0`.
+- Parameters can't be changed. To change a value only inside of a function, copy it into a variable with `mut`.
+
 ## Control flow
 
 - `if` starts a conditional branch.
@@ -44,9 +49,10 @@ This page records the rules that define Arkoi’s behavior.
 
 ## Expressions and operators
 
-- Arithmetic uses `+`, `-`, `*`, and `/`.
+- Arithmetic uses `+`, `-`, `*`, and `/`. `+%`, `-%` and `*%` wrap around instead of stopping the program if the result doesn't fit.
 - Comparisons use `<`, `<=`, `>`, `>=`, `==`, and `!=`.
-- Boolean logic uses `&&` and `||`. The right side is only evaluated if the left side doesn't decide the result.
+- Boolean logic uses `and`, `or` and `not`. The right side of `and` and `or` is only evaluated if the left side doesn't decide the result.
+- The operands of `and`, `or` and `not` are converted to booleans, so a number is `true` unless it's zero.
 - `-` and `+` can also be used in front of a single value.
 - Operators only work on numbers and booleans, not on texts.
 - Parentheses group expressions and control evaluation order.
@@ -57,18 +63,19 @@ From highest to lowest, operator precedence follows this order:
 
 1. Parentheses
 2. Unary `-` and `+`
-3. Multiplication and division
-4. Addition and subtraction
+3. Multiplication and division (`*`, `*%` and `/`)
+4. Addition and subtraction (`+`, `-`, `+%` and `-%`)
 5. Comparison
 6. Equality
-7. Boolean `&&`
-8. Boolean `||`
+7. Boolean `not`
+8. Boolean `and`
+9. Boolean `or`
 
 Operators with the same precedence are evaluated from left to right.
 
 ## Conversion
 
-Values are converted automatically if another type is expected. Numbers in the source code must be representable as their type instead. A text is never converted, and nothing is converted to a text. See [type conversion](types.md#type-conversion) for the details.
+Values are converted automatically if another type is expected and it can represent every value of them. Other conversions are written with the type, such as `@u8(value)`. Numbers in the source code must be representable as their type instead. A text is never converted, and nothing is converted to a text. See [type conversion](types.md#type-conversion) for the details.
 
 ## Style rules
 

@@ -68,10 +68,13 @@ public:
         MULSD,
         MULSS,
         IMUL,
+        MUL,
         DIVSD,
         DIVSS,
         IDIV,
         DIV,
+        CBW,
+        CWD,
         CDQ,
         CQO,
         UCOMISD,
@@ -97,6 +100,8 @@ public:
         SETNE,
         SETNP,
         SETP,
+        SETC,
+        SETO,
         OR,
         XOR,
         AND,
@@ -105,9 +110,20 @@ public:
         CVTSI2SD,
         CVTSI2SS,
         TEST,
-        JNZ,
-        JS,
+        JE,
+        JNE,
+        JG,
+        JGE,
+        JL,
+        JLE,
+        JA,
         JAE,
+        JB,
+        JBE,
+        JO,
+        JC,
+        JS,
+        JP,
         JMP,
         MOVSD,
         MOVSS,
@@ -135,6 +151,27 @@ public:
 private:
     std::vector<Operand> _operands;
     Opcode _opcode;
+};
+
+/** @brief Which flags tell whether a comparison holds or a calculation didn't fit, as `setcc` and `jcc` read them. */
+enum class Condition {
+    Equal,               ///< Both operands are equal.
+    NotEqual,            ///< The operands differ.
+    Greater,             ///< The left signed integer is greater.
+    GreaterEqual,        ///< The left signed integer is greater or equal.
+    Less,                ///< The left signed integer is less.
+    LessEqual,           ///< The left signed integer is less or equal.
+    Above,               ///< The left unsigned integer or floating-point number is greater.
+    AboveEqual,          ///< The left unsigned integer or floating-point number is greater or equal.
+    Below,               ///< The left unsigned integer is less.
+    BelowEqual,          ///< The left unsigned integer is less or equal.
+    Overflow,            ///< A signed result didn't fit, or a product of any sign.
+    Carry,               ///< An unsigned result didn't fit.
+    Sign,                ///< The result is negative.
+    Parity,              ///< A comparison of floating-point numbers had NaN.
+    NoParity,            ///< A comparison of floating-point numbers had no NaN.
+    OrderedEqual,        ///< Both floating-point numbers are equal and not NaN, which needs two flags.
+    UnorderedOrNotEqual, ///< The floating-point numbers differ or one is NaN, which needs two flags.
 };
 
 /** @brief A single line of the assembly. */
@@ -172,6 +209,22 @@ std::string_view to_string(const Directive& directive);
  * @return The mnemonic of the instruction (e.g. `mov`).
  */
 std::string_view to_string(Instruction::Opcode opcode);
+
+/**
+ * @brief Returns the `setcc` that sets its operand to 1 if the condition holds and to 0 otherwise.
+ *
+ * @param condition The condition, which must be one of a single flag.
+ * @return The opcode of the `setcc` (e.g. `SETE` for `Equal`).
+ */
+Instruction::Opcode set_opcode(Condition condition);
+
+/**
+ * @brief Returns the `jcc` that jumps if the condition holds.
+ *
+ * @param condition The condition, which must be one of a single flag.
+ * @return The opcode of the `jcc` (e.g. `JE` for `Equal`).
+ */
+Instruction::Opcode jump_opcode(Condition condition);
 
 /**
  * @brief Returns an instruction with its operands in the Intel syntax, indented by a tab.

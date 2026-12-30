@@ -41,20 +41,22 @@ The steps build on each other. The entries of a step are independent wherever po
 
 **Goal:** existing programs look the way they will stay. It comes early, as it breaks existing programs.
 
-- [ ] Words for operators
+- [x] Words for operators
   - Summary: `and`, `or` and `not` replace `&&` and `||`
-- [ ] Fixed variables
-  - Summary: Variables can only be changed if they are `@mut`
-- [ ] Inferred types
-  - Summary: `@auto` takes the type of the value
+  - Precedence: like in Python, `not` binds weaker than a comparison and stronger than `and`, so `not a == b` is `not (a == b)`
+- [x] Fixed variables
+  - Summary: Variables can only be changed if they are declared with `mut`, as in `mut count @s32 = 0`, and parameters can't be changed
+  - Syntax: modifiers such as `mut`, `const` and `own` stand in front of the name, and everything after the `@` is the type
+- [x] Inferred types
+  - Summary: `@auto` takes the type of the value. A whole number without an expected type is always an `@s32`, and one that doesn't fit needs a conversion such as `@s64(5000000000)`
 - [ ] Constants
-  - Summary: `@const` for values that are known while compiling, also outside of functions
-- [ ] Safe conversions
-  - Summary: Only conversions without loss happen by themselves. Others are written as `u8(value)`, which replaces the suffix in `5@u8`
-- [ ] Literals next to a variable
+  - Summary: `const` for values that are known while compiling, also outside of functions
+- [x] Safe conversions
+  - Summary: Only conversions without loss happen by themselves. Others are written as `@u8(value)` and stop the program if the value doesn't fit, and a comparison of two types never gives a wrong answer
+- [x] Literals next to a variable
   - Summary: A number with a point becomes an `f64` next to an integer, so `a * 1.5` works if `a` is a `@s32`
   - Needs: Safe conversions
-- [ ] Checked calculations
+- [x] Checked calculations
   - Summary: Stops the program if a result doesn't fit into its type, and adds `+%`, `-%` and `*%` that wrap around on purpose
 - [ ] Functions without a result
   - Summary: The return type can be left out, also for `main`, which then exits with 0
@@ -78,7 +80,7 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Structs
   - Summary: Types with several fields, which can also be passed to functions and returned
 - [ ] Methods
-  - Summary: `fun Counts.add(self @mut, ...)`, which is called with a dot
+  - Summary: `fun Counts.add(mut self, ...)`, which is called with a dot
 - [ ] Enums and `match`
   - Summary: Types with several cases that can carry data, `match` over all of them, and `if value is pattern:`
 - [ ] Comparing own types
@@ -152,6 +154,10 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Frees `r10`, `r11`, `xmm10` and `xmm11`, which the generator always uses, so no convention can use or preserve them
   - Design: arguments that have to swap their registers also need a temporary place
   - Done when: no register is reserved for the generator
+- [ ] Copies of parameters from the allocator
+  - Summary: Moves a parameter out of its argument register in the allocator, so copy propagation no longer has to keep copies of parameters for it
+  - Design: the pre-colorer binds a parameter to its argument register for its whole life, but a call overwrites that register and binds its own arguments to it. Splitting the live range of the parameter, or a copy that the allocator inserts, frees the register
+  - Done when: `CopyPropagation` doesn't know about parameters, and functions that use a parameter after a call give correct results at -O1
 - [ ] Calling convention of Windows
   - Summary: Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`
   - Design: functions must preserve `xmm10` and `xmm11`, and the caller has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet
@@ -170,6 +176,11 @@ The steps build on each other. The entries of a step are independent wherever po
   - Done when: a program without libc exits with the result of `main`, which `Program.ExitsSuccessfullyWithoutLibc` tests for every program
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
+  - Design: comparisons of two constants are folded too, so SimplifyCFG removes the checks that constants decide at -O1, such as both checks of `x / 10`. A calculation is folded together with its status, which then tells whether the constant result fits
+- [ ] Peephole optimization
+  - Summary: Removes and shortens instructions in the finished assembly at -O1, which the generator writes one block at a time. Jumps to the label directly after them are 11% of the instructions in the -O1 snapshots today
+  - Design: a pass over `Assembly::text` that skips directives and repeats until nothing changes. It removes a `jmp` to the label directly after it, sends a jump to a label that only jumps on to the final target, turns `jcc A`, `jmp B`, `A:` into the inverted jump to `B`, replaces `mov reg, 0` with `xor`, drops a move back right after a move, and removes labels that no jump uses. It needs to know which instructions read or write the flags, so `xor` only replaces a `mov` where no instruction reads the flags before they're set again, and nothing comes between a calculation or comparison and the instruction that reads its flags. The generator already jumps on the flags of a comparison directly, as only it knows from the IL whether the boolean has another user
+  - Done when: the -O1 snapshots contain no `jmp` to the label directly after it and no jump to a jump, and all programs give the same results as before
 - [ ] Inlining
   - Summary: Replaces calls of small functions with their code
 - [ ] Whole UTF-8 characters

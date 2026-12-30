@@ -1,0 +1,106 @@
+# An f64 can't hold every 64-bit integer, so a comparison that only rounds the integer sees 2^53 + 1 as 2^53. If the
+# rounded integer equals the floating-point number, both are compared as integers too. The masks are 35 for less, 26
+# for equal, 44 for greater and 32 for NaN.
+fun main() @s32:
+    if mask_s64_f64(9007199254740993, 9007199254740992.0) != 44:
+        return 1
+    if mask_s64_f64(9007199254740992, 9007199254740992.0) != 26:
+        return 2
+    if mask_s64_f64(-9007199254740993, -9007199254740992.0) != 35:
+        return 3
+    if mask_s64_f64(9223372036854775807, 9223372036854775808.0) != 35:
+        return 4
+    if mask_s64_f64(-9223372036854775808, -9223372036854775808.0) != 26:
+        return 5
+    if mask_s64_f64(1, 1.5) != 35:
+        return 6
+    if mask_s64_f64(2, 1.5) != 44:
+        return 7
+    if mask_s64_f64(0, nan_f64(0.0)) != 32:
+        return 8
+    if mask_f64_s64(9007199254740992.0, 9007199254740993) != 35:
+        return 9
+    if mask_f64_s64(9223372036854775808.0, 9223372036854775807) != 44:
+        return 10
+    if mask_f64_s64(nan_f64(0.0), 0) != 32:
+        return 11
+    if mask_u64_f64(18446744073709551615, 18446744073709551616.0) != 35:
+        return 12
+    if mask_u64_f64(18446744073709549568, 18446744073709549568.0) != 26:
+        return 13
+    if mask_u64_f64(9007199254740993, 9007199254740992.0) != 44:
+        return 14
+    if mask_u64_f64(0, -0.5) != 44:
+        return 15
+    if mask_s64_f32(16777217, 16777216.0) != 44:
+        return 16
+    if mask_s64_f32(9223372036854775807, 9223372036854775808.0) != 35:
+        return 17
+    return 0
+
+fun nan_f64(zero @f64) @f64:
+    return zero / zero
+
+fun mask_s64_f64(a @s64, b @f64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun mask_f64_s64(a @f64, b @s64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun mask_u64_f64(a @u64, b @f64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun mask_s64_f32(a @s64, b @f32) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask

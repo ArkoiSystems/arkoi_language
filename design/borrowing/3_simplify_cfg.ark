@@ -23,7 +23,7 @@ pub struct Function:
     exit @?BlockId
 
 # RULE: Changing an edge changes two blocks, so this is a method of the function instead of the block.
-pub fun Function.set_next(self @mut, block @BlockId, target @?BlockId):
+pub fun Function.set_next(mut self, block @BlockId, target @?BlockId):
     old @auto = self.blocks[block].next
     if old == target:
         return
@@ -34,7 +34,7 @@ pub fun Function.set_next(self @mut, block @BlockId, target @?BlockId):
     if target is some(id):
         self.blocks[id].predecessors.add(block)
 
-pub fun Function.set_branch(self @mut, block @BlockId, target @?BlockId):
+pub fun Function.set_branch(mut self, block @BlockId, target @?BlockId):
     old @auto = self.blocks[block].branch
     if old == target:
         return
@@ -45,7 +45,7 @@ pub fun Function.set_branch(self @mut, block @BlockId, target @?BlockId):
     if target is some(id):
         self.blocks[id].predecessors.add(block)
 
-pub fun Function.remove(self @mut, block @BlockId):
+pub fun Function.remove(mut self, block @BlockId):
     assert(self.blocks[block].predecessors.is_empty())
 
     self.set_branch(block, none)
@@ -59,14 +59,14 @@ fun Block.ends_with_goto(self) @bool:
 
 # The phi instructions of a block refer to its predecessors, thus they must be updated whenever one of the predecessors
 # is replaced by others.
-fun replace_phi_predecessor(block @mut Block, old @BlockId, replacements @OrderedSet[BlockId]):
+fun replace_phi_predecessor(mut block @Block, old @BlockId, replacements @OrderedSet[BlockId]):
     for instruction in mut block.instructions:
         if instruction is .phi(phi):
             value @auto = phi.incoming.remove(old) ?? continue
             for replacement in replacements:
                 phi.incoming.set(replacement, copy(value))
 
-fun remove_phi_predecessor(block @mut Block, predecessor @BlockId):
+fun remove_phi_predecessor(mut block @Block, predecessor @BlockId):
     for instruction in mut block.instructions:
         if instruction is .phi(phi):
             phi.incoming.remove(predecessor)
@@ -86,12 +86,12 @@ fun constant_condition(block @Block) @?bool:
         return value
     return none
 
-pub fun on_block(function @mut Function, block @BlockId) @bool:
+pub fun on_block(mut function @Function, block @BlockId) @bool:
     current @auto = ref function.blocks[block]
     condition @auto = constant_condition(current) ?? return false
 
-    target @mut auto = current.next.value()
-    skipped @mut auto = current.branch.value()
+    mut target @auto = current.next.value()
+    mut skipped @auto = current.branch.value()
     if condition:
         target = current.branch.value()
         skipped = current.next.value()
@@ -110,7 +110,7 @@ pub fun on_block(function @mut Function, block @BlockId) @bool:
 
     return true
 
-pub fun exit_function(function @mut Function) @bool:
+pub fun exit_function(mut function @Function) @bool:
     if remove_unreachable_blocks(mut function):
         return true
 
@@ -127,10 +127,10 @@ pub fun exit_function(function @mut Function) @bool:
 
     return false
 
-fun remove_unreachable_blocks(function @mut Function) @bool:
+fun remove_unreachable_blocks(mut function @Function) @bool:
     reachable @auto = traversal.preorder(function)
 
-    unreachable @mut List[BlockId] = []
+    mut unreachable @List[BlockId] = []
     for block in function.blocks.ids():
         if block not in reachable and block != function.exit:
             unreachable.add(block)
@@ -149,7 +149,7 @@ fun remove_unreachable_blocks(function @mut Function) @bool:
 
     return not unreachable.is_empty()
 
-fun remove_proxy_block(function @mut Function, block @BlockId) @bool:
+fun remove_proxy_block(mut function @Function, block @BlockId) @bool:
     if not is_proxy_block(function, block):
         return false
 
@@ -187,7 +187,7 @@ fun is_proxy_block(function @Function, block @BlockId) @bool:
 
     return true
 
-fun merge_block(function @mut Function, block @BlockId) @bool:
+fun merge_block(mut function @Function, block @BlockId) @bool:
     if not is_simple_block(function, block):
         return false
 

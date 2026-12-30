@@ -77,21 +77,19 @@ L26:
   goto L27
 L27:
   $22.0 @bool = call[arkoi] yes, 0
-  $23.0 @s32 = cast @bool $22.0
-  $24.0 @bool = 0
-  $25.0 @s32 = cast @bool 0
-  $26.0 @bool = equ @s32 $23.0, $25.0
-  if $26.0 then L28 else L29
+  $23.0 @bool = 0
+  $24.0 @bool = equ @bool $22.0, 0
+  if $24.0 then L28 else L29
 L29:
-  $28.0 @s32 = 0
+  $26.0 @s32 = 0
   $01.0 @s32 = 0
   goto L12
 L12:
   $01.6 @s32 = phi [ L29: $01.0, L13: $01.7, L16: $01.5, L19: $01.4, L22: $01.3, L25: $01.2, L28: $01.1 ]
-  $29.0 @s32 = $01.6
-  ret $29.0
+  $27.0 @s32 = $01.6
+  ret $27.0
 L28:
-  $27.0 @s32 = 6
+  $25.0 @s32 = 6
   $01.1 @s32 = 6
   goto L12
 L25:
@@ -264,12 +262,17 @@ L65:
   $03.0 @s32 = $02.0
   $04.0 @s32 = 1
   $05.0 @s32 = add @s32 $03.0, 1
+  $06.0 @bool = status overflow $05.0
+  if $06.0 then L67 else L68
+L68:
   $01.0 @s32 = $05.0
-  $06.0 @s32 = $01.0
-  ret $06.0
+  $07.0 @s32 = $01.0
+  ret $07.0
+L67:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] returned_after_call($a.0 @s32) @s32:
-L67:
+L69:
   $02.0 @s32 = $a.0
   $04.0 @s32 = $02.0
   arg @s32 $04.0

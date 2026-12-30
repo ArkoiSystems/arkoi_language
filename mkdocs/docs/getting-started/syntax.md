@@ -29,18 +29,38 @@ fun add(lhs @s32, rhs @s32) @s32:
 
 ### Variables
 
-Variables are declared with an explicit type annotation.
+Variables are declared with an explicit type annotation. A variable can't be changed, unless it's declared with `mut` in front of its name.
 
 ```arkoi
-result @f32 = 0.0
 flag @bool = true
 count @s32 = 10
+mut result @f32 = 0.0
+```
+
+With `@auto`, a variable takes the type of its value. A whole number is an `@s32` then, and a number with a point an `@f64`.
+
+```arkoi
+name @auto = "Arkoi"          # a @*u8
+ratio @auto = 0.5             # an @f64
+mut total @auto = count + 1   # the type of count
 ```
 
 Assignments reuse the variable name without repeating the type.
 
 ```arkoi
 result = result + 1.0
+```
+
+Parameters can't be changed either. To change a value only inside of a function, copy it into a variable with `mut`, which can have the same name:
+
+```arkoi
+fun digits(n @u32) @u32:
+    mut n @u32 = n
+    mut count @u32 = 1
+    while n >= 10:
+        n = n / 10
+        count = count + 1
+    return count
 ```
 
 ## Types
@@ -59,9 +79,9 @@ return (bar * foo2) + (foo2 < foo2)
 
 The operators are:
 
-- Arithmetic: `+`, `-`, `*`, `/`
+- Arithmetic: `+`, `-`, `*`, `/`, and `+%`, `-%`, `*%`, which wrap around
 - Comparison: `<`, `<=`, `>`, `>=`, `==`, `!=`
-- Boolean: `&&`, `||`
+- Boolean: `and`, `or`
 
 ### Unary operators
 
@@ -71,6 +91,13 @@ A `-` negates a value. A `+` is allowed as well and keeps the value.
 x @s32 = 5
 y @s32 = -x
 z @s32 = -(x + 1) * 2
+```
+
+A `not` turns `true` into `false` and the other way around. It binds weaker than a comparison, so `not x == 1` is `not (x == 1)`:
+
+```arkoi
+ready @bool = not finished
+other @bool = not x == 1
 ```
 
 Unary operators are applied before all other operators, so the last line negates the sum first and multiplies it afterwards.
@@ -156,16 +183,17 @@ Its type is `@*u8`, the address of its bytes, which end with a zero byte as C ex
 
 The two values of `@bool` are `true` and `false`.
 
-### Type suffixes
+### Conversions
 
-A number gets the type that is expected at its place. Another type can be selected with a suffix:
+A type followed by a value in parentheses converts the value to the type:
 
 ```arkoi
-wide @u64 = 5@u64
-ratio @f64 = 1@f64 / 3
+count @s32 = @s32(ratio)
+wide @u64 = @u64(5)
+third @f64 = @f64(1) / 3
 ```
 
-See [the type of a number](types.md#the-type-of-a-number) for the exact rules.
+The type is the expected type of the value, like in a declaration, so a number in the parentheses gets it directly. See [the type of a number](types.md#the-type-of-a-number) for the exact rules.
 
 ## Example shape
 

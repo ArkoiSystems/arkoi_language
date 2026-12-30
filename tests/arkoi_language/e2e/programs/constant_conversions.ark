@@ -3,8 +3,10 @@ fun main() @s32:
         return widened_sign()
     if widened_unsigned() != 0:
         return widened_unsigned()
-    if truncated() != 0:
-        return truncated()
+    if narrowed() != 0:
+        return narrowed()
+    if written() != 0:
+        return written()
     return 0
 
 # A negative constant stays negative when it is widened step by step
@@ -36,20 +38,35 @@ fun widened_unsigned() @s32:
     d @u64 = c
     if d != 4_000_000_000:
         return 7
-    e @s32 = -1
-    f @u64 = e
-    if f != 0xFFFF_FFFF_FFFF_FFFF:
+    e @s32 = 2_000_000_000
+    f @u64 = @u64(e)
+    if f != 2_000_000_000:
         return 8
     return 0
 
-# Only the lower bits remain, where the target type decides about the sign
-fun truncated() @s32:
-    a @s32 = 456
-    b @u8 = a
+# A value that fits into a smaller type keeps its value there, also if it's negative
+fun narrowed() @s32:
+    a @s32 = 200
+    b @u8 = @u8(a)
     if b != 200:
         return 9
-    c @s8 = a
-    d @s64 = c
-    if d != -56:
+    c @s32 = -56
+    d @s8 = @s8(c)
+    e @s64 = d
+    if e != -56:
         return 10
+    return 0
+
+# A conversion can also be written as the type followed by the value
+fun written() @s32:
+    ratio @f64 = 2.9
+    if @s32(ratio) != 2:
+        return 11
+    a @s32 = 200
+    if @u8(a) != 200:
+        return 12
+    if @s32(@u8(a)) + 1 != 201:
+        return 13
+    if @f64(@s32(ratio)) / 4 != 0.5:
+        return 14
     return 0

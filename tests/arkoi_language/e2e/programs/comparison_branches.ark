@@ -1,0 +1,186 @@
+# Every comparison before an if becomes a jump on the flags, so each operator branches at the limits of every integer
+# type, where a jump of the wrong signedness gives a different answer. The masks are 35 for less, 26 for equal and 44
+# for greater.
+fun main() @s32:
+    if branches_s8(-128, 127) != 35:
+        return 1
+    if branches_s8(127, -128) != 44:
+        return 2
+    if branches_s8(-1, 0) != 35:
+        return 3
+    if branches_s8(-128, -128) != 26:
+        return 4
+    if branches_u8(0, 255) != 35:
+        return 5
+    if branches_u8(255, 0) != 44:
+        return 6
+    if branches_u8(128, 127) != 44:
+        return 7
+    if branches_u8(255, 255) != 26:
+        return 8
+    if branches_s16(-32768, 32767) != 35:
+        return 9
+    if branches_s16(-1, 0) != 35:
+        return 10
+    if branches_u16(32768, 32767) != 44:
+        return 11
+    if branches_u16(65535, 0) != 44:
+        return 12
+    if branches_s32(-2147483648, 2147483647) != 35:
+        return 13
+    if branches_s32(-1, 1) != 35:
+        return 14
+    if branches_s32(5, 5) != 26:
+        return 15
+    if branches_u32(2147483648, 2147483647) != 44:
+        return 16
+    if branches_u32(4294967295, 0) != 44:
+        return 17
+    if branches_s64(-9223372036854775808, 9223372036854775807) != 35:
+        return 18
+    if branches_s64(-1, 0) != 35:
+        return 19
+    if branches_u64(9223372036854775808, 9223372036854775807) != 44:
+        return 20
+    if branches_u64(18446744073709551615, 0) != 44:
+        return 21
+    if kept(1, 2) != 2:
+        return 22
+    if kept(2, 1) != 0:
+        return 23
+    return 0
+
+fun branches_s8(a @s8, b @s8) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_u8(a @u8, b @u8) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_s16(a @s16, b @s16) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_u16(a @u16, b @u16) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_s32(a @s32, b @s32) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_u32(a @u32, b @u32) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_s64(a @s64, b @s64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+fun branches_u64(a @u64, b @u64) @s32:
+    mut mask @s32 = 0
+    if a < b:
+        mask = mask + 1
+    if a <= b:
+        mask = mask + 2
+    if a > b:
+        mask = mask + 4
+    if a >= b:
+        mask = mask + 8
+    if a == b:
+        mask = mask + 16
+    if a != b:
+        mask = mask + 32
+    return mask
+
+# The comparison is also read after the if, so it still writes its result
+fun kept(a @s32, b @s32) @s32:
+    less @bool = a < b
+    if less:
+        return @s32(less) + 1
+    return @s32(less)

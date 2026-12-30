@@ -27,22 +27,14 @@ public:
 
 public:
     /**
-     * @brief Constructs a `Variable` whose type is already known.
-     *
-     * @param name The name of the variable.
-     * @param type The type of the variable.
-     */
-    Variable(front::Token name, Type type) :
-        _type(type),
-        _name(std::move(name)) { }
-
-    /**
      * @brief Constructs a `Variable` whose type is set later by the `TypeResolver`.
      *
      * @param name The name of the variable.
+     * @param is_mutable Whether the variable is declared with `mut`, so it can be changed after its declaration.
      */
-    explicit Variable(front::Token name) :
-        _name(std::move(name)) { }
+    Variable(front::Token name, const bool is_mutable) :
+        _name(std::move(name)),
+        _is_mutable(is_mutable) { }
 
     /**
      * @brief Returns the type of the variable.
@@ -57,9 +49,13 @@ public:
     /** @brief Returns the name of the variable. */
     [[nodiscard]] auto& name(this auto& self) { return self._name; }
 
+    /** @brief Returns whether the variable is declared with `mut`, so it can be changed after its declaration. */
+    [[nodiscard]] bool is_mutable() const { return _is_mutable; }
+
 private:
     std::optional<Type> _type;
     front::Token _name;
+    bool _is_mutable;
 };
 
 /** @brief The symbol of a function. */

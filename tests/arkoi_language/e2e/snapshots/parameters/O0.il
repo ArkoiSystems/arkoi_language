@@ -104,12 +104,17 @@ L20:
   $05.0 @s32 = call[arkoi] identity, 1
   $06.0 @s32 = $02.0
   $07.0 @s32 = add @s32 $05.0, $06.0
+  $08.0 @bool = status overflow $07.0
+  if $08.0 then L22 else L23
+L23:
   $01.0 @s32 = $07.0
-  $08.0 @s32 = $01.0
-  ret $08.0
+  $09.0 @s32 = $01.0
+  ret $09.0
+L22:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] used_after_several_calls($a.0 @s32, $b.0 @s32) @s32:
-L22:
+L24:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @s32 = 1
@@ -117,18 +122,33 @@ L22:
   $06.0 @s32 = call[arkoi] identity, 1
   $07.0 @s32 = $02.0
   $08.0 @s32 = add @s32 $06.0, $07.0
-  $09.0 @s32 = 1
+  $09.0 @bool = status overflow $08.0
+  if $09.0 then L26 else L27
+L27:
+  $10.0 @s32 = 1
   arg @s32 1
-  $11.0 @s32 = call[arkoi] identity, 1
-  $12.0 @s32 = add @s32 $08.0, $11.0
-  $13.0 @s32 = $03.0
-  $14.0 @s32 = add @s32 $12.0, $13.0
-  $01.0 @s32 = $14.0
-  $15.0 @s32 = $01.0
-  ret $15.0
+  $12.0 @s32 = call[arkoi] identity, 1
+  $13.0 @s32 = add @s32 $08.0, $12.0
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L28 else L29
+L29:
+  $15.0 @s32 = $03.0
+  $16.0 @s32 = add @s32 $13.0, $15.0
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L30 else L31
+L31:
+  $01.0 @s32 = $16.0
+  $18.0 @s32 = $01.0
+  ret $18.0
+L30:
+  stop "The sum doesn't fit into @s32"
+L28:
+  stop "The sum doesn't fit into @s32"
+L26:
+  stop "The sum doesn't fit into @s32"
 
 fun[arkoi] reversed($a.0 @s32, $b.0 @s32) @s32:
-L24:
+L32:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @s32 = $03.0
@@ -141,7 +161,7 @@ L24:
   ret $09.0
 
 fun[arkoi] rotated($a.0 @s32, $b.0 @s32, $c.0 @s32) @s32:
-L26:
+L34:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @s32 = $c.0
@@ -157,7 +177,7 @@ L26:
   ret $12.0
 
 fun[arkoi] shifted($a.0 @s32, $b.0 @s32) @s32:
-L28:
+L36:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @s32 = 1
@@ -172,7 +192,7 @@ L28:
   ret $11.0
 
 fun[arkoi] reversed_float($a.0 @f64, $b.0 @f64) @f64:
-L30:
+L38:
   $02.0 @f64 = $a.0
   $03.0 @f64 = $b.0
   $04.0 @f64 = $03.0
@@ -185,7 +205,7 @@ L30:
   ret $09.0
 
 fun[arkoi] identity($a.0 @s32) @s32:
-L32:
+L40:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $02.0
   $01.0 @s32 = $03.0
@@ -193,36 +213,61 @@ L32:
   ret $04.0
 
 fun[arkoi] sub($a.0 @s32, $b.0 @s32) @s32:
-L34:
+L42:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @s32 = $02.0
   $05.0 @s32 = $03.0
   $06.0 @s32 = sub @s32 $04.0, $05.0
+  $07.0 @bool = status overflow $06.0
+  if $07.0 then L44 else L45
+L45:
   $01.0 @s32 = $06.0
-  $07.0 @s32 = $01.0
-  ret $07.0
+  $08.0 @s32 = $01.0
+  ret $08.0
+L44:
+  stop "The difference doesn't fit into @s32"
 
 fun[arkoi] digits($a.0 @s32, $b.0 @s32, $c.0 @s32) @s32:
-L36:
+L46:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @s32 = $c.0
   $05.0 @s32 = $02.0
   $06.0 @s32 = 100
   $07.0 @s32 = mul @s32 $05.0, 100
-  $08.0 @s32 = $03.0
-  $09.0 @s32 = 10
-  $10.0 @s32 = mul @s32 $08.0, 10
-  $11.0 @s32 = add @s32 $07.0, $10.0
-  $12.0 @s32 = $04.0
-  $13.0 @s32 = add @s32 $11.0, $12.0
-  $01.0 @s32 = $13.0
-  $14.0 @s32 = $01.0
-  ret $14.0
+  $08.0 @bool = status overflow $07.0
+  if $08.0 then L48 else L49
+L49:
+  $09.0 @s32 = $03.0
+  $10.0 @s32 = 10
+  $11.0 @s32 = mul @s32 $09.0, 10
+  $12.0 @bool = status overflow $11.0
+  if $12.0 then L50 else L51
+L51:
+  $13.0 @s32 = add @s32 $07.0, $11.0
+  $14.0 @bool = status overflow $13.0
+  if $14.0 then L52 else L53
+L53:
+  $15.0 @s32 = $04.0
+  $16.0 @s32 = add @s32 $13.0, $15.0
+  $17.0 @bool = status overflow $16.0
+  if $17.0 then L54 else L55
+L55:
+  $01.0 @s32 = $16.0
+  $18.0 @s32 = $01.0
+  ret $18.0
+L54:
+  stop "The sum doesn't fit into @s32"
+L52:
+  stop "The sum doesn't fit into @s32"
+L50:
+  stop "The product doesn't fit into @s32"
+L48:
+  stop "The product doesn't fit into @s32"
 
 fun[arkoi] sub_float($a.0 @f64, $b.0 @f64) @f64:
-L38:
+L56:
   $02.0 @f64 = $a.0
   $03.0 @f64 = $b.0
   $04.0 @f64 = $02.0

@@ -179,12 +179,20 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Assign> _parse_assign(const Token& name);
 
     /**
-     * @brief Parses the declaration of a variable after its name.
+     * @brief Parses the declaration of a variable after its first token.
      *
-     * @param name The name of the new variable.
+     * @param first The `mut` of a variable that can be changed, or the name of one that can't.
      * @return The parsed variable, which always has an initial value.
      */
-    [[nodiscard]] std::unique_ptr<ast::Variable> _parse_variable(const Token& name);
+    [[nodiscard]] std::unique_ptr<ast::Variable> _parse_variable(const Token& first);
+
+    /**
+     * @brief Parses the type of a variable, which can also be `@auto`.
+     *
+     * @return The type with the span that includes the `@`.
+     * @throws utils::Error<reports::UnexpectedToken> If the name of a type is missing.
+     */
+    [[nodiscard]] pretty_diagnostics::Spanned<ast::VariableType> _parse_variable_type();
 
     /**
      * @brief Parses a function call after its name, either as a statement or as part of an expression.
@@ -205,18 +213,25 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_expression();
 
     /**
-     * @brief Parses a chain of `||`, the operator that binds the weakest.
+     * @brief Parses a chain of `or`, the operator that binds the weakest.
      *
      * @return The parsed expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_logical_or();
 
     /**
-     * @brief Parses a chain of `&&`.
+     * @brief Parses a chain of `and`.
      *
      * @return The parsed expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_logical_and();
+
+    /**
+     * @brief Parses `not`, which binds weaker than a comparison, so `not a == b` is `not (a == b)`.
+     *
+     * @return The parsed expression.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_logical_not();
 
     /**
      * @brief Parses a chain of `==` and `!=`.
@@ -233,14 +248,14 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_relation();
 
     /**
-     * @brief Parses a chain of `+` and `-`.
+     * @brief Parses a chain of `+`, `-`, `+%` and `-%`.
      *
      * @return The parsed expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_term();
 
     /**
-     * @brief Parses a chain of `*` and `/`.
+     * @brief Parses a chain of `*`, `*%` and `/`.
      *
      * @return The parsed expression.
      */
@@ -254,14 +269,41 @@ private:
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_unary();
 
     /**
-     * @brief Parses a literal, variable, call or an expression in parentheses.
-     *
-     * A numeric literal can be followed by its type (e.g. `5@u8`), which results in an `ast::Cast`.
+     * @brief Parses a conversion, literal, variable, call or an expression in parentheses.
      *
      * @return The parsed expression.
      * @throws utils::Error<reports::UnexpectedToken> If the token doesn't start an expression.
      */
     [[nodiscard]] std::unique_ptr<ast::Node> _parse_primary();
+
+    /**
+     * @brief Parses a conversion, which is a type followed by the value in parentheses (e.g. `@u8(value)`).
+     *
+     * @return The parsed conversion.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Cast> _parse_cast();
+
+    /**
+     * @brief Parses a numeric, boolean or text literal.
+     *
+     * @param kind The kind of the literal, which the current token decides.
+     * @return The parsed literal.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Immediate> _parse_immediate(ast::Immediate::Kind kind);
+
+    /**
+     * @brief Parses a variable, or a call if the name is followed by parentheses.
+     *
+     * @return The parsed variable or call.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_identifier();
+
+    /**
+     * @brief Parses an expression in parentheses, which only groups it.
+     *
+     * @return The parsed expression.
+     */
+    [[nodiscard]] std::unique_ptr<ast::Node> _parse_group();
 
     /**
      * @brief Returns the innermost scope.
@@ -292,6 +334,13 @@ private:
      * @return The current token.
      */
     [[nodiscard]] const Token& _current();
+
+    /**
+     * @brief Returns the token after the current one without consuming anything.
+     *
+     * @return The next token, or the end of the file if the current token is the end already.
+     */
+    [[nodiscard]] const Token& _peek();
 
     /** @brief Skips the current token, unless it's the end of the file. */
     void _next();
