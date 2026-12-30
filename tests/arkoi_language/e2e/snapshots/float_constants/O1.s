@@ -13,12 +13,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 0
 	.loc 1 2 0
 	cmp eax, 0
-	# if $04.0 then L2 else L3
+	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] singles, 0
 	.loc 1 4 0
@@ -26,16 +22,14 @@
 	# $08.0 @bool = neq @s32 $06.0, 0
 	.loc 1 4 0
 	cmp eax, 0
-	# if $08.0 then L5 else L6
+	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
+.LL7:
 	# $01.0 @s32 = 0
 	.loc 1 6 0
 	mov eax, 0
 	# $01.2 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.2
 	leave
@@ -67,25 +61,17 @@
 	.loc 1 11 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat0]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat1]
-	# if $06.0 then L10 else L11
-	jp .LL11
+	# if $06.0 then L10 else L12
+	jp .LL12
 	je .LL10
-	jmp .LL11
-.LL11:
-	# goto L12
-	jmp .LL12
 .LL12:
 	# $12.0 @bool = equ @f64 1.0000001, 1
 	.loc 1 14 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat2]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat3]
-	# if $12.0 then L13 else L14
-	jp .LL14
+	# if $12.0 then L13 else L15
+	jp .LL15
 	je .LL13
-	jmp .LL14
-.LL14:
-	# goto L15
-	jmp .LL15
 .LL15:
 	# $18.0 @f64 = mul @f64 3.141592653589793, 1e+09
 	.loc 1 17 0
@@ -94,16 +80,14 @@
 	movsd xmm8, xmm10
 	# $20.0 @bool = gth @f64 $18.0, 3141592654
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat6]
-	# if $20.0 then L16 else L17
+	# if $20.0 then L16 else L18
 	ja .LL16
-	jmp .LL17
-.LL17:
+.LL18:
 	# $01.0 @s32 = 0
 	.loc 1 19 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L9
-	jmp .LL9
 .LL9:
 	# ret $01.3
 	ret
@@ -137,29 +121,23 @@
 	.loc 1 23 0
 	movss xmm10, DWORD PTR [rip + .Lfloat7]
 	ucomiss xmm10, DWORD PTR [rip + .Lfloat8]
-	# if $06.0 then L21 else L22
-	jp .LL22
+	# if $06.0 then L21 else L23
+	jp .LL23
 	je .LL21
-	jmp .LL22
-.LL22:
-	# goto L23
-	jmp .LL23
 .LL23:
 	# $12.0 @bool = equ @f32 1.0000001, 1
 	.loc 1 26 0
 	movss xmm10, DWORD PTR [rip + .Lfloat9]
 	ucomiss xmm10, DWORD PTR [rip + .Lfloat10]
-	# if $12.0 then L24 else L25
-	jp .LL25
+	# if $12.0 then L24 else L26
+	jp .LL26
 	je .LL24
-	jmp .LL25
-.LL25:
+.LL26:
 	# $01.0 @s32 = 0
 	.loc 1 28 0
 	mov eax, 0
 	# $01.2 @s32 = $01.0
 	# goto L20
-	jmp .LL20
 .LL20:
 	# ret $01.2
 	ret

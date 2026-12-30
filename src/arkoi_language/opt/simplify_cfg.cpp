@@ -1,5 +1,6 @@
 #include "arkoi_language/opt/simplify_cfg.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <ranges>
 #include <vector>
@@ -136,7 +137,6 @@ bool SimplifyCFG::_remove_proxy_block(il::BasicBlock& block) {
         return false;
     }
 
-    const auto& target = std::get<il::Goto>(block.instructions().front());
     auto* target_block = block.next();
 
     // Connecting a predecessor with the target block removes it from the predecessors of the current block, thus
@@ -144,12 +144,10 @@ bool SimplifyCFG::_remove_proxy_block(il::BasicBlock& block) {
     const auto predecessors = block.predecessors();
     replace_phi_predecessor(*target_block, block.label(), predecessors);
 
-    // Replace every predecessor goto with a copy of the current one. This leaves the current block without
-    // predecessors, which is required to remove it from the function.
+    // Every predecessor jumps to the target directly. This leaves the current block without predecessors, which is
+    // required to remove it from the function.
     for (auto* predecessor : predecessors) {
-        auto& instruction = std::get<il::Goto>(predecessor->instructions().back());
-        instruction = target;
-        predecessor->set_next(target_block);
+        predecessor->replace_successor(block, *target_block);
     }
 
     return true;
@@ -168,17 +166,21 @@ bool SimplifyCFG::_is_proxy_block(il::BasicBlock& block) {
         return false;
     }
 
-    for (auto* predecessor : block.predecessors()) {
+    // The copies of the phis go in front of the jump of each predecessor, which an if would run on both of its paths.
+    // That's wrong if the other path still reads the old value, such as an if in a loop that jumps back to its start.
+    const auto target_has_phis =
+        std::ranges::any_of(block.next()->instructions(), [](const il::Instruction& instruction) {
+            return std::holds_alternative<il::Phi>(instruction);
+        });
+
+    return std::ranges::all_of(block.predecessors(), [&](const il::BasicBlock* predecessor) {
         assert(!predecessor->instructions().empty());
 
         const auto& last_instruction = predecessor->instructions().back();
-        const auto* goto_instruction = std::get_if<il::Goto>(&last_instruction);
-        if (!goto_instruction) {
-            return false;
-        }
-    }
-
-    return true;
+        const auto jumps = std::holds_alternative<il::Goto>(last_instruction);
+        const auto branches = std::holds_alternative<il::If>(last_instruction) && !target_has_phis;
+        return jumps || branches;
+    });
 }
 
 bool SimplifyCFG::_merge_block(il::Function& function, il::BasicBlock& block) {

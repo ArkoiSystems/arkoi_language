@@ -7,9 +7,7 @@ L0:
   $06.0 @s32 = call[arkoi] branches_f64, 2
   $07.0 @s32 = 35
   $08.0 @bool = neq @s32 $06.0, 35
-  if $08.0 then L2 else L3
-L3:
-  goto L4
+  if $08.0 then L2 else L4
 L4:
   $10.0 @f64 = 2
   $11.0 @f64 = 2
@@ -18,9 +16,7 @@ L4:
   $14.0 @s32 = call[arkoi] branches_f64, 2
   $15.0 @s32 = 26
   $16.0 @bool = neq @s32 $14.0, 26
-  if $16.0 then L5 else L6
-L6:
-  goto L7
+  if $16.0 then L5 else L7
 L7:
   $18.0 @f64 = 2
   $19.0 @f64 = 1
@@ -29,9 +25,7 @@ L7:
   $22.0 @s32 = call[arkoi] branches_f64, 2
   $23.0 @s32 = 44
   $24.0 @bool = neq @s32 $22.0, 44
-  if $24.0 then L8 else L9
-L9:
-  goto L10
+  if $24.0 then L8 else L10
 L10:
   $26.0 @f64 = 0
   $27.0 @f64 = -0
@@ -40,9 +34,7 @@ L10:
   $30.0 @s32 = call[arkoi] branches_f64, 2
   $31.0 @s32 = 26
   $32.0 @bool = neq @s32 $30.0, 26
-  if $32.0 then L11 else L12
-L12:
-  goto L13
+  if $32.0 then L11 else L13
 L13:
   $34.0 @f64 = 0
   arg @f64 0
@@ -53,9 +45,7 @@ L13:
   $40.0 @s32 = call[arkoi] branches_f64, 2
   $41.0 @s32 = 32
   $42.0 @bool = neq @s32 $40.0, 32
-  if $42.0 then L14 else L15
-L15:
-  goto L16
+  if $42.0 then L14 else L16
 L16:
   $44.0 @f64 = 1
   $45.0 @f64 = 0
@@ -66,9 +56,7 @@ L16:
   $50.0 @s32 = call[arkoi] branches_f64, 2
   $51.0 @s32 = 32
   $52.0 @bool = neq @s32 $50.0, 32
-  if $52.0 then L17 else L18
-L18:
-  goto L19
+  if $52.0 then L17 else L19
 L19:
   $54.0 @f64 = 0
   arg @f64 0
@@ -81,9 +69,7 @@ L19:
   $62.0 @s32 = call[arkoi] branches_f64, 2
   $63.0 @s32 = 32
   $64.0 @bool = neq @s32 $62.0, 32
-  if $64.0 then L20 else L21
-L21:
-  goto L22
+  if $64.0 then L20 else L22
 L22:
   $66.0 @f64 = 1
   $67.0 @f64 = 2
@@ -92,9 +78,7 @@ L22:
   $70.0 @s32 = call[arkoi] values_f64, 2
   $71.0 @s32 = 35
   $72.0 @bool = neq @s32 $70.0, 35
-  if $72.0 then L23 else L24
-L24:
-  goto L25
+  if $72.0 then L23 else L25
 L25:
   $74.0 @f64 = 2
   $75.0 @f64 = 2
@@ -103,9 +87,7 @@ L25:
   $78.0 @s32 = call[arkoi] values_f64, 2
   $79.0 @s32 = 26
   $80.0 @bool = neq @s32 $78.0, 26
-  if $80.0 then L26 else L27
-L27:
-  goto L28
+  if $80.0 then L26 else L28
 L28:
   $82.0 @f64 = 2
   $83.0 @f64 = 1
@@ -114,9 +96,7 @@ L28:
   $86.0 @s32 = call[arkoi] values_f64, 2
   $87.0 @s32 = 44
   $88.0 @bool = neq @s32 $86.0, 44
-  if $88.0 then L29 else L30
-L30:
-  goto L31
+  if $88.0 then L29 else L31
 L31:
   $90.0 @f64 = 0
   $91.0 @f64 = -0
@@ -125,9 +105,7 @@ L31:
   $94.0 @s32 = call[arkoi] values_f64, 2
   $95.0 @s32 = 26
   $96.0 @bool = neq @s32 $94.0, 26
-  if $96.0 then L32 else L33
-L33:
-  goto L34
+  if $96.0 then L32 else L34
 L34:
   $98.0 @f64 = 0
   arg @f64 0
@@ -138,9 +116,7 @@ L34:
   $104.0 @s32 = call[arkoi] values_f64, 2
   $105.0 @s32 = 32
   $106.0 @bool = neq @s32 $104.0, 32
-  if $106.0 then L35 else L36
-L36:
-  goto L37
+  if $106.0 then L35 else L37
 L37:
   $108.0 @f64 = 1
   $109.0 @f64 = 0
@@ -151,9 +127,7 @@ L37:
   $114.0 @s32 = call[arkoi] values_f64, 2
   $115.0 @s32 = 32
   $116.0 @bool = neq @s32 $114.0, 32
-  if $116.0 then L38 else L39
-L39:
-  goto L40
+  if $116.0 then L38 else L40
 L40:
   $118.0 @f64 = 0
   arg @f64 0
@@ -166,9 +140,7 @@ L40:
   $126.0 @s32 = call[arkoi] values_f64, 2
   $127.0 @s32 = 32
   $128.0 @bool = neq @s32 $126.0, 32
-  if $128.0 then L41 else L42
-L42:
-  goto L43
+  if $128.0 then L41 else L43
 L43:
   $130.0 @f32 = 1
   $131.0 @f32 = 2
@@ -177,9 +149,7 @@ L43:
   $134.0 @s32 = call[arkoi] branches_f32, 2
   $135.0 @s32 = 35
   $136.0 @bool = neq @s32 $134.0, 35
-  if $136.0 then L44 else L45
-L45:
-  goto L46
+  if $136.0 then L44 else L46
 L46:
   $138.0 @f32 = 2
   $139.0 @f32 = 2
@@ -188,9 +158,7 @@ L46:
   $142.0 @s32 = call[arkoi] branches_f32, 2
   $143.0 @s32 = 26
   $144.0 @bool = neq @s32 $142.0, 26
-  if $144.0 then L47 else L48
-L48:
-  goto L49
+  if $144.0 then L47 else L49
 L49:
   $146.0 @f32 = 2
   $147.0 @f32 = 1
@@ -199,9 +167,7 @@ L49:
   $150.0 @s32 = call[arkoi] branches_f32, 2
   $151.0 @s32 = 44
   $152.0 @bool = neq @s32 $150.0, 44
-  if $152.0 then L50 else L51
-L51:
-  goto L52
+  if $152.0 then L50 else L52
 L52:
   $154.0 @f32 = 0
   $155.0 @f32 = -0
@@ -210,9 +176,7 @@ L52:
   $158.0 @s32 = call[arkoi] branches_f32, 2
   $159.0 @s32 = 26
   $160.0 @bool = neq @s32 $158.0, 26
-  if $160.0 then L53 else L54
-L54:
-  goto L55
+  if $160.0 then L53 else L55
 L55:
   $162.0 @f32 = 0
   arg @f32 0
@@ -223,9 +187,7 @@ L55:
   $168.0 @s32 = call[arkoi] branches_f32, 2
   $169.0 @s32 = 32
   $170.0 @bool = neq @s32 $168.0, 32
-  if $170.0 then L56 else L57
-L57:
-  goto L58
+  if $170.0 then L56 else L58
 L58:
   $172.0 @f32 = 1
   $173.0 @f32 = 0
@@ -236,9 +198,7 @@ L58:
   $178.0 @s32 = call[arkoi] branches_f32, 2
   $179.0 @s32 = 32
   $180.0 @bool = neq @s32 $178.0, 32
-  if $180.0 then L59 else L60
-L60:
-  goto L61
+  if $180.0 then L59 else L61
 L61:
   $182.0 @f32 = 0
   arg @f32 0
@@ -251,9 +211,7 @@ L61:
   $190.0 @s32 = call[arkoi] branches_f32, 2
   $191.0 @s32 = 32
   $192.0 @bool = neq @s32 $190.0, 32
-  if $192.0 then L62 else L63
-L63:
-  goto L64
+  if $192.0 then L62 else L64
 L64:
   $194.0 @f32 = 1
   $195.0 @f32 = 2
@@ -262,9 +220,7 @@ L64:
   $198.0 @s32 = call[arkoi] values_f32, 2
   $199.0 @s32 = 35
   $200.0 @bool = neq @s32 $198.0, 35
-  if $200.0 then L65 else L66
-L66:
-  goto L67
+  if $200.0 then L65 else L67
 L67:
   $202.0 @f32 = 2
   $203.0 @f32 = 2
@@ -273,9 +229,7 @@ L67:
   $206.0 @s32 = call[arkoi] values_f32, 2
   $207.0 @s32 = 26
   $208.0 @bool = neq @s32 $206.0, 26
-  if $208.0 then L68 else L69
-L69:
-  goto L70
+  if $208.0 then L68 else L70
 L70:
   $210.0 @f32 = 2
   $211.0 @f32 = 1
@@ -284,9 +238,7 @@ L70:
   $214.0 @s32 = call[arkoi] values_f32, 2
   $215.0 @s32 = 44
   $216.0 @bool = neq @s32 $214.0, 44
-  if $216.0 then L71 else L72
-L72:
-  goto L73
+  if $216.0 then L71 else L73
 L73:
   $218.0 @f32 = 0
   $219.0 @f32 = -0
@@ -295,9 +247,7 @@ L73:
   $222.0 @s32 = call[arkoi] values_f32, 2
   $223.0 @s32 = 26
   $224.0 @bool = neq @s32 $222.0, 26
-  if $224.0 then L74 else L75
-L75:
-  goto L76
+  if $224.0 then L74 else L76
 L76:
   $226.0 @f32 = 0
   arg @f32 0
@@ -308,9 +258,7 @@ L76:
   $232.0 @s32 = call[arkoi] values_f32, 2
   $233.0 @s32 = 32
   $234.0 @bool = neq @s32 $232.0, 32
-  if $234.0 then L77 else L78
-L78:
-  goto L79
+  if $234.0 then L77 else L79
 L79:
   $236.0 @f32 = 1
   $237.0 @f32 = 0
@@ -321,9 +269,7 @@ L79:
   $242.0 @s32 = call[arkoi] values_f32, 2
   $243.0 @s32 = 32
   $244.0 @bool = neq @s32 $242.0, 32
-  if $244.0 then L80 else L81
-L81:
-  goto L82
+  if $244.0 then L80 else L82
 L82:
   $246.0 @f32 = 0
   arg @f32 0
@@ -336,9 +282,7 @@ L82:
   $254.0 @s32 = call[arkoi] values_f32, 2
   $255.0 @s32 = 32
   $256.0 @bool = neq @s32 $254.0, 32
-  if $256.0 then L83 else L84
-L84:
-  goto L85
+  if $256.0 then L83 else L85
 L85:
   $258.0 @f64 = 0
   arg @f64 0
@@ -347,13 +291,13 @@ L85:
   $262.0 @s32 = call[arkoi] loop_with_nan, 1
   $263.0 @s32 = 0
   $264.0 @bool = neq @s32 $262.0, 0
-  if $264.0 then L86 else L87
-L87:
+  if $264.0 then L86 else L88
+L88:
   $266.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.29 @s32 = phi [ L2: $01.30, L62: $01.9, L68: $01.7, L83: $01.2, L71: $01.6, L77: $01.4, L53: $01.12, L80: $01.3, L8: $01.27, L86: $01.1, L65: $01.8, L50: $01.13, L35: $01.18, L47: $01.14, L44: $01.15, L87: $01.0, L41: $01.16, L17: $01.24, L38: $01.17, L56: $01.11, L32: $01.19, L74: $01.5, L29: $01.20, L5: $01.28, L26: $01.21, L59: $01.10, L23: $01.22, L20: $01.23, L14: $01.25, L11: $01.26 ]
+  $01.29 @s32 = phi [ L2: $01.30, L62: $01.9, L68: $01.7, L83: $01.2, L71: $01.6, L77: $01.4, L53: $01.12, L80: $01.3, L8: $01.27, L86: $01.1, L65: $01.8, L50: $01.13, L35: $01.18, L88: $01.0, L47: $01.14, L44: $01.15, L41: $01.16, L17: $01.24, L38: $01.17, L56: $01.11, L32: $01.19, L74: $01.5, L29: $01.20, L5: $01.28, L26: $01.21, L59: $01.10, L23: $01.22, L20: $01.23, L14: $01.25, L11: $01.26 ]
   $267.0 @s32 = $01.29
   ret $267.0
 L86:
@@ -691,13 +635,13 @@ L123:
   $80.0 @s32 = $52.0
   $81.0 @s32 = $66.0
   $82.0 @bool = neq @s32 $80.0, $81.0
-  if $82.0 then L125 else L126
-L126:
+  if $82.0 then L125 else L127
+L127:
   $84.0 @s32 = $52.0
   $01.0 @s32 = $84.0
   goto L124
 L124:
-  $01.1 @s32 = phi [ L126: $01.0, L125: $01.2 ]
+  $01.1 @s32 = phi [ L125: $01.2, L127: $01.0 ]
   $85.0 @s32 = $01.1
   ret $85.0
 L125:
@@ -923,13 +867,13 @@ L162:
   $80.0 @s32 = $52.0
   $81.0 @s32 = $66.0
   $82.0 @bool = neq @s32 $80.0, $81.0
-  if $82.0 then L164 else L165
-L165:
+  if $82.0 then L164 else L166
+L166:
   $84.0 @s32 = $52.0
   $01.0 @s32 = $84.0
   goto L163
 L163:
-  $01.1 @s32 = phi [ L165: $01.0, L164: $01.2 ]
+  $01.1 @s32 = phi [ L164: $01.2, L166: $01.0 ]
   $85.0 @s32 = $01.1
   ret $85.0
 L164:
@@ -1063,8 +1007,8 @@ L199:
   $05.0 @s32 = 0
   goto L201
 L201:
-  $05.1 @s32 = phi [ L207: $05.2, L199: $05.0 ]
-  $03.1 @f64 = phi [ L207: $03.2, L199: $03.0 ]
+  $05.1 @s32 = phi [ L208: $05.2, L199: $05.0 ]
+  $03.1 @f64 = phi [ L208: $03.2, L199: $03.0 ]
   $07.0 @f64 = $03.1
   $08.0 @f64 = 10
   $09.0 @bool = lth @f64 $07.0, 10
@@ -1092,8 +1036,8 @@ L205:
   $17.0 @s32 = $05.2
   $18.0 @s32 = 3
   $19.0 @bool = equ @s32 $17.0, 3
-  if $19.0 then L206 else L207
-L207:
+  if $19.0 then L206 else L208
+L208:
   goto L201
 L206:
   $20.0 @s32 = $05.2

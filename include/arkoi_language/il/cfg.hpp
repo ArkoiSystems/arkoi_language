@@ -67,6 +67,16 @@ public:
     void set_next(BasicBlock* target);
 
     /**
+     * @brief Lets the `Goto` or `If` at the end of the block jump to another block instead of one of its successors.
+     *
+     * An `If` whose edges then lead to the same block becomes a `Goto`, as its condition doesn't decide anything.
+     *
+     * @param old The successor that isn't jumped to anymore.
+     * @param replacement The block that is jumped to instead.
+     */
+    void replace_successor(const BasicBlock& old, BasicBlock& replacement);
+
+    /**
      * @brief Adds a block that can be executed before this one.
      *
      * `set_next()` and `set_branch()` already do this for their target.
@@ -294,8 +304,7 @@ public:
     friend bool operator!=(const BlockIterator& left, const BlockIterator& right) { return !(left == right); }
 
 private:
-    BlockTraversal::BlockOrder _order;
-    const Function* _function;
+    std::vector<BasicBlock*> _blocks;
 
     pointer _current{ nullptr };
     size_t _index{ };
@@ -391,6 +400,13 @@ public:
      * @return The convention, the name, the parameters and the return type (e.g. `fun[c] add($a.0 @s32) @s32`).
      */
     [[nodiscard]] std::string signature() const;
+
+    /**
+     * @brief Returns the blocks in the order that the iteration visits them, which starts with the entry.
+     *
+     * @return The reachable blocks, in the pre-order of a depth-first search that follows the next edge first.
+     */
+    [[nodiscard]] std::vector<BasicBlock*> blocks() const;
 
     /** @brief Returns an iterator to the entry, which only visits the reachable blocks. */
     [[nodiscard]] BlockIterator<BasicBlock> begin() { return BlockIterator<BasicBlock>(this); }

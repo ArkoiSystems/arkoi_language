@@ -3,66 +3,50 @@ L0:
   $02.0 @s64 = call[arkoi] saved_0_stack_0, 0
   $03.0 @s64 = 21
   $04.0 @bool = neq @s64 $02.0, 21
-  if $04.0 then L2 else L3
-L3:
-  goto L4
+  if $04.0 then L2 else L4
 L4:
   $06.0 @s64 = call[arkoi] saved_0_stack_1, 0
   $07.0 @s64 = 28
   $08.0 @bool = neq @s64 $06.0, 28
-  if $08.0 then L5 else L6
-L6:
-  goto L7
+  if $08.0 then L5 else L7
 L7:
   $10.0 @s64 = call[arkoi] saved_0_stack_2, 0
   $11.0 @s64 = 36
   $12.0 @bool = neq @s64 $10.0, 36
-  if $12.0 then L8 else L9
-L9:
-  goto L10
+  if $12.0 then L8 else L10
 L10:
   $14.0 @s64 = call[arkoi] saved_0_stack_3, 0
   $15.0 @s64 = 45
   $16.0 @bool = neq @s64 $14.0, 45
-  if $16.0 then L11 else L12
-L12:
-  goto L13
+  if $16.0 then L11 else L13
 L13:
   $18.0 @s64 = 10
   arg @s64 10
   $20.0 @s64 = call[arkoi] saved_1_stack_0, 1
   $21.0 @s64 = 31
   $22.0 @bool = neq @s64 $20.0, 31
-  if $22.0 then L14 else L15
-L15:
-  goto L16
+  if $22.0 then L14 else L16
 L16:
   $24.0 @s64 = 10
   arg @s64 10
   $26.0 @s64 = call[arkoi] saved_1_stack_1, 1
   $27.0 @s64 = 38
   $28.0 @bool = neq @s64 $26.0, 38
-  if $28.0 then L17 else L18
-L18:
-  goto L19
+  if $28.0 then L17 else L19
 L19:
   $30.0 @s64 = 10
   arg @s64 10
   $32.0 @s64 = call[arkoi] saved_1_stack_2, 1
   $33.0 @s64 = 46
   $34.0 @bool = neq @s64 $32.0, 46
-  if $34.0 then L20 else L21
-L21:
-  goto L22
+  if $34.0 then L20 else L22
 L22:
   $36.0 @s64 = 10
   arg @s64 10
   $38.0 @s64 = call[arkoi] saved_1_stack_3, 1
   $39.0 @s64 = 55
   $40.0 @bool = neq @s64 $38.0, 55
-  if $40.0 then L23 else L24
-L24:
-  goto L25
+  if $40.0 then L23 else L25
 L25:
   $42.0 @s64 = 10
   $43.0 @s64 = 20
@@ -71,9 +55,7 @@ L25:
   $46.0 @s64 = call[arkoi] saved_2_stack_0, 2
   $47.0 @s64 = 51
   $48.0 @bool = neq @s64 $46.0, 51
-  if $48.0 then L26 else L27
-L27:
-  goto L28
+  if $48.0 then L26 else L28
 L28:
   $50.0 @s64 = 10
   $51.0 @s64 = 20
@@ -82,9 +64,7 @@ L28:
   $54.0 @s64 = call[arkoi] saved_2_stack_1, 2
   $55.0 @s64 = 58
   $56.0 @bool = neq @s64 $54.0, 58
-  if $56.0 then L29 else L30
-L30:
-  goto L31
+  if $56.0 then L29 else L31
 L31:
   $58.0 @s64 = 10
   $59.0 @s64 = 20
@@ -93,9 +73,7 @@ L31:
   $62.0 @s64 = call[arkoi] saved_2_stack_2, 2
   $63.0 @s64 = 66
   $64.0 @bool = neq @s64 $62.0, 66
-  if $64.0 then L32 else L33
-L33:
-  goto L34
+  if $64.0 then L32 else L34
 L34:
   $66.0 @s64 = 10
   $67.0 @s64 = 20
@@ -104,9 +82,7 @@ L34:
   $70.0 @s64 = call[arkoi] saved_2_stack_3, 2
   $71.0 @s64 = 75
   $72.0 @bool = neq @s64 $70.0, 75
-  if $72.0 then L35 else L36
-L36:
-  goto L37
+  if $72.0 then L35 else L37
 L37:
   $74.0 @s64 = 10
   $75.0 @s64 = 20
@@ -117,9 +93,7 @@ L37:
   $80.0 @s64 = call[arkoi] saved_3_stack_0, 3
   $81.0 @s64 = 81
   $82.0 @bool = neq @s64 $80.0, 81
-  if $82.0 then L38 else L39
-L39:
-  goto L40
+  if $82.0 then L38 else L40
 L40:
   $84.0 @s64 = 10
   $85.0 @s64 = 20
@@ -130,9 +104,7 @@ L40:
   $90.0 @s64 = call[arkoi] saved_3_stack_1, 3
   $91.0 @s64 = 88
   $92.0 @bool = neq @s64 $90.0, 88
-  if $92.0 then L41 else L42
-L42:
-  goto L43
+  if $92.0 then L41 else L43
 L43:
   $94.0 @s64 = 10
   $95.0 @s64 = 20
@@ -143,9 +115,7 @@ L43:
   $100.0 @s64 = call[arkoi] saved_3_stack_2, 3
   $101.0 @s64 = 96
   $102.0 @bool = neq @s64 $100.0, 96
-  if $102.0 then L44 else L45
-L45:
-  goto L46
+  if $102.0 then L44 else L46
 L46:
   $104.0 @s64 = 10
   $105.0 @s64 = 20
@@ -156,13 +126,13 @@ L46:
   $110.0 @s64 = call[arkoi] saved_3_stack_3, 3
   $111.0 @s64 = 105
   $112.0 @bool = neq @s64 $110.0, 105
-  if $112.0 then L47 else L48
-L48:
+  if $112.0 then L47 else L49
+L49:
   $114.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.16 @s32 = phi [ L2: $01.17, L48: $01.0, L8: $01.14, L11: $01.13, L35: $01.5, L47: $01.1, L44: $01.2, L20: $01.10, L38: $01.4, L32: $01.6, L5: $01.15, L29: $01.7, L23: $01.9, L26: $01.8, L41: $01.3, L17: $01.11, L14: $01.12 ]
+  $01.16 @s32 = phi [ L2: $01.17, L8: $01.14, L11: $01.13, L49: $01.0, L35: $01.5, L47: $01.1, L44: $01.2, L20: $01.10, L38: $01.4, L32: $01.6, L5: $01.15, L29: $01.7, L23: $01.9, L26: $01.8, L41: $01.3, L17: $01.11, L14: $01.12 ]
   $115.0 @s32 = $01.16
   ret $115.0
 L47:

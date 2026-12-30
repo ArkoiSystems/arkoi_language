@@ -5,49 +5,41 @@ L0:
   $04.0 @s32 = call[arkoi] shadow_parameter, 1
   $05.0 @s32 = 6
   $06.0 @bool = neq @s32 $04.0, 6
-  if $06.0 then L2 else L3
-L3:
-  goto L4
+  if $06.0 then L2 else L4
 L4:
   $08.0 @s32 = 5
   arg @s32 5
   $10.0 @s32 = call[arkoi] shadow_in_branch, 1
   $11.0 @s32 = 115
   $12.0 @bool = neq @s32 $10.0, 115
-  if $12.0 then L5 else L6
-L6:
-  goto L7
+  if $12.0 then L5 else L7
 L7:
   $14.0 @s32 = 3
   arg @s32 3
   $16.0 @s32 = call[arkoi] shadow_in_loop, 1
   $17.0 @s32 = 33
   $18.0 @bool = neq @s32 $16.0, 33
-  if $18.0 then L8 else L9
-L9:
-  goto L10
+  if $18.0 then L8 else L10
 L10:
   $20.0 @s32 = 2
   arg @s32 2
   $22.0 @f64 = call[arkoi] shadow_with_other_type, 1
   $23.0 @f64 = 2.5
   $24.0 @bool = neq @f64 $22.0, 2.5
-  if $24.0 then L11 else L12
-L12:
-  goto L13
+  if $24.0 then L11 else L13
 L13:
   $26.0 @s32 = 1
   arg @s32 1
   $28.0 @s32 = call[arkoi] shadow_twice, 1
   $29.0 @s32 = 111
   $30.0 @bool = neq @s32 $28.0, 111
-  if $30.0 then L14 else L15
-L15:
+  if $30.0 then L14 else L16
+L16:
   $32.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.5 @s32 = phi [ L15: $01.0, L2: $01.6, L5: $01.4, L11: $01.2, L8: $01.3, L14: $01.1 ]
+  $01.5 @s32 = phi [ L2: $01.6, L5: $01.4, L11: $01.2, L8: $01.3, L14: $01.1, L16: $01.0 ]
   $33.0 @s32 = $01.5
   ret $33.0
 L14:

@@ -1,0 +1,574 @@
+.intel_syntax noprefix
+.file 1 "arkoi_language/e2e/programs/inverted_branches.ark"
+
+.section .note.GNU-stack, "", @progbits
+.section .text
+.global "main"
+.type "main", @function
+"main":
+	enter 16, 0
+	# arg @f64 1
+	# arg @f64 1
+	# arg @bool 1
+	# $08.0 @s32 = call[arkoi] both_equal, 3
+	.loc 1 2 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat0]
+	movsd xmm1, QWORD PTR [rip + .Lfloat1]
+	mov dil, 1
+	call "arkoi_both_equal"
+	# $10.0 @bool = neq @s32 $08.0, 1
+	.loc 1 2 0
+	cmp eax, 1
+	# if $10.0 then L2 else L4
+	jne .LL2
+.LL4:
+	# arg @f64 1
+	# arg @f64 2
+	# arg @bool 1
+	# $18.0 @s32 = call[arkoi] both_equal, 3
+	.loc 1 4 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat2]
+	movsd xmm1, QWORD PTR [rip + .Lfloat3]
+	mov dil, 1
+	call "arkoi_both_equal"
+	# $20.0 @bool = neq @s32 $18.0, 0
+	.loc 1 4 0
+	cmp eax, 0
+	# if $20.0 then L5 else L7
+	jne .LL5
+.LL7:
+	# arg @f64 0
+	# $24.0 @f64 = call[arkoi] nan_f64, 1
+	.loc 1 6 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat4]
+	call "arkoi_nan_f64"
+	movsd QWORD PTR [rbp - 8], xmm0
+	# arg @f64 0
+	# $27.0 @f64 = call[arkoi] nan_f64, 1
+	.loc 1 6 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat5]
+	call "arkoi_nan_f64"
+	movsd xmm8, xmm0
+	# arg @f64 $24.0
+	# arg @f64 $27.0
+	# arg @bool 1
+	# $32.0 @s32 = call[arkoi] both_equal, 3
+	.loc 1 6 0
+	movsd xmm0, QWORD PTR [rbp - 8]
+	movsd xmm1, xmm8
+	mov dil, 1
+	call "arkoi_both_equal"
+	# $34.0 @bool = neq @s32 $32.0, 0
+	.loc 1 6 0
+	cmp eax, 0
+	# if $34.0 then L8 else L10
+	jne .LL8
+.LL10:
+	# arg @f64 1
+	# arg @f64 1
+	# arg @bool 1
+	# $42.0 @s32 = call[arkoi] both_unequal, 3
+	.loc 1 8 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat6]
+	movsd xmm1, QWORD PTR [rip + .Lfloat7]
+	mov dil, 1
+	call "arkoi_both_unequal"
+	# $44.0 @bool = neq @s32 $42.0, 0
+	.loc 1 8 0
+	cmp eax, 0
+	# if $44.0 then L11 else L13
+	jne .LL11
+.LL13:
+	# arg @f64 1
+	# arg @f64 2
+	# arg @bool 1
+	# $52.0 @s32 = call[arkoi] both_unequal, 3
+	.loc 1 10 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat8]
+	movsd xmm1, QWORD PTR [rip + .Lfloat9]
+	mov dil, 1
+	call "arkoi_both_unequal"
+	# $54.0 @bool = neq @s32 $52.0, 1
+	.loc 1 10 0
+	cmp eax, 1
+	# if $54.0 then L14 else L16
+	jne .LL14
+.LL16:
+	# arg @f64 0
+	# $58.0 @f64 = call[arkoi] nan_f64, 1
+	.loc 1 12 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat10]
+	call "arkoi_nan_f64"
+	movsd QWORD PTR [rbp - 16], xmm0
+	# arg @f64 0
+	# $61.0 @f64 = call[arkoi] nan_f64, 1
+	.loc 1 12 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat11]
+	call "arkoi_nan_f64"
+	movsd xmm8, xmm0
+	# arg @f64 $58.0
+	# arg @f64 $61.0
+	# arg @bool 1
+	# $66.0 @s32 = call[arkoi] both_unequal, 3
+	.loc 1 12 0
+	movsd xmm0, QWORD PTR [rbp - 16]
+	movsd xmm1, xmm8
+	mov dil, 1
+	call "arkoi_both_unequal"
+	# $68.0 @bool = neq @s32 $66.0, 1
+	.loc 1 12 0
+	cmp eax, 1
+	# if $68.0 then L17 else L19
+	jne .LL17
+.LL19:
+	# arg @f64 2
+	# arg @f64 1
+	# arg @bool 1
+	# $76.0 @s32 = call[arkoi] both_greater, 3
+	.loc 1 14 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat12]
+	movsd xmm1, QWORD PTR [rip + .Lfloat13]
+	mov dil, 1
+	call "arkoi_both_greater"
+	# $78.0 @bool = neq @s32 $76.0, 1
+	.loc 1 14 0
+	cmp eax, 1
+	# if $78.0 then L20 else L22
+	jne .LL20
+.LL22:
+	# arg @f64 1
+	# arg @f64 1
+	# arg @bool 1
+	# $86.0 @s32 = call[arkoi] both_greater, 3
+	.loc 1 16 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat14]
+	movsd xmm1, QWORD PTR [rip + .Lfloat15]
+	mov dil, 1
+	call "arkoi_both_greater"
+	# $88.0 @bool = neq @s32 $86.0, 0
+	.loc 1 16 0
+	cmp eax, 0
+	# if $88.0 then L23 else L25
+	jne .LL23
+.LL25:
+	# arg @f64 0
+	# $92.0 @f64 = call[arkoi] nan_f64, 1
+	.loc 1 18 0
+	movsd xmm0, QWORD PTR [rip + .Lfloat16]
+	call "arkoi_nan_f64"
+	movsd xmm8, xmm0
+	# arg @f64 $92.0
+	# arg @f64 1
+	# arg @bool 1
+	# $98.0 @s32 = call[arkoi] both_greater, 3
+	.loc 1 18 0
+	movsd xmm0, xmm8
+	movsd xmm1, QWORD PTR [rip + .Lfloat17]
+	mov dil, 1
+	call "arkoi_both_greater"
+	# $100.0 @bool = neq @s32 $98.0, 0
+	.loc 1 18 0
+	cmp eax, 0
+	# if $100.0 then L26 else L28
+	jne .LL26
+.LL28:
+	# arg @s32 1
+	# arg @s32 2
+	# arg @bool 1
+	# $108.0 @s32 = call[arkoi] both_less, 3
+	.loc 1 20 0
+	mov edi, 1
+	mov esi, 2
+	mov dl, 1
+	call "arkoi_both_less"
+	# $110.0 @bool = neq @s32 $108.0, 1
+	.loc 1 20 0
+	cmp eax, 1
+	# if $110.0 then L29 else L31
+	jne .LL29
+.LL31:
+	# arg @s32 2
+	# arg @s32 2
+	# arg @bool 1
+	# $118.0 @s32 = call[arkoi] both_less, 3
+	.loc 1 22 0
+	mov edi, 2
+	mov esi, 2
+	mov dl, 1
+	call "arkoi_both_less"
+	# $120.0 @bool = neq @s32 $118.0, 0
+	.loc 1 22 0
+	cmp eax, 0
+	# if $120.0 then L32 else L34
+	jne .LL32
+.LL34:
+	# arg @s32 1
+	# arg @s32 2
+	# arg @bool 0
+	# $128.0 @s32 = call[arkoi] both_less, 3
+	.loc 1 24 0
+	mov edi, 1
+	mov esi, 2
+	mov dl, 0
+	call "arkoi_both_less"
+	# $130.0 @bool = neq @s32 $128.0, 0
+	.loc 1 24 0
+	cmp eax, 0
+	# if $130.0 then L35 else L37
+	jne .LL35
+.LL37:
+	# $01.0 @s32 = 0
+	.loc 1 26 0
+	mov eax, 0
+	# $01.12 @s32 = $01.0
+	# goto L1
+.LL1:
+	# ret $01.12
+	leave
+	ret
+.LL35:
+	# $01.1 @s32 = 12
+	.loc 1 25 0
+	mov eax, 12
+	# $01.12 @s32 = $01.1
+	# goto L1
+	jmp .LL1
+.LL32:
+	# $01.2 @s32 = 11
+	.loc 1 23 0
+	mov eax, 11
+	# $01.12 @s32 = $01.2
+	# goto L1
+	jmp .LL1
+.LL29:
+	# $01.3 @s32 = 10
+	.loc 1 21 0
+	mov eax, 10
+	# $01.12 @s32 = $01.3
+	# goto L1
+	jmp .LL1
+.LL26:
+	# $01.4 @s32 = 9
+	.loc 1 19 0
+	mov eax, 9
+	# $01.12 @s32 = $01.4
+	# goto L1
+	jmp .LL1
+.LL23:
+	# $01.5 @s32 = 8
+	.loc 1 17 0
+	mov eax, 8
+	# $01.12 @s32 = $01.5
+	# goto L1
+	jmp .LL1
+.LL20:
+	# $01.6 @s32 = 7
+	.loc 1 15 0
+	mov eax, 7
+	# $01.12 @s32 = $01.6
+	# goto L1
+	jmp .LL1
+.LL17:
+	# $01.7 @s32 = 6
+	.loc 1 13 0
+	mov eax, 6
+	# $01.12 @s32 = $01.7
+	# goto L1
+	jmp .LL1
+.LL14:
+	# $01.8 @s32 = 5
+	.loc 1 11 0
+	mov eax, 5
+	# $01.12 @s32 = $01.8
+	# goto L1
+	jmp .LL1
+.LL11:
+	# $01.9 @s32 = 4
+	.loc 1 9 0
+	mov eax, 4
+	# $01.12 @s32 = $01.9
+	# goto L1
+	jmp .LL1
+.LL8:
+	# $01.10 @s32 = 3
+	.loc 1 7 0
+	mov eax, 3
+	# $01.12 @s32 = $01.10
+	# goto L1
+	jmp .LL1
+.LL5:
+	# $01.11 @s32 = 2
+	.loc 1 5 0
+	mov eax, 2
+	# $01.12 @s32 = $01.11
+	# goto L1
+	jmp .LL1
+.LL2:
+	# $01.13 @s32 = 1
+	.loc 1 3 0
+	mov eax, 1
+	# $01.12 @s32 = $01.13
+	# goto L1
+	jmp .LL1
+.size "main", .-"main"
+
+.global "arkoi_nan_f64"
+.type "arkoi_nan_f64", @function
+"arkoi_nan_f64":
+	# $02.0 @f64 = $zero.0
+	movsd xmm8, xmm0
+	# $05.0 @f64 = div @f64 $02.0, $02.0
+	.loc 1 29 0
+	divsd xmm8, xmm8
+	# ret $05.0
+	movsd xmm0, xmm8
+	ret
+.size "arkoi_nan_f64", .-"arkoi_nan_f64"
+
+.global "arkoi_both_equal"
+.type "arkoi_both_equal", @function
+"arkoi_both_equal":
+	# $02.0 @f64 = $a.0
+	movsd xmm8, xmm0
+	# $03.0 @f64 = $b.0
+	movsd xmm9, xmm1
+	# $04.0 @bool = $c.0
+	mov al, dil
+	# $05.0 @s32 = 0
+	.loc 1 33 0
+	mov ecx, 0
+	# $07.0 @bool = 0
+	.loc 1 34 0
+	mov dl, 0
+	# $07.1 @bool = $07.0
+	mov sil, dl
+	# if $04.0 then L46 else L47
+	test al, al
+	jne .LL46
+.LL47:
+	# if $07.1 then L42 else L43
+	.loc 1 34 0
+	test sil, sil
+	jne .LL42
+.LL43:
+	# $05.1 @s32 = $05.0
+	mov eax, ecx
+	# goto L44
+.LL44:
+	# ret $05.1
+	ret
+.LL42:
+	# $05.2 @s32 = 1
+	.loc 1 35 0
+	mov eax, 1
+	# $05.1 @s32 = $05.2
+	# goto L44
+	jmp .LL44
+.LL46:
+	# $11.0 @bool = equ @f64 $02.0, $03.0
+	.loc 1 34 0
+	ucomisd xmm8, xmm9
+	# $07.1 @bool = $07.0
+	mov sil, dl
+	# if $11.0 then L45 else L47
+	jp .LL47
+	jne .LL47
+.LL45:
+	# $07.2 @bool = 1
+	.loc 1 34 0
+	mov al, 1
+	# $07.1 @bool = $07.2
+	mov sil, al
+	# goto L47
+	jmp .LL47
+.size "arkoi_both_equal", .-"arkoi_both_equal"
+
+.global "arkoi_both_unequal"
+.type "arkoi_both_unequal", @function
+"arkoi_both_unequal":
+	# $02.0 @f64 = $a.0
+	movsd xmm8, xmm0
+	# $03.0 @f64 = $b.0
+	movsd xmm9, xmm1
+	# $04.0 @bool = $c.0
+	mov al, dil
+	# $05.0 @s32 = 0
+	.loc 1 40 0
+	mov ecx, 0
+	# $07.0 @bool = 0
+	.loc 1 41 0
+	mov dl, 0
+	# $07.1 @bool = $07.0
+	mov sil, dl
+	# if $04.0 then L54 else L55
+	test al, al
+	jne .LL54
+.LL55:
+	# if $07.1 then L50 else L51
+	.loc 1 41 0
+	test sil, sil
+	jne .LL50
+.LL51:
+	# $05.1 @s32 = $05.0
+	mov eax, ecx
+	# goto L52
+.LL52:
+	# ret $05.1
+	ret
+.LL50:
+	# $05.2 @s32 = 1
+	.loc 1 42 0
+	mov eax, 1
+	# $05.1 @s32 = $05.2
+	# goto L52
+	jmp .LL52
+.LL54:
+	# $11.0 @bool = neq @f64 $02.0, $03.0
+	.loc 1 41 0
+	ucomisd xmm8, xmm9
+	# $07.1 @bool = $07.0
+	mov sil, dl
+	# if $11.0 then L53 else L55
+	jp .LL53
+	je .LL55
+.LL53:
+	# $07.2 @bool = 1
+	.loc 1 41 0
+	mov al, 1
+	# $07.1 @bool = $07.2
+	mov sil, al
+	# goto L55
+	jmp .LL55
+.size "arkoi_both_unequal", .-"arkoi_both_unequal"
+
+.global "arkoi_both_greater"
+.type "arkoi_both_greater", @function
+"arkoi_both_greater":
+	# $02.0 @f64 = $a.0
+	movsd xmm8, xmm0
+	# $03.0 @f64 = $b.0
+	movsd xmm9, xmm1
+	# $04.0 @bool = $c.0
+	mov al, dil
+	# $05.0 @s32 = 0
+	.loc 1 46 0
+	mov ecx, 0
+	# $07.0 @bool = 0
+	.loc 1 47 0
+	mov dl, 0
+	# $07.1 @bool = $07.0
+	mov sil, dl
+	# if $04.0 then L62 else L63
+	test al, al
+	jne .LL62
+.LL63:
+	# if $07.1 then L58 else L59
+	.loc 1 47 0
+	test sil, sil
+	jne .LL58
+.LL59:
+	# $05.1 @s32 = $05.0
+	mov eax, ecx
+	# goto L60
+.LL60:
+	# ret $05.1
+	ret
+.LL58:
+	# $05.2 @s32 = 1
+	.loc 1 48 0
+	mov eax, 1
+	# $05.1 @s32 = $05.2
+	# goto L60
+	jmp .LL60
+.LL62:
+	# $11.0 @bool = gth @f64 $02.0, $03.0
+	.loc 1 47 0
+	ucomisd xmm8, xmm9
+	# $07.1 @bool = $07.0
+	mov sil, dl
+	# if $11.0 then L61 else L63
+	jbe .LL63
+.LL61:
+	# $07.2 @bool = 1
+	.loc 1 47 0
+	mov al, 1
+	# $07.1 @bool = $07.2
+	mov sil, al
+	# goto L63
+	jmp .LL63
+.size "arkoi_both_greater", .-"arkoi_both_greater"
+
+.global "arkoi_both_less"
+.type "arkoi_both_less", @function
+"arkoi_both_less":
+	# $02.0 @s32 = $a.0
+	# $03.0 @s32 = $b.0
+	# $04.0 @bool = $c.0
+	mov al, dl
+	# $05.0 @s32 = 0
+	.loc 1 52 0
+	mov ecx, 0
+	# $07.0 @bool = 0
+	.loc 1 53 0
+	mov dl, 0
+	# $07.1 @bool = $07.0
+	mov r8b, dl
+	# if $04.0 then L70 else L71
+	test al, al
+	jne .LL70
+.LL71:
+	# if $07.1 then L66 else L67
+	.loc 1 53 0
+	test r8b, r8b
+	jne .LL66
+.LL67:
+	# $05.1 @s32 = $05.0
+	mov eax, ecx
+	# goto L68
+.LL68:
+	# ret $05.1
+	ret
+.LL66:
+	# $05.2 @s32 = 1
+	.loc 1 54 0
+	mov eax, 1
+	# $05.1 @s32 = $05.2
+	# goto L68
+	jmp .LL68
+.LL70:
+	# $11.0 @bool = lth @s32 $02.0, $03.0
+	.loc 1 53 0
+	cmp edi, esi
+	# $07.1 @bool = $07.0
+	mov r8b, dl
+	# if $11.0 then L69 else L71
+	jge .LL71
+.LL69:
+	# $07.2 @bool = 1
+	.loc 1 53 0
+	mov al, 1
+	# $07.1 @bool = $07.2
+	mov r8b, al
+	# goto L71
+	jmp .LL71
+.size "arkoi_both_less", .-"arkoi_both_less"
+
+.section .data
+	.Lfloat0: .double	1
+	.Lfloat1: .double	1
+	.Lfloat2: .double	1
+	.Lfloat3: .double	2
+	.Lfloat4: .double	0
+	.Lfloat5: .double	0
+	.Lfloat6: .double	1
+	.Lfloat7: .double	1
+	.Lfloat8: .double	1
+	.Lfloat9: .double	2
+	.Lfloat10: .double	0
+	.Lfloat11: .double	0
+	.Lfloat12: .double	2
+	.Lfloat13: .double	1
+	.Lfloat14: .double	1
+	.Lfloat15: .double	1
+	.Lfloat16: .double	0
+	.Lfloat17: .double	1

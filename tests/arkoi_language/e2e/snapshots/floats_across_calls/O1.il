@@ -2,79 +2,61 @@ fun[c] main() @s32:
 L0:
   $02.0 @f64 = call[arkoi] constant, 0
   $04.0 @bool = neq @f64 $02.0, 7
-  if $04.0 then L2 else L3
-L3:
-  goto L4
+  if $04.0 then L2 else L4
 L4:
   arg @f64 3
   arg @f64 8
   $10.0 @f64 = call[arkoi] parameter, 2
   $12.0 @bool = neq @f64 $10.0, 10
-  if $12.0 then L5 else L6
-L6:
-  goto L7
+  if $12.0 then L5 else L7
 L7:
   arg @f32 1.5
   arg @f32 2.5
   $18.0 @f32 = call[arkoi] single_precision, 2
   $20.0 @bool = neq @f32 $18.0, 8
-  if $20.0 then L8 else L9
-L9:
-  goto L10
+  if $20.0 then L8 else L10
 L10:
   arg @f64 1
   $24.0 @f64 = call[arkoi] call_results, 1
   $26.0 @bool = neq @f64 $24.0, 55
-  if $26.0 then L11 else L12
-L12:
-  goto L13
+  if $26.0 then L11 else L13
 L13:
   arg @f64 2
   $30.0 @f64 = call[arkoi] nested, 1
   $32.0 @bool = neq @f64 $30.0, 17
-  if $32.0 then L14 else L15
-L15:
-  goto L16
+  if $32.0 then L14 else L16
 L16:
   arg @s32 4
   $36.0 @f64 = call[arkoi] in_loop, 1
   $38.0 @bool = neq @f64 $36.0, 14
-  if $38.0 then L17 else L18
-L18:
-  goto L19
+  if $38.0 then L17 else L19
 L19:
   arg @f64 5
   $42.0 @f64 = call[arkoi] factorial, 1
   $44.0 @bool = neq @f64 $42.0, 120
-  if $44.0 then L20 else L21
-L21:
-  goto L22
+  if $44.0 then L20 else L22
 L22:
   arg @s32 3
   arg @f64 0.5
   $50.0 @f64 = call[arkoi] mixed, 2
   $52.0 @bool = neq @f64 $50.0, 11
-  if $52.0 then L23 else L24
-L24:
-  goto L25
+  if $52.0 then L23 else L25
 L25:
   arg @f64 1
   arg @f64 2
   $58.0 @s32 = call[arkoi] compared, 2
   $60.0 @bool = neq @s32 $58.0, 1
-  if $60.0 then L26 else L27
-L27:
-  goto L28
+  if $60.0 then L26 else L28
 L28:
   arg @f64 2.75
   $64.0 @s32 = call[arkoi] converted, 1
   $66.0 @bool = neq @s32 $64.0, 5
-  if $66.0 then L29 else L30
-L30:
+  if $66.0 then L29 else L31
+L31:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.10 @s32 = phi [ L8: $01.8, L14: $01.6, L30: $01.0, L11: $01.7, L17: $01.5, L20: $01.4, L2: $01.11, L26: $01.2, L5: $01.9, L23: $01.3, L29: $01.1 ]
+  $01.10 @s32 = phi [ L8: $01.8, L14: $01.6, L11: $01.7, L17: $01.5, L20: $01.4, L2: $01.11, L26: $01.2, L5: $01.9, L23: $01.3, L29: $01.1, L31: $01.0 ]
   ret $01.10
 L29:
   $01.1 @s32 = 10
@@ -250,15 +232,15 @@ fun[arkoi] factorial($n.0 @f64) @f64:
 L49:
   $02.0 @f64 = $n.0
   $05.0 @bool = loe @f64 $02.0, 1
-  if $05.0 then L51 else L52
-L52:
+  if $05.0 then L51 else L53
+L53:
   $10.0 @f64 = sub @f64 $02.0, 1
   arg @f64 $10.0
   $12.0 @f64 = call[arkoi] factorial, 1
   $13.0 @f64 = mul @f64 $02.0, $12.0
   goto L50
 L50:
-  $01.1 @f64 = phi [ L52: $13.0, L51: $01.2 ]
+  $01.1 @f64 = phi [ L51: $01.2, L53: $13.0 ]
   ret $01.1
 L51:
   $01.2 @f64 = 1
@@ -298,32 +280,24 @@ L56:
   arg @f64 0
   $15.0 @f64 = call[arkoi] identity, 1
   $18.0 @bool = neq @f64 $02.0, $07.0
-  if $18.0 then L58 else L59
-L59:
-  goto L60
+  if $18.0 then L58 else L60
 L60:
   $22.0 @bool = loe @f64 $03.0, $02.0
-  if $22.0 then L61 else L62
-L62:
-  goto L63
+  if $22.0 then L61 else L63
 L63:
   $26.0 @bool = gth @f64 $11.0, $03.0
-  if $26.0 then L64 else L65
-L65:
-  goto L66
+  if $26.0 then L64 else L66
 L66:
   $30.0 @bool = goe @f64 $07.0, $11.0
-  if $30.0 then L67 else L68
-L68:
-  goto L69
+  if $30.0 then L67 else L69
 L69:
   $34.0 @bool = equ @f64 $15.0, $02.0
-  if $34.0 then L70 else L71
-L71:
+  if $34.0 then L70 else L72
+L72:
   $01.0 @s32 = 1
   goto L57
 L57:
-  $01.5 @s32 = phi [ L71: $01.0, L58: $01.6, L64: $01.3, L67: $01.2, L70: $01.1, L61: $01.4 ]
+  $01.5 @s32 = phi [ L58: $01.6, L64: $01.3, L67: $01.2, L70: $01.1, L61: $01.4, L72: $01.0 ]
   ret $01.5
 L70:
   $01.1 @s32 = 6

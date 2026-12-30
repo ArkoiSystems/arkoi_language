@@ -2,24 +2,20 @@ fun[c] main() @s32:
 L0:
   $02.0 @s32 = call[arkoi] several_arguments, 0
   $04.0 @bool = neq @s32 $02.0, 0
-  if $04.0 then L2 else L3
-L3:
-  goto L4
+  if $04.0 then L2 else L4
 L4:
   $06.0 @s32 = call[arkoi] nested_calls, 0
   $08.0 @bool = neq @s32 $06.0, 0
-  if $08.0 then L5 else L6
-L6:
-  goto L7
+  if $08.0 then L5 else L7
 L7:
   $10.0 @s32 = call[arkoi] other_types, 0
   $12.0 @bool = neq @s32 $10.0, 0
-  if $12.0 then L8 else L9
-L9:
+  if $12.0 then L8 else L10
+L10:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.3 @s32 = phi [ L9: $01.0, L2: $01.4, L5: $01.2, L8: $01.1 ]
+  $01.3 @s32 = phi [ L2: $01.4, L5: $01.2, L8: $01.1, L10: $01.0 ]
   ret $01.3
 L8:
   $13.0 @s32 = call[arkoi] other_types, 0
@@ -40,9 +36,7 @@ L11:
   arg @s32 8
   $06.0 @s32 = call[arkoi] sub, 2
   $08.0 @bool = neq @s32 $06.0, 42
-  if $08.0 then L13 else L14
-L14:
-  goto L15
+  if $08.0 then L13 else L15
 L15:
   arg @s32 1
   arg @s32 2
@@ -52,9 +46,7 @@ L15:
   arg @s32 6
   $22.0 @s32 = call[arkoi] weighted, 6
   $24.0 @bool = neq @s32 $22.0, 654321
-  if $24.0 then L16 else L17
-L17:
-  goto L18
+  if $24.0 then L16 else L18
 L18:
   $32.0 @s32 = add @s32 50, 8
   $33.0 @bool = status overflow $32.0
@@ -68,12 +60,12 @@ L25:
   arg @s32 $36.0
   $40.0 @s32 = call[arkoi] sub, 2
   $42.0 @bool = neq @s32 $40.0, 16
-  if $42.0 then L19 else L20
-L20:
+  if $42.0 then L19 else L21
+L21:
   $01.0 @s32 = 0
   goto L12
 L12:
-  $01.3 @s32 = phi [ L20: $01.0, L13: $01.4, L16: $01.2, L19: $01.1 ]
+  $01.3 @s32 = phi [ L13: $01.4, L16: $01.2, L19: $01.1, L21: $01.0 ]
   ret $01.3
 L19:
   $01.1 @s32 = 3
@@ -97,9 +89,7 @@ L26:
   arg @s32 $05.0
   $08.0 @s32 = call[arkoi] sub, 2
   $10.0 @bool = neq @s32 $08.0, 42
-  if $10.0 then L28 else L29
-L29:
-  goto L30
+  if $10.0 then L28 else L30
 L30:
   arg @s32 49
   $14.0 @s32 = call[arkoi] increment, 1
@@ -107,9 +97,7 @@ L30:
   arg @s32 8
   $18.0 @s32 = call[arkoi] sub, 2
   $20.0 @bool = neq @s32 $18.0, 42
-  if $20.0 then L31 else L32
-L32:
-  goto L33
+  if $20.0 then L31 else L33
 L33:
   arg @s32 100
   arg @s32 50
@@ -121,9 +109,7 @@ L33:
   arg @s32 $31.0
   $34.0 @s32 = call[arkoi] sub, 2
   $36.0 @bool = neq @s32 $34.0, 42
-  if $36.0 then L34 else L35
-L35:
-  goto L36
+  if $36.0 then L34 else L36
 L36:
   arg @s32 5
   arg @s32 3
@@ -141,12 +127,12 @@ L36:
   arg @s32 $53.0
   $60.0 @s32 = call[arkoi] weighted, 6
   $62.0 @bool = neq @s32 $60.0, 654321
-  if $62.0 then L37 else L38
-L38:
+  if $62.0 then L37 else L39
+L39:
   $01.0 @s32 = 0
   goto L27
 L27:
-  $01.4 @s32 = phi [ L38: $01.0, L28: $01.5, L31: $01.3, L34: $01.2, L37: $01.1 ]
+  $01.4 @s32 = phi [ L28: $01.5, L31: $01.3, L34: $01.2, L37: $01.1, L39: $01.0 ]
   ret $01.4
 L37:
   $01.1 @s32 = 7
@@ -167,9 +153,7 @@ L40:
   arg @f64 8.5
   $06.0 @f64 = call[arkoi] sub_float, 2
   $08.0 @bool = neq @f64 $06.0, 42
-  if $08.0 then L42 else L43
-L43:
-  goto L44
+  if $08.0 then L42 else L44
 L44:
   arg @s32 50
   arg @f64 4
@@ -177,9 +161,7 @@ L44:
   arg @f64 4
   $18.0 @f64 = call[arkoi] mixed, 4
   $20.0 @bool = neq @f64 $18.0, 42
-  if $20.0 then L45 else L46
-L46:
-  goto L47
+  if $20.0 then L45 else L47
 L47:
   $26.0 @bool = 0
   $29.0 @bool = gth @s32 5, 1
@@ -191,9 +173,7 @@ L53:
   arg @bool $26.1
   $37.0 @s32 = call[arkoi] select, 3
   $39.0 @bool = neq @s32 $37.0, 42
-  if $39.0 then L48 else L49
-L49:
-  goto L50
+  if $39.0 then L48 else L50
 L50:
   $43.0 @bool = 0
   $46.0 @bool = gth @s32 5, 9
@@ -208,12 +188,12 @@ L59:
   arg @bool $43.1
   $54.0 @s32 = call[arkoi] select, 3
   $56.0 @bool = neq @s32 $54.0, 7
-  if $56.0 then L54 else L55
-L55:
+  if $56.0 then L54 else L56
+L56:
   $01.0 @s32 = 0
   goto L41
 L41:
-  $01.4 @s32 = phi [ L55: $01.0, L42: $01.5, L45: $01.3, L48: $01.2, L54: $01.1 ]
+  $01.4 @s32 = phi [ L42: $01.5, L45: $01.3, L48: $01.2, L54: $01.1, L56: $01.0 ]
   ret $01.4
 L54:
   $01.1 @s32 = 11
@@ -356,11 +336,11 @@ L94:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $04.0 @bool = $condition.0
-  if $04.0 then L96 else L97
-L97:
+  if $04.0 then L96 else L98
+L98:
   goto L95
 L95:
-  $01.1 @s32 = phi [ L97: $03.0, L96: $01.2 ]
+  $01.1 @s32 = phi [ L96: $01.2, L98: $03.0 ]
   ret $01.1
 L96:
   $01.2 @s32 = $02.0

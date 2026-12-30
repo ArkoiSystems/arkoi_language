@@ -30,7 +30,6 @@
 	cmp eax, 3
 	# if $10.0 then L2 else L3
 	jne .LL2
-	jmp .LL3
 .LL3:
 	# $12.0 @s32 = 2
 	.loc 1 8 0
@@ -51,7 +50,6 @@
 	cmp ecx, 4
 	# if $18.0 then L5 else L6
 	jne .LL5
-	jmp .LL6
 .LL6:
 	# $20.0 @s32 = 0
 	.loc 1 13 0
@@ -60,15 +58,12 @@
 	mov eax, 0
 	# $02.2 @s32 = $02.1
 	# goto L7
-	jmp .LL7
 .LL7:
 	# $02.4 @s32 = $02.2
 	mov ecx, eax
 	# goto L4
-	jmp .LL4
 .LL4:
 	# goto L8
-	jmp .LL8
 .LL8:
 	# $21.0 @s32 = $02.4
 	.loc 1 19 0
@@ -79,7 +74,6 @@
 	cmp edx, 0
 	# if $23.0 then L9 else L10
 	jg .LL9
-	jmp .LL10
 .LL10:
 	# $25.0 @s32 = call[arkoi] print_nothing, 0
 	.loc 1 21 0
@@ -91,7 +85,6 @@
 	mov eax, 0
 	# $01.1 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $27.0 @s32 = $01.1
 	# ret $27.0
@@ -143,7 +136,6 @@
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L13 else L14
 	jo .LL13
-	jmp .LL14
 .LL14:
 	# $01.0 @s32 = $06.0
 	.loc 1 26 0

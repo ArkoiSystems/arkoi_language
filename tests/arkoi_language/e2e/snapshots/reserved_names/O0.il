@@ -3,76 +3,58 @@ L0:
   $02.0 @f64 = call[arkoi] rax, 0
   $03.0 @f64 = 0.5
   $04.0 @bool = neq @f64 $02.0, 0.5
-  if $04.0 then L2 else L3
-L3:
-  goto L4
+  if $04.0 then L2 else L4
 L4:
   $06.0 @f64 = call[arkoi] xmm0, 0
   $07.0 @f64 = 1.5
   $08.0 @bool = neq @f64 $06.0, 1.5
-  if $08.0 then L5 else L6
-L6:
-  goto L7
+  if $08.0 then L5 else L7
 L7:
   $10.0 @f64 = call[arkoi] offset, 0
   $11.0 @f64 = 2.5
   $12.0 @bool = neq @f64 $10.0, 2.5
-  if $12.0 then L8 else L9
-L9:
-  goto L10
+  if $12.0 then L8 else L10
 L10:
   $14.0 @f64 = call[arkoi] byte, 0
   $15.0 @f64 = 3.5
   $16.0 @bool = neq @f64 $14.0, 3.5
-  if $16.0 then L11 else L12
-L12:
-  goto L13
+  if $16.0 then L11 else L13
 L13:
   $18.0 @f64 = call[arkoi] xor, 0
   $19.0 @f64 = 4.5
   $20.0 @bool = neq @f64 $18.0, 4.5
-  if $20.0 then L14 else L15
-L15:
-  goto L16
+  if $20.0 then L14 else L16
 L16:
   $22.0 @f64 = call[arkoi] mod, 0
   $23.0 @f64 = 5.5
   $24.0 @bool = neq @f64 $22.0, 5.5
-  if $24.0 then L17 else L18
-L18:
-  goto L19
+  if $24.0 then L17 else L19
 L19:
   $26.0 @f64 = call[arkoi] _start, 0
   $27.0 @f64 = 6.5
   $28.0 @bool = neq @f64 $26.0, 6.5
-  if $28.0 then L20 else L21
-L21:
-  goto L22
+  if $28.0 then L20 else L22
 L22:
   $30.0 @f64 = call[arkoi] L1, 0
   $31.0 @f64 = 7.5
   $32.0 @bool = neq @f64 $30.0, 7.5
-  if $32.0 then L23 else L24
-L24:
-  goto L25
+  if $32.0 then L23 else L25
 L25:
   $34.0 @f64 = call[arkoi] float0, 0
   $35.0 @f64 = 8.5
   $36.0 @bool = neq @f64 $34.0, 8.5
-  if $36.0 then L26 else L27
-L27:
-  goto L28
+  if $36.0 then L26 else L28
 L28:
   $38.0 @f64 = call[arkoi] arkoi_rax, 0
   $39.0 @f64 = 9.5
   $40.0 @bool = neq @f64 $38.0, 9.5
-  if $40.0 then L29 else L30
-L30:
+  if $40.0 then L29 else L31
+L31:
   $42.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.10 @s32 = phi [ L8: $01.8, L14: $01.6, L30: $01.0, L11: $01.7, L17: $01.5, L20: $01.4, L2: $01.11, L26: $01.2, L5: $01.9, L23: $01.3, L29: $01.1 ]
+  $01.10 @s32 = phi [ L8: $01.8, L14: $01.6, L11: $01.7, L17: $01.5, L20: $01.4, L2: $01.11, L26: $01.2, L5: $01.9, L23: $01.3, L29: $01.1, L31: $01.0 ]
   $43.0 @s32 = $01.10
   ret $43.0
 L29:

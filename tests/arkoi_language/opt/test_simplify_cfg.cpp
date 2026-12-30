@@ -18,8 +18,11 @@ using testing::Pair;
 using testing::UnorderedElementsAre;
 using namespace arkoi;
 
+static const il::Variable FIRST_RESULT("first", sem::S32_TYPE, 0);
+
 /*
- * The exit block selects the result of both sides, where the right side consists of two blocks:
+ * The exit block selects the result of both sides, where the right side consists of two blocks. Both blocks of the
+ * right side assign a value, or only the first one does, which leaves the second one with nothing but a jump:
  *
  *            [   entry   ]
  *           /             \
@@ -42,8 +45,12 @@ static il::Function create_function(const bool assign_in_right_end,
     left->emplace_back<il::Assign>(test::LEFT_RESULT, il::Immediate(1), std::nullopt);
     test::connect(left, function.exit());
 
-    auto* assigning_block = assign_in_right_end ? right_end : right;
-    assigning_block->emplace_back<il::Assign>(test::RIGHT_RESULT, il::Immediate(2), std::nullopt);
+    if (assign_in_right_end) {
+        right->emplace_back<il::Assign>(FIRST_RESULT, il::Immediate(3), std::nullopt);
+        right_end->emplace_back<il::Assign>(test::RIGHT_RESULT, il::Immediate(2), std::nullopt);
+    } else {
+        right->emplace_back<il::Assign>(test::RIGHT_RESULT, il::Immediate(2), std::nullopt);
+    }
     test::connect(right, right_end);
     test::connect(right_end, function.exit());
 
@@ -85,7 +92,9 @@ TEST(SimplifyCFG, RemovesAProxyBlockWithSeveralPredecessors) {
     auto* proxy = function.emplace_back("proxy");
 
     test::connect(function.entry(), right, left);
+    left->emplace_back<il::Assign>(test::LEFT_RESULT, il::Immediate(1), std::nullopt);
     test::connect(left, proxy);
+    right->emplace_back<il::Assign>(test::RIGHT_RESULT, il::Immediate(2), std::nullopt);
     test::connect(right, proxy);
     test::connect(proxy, function.exit());
 
@@ -97,6 +106,73 @@ TEST(SimplifyCFG, RemovesAProxyBlockWithSeveralPredecessors) {
 
     EXPECT_FALSE(function.block_pool().contains("proxy"));
     EXPECT_THAT(exit_incoming(function), UnorderedElementsAre(Pair("left", test::RESULT), Pair("right", test::RESULT)));
+}
+
+/*
+ * The if of the entry jumps to the exit block through a block with a value or through one that only jumps on:
+ *
+ *       [ main_entry ]
+ *        /          \
+ *    [first]      [proxy]
+ *        \          /
+ *       [ main_exit  ]
+ */
+static il::Function create_branch_to_proxy() {
+    auto function = test::create_main(sem::S32_TYPE);
+
+    auto* first = function.emplace_back("first");
+    auto* proxy = function.emplace_back("proxy");
+
+    test::connect(function.entry(), proxy, first);
+    first->emplace_back<il::Assign>(test::LEFT_RESULT, il::Immediate(1), std::nullopt);
+    test::connect(first, function.exit());
+    test::connect(proxy, function.exit());
+
+    return function;
+}
+
+TEST(SimplifyCFG, RemovesAProxyBlockBehindAnIf) {
+    auto function = create_branch_to_proxy();
+    function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
+
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
+
+    EXPECT_FALSE(function.block_pool().contains("proxy"));
+    EXPECT_EQ(function.entry()->next(), function.exit());
+    EXPECT_EQ(std::get<il::If>(function.entry()->instructions().back()).next(), function.exit()->label());
+}
+
+// An if would run the copies of the phi on both of its paths, so the block stays where they go
+TEST(SimplifyCFG, KeepsAProxyBlockBehindAnIfInFrontOfAPhi) {
+    auto function = create_branch_to_proxy();
+    function.entry()->instructions().insert(function.entry()->instructions().begin(),
+                                            il::Assign(test::RIGHT_RESULT, il::Immediate(2), std::nullopt));
+
+    const il::Phi::Incoming incoming{
+        { "first", test::LEFT_RESULT },
+        { "proxy", test::RIGHT_RESULT },
+    };
+    function.exit()->emplace_back<il::Phi>(test::RESULT, incoming, std::nullopt);
+    function.exit()->emplace_back<il::Return>(test::RESULT, std::nullopt);
+
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
+
+    EXPECT_TRUE(function.block_pool().contains("proxy"));
+}
+
+TEST(SimplifyCFG, TurnsAnIfWhoseEdgesLeadToTheSameBlockIntoAGoto) {
+    auto function = test::create_main(sem::S32_TYPE);
+    auto* proxy = function.emplace_back("proxy");
+
+    test::connect(function.entry(), proxy, function.exit());
+    test::connect(proxy, function.exit());
+    function.exit()->emplace_back<il::Return>(il::Immediate(0), std::nullopt);
+
+    function = test::run_passes<opt::SimplifyCFG>(std::move(function));
+
+    // Without the if, the exit block is merged into the entry
+    EXPECT_EQ(function.block_pool().size(), 1);
+    EXPECT_TRUE(std::holds_alternative<il::Return>(function.entry()->instructions().back()));
 }
 
 TEST(SimplifyCFG, KeepsTheEntryBlock) {
@@ -131,7 +207,7 @@ TEST(SimplifyCFG, KeepsAnEndlessLoopWithoutBody) {
 
 TEST(SimplifyCFG, FoldsAConstantCondition) {
     for (const bool condition : { true, false }) {
-        const auto function = test::run_passes<opt::SimplifyCFG>(create_function(true, il::Immediate(condition)));
+        const auto function = test::run_passes<opt::SimplifyCFG>(create_function(false, il::Immediate(condition)));
 
         // Only one side is left, which is merged with the entry and the exit.
         EXPECT_EQ(function.block_pool().size(), 1);

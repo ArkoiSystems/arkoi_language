@@ -461,15 +461,23 @@ private:
     void _jump(Condition condition, const std::string& name);
 
     /**
+     * @brief Continues at a block, which needs a `JMP` unless the block is written next.
+     *
+     * @param name The label of the block.
+     */
+    void _continue_at(const std::string& name);
+
+    /**
      * @brief Jumps to one block if the condition holds and to the other one otherwise.
      *
-     * A condition of two flags needs two jumps, which first sort out NaN.
+     * A condition of two flags needs two jumps, which first sort out NaN. If the block of the holding condition is
+     * written next, the other block is jumped to on the inverted condition instead.
      *
      * @param condition The condition.
      * @param branch The label to jump to if the condition holds.
      * @param next The label to jump to otherwise.
      */
-    void _branch(Condition condition, const std::string& branch, const std::string& next);
+    void _branch(Condition condition, std::string branch, std::string next);
 
     /**
      * @brief Adds a `CALL`, which calls a function.
@@ -860,6 +868,7 @@ private:
 
     std::optional<pretty_diagnostics::Span> _debug_span;
     il::Function* _function{ nullptr };
+    std::optional<std::string> _following_label;
 
     std::optional<Flags> _flags;
     std::unordered_map<il::Operand, size_t> _use_counts;

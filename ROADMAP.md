@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-Last updated: 2026-12-21
+Last updated: 2026-12-30
 
 The decisions behind the planned features are in [DESIGN.md](design/DESIGN.md), and bug fixes are in [PLAN.md](PLAN.md).
 
@@ -158,6 +158,10 @@ The steps build on each other. The entries of a step are independent wherever po
   - Summary: Moves a parameter out of its argument register in the allocator, so copy propagation no longer has to keep copies of parameters for it
   - Design: the pre-colorer binds a parameter to its argument register for its whole life, but a call overwrites that register and binds its own arguments to it. Splitting the live range of the parameter, or a copy that the allocator inserts, frees the register
   - Done when: `CopyPropagation` doesn't know about parameters, and functions that use a parameter after a call give correct results at -O1
+- [ ] Coalescing of copies
+  - Summary: Gives a phi and the values that are copied into it the same register where their lives don't overlap, so the copies disappear
+  - Design: phi copies that end up in two registers write a move back right after a move, such as `mov eax, ecx` and `mov ecx, eax`, which the -O1 snapshots contain 68 times. Removing the second move afterwards doesn't always do the same, as a move of 32 bits also clears the upper half of the register
+  - Done when: the -O1 snapshots contain no move back right after a move, and all programs give the same results as before
 - [ ] Calling convention of Windows
   - Summary: Differs from `c` in nearly every rule, so it shows whether the design is general. It also works on Linux, where GCC offers it as `ms_abi`
   - Design: functions must preserve `xmm10` and `xmm11`, and the caller has to reserve 32 bytes on the stack for every call, which the `CallingConvention` can't describe yet
@@ -177,10 +181,14 @@ The steps build on each other. The entries of a step are independent wherever po
 - [ ] Folding of arithmetic
   - Summary: Calculates operations like `2 * 3` at compile time, as only conversions are calculated today
   - Design: comparisons of two constants are folded too, so SimplifyCFG removes the checks that constants decide at -O1, such as both checks of `x / 10`. A calculation is folded together with its status, which then tells whether the constant result fits
+- [x] Jumps to the next block
+  - Summary: Leaves out the jump to the block that is written right after the current one, and removes blocks that only jump on, also behind an `if`. This removed 16% of the instructions in the -O1 snapshots
+  - Design: SimplifyCFG lets an `if` branch past a block that only contains a `goto`, unless the target has phis, as their copies go in front of the jump and would run on both paths. The generator writes the blocks in the order of `Function::blocks()`, and jumps to the other block on the inverted condition if the block of a true condition follows. Every block keeps its label, so the assembly stays easy to match with the IL
+  - Done when: the -O1 snapshots contain no jump to a jump, and no `jmp` to the label directly after it except the one of the last `stop` in front of the stop routine, and all programs give the same results as before
 - [ ] Peephole optimization
-  - Summary: Removes and shortens instructions in the finished assembly at -O1, which the generator writes one block at a time. Jumps to the label directly after them are 11% of the instructions in the -O1 snapshots today
-  - Design: a pass over `Assembly::text` that skips directives and repeats until nothing changes. It removes a `jmp` to the label directly after it, sends a jump to a label that only jumps on to the final target, turns `jcc A`, `jmp B`, `A:` into the inverted jump to `B`, replaces `mov reg, 0` with `xor`, drops a move back right after a move, and removes labels that no jump uses. It needs to know which instructions read or write the flags, so `xor` only replaces a `mov` where no instruction reads the flags before they're set again, and nothing comes between a calculation or comparison and the instruction that reads its flags. The generator already jumps on the flags of a comparison directly, as only it knows from the IL whether the boolean has another user
-  - Done when: the -O1 snapshots contain no `jmp` to the label directly after it and no jump to a jump, and all programs give the same results as before
+  - Summary: Shortens instructions in the finished assembly at -O1, which the generator writes one IL instruction at a time
+  - Design: `cmp reg, 0` can become `test reg, reg`, which sets the same flags, 115 times in the -O1 snapshots, and `mov reg, 0` can become `xor`, 206 times. As `xor` changes the flags, it only works where nothing reads them before they're set again. The generator could choose both itself, as only the phi copies between a comparison or status and its jump need the flags, while a pass over `Assembly::text` has to know which instructions read or write them. Later patterns across IL instructions need such a pass anyway
+  - Done when: the -O1 snapshots contain no `cmp` of a register with 0, and a `mov` of 0 only where the flags are read after it, and all programs give the same results as before
 - [ ] Inlining
   - Summary: Replaces calls of small functions with their code
 - [ ] Whole UTF-8 characters

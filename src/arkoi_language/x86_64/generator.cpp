@@ -175,10 +175,14 @@ void Generator::_generate(il::Function& function) {
     _use_counts = function.use_counts();
 
     _label(symbol);
-    for (auto& block : function) {
-        _generate(block);
-    }
 
+    // A block that is written right after the current one is reached without a jump
+    const auto blocks = function.blocks();
+    for (size_t index = 0; index < blocks.size(); index++) {
+        const auto has_following = index + 1 < blocks.size();
+        _following_label = has_following ? std::optional(local_symbol(blocks[index + 1]->label())) : std::nullopt;
+        _generate(*blocks[index]);
+    }
 
     _directive(std::format(".size {0}, .-{0}", symbol), _text);
 }
@@ -1022,7 +1026,7 @@ void Generator::_generate(il::If& instruction) {
 }
 
 void Generator::_generate(il::Goto& instruction) {
-    _jmp(local_symbol(instruction.label()));
+    _continue_at(local_symbol(instruction.label()));
 }
 
 void Generator::_generate([[maybe_unused]] il::Unreachable& instruction) {
@@ -1246,7 +1250,18 @@ void Generator::_jump(const Condition condition, const std::string& name) {
     _text.emplace_back(Instruction(jump_opcode(condition), { name }));
 }
 
-void Generator::_branch(const Condition condition, const std::string& branch, const std::string& next) {
+void Generator::_continue_at(const std::string& name) {
+    if (name != _following_label) {
+        _jmp(name);
+    }
+}
+
+void Generator::_branch(Condition condition, std::string branch, std::string next) {
+    if (branch == _following_label) {
+        condition = invert(condition);
+        std::swap(branch, next);
+    }
+
     switch (condition) {
         case Condition::OrderedEqual: {
             _jump(Condition::Parity, next);
@@ -1264,7 +1279,7 @@ void Generator::_branch(const Condition condition, const std::string& branch, co
         }
     }
 
-    _jmp(next);
+    _continue_at(next);
 }
 
 void Generator::_call(const std::string& name) {

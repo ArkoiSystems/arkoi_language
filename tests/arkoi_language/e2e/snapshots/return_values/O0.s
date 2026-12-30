@@ -16,12 +16,8 @@
 	mov eax, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
 	cmp ecx, 0
-	# if $04.0 then L2 else L3
+	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] parameters, 0
 	.loc 1 4 0
@@ -32,12 +28,8 @@
 	mov eax, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
 	cmp ecx, 0
-	# if $08.0 then L5 else L6
+	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
-	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] live_across_calls, 0
 	.loc 1 6 0
@@ -47,10 +39,9 @@
 	mov ecx, 0
 	# $12.0 @bool = neq @s32 $10.0, 0
 	cmp eax, 0
-	# if $12.0 then L8 else L9
+	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
+.LL10:
 	# $14.0 @s32 = 0
 	.loc 1 8 0
 	mov eax, 0
@@ -58,7 +49,6 @@
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $15.0 @s32 = $01.3
 	# ret $15.0
@@ -106,12 +96,8 @@
 	mov eax, 7
 	# $04.0 @bool = neq @s32 $02.0, 7
 	cmp ecx, 7
-	# if $04.0 then L13 else L14
+	# if $04.0 then L13 else L15
 	jne .LL13
-	jmp .LL14
-.LL14:
-	# goto L15
-	jmp .LL15
 .LL15:
 	# $06.0 @s32 = call[arkoi] negative, 0
 	.loc 1 14 0
@@ -122,12 +108,8 @@
 	mov eax, -7
 	# $08.0 @bool = neq @s32 $06.0, -7
 	cmp ecx, -7
-	# if $08.0 then L16 else L17
+	# if $08.0 then L16 else L18
 	jne .LL16
-	jmp .LL17
-.LL17:
-	# goto L18
-	jmp .LL18
 .LL18:
 	# $10.0 @s64 = call[arkoi] wide, 0
 	.loc 1 16 0
@@ -139,12 +121,8 @@
 	# $12.0 @bool = neq @s64 $10.0, -5000000000
 	mov r11, -5000000000
 	cmp rcx, r11
-	# if $12.0 then L19 else L20
+	# if $12.0 then L19 else L21
 	jne .LL19
-	jmp .LL20
-.LL20:
-	# goto L21
-	jmp .LL21
 .LL21:
 	# $14.0 @f64 = call[arkoi] half, 0
 	.loc 1 18 0
@@ -155,13 +133,9 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat0]
 	# $16.0 @bool = neq @f64 $14.0, 0.5
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat1]
-	# if $16.0 then L22 else L23
+	# if $16.0 then L22 else L24
 	jp .LL22
 	jne .LL22
-	jmp .LL23
-.LL23:
-	# goto L24
-	jmp .LL24
 .LL24:
 	# $18.0 @f32 = call[arkoi] single_half, 0
 	.loc 1 20 0
@@ -172,13 +146,9 @@
 	movss xmm8, DWORD PTR [rip + .Lfloat2]
 	# $20.0 @bool = neq @f32 $18.0, 0.5
 	ucomiss xmm9, DWORD PTR [rip + .Lfloat3]
-	# if $20.0 then L25 else L26
+	# if $20.0 then L25 else L27
 	jp .LL25
 	jne .LL25
-	jmp .LL26
-.LL26:
-	# goto L27
-	jmp .LL27
 .LL27:
 	# $22.0 @bool = call[arkoi] yes, 0
 	.loc 1 22 0
@@ -189,10 +159,9 @@
 	mov al, 0
 	# $24.0 @bool = equ @bool $22.0, 0
 	cmp cl, 0
-	# if $24.0 then L28 else L29
+	# if $24.0 then L28 else L30
 	je .LL28
-	jmp .LL29
-.LL29:
+.LL30:
 	# $26.0 @s32 = 0
 	.loc 1 24 0
 	mov eax, 0
@@ -200,7 +169,6 @@
 	mov eax, 0
 	# $01.6 @s32 = $01.0
 	# goto L12
-	jmp .LL12
 .LL12:
 	# $27.0 @s32 = $01.6
 	# ret $27.0
@@ -282,12 +250,8 @@
 	mov ecx, 42
 	# $08.0 @bool = neq @s32 $06.0, 42
 	cmp eax, 42
-	# if $08.0 then L33 else L34
+	# if $08.0 then L33 else L35
 	jne .LL33
-	jmp .LL34
-.LL34:
-	# goto L35
-	jmp .LL35
 .LL35:
 	# $10.0 @s32 = 7
 	.loc 1 30 0
@@ -306,12 +270,8 @@
 	mov eax, 42
 	# $16.0 @bool = neq @s32 $14.0, 42
 	cmp ecx, 42
-	# if $16.0 then L36 else L37
+	# if $16.0 then L36 else L38
 	jne .LL36
-	jmp .LL37
-.LL37:
-	# goto L38
-	jmp .LL38
 .LL38:
 	# $18.0 @f64 = 7.5
 	.loc 1 32 0
@@ -330,11 +290,10 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat8]
 	# $24.0 @bool = neq @f64 $22.0, 42.5
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat9]
-	# if $24.0 then L39 else L40
+	# if $24.0 then L39 else L41
 	jp .LL39
 	jne .LL39
-	jmp .LL40
-.LL40:
+.LL41:
 	# $26.0 @s32 = 0
 	.loc 1 34 0
 	mov eax, 0
@@ -342,7 +301,6 @@
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L32
-	jmp .LL32
 .LL32:
 	# $27.0 @s32 = $01.3
 	# ret $27.0
@@ -394,10 +352,9 @@
 	mov eax, 42
 	# $06.0 @bool = neq @s32 $04.0, 42
 	cmp ecx, 42
-	# if $06.0 then L44 else L45
+	# if $06.0 then L44 else L46
 	jne .LL44
-	jmp .LL45
-.LL45:
+.LL46:
 	# $08.0 @s32 = 0
 	.loc 1 40 0
 	mov eax, 0
@@ -405,7 +362,6 @@
 	mov eax, 0
 	# $01.1 @s32 = $01.0
 	# goto L43
-	jmp .LL43
 .LL43:
 	# $09.0 @s32 = $01.1
 	# ret $09.0
@@ -576,7 +532,6 @@
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L67 else L68
 	jo .LL67
-	jmp .LL68
 .LL68:
 	# $01.0 @s32 = $05.0
 	.loc 1 70 0
