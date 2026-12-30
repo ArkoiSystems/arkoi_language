@@ -9,9 +9,8 @@
 	enter 0, 0
 	# $07.0 @u8 = add @u8 200, 100
 	.loc 1 4 0
-	mov r10b, 200
-	add r10b, 100
-	mov cl, r10b
+	mov cl, 200
+	add cl, 100
 	# $10.0 @bool = neq @u8 $07.0, 44
 	.loc 1 5 0
 	cmp cl, 44
@@ -20,9 +19,8 @@
 .LL4:
 	# $14.0 @u8 = add @u8 200, 100
 	.loc 1 8 0
-	mov r10b, 200
-	add r10b, 100
-	mov al, r10b
+	mov al, 200
+	add al, 100
 	# $15.0 @s32 = cast @u8 $14.0
 	movzx eax, al
 	# $17.0 @bool = neq @s32 $15.0, 44
@@ -32,9 +30,8 @@
 .LL7:
 	# $23.0 @s8 = add @s8 127, 1
 	.loc 1 11 0
-	mov r10b, 127
-	add r10b, 1
-	mov al, r10b
+	mov al, 127
+	add al, 1
 	# $25.0 @bool = neq @s8 $23.0, -128
 	cmp al, -128
 	# if $25.0 then L8 else L10
@@ -42,9 +39,8 @@
 .LL10:
 	# $31.0 @u8 = sub @u8 0, 1
 	.loc 1 14 0
-	mov r10b, 0
-	sub r10b, 1
-	mov al, r10b
+	mov al, 0
+	sub al, 1
 	# $33.0 @bool = neq @u8 $31.0, 255
 	cmp al, 255
 	# if $33.0 then L11 else L13
@@ -61,9 +57,8 @@
 .LL16:
 	# $47.0 @s16 = mul @s16 300, 300
 	.loc 1 20 0
-	mov r10w, 300
-	imul r10w, 300
-	mov ax, r10w
+	mov ax, 300
+	imul ax, 300
 	# $49.0 @bool = neq @s16 $47.0, 24464
 	cmp ax, 24464
 	# if $49.0 then L17 else L19
@@ -71,9 +66,8 @@
 .LL19:
 	# $55.0 @s32 = add @s32 2147483647, 1
 	.loc 1 23 0
-	mov r10d, 2147483647
-	add r10d, 1
-	mov eax, r10d
+	mov eax, 2147483647
+	add eax, 1
 	# $56.0 @s64 = cast @s32 $55.0
 	movsxd rax, eax
 	# $58.0 @bool = neq @s64 $56.0, -2147483648
@@ -83,9 +77,8 @@
 .LL22:
 	# $64.0 @u64 = add @u64 18446744073709551615, 1
 	.loc 1 26 0
-	mov r10, 18446744073709551615
-	add r10, 1
-	mov rax, r10
+	mov rax, 18446744073709551615
+	add rax, 1
 	# $66.0 @bool = neq @u64 $64.0, 0
 	cmp rax, 0
 	# if $66.0 then L23 else L25
@@ -93,18 +86,16 @@
 .LL25:
 	# $71.0 @s64 = sub @s64 -9223372036854775807, 1
 	.loc 1 28 0
-	mov r10, -9223372036854775807
-	sub r10, 1
-	mov rdx, r10
+	mov rdx, -9223372036854775807
+	sub rdx, 1
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L26 else L27
 	jo .LL26
 .LL27:
 	# $75.0 @s64 = sub @s64 $71.0, 1
 	.loc 1 29 0
-	mov r10, rdx
-	sub r10, 1
-	mov rax, r10
+	mov rax, rdx
+	sub rax, 1
 	# $77.0 @bool = neq @s64 $75.0, 9223372036854775807
 	mov r11, 9223372036854775807
 	cmp rax, r11
@@ -113,9 +104,8 @@
 .LL30:
 	# $81.0 @s64 = sub @s64 0, $71.0
 	.loc 1 32 0
-	mov r10, 0
-	sub r10, rdx
-	mov rax, r10
+	mov rax, 0
+	sub rax, rdx
 	# $83.0 @bool = neq @s64 $81.0, $71.0
 	cmp rax, rdx
 	# if $83.0 then L31 else L33
@@ -126,9 +116,7 @@
 	mov al, 16
 	mul BYTE PTR [rip + .Lint1]
 	# $89.0 @u8 = add @u8 $07.0, $88.0
-	mov r10b, cl
-	add r10b, al
-	mov al, r10b
+	add al, cl
 	# $91.0 @bool = neq @u8 $89.0, 44
 	cmp al, 44
 	# if $91.0 then L34 else L36

@@ -136,18 +136,16 @@
 .LL22:
 	# $08.0 @s32 = add @s32 $02.0, 1
 	.loc 1 19 0
-	mov r10d, eax
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 1
 	# $09.0 @bool = status overflow $08.0
 	# if $09.0 then L25 else L30
 	jo .LL25
 .LL30:
 	# $21.0 @s32 = add @s32 $08.0, 10
 	.loc 1 25 0
-	mov r10d, ecx
-	add r10d, 10
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 10
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L34 else L35
 	jo .LL34
@@ -234,9 +232,8 @@
 .LL62:
 	# $37.0 @s32 = add @s32 $02.0, 1
 	.loc 1 44 0
-	mov r10d, esi
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, esi
+	add ecx, 1
 	# $38.0 @bool = status overflow $37.0
 	# if $38.0 then L68 else L69
 	jo .LL68

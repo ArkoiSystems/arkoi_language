@@ -18,9 +18,8 @@
 	# $06.0 @u8 = 100
 	mov al, 100
 	# $07.0 @u8 = add @u8 200, 100
-	mov r10b, 200
-	add r10b, 100
-	mov al, r10b
+	mov al, 200
+	add al, 100
 	# $04.0 @u8 = $07.0
 	mov cl, al
 	# $08.0 @u8 = $04.0
@@ -39,9 +38,8 @@
 	# $13.0 @u8 = 100
 	mov al, 100
 	# $14.0 @u8 = add @u8 200, 100
-	mov r10b, 200
-	add r10b, 100
-	mov al, r10b
+	mov al, 200
+	add al, 100
 	# $15.0 @s32 = cast @u8 $14.0
 	movzx edx, al
 	# $16.0 @s32 = 44
@@ -62,9 +60,8 @@
 	# $22.0 @s8 = 1
 	mov al, 1
 	# $23.0 @s8 = add @s8 127, 1
-	mov r10b, 127
-	add r10b, 1
-	mov al, r10b
+	mov al, 127
+	add al, 1
 	# $24.0 @s8 = -128
 	mov dl, -128
 	# $25.0 @bool = neq @s8 $23.0, -128
@@ -83,9 +80,8 @@
 	# $30.0 @u8 = 1
 	mov al, 1
 	# $31.0 @u8 = sub @u8 0, 1
-	mov r10b, 0
-	sub r10b, 1
-	mov dl, r10b
+	mov dl, 0
+	sub dl, 1
 	# $32.0 @u8 = 255
 	mov al, 255
 	# $33.0 @bool = neq @u8 $31.0, 255
@@ -127,9 +123,8 @@
 	# $46.0 @s16 = 300
 	mov ax, 300
 	# $47.0 @s16 = mul @s16 300, 300
-	mov r10w, 300
-	imul r10w, 300
-	mov ax, r10w
+	mov ax, 300
+	imul ax, 300
 	# $48.0 @s16 = 24464
 	mov dx, 24464
 	# $49.0 @bool = neq @s16 $47.0, 24464
@@ -148,9 +143,8 @@
 	# $54.0 @s32 = 1
 	mov eax, 1
 	# $55.0 @s32 = add @s32 2147483647, 1
-	mov r10d, 2147483647
-	add r10d, 1
-	mov eax, r10d
+	mov eax, 2147483647
+	add eax, 1
 	# $56.0 @s64 = cast @s32 $55.0
 	movsxd rax, eax
 	# $57.0 @s64 = -2147483648
@@ -171,9 +165,8 @@
 	# $63.0 @u64 = 1
 	mov rax, 1
 	# $64.0 @u64 = add @u64 18446744073709551615, 1
-	mov r10, 18446744073709551615
-	add r10, 1
-	mov rax, r10
+	mov rax, 18446744073709551615
+	add rax, 1
 	# $65.0 @u64 = 0
 	mov rdx, 0
 	# $66.0 @bool = neq @u64 $64.0, 0
@@ -187,9 +180,8 @@
 	# $70.0 @s64 = 1
 	mov rax, 1
 	# $71.0 @s64 = sub @s64 -9223372036854775807, 1
-	mov r10, -9223372036854775807
-	sub r10, 1
-	mov rax, r10
+	mov rax, -9223372036854775807
+	sub rax, 1
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L26 else L27
 	jo .LL26
@@ -441,9 +433,7 @@
 	# $13.0 @u32 = $05.1
 	mov eax, edx
 	# $14.0 @u32 = add @u32 $12.0, $13.0
-	mov r10d, esi
-	add r10d, eax
-	mov eax, r10d
+	add eax, esi
 	# $03.2 @u32 = $14.0
 	mov esi, eax
 	# $15.0 @u32 = $05.1

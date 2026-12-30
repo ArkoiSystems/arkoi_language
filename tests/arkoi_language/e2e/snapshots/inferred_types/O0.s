@@ -18,9 +18,8 @@
 	# $06.0 @s32 = 600
 	mov eax, 600
 	# $07.0 @s32 = add @s32 2147483000, 600
-	mov r10d, 2147483000
-	add r10d, 600
-	mov eax, r10d
+	mov eax, 2147483000
+	add eax, 600
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L2 else L3
 	jo .LL2
@@ -49,9 +48,8 @@
 	# $16.0 @f64 = 16777216
 	movsd xmm8, QWORD PTR [rip + .Lfloat3]
 	# $17.0 @f64 = sub @f64 16777217, 16777216
-	movsd xmm10, QWORD PTR [rip + .Lfloat4]
-	subsd xmm10, QWORD PTR [rip + .Lfloat5]
-	movsd xmm9, xmm10
+	movsd xmm9, QWORD PTR [rip + .Lfloat4]
+	subsd xmm9, QWORD PTR [rip + .Lfloat5]
 	# $18.0 @f64 = 1
 	movsd xmm8, QWORD PTR [rip + .Lfloat6]
 	# $19.0 @bool = neq @f64 $17.0, 1
@@ -85,9 +83,7 @@
 	# $32.0 @u8 = cast @u8 55
 	mov al, 55
 	# $33.0 @u8 = add @u8 $30.0, $32.0
-	mov r10b, cl
-	add r10b, al
-	mov al, r10b
+	add al, cl
 	# $34.0 @bool = status overflow $33.0
 	# if $34.0 then L13 else L14
 	jc .LL13
@@ -114,9 +110,8 @@
 	# $42.0 @u8 = 1
 	mov al, 1
 	# $43.0 @u8 = add @u8 65, 1
-	mov r10b, 65
-	add r10b, 1
-	mov cl, r10b
+	mov cl, 65
+	add cl, 1
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L21 else L22
 	jc .LL21
@@ -233,9 +228,8 @@
 	# $75.0 @s32 = 1
 	mov eax, 1
 	# $76.0 @s32 = add @s32 $74.0, 1
-	mov r10d, ecx
-	add r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 1
 	# $77.0 @bool = status overflow $76.0
 	# if $77.0 then L32 else L33
 	jo .LL32

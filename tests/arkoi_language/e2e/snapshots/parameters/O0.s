@@ -211,9 +211,7 @@
 	.loc 1 18 0
 	mov ecx, ebx
 	# $07.0 @s32 = add @s32 $05.0, $06.0
-	mov r10d, eax
-	add r10d, ecx
-	mov ecx, r10d
+	add ecx, eax
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L22 else L23
 	jo .LL22
@@ -256,9 +254,8 @@
 	.loc 1 21 0
 	mov eax, ebx
 	# $08.0 @s32 = add @s32 $06.0, $07.0
-	mov r10d, ecx
-	add r10d, eax
-	mov ebx, r10d
+	mov ebx, ecx
+	add ebx, eax
 	# $09.0 @bool = status overflow $08.0
 	# if $09.0 then L26 else L27
 	jo .LL26
@@ -272,9 +269,7 @@
 	call "arkoi_identity"
 	# $13.0 @s32 = add @s32 $08.0, $12.0
 	.loc 1 21 0
-	mov r10d, ebx
-	add r10d, eax
-	mov eax, r10d
+	add eax, ebx
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L28 else L29
 	jo .LL28
@@ -488,9 +483,8 @@
 	# $06.0 @s32 = 100
 	mov eax, 100
 	# $07.0 @s32 = mul @s32 $05.0, 100
-	mov r10d, esi
-	imul r10d, 100
-	mov eax, r10d
+	mov eax, esi
+	imul eax, 100
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L48 else L49
 	jo .LL48

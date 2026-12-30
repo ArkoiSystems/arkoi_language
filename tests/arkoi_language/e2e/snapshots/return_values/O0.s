@@ -526,9 +526,8 @@
 	# $04.0 @s32 = 1
 	mov eax, 1
 	# $05.0 @s32 = add @s32 $03.0, 1
-	mov r10d, ecx
-	add r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 1
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L67 else L68
 	jo .LL67

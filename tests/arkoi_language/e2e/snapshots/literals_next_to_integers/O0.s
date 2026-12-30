@@ -21,9 +21,8 @@
 	# $07.0 @f64 = 1.5
 	movsd xmm8, QWORD PTR [rip + .Lfloat0]
 	# $08.0 @f64 = mul @f64 $06.0, 1.5
-	movsd xmm10, xmm9
-	mulsd xmm10, QWORD PTR [rip + .Lfloat1]
-	movsd xmm8, xmm10
+	movsd xmm8, xmm9
+	mulsd xmm8, QWORD PTR [rip + .Lfloat1]
 	# $04.0 @f64 = $08.0
 	# $09.0 @f64 = $04.0
 	.loc 1 5 0
@@ -77,9 +76,7 @@
 	cvtsi2sd xmm10, r10d
 	movsd xmm8, xmm10
 	# $27.0 @f64 = add @f64 0.5, $26.0
-	movsd xmm10, QWORD PTR [rip + .Lfloat9]
-	addsd xmm10, xmm8
-	movsd xmm8, xmm10
+	addsd xmm8, QWORD PTR [rip + .Lfloat9]
 	# $28.0 @f64 = 255.5
 	movsd xmm9, QWORD PTR [rip + .Lfloat10]
 	# $29.0 @bool = neq @f64 $27.0, 255.5
@@ -104,9 +101,7 @@
 	cvtsi2sd xmm10, r10d
 	movsd xmm8, xmm10
 	# $36.0 @f64 = add @f64 0.5, $35.0
-	movsd xmm10, QWORD PTR [rip + .Lfloat13]
-	addsd xmm10, xmm8
-	movsd xmm8, xmm10
+	addsd xmm8, QWORD PTR [rip + .Lfloat13]
 	# $37.0 @f64 = mul @f64 $32.0, $36.0
 	mulsd xmm9, xmm8
 	# $38.0 @f64 = 4.5

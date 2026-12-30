@@ -215,9 +215,8 @@
 	call "arkoi_twice"
 	# $08.0 @s32 = sub @s32 $06.0, $02.0
 	.loc 1 24 0
-	mov r10d, eax
-	sub r10d, r12d
-	mov ecx, r10d
+	mov ecx, eax
+	sub ecx, r12d
 	# $09.0 @bool = status overflow $08.0
 	# if $09.0 then L31 else L32
 	jo .LL31
@@ -328,9 +327,8 @@
 .LL46:
 	# $15.0 @s64 = add @s64 $12.0, $04.0
 	.loc 1 37 0
-	mov r10, rdi
-	add r10, QWORD PTR [rbp - 8]
-	mov rsi, r10
+	mov rsi, rdi
+	add rsi, QWORD PTR [rbp - 8]
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L47 else L48
 	jo .LL47
@@ -344,27 +342,23 @@
 .LL50:
 	# $21.0 @s64 = add @s64 $18.0, $06.0
 	.loc 1 37 0
-	mov r10, rsi
-	add r10, rax
-	mov rax, r10
+	add rax, rsi
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L51 else L52
 	jo .LL51
 .LL52:
 	# $24.0 @s64 = add @s64 $21.0, $07.0
 	.loc 1 37 0
-	mov r10, rax
-	add r10, r9
-	mov rdx, r10
+	mov rdx, rax
+	add rdx, r9
 	# $25.0 @bool = status overflow $24.0
 	# if $25.0 then L53 else L54
 	jo .LL53
 .LL54:
 	# $27.0 @s64 = add @s64 $24.0, $08.0
 	.loc 1 37 0
-	mov r10, rdx
-	add r10, r8
-	mov rax, r10
+	mov rax, rdx
+	add rax, r8
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L55 else L56
 	jo .LL55
@@ -438,9 +432,8 @@
 .LL63:
 	# $10.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 43 0
-	mov r10d, ebx
-	sub r10d, 1
-	mov ecx, r10d
+	mov ecx, ebx
+	sub ecx, 1
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L64 else L65
 	jo .LL64
@@ -452,9 +445,7 @@
 	call "arkoi_arkoi_countdown"
 	# $14.0 @s32 = add @s32 $02.0, $13.0
 	.loc 1 43 0
-	mov r10d, ebx
-	add r10d, eax
-	mov eax, r10d
+	add eax, ebx
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L66 else L67
 	jo .LL66
@@ -503,9 +494,8 @@
 .LL72:
 	# $10.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 48 0
-	mov r10d, ebx
-	sub r10d, 1
-	mov ecx, r10d
+	mov ecx, ebx
+	sub ecx, 1
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L73 else L74
 	jo .LL73
@@ -517,9 +507,7 @@
 	call "countdown"
 	# $14.0 @s32 = add @s32 $02.0, $13.0
 	.loc 1 48 0
-	mov r10d, ebx
-	add r10d, eax
-	mov eax, r10d
+	add eax, ebx
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L75 else L76
 	jo .LL75

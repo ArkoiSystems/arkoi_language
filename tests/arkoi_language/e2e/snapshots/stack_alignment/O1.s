@@ -460,9 +460,8 @@
 	call "arkoi_six"
 	# $17.0 @s64 = add @s64 $15.0, $02.0
 	.loc 1 49 0
-	mov r10, rax
-	add r10, rbx
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, rbx
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L60 else L61
 	jo .LL60
@@ -710,9 +709,8 @@
 	add rsp, 16
 	# $20.0 @s64 = add @s64 $18.0, $02.0
 	.loc 1 64 0
-	mov r10, rax
-	add r10, r12
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, r12
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L82 else L83
 	jo .LL82
@@ -784,9 +782,8 @@
 .LL89:
 	# $25.0 @s64 = add @s64 $22.0, $03.0
 	.loc 1 67 0
-	mov r10, rax
-	add r10, rbx
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, rbx
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L90 else L91
 	jo .LL90
@@ -853,9 +850,8 @@
 .LL95:
 	# $27.0 @s64 = add @s64 $24.0, $03.0
 	.loc 1 70 0
-	mov r10, rax
-	add r10, rbx
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, rbx
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L96 else L97
 	jo .LL96
@@ -910,27 +906,24 @@
 	call "arkoi_six"
 	# $19.0 @s64 = add @s64 $17.0, $02.0
 	.loc 1 73 0
-	mov r10, rax
-	add r10, r13
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, r13
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L100 else L101
 	jo .LL100
 .LL101:
 	# $22.0 @s64 = add @s64 $19.0, $03.0
 	.loc 1 73 0
-	mov r10, rcx
-	add r10, r12
-	mov rax, r10
+	mov rax, rcx
+	add rax, r12
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L102 else L103
 	jo .LL102
 .LL103:
 	# $25.0 @s64 = add @s64 $22.0, $04.0
 	.loc 1 73 0
-	mov r10, rax
-	add r10, rbx
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, rbx
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L104 else L105
 	jo .LL104
@@ -1010,9 +1003,8 @@
 .LL111:
 	# $27.0 @s64 = add @s64 $24.0, $04.0
 	.loc 1 76 0
-	mov r10, rax
-	add r10, rbx
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, rbx
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L112 else L113
 	jo .LL112
@@ -1080,9 +1072,8 @@
 	add rsp, 16
 	# $23.0 @s64 = add @s64 $21.0, $02.0
 	.loc 1 79 0
-	mov r10, rax
-	add r10, r13
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, r13
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L116 else L117
 	jo .LL116
@@ -1180,9 +1171,8 @@
 .LL127:
 	# $31.0 @s64 = add @s64 $28.0, $04.0
 	.loc 1 82 0
-	mov r10, rax
-	add r10, rbx
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, rbx
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L128 else L129
 	jo .LL128
@@ -1236,9 +1226,8 @@
 .LL133:
 	# $13.0 @s64 = add @s64 $10.0, $04.0
 	.loc 1 85 0
-	mov r10, rdi
-	add r10, rdx
-	mov rax, r10
+	mov rax, rdi
+	add rax, rdx
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L134 else L135
 	jo .LL134
@@ -1252,9 +1241,7 @@
 .LL137:
 	# $19.0 @s64 = add @s64 $16.0, $06.0
 	.loc 1 85 0
-	mov r10, rax
-	add r10, rcx
-	mov rcx, r10
+	add rcx, rax
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L138 else L139
 	jo .LL138
@@ -1317,18 +1304,14 @@
 	mov r9, QWORD PTR [rbp + 16]
 	# $11.0 @s64 = add @s64 $02.0, $03.0
 	.loc 1 88 0
-	mov r10, rdi
-	add r10, rsi
-	mov rsi, r10
+	add rsi, rdi
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L144 else L145
 	jo .LL144
 .LL145:
 	# $14.0 @s64 = add @s64 $11.0, $04.0
 	.loc 1 88 0
-	mov r10, rsi
-	add r10, rdx
-	mov rdx, r10
+	add rdx, rsi
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L146 else L147
 	jo .LL146
@@ -1342,18 +1325,16 @@
 .LL149:
 	# $20.0 @s64 = add @s64 $17.0, $06.0
 	.loc 1 88 0
-	mov r10, rdx
-	add r10, rax
-	mov rcx, r10
+	mov rcx, rdx
+	add rcx, rax
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L150 else L151
 	jo .LL150
 .LL151:
 	# $23.0 @s64 = add @s64 $20.0, $07.0
 	.loc 1 88 0
-	mov r10, rcx
-	add r10, r8
-	mov rax, r10
+	mov rax, rcx
+	add rax, r8
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L152 else L153
 	jo .LL152
@@ -1432,9 +1413,8 @@
 .LL159:
 	# $15.0 @s64 = add @s64 $12.0, $04.0
 	.loc 1 91 0
-	mov r10, rdi
-	add r10, QWORD PTR [rbp - 8]
-	mov rsi, r10
+	mov rsi, rdi
+	add rsi, QWORD PTR [rbp - 8]
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L160 else L161
 	jo .LL160
@@ -1448,27 +1428,23 @@
 .LL163:
 	# $21.0 @s64 = add @s64 $18.0, $06.0
 	.loc 1 91 0
-	mov r10, rsi
-	add r10, rax
-	mov rax, r10
+	add rax, rsi
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L164 else L165
 	jo .LL164
 .LL165:
 	# $24.0 @s64 = add @s64 $21.0, $07.0
 	.loc 1 91 0
-	mov r10, rax
-	add r10, r9
-	mov rdx, r10
+	mov rdx, rax
+	add rdx, r9
 	# $25.0 @bool = status overflow $24.0
 	# if $25.0 then L166 else L167
 	jo .LL166
 .LL167:
 	# $27.0 @s64 = add @s64 $24.0, $08.0
 	.loc 1 91 0
-	mov r10, rdx
-	add r10, r8
-	mov rax, r10
+	mov rax, rdx
+	add rax, r8
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L168 else L169
 	jo .LL168
@@ -1569,45 +1545,39 @@
 .LL179:
 	# $22.0 @s64 = add @s64 $19.0, $06.0
 	.loc 1 94 0
-	mov r10, rdi
-	add r10, rdx
-	mov rdx, r10
+	add rdx, rdi
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L180 else L181
 	jo .LL180
 .LL181:
 	# $25.0 @s64 = add @s64 $22.0, $07.0
 	.loc 1 94 0
-	mov r10, rdx
-	add r10, r9
-	mov rsi, r10
+	mov rsi, rdx
+	add rsi, r9
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L182 else L183
 	jo .LL182
 .LL183:
 	# $28.0 @s64 = add @s64 $25.0, $08.0
 	.loc 1 94 0
-	mov r10, rsi
-	add r10, rcx
-	mov rdx, r10
+	mov rdx, rsi
+	add rdx, rcx
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L184 else L185
 	jo .LL184
 .LL185:
 	# $31.0 @s64 = add @s64 $28.0, $09.0
 	.loc 1 94 0
-	mov r10, rdx
-	add r10, rax
-	mov rcx, r10
+	mov rcx, rdx
+	add rcx, rax
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L186 else L187
 	jo .LL186
 .LL187:
 	# $34.0 @s64 = add @s64 $31.0, $10.0
 	.loc 1 94 0
-	mov r10, rcx
-	add r10, r8
-	mov rax, r10
+	mov rax, rcx
+	add rax, r8
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L188 else L189
 	jo .LL188

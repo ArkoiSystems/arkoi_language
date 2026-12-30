@@ -586,9 +586,8 @@
 	# $25.0 @s32 = 1
 	mov ecx, 1
 	# $26.0 @s32 = add @s32 $24.0, 1
-	mov r10d, eax
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 1
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L78 else L79
 	jo .LL78
@@ -633,9 +632,8 @@
 	# $36.0 @f64 = 4
 	movsd xmm9, QWORD PTR [rip + .Lfloat21]
 	# $37.0 @f64 = div @f64 $35.0, 4
-	movsd xmm10, xmm8
-	divsd xmm10, QWORD PTR [rip + .Lfloat22]
-	movsd xmm9, xmm10
+	movsd xmm9, xmm8
+	divsd xmm9, QWORD PTR [rip + .Lfloat22]
 	# $38.0 @f64 = 0.5
 	movsd xmm8, QWORD PTR [rip + .Lfloat23]
 	# $39.0 @bool = neq @f64 $37.0, 0.5

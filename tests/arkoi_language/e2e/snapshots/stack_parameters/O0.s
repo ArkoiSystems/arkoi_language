@@ -904,9 +904,7 @@
 	mov rsi, rdi
 	# $21.0 @s64 = $04.0
 	# $22.0 @s64 = add @s64 $20.0, $21.0
-	mov r10, rsi
-	add r10, rax
-	mov rax, r10
+	add rax, rsi
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L51 else L52
 	jo .LL51
@@ -942,9 +940,7 @@
 	.loc 1 40 0
 	mov rsi, r9
 	# $34.0 @s64 = add @s64 $31.0, $33.0
-	mov r10, rax
-	add r10, rsi
-	mov rsi, r10
+	add rsi, rax
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L59 else L60
 	jo .LL59
@@ -961,9 +957,8 @@
 .LL62:
 	# $40.0 @s64 = add @s64 $34.0, $38.0
 	.loc 1 40 0
-	mov r10, rsi
-	add r10, rcx
-	mov rax, r10
+	mov rax, rsi
+	add rax, rcx
 	# $41.0 @bool = status overflow $40.0
 	# if $41.0 then L63 else L64
 	jo .LL63
@@ -972,9 +967,7 @@
 	.loc 1 40 0
 	mov rcx, rdx
 	# $43.0 @s64 = add @s64 $40.0, $42.0
-	mov r10, rax
-	add r10, rcx
-	mov rcx, r10
+	add rcx, rax
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L65 else L66
 	jo .LL65
@@ -990,9 +983,7 @@
 	# $49.0 @f64 = $07.0
 	movsd xmm14, QWORD PTR [rbp - 16]
 	# $50.0 @f64 = add @f64 $48.0, $49.0
-	movsd xmm10, xmm13
-	addsd xmm10, xmm14
-	movsd xmm14, xmm10
+	addsd xmm14, xmm13
 	# $51.0 @f64 = $09.0
 	movsd xmm13, QWORD PTR [rbp - 32]
 	# $52.0 @f64 = add @f64 $50.0, $51.0
@@ -1000,9 +991,7 @@
 	# $53.0 @f64 = $11.0
 	movsd xmm13, QWORD PTR [rbp - 40]
 	# $54.0 @f64 = add @f64 $52.0, $53.0
-	movsd xmm10, xmm14
-	addsd xmm10, xmm13
-	movsd xmm13, xmm10
+	addsd xmm13, xmm14
 	# $55.0 @f64 = $13.0
 	movsd xmm14, xmm15
 	# $56.0 @f64 = add @f64 $54.0, $55.0
@@ -1013,9 +1002,7 @@
 	# $59.0 @f64 = $17.0
 	movsd xmm8, xmm9
 	# $60.0 @f64 = add @f64 $58.0, $59.0
-	movsd xmm10, xmm13
-	addsd xmm10, xmm8
-	movsd xmm8, xmm10
+	addsd xmm8, xmm13
 	# $45.0 @f64 = $60.0
 	# $61.0 @s64 = $19.0
 	.loc 1 42 0
@@ -1033,21 +1020,17 @@
 	# $66.0 @f64 = $18.0
 	movsd xmm8, xmm12
 	# $67.0 @f64 = add @f64 $65.0, $66.0
-	movsd xmm10, xmm9
-	addsd xmm10, xmm8
-	movsd xmm8, xmm10
+	addsd xmm8, xmm9
 	# $68.0 @f64 = 99
 	movsd xmm9, QWORD PTR [rip + .Lfloat63]
 	# $69.0 @f64 = add @f64 $67.0, 99
-	movsd xmm10, xmm8
-	addsd xmm10, QWORD PTR [rip + .Lfloat64]
-	movsd xmm9, xmm10
+	movsd xmm9, xmm8
+	addsd xmm9, QWORD PTR [rip + .Lfloat64]
 	# $70.0 @f64 = 23
 	movsd xmm8, QWORD PTR [rip + .Lfloat65]
 	# $71.0 @f64 = add @f64 $69.0, 23
-	movsd xmm10, xmm9
-	addsd xmm10, QWORD PTR [rip + .Lfloat66]
-	movsd xmm8, xmm10
+	movsd xmm8, xmm9
+	addsd xmm8, QWORD PTR [rip + .Lfloat66]
 	# $01.0 @f64 = $71.0
 	# $01.1 @f64 = $01.0
 	# goto L50
@@ -1392,9 +1375,8 @@
 	add rsp, 16
 	# $36.0 @s64 = add @s64 $03.0, $35.0
 	.loc 1 63 0
-	mov r10, rbx
-	add r10, rax
-	mov rcx, r10
+	mov rcx, rbx
+	add rcx, rax
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L89 else L90
 	jo .LL89
@@ -1505,9 +1487,8 @@
 	# $11.0 @s64 = 10000000
 	mov rdi, 10000000
 	# $12.0 @s64 = mul @s64 $10.0, 10000000
-	mov r10, rdx
-	imul r10, 10000000
-	mov rdi, r10
+	mov rdi, rdx
+	imul rdi, 10000000
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L95 else L96
 	jo .LL95
@@ -1517,18 +1498,16 @@
 	# $15.0 @s64 = 1000000
 	mov rdx, 1000000
 	# $16.0 @s64 = mul @s64 $14.0, 1000000
-	mov r10, rsi
-	imul r10, 1000000
-	mov rdx, r10
+	mov rdx, rsi
+	imul rdx, 1000000
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L97 else L98
 	jo .LL97
 .LL98:
 	# $18.0 @s64 = add @s64 $12.0, $16.0
 	.loc 1 69 0
-	mov r10, rdi
-	add r10, rdx
-	mov rsi, r10
+	mov rsi, rdi
+	add rsi, rdx
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L99 else L100
 	jo .LL99
@@ -1539,9 +1518,8 @@
 	# $21.0 @s64 = 100000
 	mov rdx, 100000
 	# $22.0 @s64 = mul @s64 $20.0, 100000
-	mov r10, rdi
-	imul r10, 100000
-	mov rdx, r10
+	mov rdx, rdi
+	imul rdx, 100000
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L101 else L102
 	jo .LL101
@@ -1584,9 +1562,7 @@
 .LL110:
 	# $36.0 @s64 = add @s64 $30.0, $34.0
 	.loc 1 69 0
-	mov r10, rsi
-	add r10, rdx
-	mov rdx, r10
+	add rdx, rsi
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L111 else L112
 	jo .LL111
@@ -1615,18 +1591,15 @@
 	# $45.0 @s64 = 10
 	mov rax, 10
 	# $46.0 @s64 = mul @s64 $44.0, 10
-	mov r10, rcx
-	imul r10, 10
-	mov rax, r10
+	mov rax, rcx
+	imul rax, 10
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L117 else L118
 	jo .LL117
 .LL118:
 	# $48.0 @s64 = add @s64 $42.0, $46.0
 	.loc 1 69 0
-	mov r10, rdx
-	add r10, rax
-	mov rax, r10
+	add rax, rdx
 	# $49.0 @bool = status overflow $48.0
 	# if $49.0 then L119 else L120
 	jo .LL119
@@ -1919,9 +1892,7 @@
 	.loc 1 78 0
 	mov rax, r12
 	# $31.0 @s64 = add @s64 $28.0, $30.0
-	mov r10, rcx
-	add r10, rax
-	mov rax, r10
+	add rax, rcx
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L136 else L137
 	jo .LL136
@@ -1975,9 +1946,8 @@
 	# $12.0 @s64 = 2
 	mov rdx, 2
 	# $13.0 @s64 = mul @s64 $11.0, 2
-	mov r10, r8
-	imul r10, 2
-	mov rdx, r10
+	mov rdx, r8
+	imul rdx, 2
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L140 else L141
 	jo .LL140
@@ -2018,9 +1988,7 @@
 	add rsp, 16
 	# $31.0 @s64 = add @s64 $15.0, $30.0
 	.loc 1 83 0
-	mov r10, rbx
-	add r10, rax
-	mov rax, r10
+	add rax, rbx
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L142 else L143
 	jo .LL142

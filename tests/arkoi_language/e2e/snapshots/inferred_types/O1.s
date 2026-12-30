@@ -9,9 +9,8 @@
 	enter 0, 0
 	# $07.0 @s32 = add @s32 2147483000, 600
 	.loc 1 5 0
-	mov r10d, 2147483000
-	add r10d, 600
-	mov edx, r10d
+	mov edx, 2147483000
+	add edx, 600
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L2 else L3
 	jo .LL2
@@ -24,9 +23,8 @@
 .LL6:
 	# $17.0 @f64 = sub @f64 16777217, 16777216
 	.loc 1 11 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat0]
-	subsd xmm10, QWORD PTR [rip + .Lfloat1]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat0]
+	subsd xmm8, QWORD PTR [rip + .Lfloat1]
 	# $19.0 @bool = neq @f64 $17.0, 1
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat2]
 	# if $19.0 then L7 else L9
@@ -42,9 +40,8 @@
 .LL12:
 	# $33.0 @u8 = add @u8 200, 55
 	.loc 1 18 0
-	mov r10b, 200
-	add r10b, 55
-	mov al, r10b
+	mov al, 200
+	add al, 55
 	# $34.0 @bool = status overflow $33.0
 	# if $34.0 then L13 else L14
 	jc .LL13
@@ -57,9 +54,8 @@
 .LL17:
 	# $43.0 @u8 = add @u8 65, 1
 	.loc 1 24 0
-	mov r10b, 65
-	add r10b, 1
-	mov al, r10b
+	mov al, 65
+	add al, 1
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L21 else L22
 	jc .LL21

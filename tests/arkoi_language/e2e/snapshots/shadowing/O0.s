@@ -154,9 +154,8 @@
 	# $05.0 @s32 = 1
 	mov ecx, 1
 	# $06.0 @s32 = add @s32 $04.0, 1
-	mov r10d, eax
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 1
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L19 else L20
 	jo .LL19
@@ -208,9 +207,7 @@
 	# $19.0 @s32 = $02.0
 	mov eax, ecx
 	# $20.0 @s32 = add @s32 $18.0, $19.0
-	mov r10d, edx
-	add r10d, eax
-	mov eax, r10d
+	add eax, edx
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L30 else L31
 	jo .LL30
@@ -233,9 +230,8 @@
 	# $10.0 @s32 = 2
 	mov edx, 2
 	# $11.0 @s32 = mul @s32 $09.0, 2
-	mov r10d, eax
-	imul r10d, 2
-	mov edx, r10d
+	mov edx, eax
+	imul edx, 2
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L26 else L27
 	jo .LL26
@@ -248,9 +244,8 @@
 	# $14.0 @s32 = 100
 	mov edx, 100
 	# $15.0 @s32 = add @s32 $13.0, 100
-	mov r10d, eax
-	add r10d, 100
-	mov edx, r10d
+	mov edx, eax
+	add edx, 100
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L28 else L29
 	jo .LL28
@@ -327,9 +322,8 @@
 	# $14.0 @s32 = 1
 	mov eax, 1
 	# $15.0 @s32 = add @s32 10, 1
-	mov r10d, 10
-	add r10d, 1
-	mov eax, r10d
+	mov eax, 10
+	add eax, 1
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L37 else L38
 	jo .LL37
@@ -404,9 +398,8 @@
 	# $07.0 @f64 = 0.5
 	movsd xmm8, QWORD PTR [rip + .Lfloat9]
 	# $08.0 @f64 = add @f64 $06.0, 0.5
-	movsd xmm10, xmm9
-	addsd xmm10, QWORD PTR [rip + .Lfloat10]
-	movsd xmm8, xmm10
+	movsd xmm8, xmm9
+	addsd xmm8, QWORD PTR [rip + .Lfloat10]
 	# $01.0 @f64 = $08.0
 	# $09.0 @f64 = $01.0
 	# ret $09.0
@@ -424,9 +417,8 @@
 	# $05.0 @s32 = 10
 	mov ecx, 10
 	# $06.0 @s32 = add @s32 $04.0, 10
-	mov r10d, eax
-	add r10d, 10
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 10
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L47 else L48
 	jo .LL47
@@ -445,9 +437,8 @@
 	# $11.0 @s32 = 100
 	mov eax, 100
 	# $12.0 @s32 = add @s32 $10.0, 100
-	mov r10d, ecx
-	add r10d, 100
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 100
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L52 else L53
 	jo .LL52

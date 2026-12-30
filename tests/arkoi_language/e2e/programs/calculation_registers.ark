@@ -1,0 +1,45 @@
+fun main() @s32:
+    if reversed_difference(3) != 7:
+        return 1
+    if doubled(21) != 42:
+        return 2
+    if tripled(5) != 15:
+        return 3
+    if reversed_difference_f64(0.5) != 1.0:
+        return 4
+    if doubled_f64(1.25) != 2.5:
+        return 5
+    if tripled_f64(1.5) != 4.5:
+        return 6
+    if reversed_quotient_f64(4.0) != 0.25:
+        return 7
+    if reversed_difference_u8(3) != 7:
+        return 8
+    return 0
+
+# The result gets the register of the right operand, which moving the left operand there first would overwrite
+fun reversed_difference(x @s32) @s32:
+    return 10 - x
+
+# Both operands are already the result, so nothing is moved
+fun doubled(x @s32) @s32:
+    return x + x
+
+# The result gets the register of the right operand, so the operands of the product are swapped
+fun tripled(x @s32) @s32:
+    return 3 * x
+
+fun reversed_difference_f64(x @f64) @f64:
+    return 1.5 - x
+
+fun doubled_f64(x @f64) @f64:
+    return x + x
+
+fun tripled_f64(x @f64) @f64:
+    return 3.0 * x
+
+fun reversed_quotient_f64(x @f64) @f64:
+    return 1.0 / x
+
+fun reversed_difference_u8(x @u8) @u8:
+    return 10 - x

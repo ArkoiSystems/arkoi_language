@@ -784,9 +784,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L101 else L102
 	jo .LL101
@@ -858,9 +857,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L86 else L87
 	jo .LL86
@@ -908,9 +906,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L76 else L77
 	jo .LL76
@@ -1035,9 +1032,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L133 else L134
 	jo .LL133
@@ -1109,9 +1105,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L118 else L119
 	jo .LL118
@@ -1159,9 +1154,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L108 else L109
 	jo .LL108
@@ -1286,9 +1280,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L165 else L166
 	jo .LL165
@@ -1360,9 +1353,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L150 else L151
 	jo .LL150
@@ -1410,9 +1402,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L140 else L141
 	jo .LL140
@@ -1537,9 +1528,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L197 else L198
 	jo .LL197
@@ -1611,9 +1601,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L182 else L183
 	jo .LL182
@@ -1661,9 +1650,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L172 else L173
 	jo .LL172
@@ -1788,9 +1776,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L229 else L230
 	jo .LL229
@@ -1862,9 +1849,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L214 else L215
 	jo .LL214
@@ -1912,9 +1898,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L204 else L205
 	jo .LL204
@@ -2039,9 +2024,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L261 else L262
 	jo .LL261
@@ -2113,9 +2097,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L246 else L247
 	jo .LL246
@@ -2163,9 +2146,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L236 else L237
 	jo .LL236
@@ -2290,9 +2272,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L293 else L294
 	jo .LL293
@@ -2364,9 +2345,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L278 else L279
 	jo .LL278
@@ -2414,9 +2394,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L268 else L269
 	jo .LL268
@@ -2541,9 +2520,8 @@
 	# $45.0 @s32 = 32
 	mov eax, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L325 else L326
 	jo .LL325
@@ -2615,9 +2593,8 @@
 	# $24.0 @s32 = 4
 	mov esi, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov r10d, eax
-	add r10d, 4
-	mov esi, r10d
+	mov esi, eax
+	add esi, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L310 else L311
 	jo .LL310
@@ -2665,9 +2642,8 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov r10d, 0
-	add r10d, 1
-	mov esi, r10d
+	mov esi, 0
+	add esi, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L300 else L301
 	jo .LL300
@@ -2731,9 +2707,8 @@
 	# $11.0 @s32 = 1
 	mov eax, 1
 	# $12.0 @s32 = add @s32 $10.0, 1
-	mov r10d, ecx
-	add r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 1
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L332 else L333
 	jo .LL332

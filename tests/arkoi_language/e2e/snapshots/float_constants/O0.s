@@ -111,9 +111,8 @@
 	# $17.0 @f64 = 1e+09
 	movsd xmm8, QWORD PTR [rip + .Lfloat15]
 	# $18.0 @f64 = mul @f64 3.141592653589793, 1e+09
-	movsd xmm10, QWORD PTR [rip + .Lfloat16]
-	mulsd xmm10, QWORD PTR [rip + .Lfloat17]
-	movsd xmm9, xmm10
+	movsd xmm9, QWORD PTR [rip + .Lfloat16]
+	mulsd xmm9, QWORD PTR [rip + .Lfloat17]
 	# $19.0 @f64 = 3141592654
 	movsd xmm8, QWORD PTR [rip + .Lfloat18]
 	# $20.0 @bool = gth @f64 $18.0, 3141592654

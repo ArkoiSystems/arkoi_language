@@ -159,9 +159,8 @@
 .LL27:
 	# $10.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 21 0
-	mov r10d, ebx
-	sub r10d, 1
-	mov ecx, r10d
+	mov ecx, ebx
+	sub ecx, 1
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L28 else L29
 	jo .LL28
@@ -173,9 +172,7 @@
 	call "arkoi_factorial_recursive"
 	# $14.0 @s32 = mul @s32 $02.0, $13.0
 	.loc 1 21 0
-	mov r10d, ebx
-	imul r10d, eax
-	mov eax, r10d
+	imul eax, ebx
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L30 else L31
 	jo .LL30
@@ -245,9 +242,8 @@
 	mov edx, ecx
 	# $16.0 @s32 = sub @s32 $03.1, 1
 	.loc 1 28 0
-	mov r10d, esi
-	sub r10d, 1
-	mov ecx, r10d
+	mov ecx, esi
+	sub ecx, 1
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L39 else L40
 	jo .LL39
@@ -291,9 +287,8 @@
 .LL45:
 	# $09.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 34 0
-	mov r10d, ebx
-	sub r10d, 1
-	mov ecx, r10d
+	mov ecx, ebx
+	sub ecx, 1
 	# $10.0 @bool = status overflow $09.0
 	# if $10.0 then L46 else L47
 	jo .LL46
@@ -306,9 +301,8 @@
 	mov r12d, eax
 	# $15.0 @s32 = sub @s32 $02.0, 2
 	.loc 1 34 0
-	mov r10d, ebx
-	sub r10d, 2
-	mov ecx, r10d
+	mov ecx, ebx
+	sub ecx, 2
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L48 else L49
 	jo .LL48
@@ -320,9 +314,7 @@
 	call "arkoi_fibonacci"
 	# $19.0 @s32 = add @s32 $12.0, $18.0
 	.loc 1 34 0
-	mov r10d, r12d
-	add r10d, eax
-	mov eax, r10d
+	add eax, r12d
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L50 else L51
 	jo .LL50
@@ -456,18 +448,16 @@
 	idiv DWORD PTR [rip + .Lint7]
 	mov rdx, r11
 	# $18.0 @s32 = mul @s32 $16.0, 2
-	mov r10d, eax
-	imul r10d, 2
-	mov r8d, r10d
+	mov r8d, eax
+	imul r8d, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L73 else L74
 	jo .LL73
 .LL74:
 	# $20.0 @s32 = sub @s32 $10.0, $18.0
 	.loc 1 50 0
-	mov r10d, esi
-	sub r10d, r8d
-	mov eax, r10d
+	mov eax, esi
+	sub eax, r8d
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L75 else L76
 	jo .LL75
@@ -505,9 +495,8 @@
 .LL65:
 	# $26.0 @s32 = add @s32 $03.1, $05.1
 	.loc 1 51 0
-	mov r10d, edi
-	add r10d, edx
-	mov esi, r10d
+	mov esi, edi
+	add esi, edx
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L77 else L78
 	jo .LL77

@@ -17,9 +17,8 @@
 	# $05.0 @s32 = 1
 	mov eax, 1
 	# $06.0 @s32 = add @s32 41, 1
-	mov r10d, 41
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, 41
+	add ecx, 1
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L5 else L6
 	jo .LL5
@@ -38,9 +37,8 @@
 	# $12.0 @s32 = 1
 	mov eax, 1
 	# $13.0 @s32 = sub @s32 41, 1
-	mov r10d, 41
-	sub r10d, 1
-	mov ecx, r10d
+	mov ecx, 41
+	sub ecx, 1
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L10 else L11
 	jo .LL10
@@ -59,9 +57,8 @@
 	# $19.0 @s32 = -1
 	mov eax, -1
 	# $20.0 @s32 = sub @s32 41, -1
-	mov r10d, 41
-	sub r10d, -1
-	mov eax, r10d
+	mov eax, 41
+	sub eax, -1
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L15 else L16
 	jo .LL15
@@ -80,9 +77,8 @@
 	# $26.0 @s32 = 1
 	mov eax, 1
 	# $27.0 @s32 = add @s32 -1, 1
-	mov r10d, -1
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, -1
+	add ecx, 1
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L20 else L21
 	jo .LL20
@@ -156,9 +152,8 @@
 	# $54.0 @s32 = 10
 	mov eax, 10
 	# $55.0 @s32 = add @s32 255, 10
-	mov r10d, 255
-	add r10d, 10
-	mov ecx, r10d
+	mov ecx, 255
+	add ecx, 10
 	# $56.0 @bool = status overflow $55.0
 	# if $56.0 then L37 else L38
 	jo .LL37
@@ -178,9 +173,8 @@
 	# $61.0 @s32 = 720
 	mov eax, 720
 	# $62.0 @s32 = sub @s32 1000, 720
-	mov r10d, 1000
-	sub r10d, 720
-	mov edx, r10d
+	mov edx, 1000
+	sub edx, 720
 	# $63.0 @bool = status overflow $62.0
 	# if $63.0 then L41 else L42
 	jo .LL41
@@ -199,9 +193,8 @@
 	# $68.0 @u8 = 1
 	mov cl, 1
 	# $69.0 @u8 = sub @u8 $67.0, 1
-	mov r10b, al
-	sub r10b, 1
-	mov cl, r10b
+	mov cl, al
+	sub cl, 1
 	# $70.0 @bool = status overflow $69.0
 	# if $70.0 then L46 else L47
 	jc .LL46
@@ -220,9 +213,8 @@
 	# $75.0 @f64 = 0.2
 	movsd xmm8, QWORD PTR [rip + .Lfloat1]
 	# $76.0 @f64 = add @f64 0.1, 0.2
-	movsd xmm10, QWORD PTR [rip + .Lfloat2]
-	addsd xmm10, QWORD PTR [rip + .Lfloat3]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat2]
+	addsd xmm8, QWORD PTR [rip + .Lfloat3]
 	# $77.0 @f64 = 0.3
 	movsd xmm9, QWORD PTR [rip + .Lfloat4]
 	# $78.0 @bool = equ @f64 $76.0, 0.3

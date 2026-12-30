@@ -130,9 +130,7 @@
 	.loc 1 26 0
 	# $05.0 @s32 = $03.0
 	# $06.0 @s32 = add @s32 $04.0, $05.0
-	mov r10d, eax
-	add r10d, ecx
-	mov ecx, r10d
+	add ecx, eax
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L13 else L14
 	jo .LL13

@@ -59,20 +59,18 @@
 "arkoi_stored_on_stack":
 	# $22.0 @s64 = add @s64 5000000001, 5000000002
 	.loc 1 19 0
-	mov r10, 5000000001
 	mov r11, 5000000002
-	add r10, r11
-	mov rcx, r10
+	mov rcx, 5000000001
+	add rcx, r11
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L13 else L14
 	jo .LL13
 .LL14:
 	# $25.0 @s64 = add @s64 $22.0, 5000000003
 	.loc 1 19 0
-	mov r10, rcx
 	mov r11, 5000000003
-	add r10, r11
-	mov rax, r10
+	mov rax, rcx
+	add rax, r11
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L15 else L16
 	jo .LL15
@@ -95,10 +93,9 @@
 .LL20:
 	# $34.0 @s64 = add @s64 $31.0, -5000000006
 	.loc 1 19 0
-	mov r10, rax
 	mov r11, -5000000006
-	add r10, r11
-	mov rcx, r10
+	mov rcx, rax
+	add rcx, r11
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L21 else L22
 	jo .LL21
@@ -127,10 +124,9 @@
 .LL12:
 	# $47.0 @s64 = sub @s64 5000000004, 5000000001
 	.loc 1 21 0
-	mov r10, 5000000004
 	mov r11, 5000000001
-	sub r10, r11
-	mov rcx, r10
+	mov rcx, 5000000004
+	sub rcx, r11
 	# $48.0 @bool = status overflow $47.0
 	# if $48.0 then L30 else L31
 	jo .LL30
@@ -143,9 +139,8 @@
 .LL29:
 	# $54.0 @u64 = add @u64 4294967295, 1
 	.loc 1 23 0
-	mov r10, 4294967295
-	add r10, 1
-	mov rax, r10
+	mov rax, 4294967295
+	add rax, 1
 	# $55.0 @bool = status overflow $54.0
 	# if $55.0 then L35 else L36
 	jc .LL35
@@ -247,10 +242,9 @@
 "arkoi_used_in_instructions":
 	# $06.0 @s64 = add @s64 5000000000, 5000000000
 	.loc 1 30 0
-	mov r10, 5000000000
 	mov r11, 5000000000
-	add r10, r11
-	mov rax, r10
+	mov rax, 5000000000
+	add rax, r11
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L42 else L43
 	jo .LL42
@@ -264,10 +258,9 @@
 .LL41:
 	# $13.0 @s64 = sub @s64 5000000000, 6000000000
 	.loc 1 32 0
-	mov r10, 5000000000
 	mov r11, 6000000000
-	sub r10, r11
-	mov rcx, r10
+	mov rcx, 5000000000
+	sub rcx, r11
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L47 else L48
 	jo .LL47
@@ -280,10 +273,9 @@
 .LL46:
 	# $22.0 @s64 = mul @s64 2, 3000000000
 	.loc 1 35 0
-	mov r10, 2
 	mov r11, 3000000000
-	imul r10, r11
-	mov rcx, r10
+	mov rcx, 2
+	imul rcx, r11
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L52 else L53
 	jo .LL52

@@ -158,9 +158,8 @@
 	# $31.0 @s32 = 8
 	mov eax, 8
 	# $32.0 @s32 = add @s32 50, 8
-	mov r10d, 50
-	add r10d, 8
-	mov edx, r10d
+	mov edx, 50
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L22 else L23
 	jo .LL22
@@ -171,9 +170,8 @@
 	# $35.0 @s32 = 8
 	mov eax, 8
 	# $36.0 @s32 = sub @s32 50, 8
-	mov r10d, 50
-	sub r10d, 8
-	mov ecx, r10d
+	mov ecx, 50
+	sub ecx, 8
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L24 else L25
 	jo .LL24
@@ -717,9 +715,8 @@
 	# $04.0 @s32 = 1
 	mov eax, 1
 	# $05.0 @s32 = add @s32 $03.0, 1
-	mov r10d, ecx
-	add r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 1
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L66 else L67
 	jo .LL66
@@ -755,18 +752,16 @@
 	# $10.0 @s32 = 10
 	mov r9d, 10
 	# $11.0 @s32 = mul @s32 $09.0, 10
-	mov r10d, esi
-	imul r10d, 10
-	mov r9d, r10d
+	mov r9d, esi
+	imul r9d, 10
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L70 else L71
 	jo .LL70
 .LL71:
 	# $13.0 @s32 = add @s32 $08.0, $11.0
 	.loc 1 54 0
-	mov r10d, edi
-	add r10d, r9d
-	mov esi, r10d
+	mov esi, edi
+	add esi, r9d
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L72 else L73
 	jo .LL72
@@ -812,18 +807,16 @@
 	# $28.0 @s32 = 10000
 	mov eax, 10000
 	# $29.0 @s32 = mul @s32 $27.0, 10000
-	mov r10d, ecx
-	imul r10d, 10000
-	mov eax, r10d
+	mov eax, ecx
+	imul eax, 10000
 	# $30.0 @bool = status overflow $29.0
 	# if $30.0 then L82 else L83
 	jo .LL82
 .LL83:
 	# $31.0 @s32 = add @s32 $25.0, $29.0
 	.loc 1 54 0
-	mov r10d, esi
-	add r10d, eax
-	mov ecx, r10d
+	mov ecx, esi
+	add ecx, eax
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L84 else L85
 	jo .LL84
@@ -834,18 +827,16 @@
 	# $34.0 @s32 = 100000
 	mov edx, 100000
 	# $35.0 @s32 = mul @s32 $33.0, 100000
-	mov r10d, eax
-	imul r10d, 100000
-	mov edx, r10d
+	mov edx, eax
+	imul edx, 100000
 	# $36.0 @bool = status overflow $35.0
 	# if $36.0 then L86 else L87
 	jo .LL86
 .LL87:
 	# $37.0 @s32 = add @s32 $31.0, $35.0
 	.loc 1 54 0
-	mov r10d, ecx
-	add r10d, edx
-	mov eax, r10d
+	mov eax, ecx
+	add eax, edx
 	# $38.0 @bool = status overflow $37.0
 	# if $38.0 then L88 else L89
 	jo .LL88

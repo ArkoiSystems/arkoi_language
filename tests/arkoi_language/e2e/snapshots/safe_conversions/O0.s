@@ -203,9 +203,8 @@
 	mov r10b, -100
 	movsx ax, r10b
 	# $41.0 @s16 = add @s16 -300, $40.0
-	mov r10w, -300
-	add r10w, ax
-	mov cx, r10w
+	mov cx, -300
+	add cx, ax
 	# $42.0 @bool = status overflow $41.0
 	# if $42.0 then L31 else L32
 	jo .LL31
@@ -255,9 +254,8 @@
 	# $58.0 @s32 = 3
 	mov eax, 3
 	# $59.0 @s32 = mul @s32 100, 3
-	mov r10d, 100
-	imul r10d, 3
-	mov ecx, r10d
+	mov ecx, 100
+	imul ecx, 3
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L44 else L45
 	jo .LL44
@@ -720,9 +718,8 @@
 	# $66.0 @u8 = 50
 	mov al, 50
 	# $67.0 @u8 = sub @u8 200, 50
-	mov r10b, 200
-	sub r10b, 50
-	mov cl, r10b
+	mov cl, 200
+	sub cl, 50
 	# $68.0 @bool = status overflow $67.0
 	# if $68.0 then L93 else L94
 	jc .LL93

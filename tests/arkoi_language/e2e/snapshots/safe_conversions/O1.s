@@ -131,9 +131,8 @@
 .LL28:
 	# $41.0 @s16 = add @s16 -300, -100
 	.loc 1 24 0
-	mov r10w, -300
-	add r10w, -100
-	mov ax, r10w
+	mov ax, -300
+	add ax, -100
 	# $42.0 @bool = status overflow $41.0
 	# if $42.0 then L31 else L32
 	jo .LL31
@@ -146,9 +145,8 @@
 .LL35:
 	# $52.0 @u8 = add @u8 1, 15
 	.loc 1 28 0
-	mov r10b, 1
-	add r10b, 15
-	mov cl, r10b
+	mov cl, 1
+	add cl, 15
 	# $53.0 @bool = status overflow $52.0
 	# if $53.0 then L39 else L40
 	jc .LL39
@@ -161,9 +159,8 @@
 .LL38:
 	# $59.0 @s32 = mul @s32 100, 3
 	.loc 1 31 0
-	mov r10d, 100
-	imul r10d, 3
-	mov ecx, r10d
+	mov ecx, 100
+	imul ecx, 3
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L44 else L45
 	jo .LL44
@@ -438,9 +435,8 @@
 .LL84:
 	# $67.0 @u8 = sub @u8 200, 50
 	.loc 1 75 0
-	mov r10b, 200
-	sub r10b, 50
-	mov al, r10b
+	mov al, 200
+	sub al, 50
 	# $68.0 @bool = status overflow $67.0
 	# if $68.0 then L93 else L94
 	jc .LL93

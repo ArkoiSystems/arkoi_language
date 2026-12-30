@@ -75,9 +75,8 @@
 .LL15:
 	# $18.0 @f64 = mul @f64 3.141592653589793, 1e+09
 	.loc 1 17 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat4]
-	mulsd xmm10, QWORD PTR [rip + .Lfloat5]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat4]
+	mulsd xmm8, QWORD PTR [rip + .Lfloat5]
 	# $20.0 @bool = gth @f64 $18.0, 3141592654
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat6]
 	# if $20.0 then L16 else L18

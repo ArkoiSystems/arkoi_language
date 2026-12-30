@@ -555,9 +555,8 @@
 .LL107:
 	# $88.0 @s32 = add @s32 $04.5, 32
 	.loc 1 57 0
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $89.0 @bool = status overflow $88.0
 	# if $89.0 then L115 else L116
 	jo .LL115
@@ -602,9 +601,8 @@
 .LL97:
 	# $74.0 @s32 = add @s32 $04.4, 16
 	.loc 1 55 0
-	mov r10d, eax
-	add r10d, 16
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 16
 	# $75.0 @bool = status overflow $74.0
 	# if $75.0 then L105 else L106
 	jo .LL105
@@ -696,9 +694,8 @@
 .LL77:
 	# $46.0 @s32 = add @s32 $04.2, 4
 	.loc 1 51 0
-	mov r10d, ecx
-	add r10d, 4
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 4
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L85 else L86
 	jo .LL85
@@ -743,9 +740,8 @@
 .LL67:
 	# $32.0 @s32 = add @s32 $04.1, 2
 	.loc 1 49 0
-	mov r10d, ecx
-	add r10d, 2
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 2
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L75 else L76
 	jo .LL75
@@ -791,9 +787,8 @@
 .LL57:
 	# $18.0 @s32 = add @s32 0, 1
 	.loc 1 47 0
-	mov r10d, 0
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, 0
+	add ecx, 1
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L65 else L66
 	jo .LL65
@@ -1011,9 +1006,8 @@
 .LL169:
 	# $88.0 @s32 = add @s32 $04.5, 32
 	.loc 1 73 0
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $89.0 @bool = status overflow $88.0
 	# if $89.0 then L177 else L178
 	jo .LL177
@@ -1058,9 +1052,8 @@
 .LL159:
 	# $74.0 @s32 = add @s32 $04.4, 16
 	.loc 1 71 0
-	mov r10d, eax
-	add r10d, 16
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 16
 	# $75.0 @bool = status overflow $74.0
 	# if $75.0 then L167 else L168
 	jo .LL167
@@ -1152,9 +1145,8 @@
 .LL139:
 	# $46.0 @s32 = add @s32 $04.2, 4
 	.loc 1 67 0
-	mov r10d, ecx
-	add r10d, 4
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 4
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L147 else L148
 	jo .LL147
@@ -1199,9 +1191,8 @@
 .LL129:
 	# $32.0 @s32 = add @s32 $04.1, 2
 	.loc 1 65 0
-	mov r10d, ecx
-	add r10d, 2
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 2
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L137 else L138
 	jo .LL137
@@ -1247,9 +1238,8 @@
 .LL119:
 	# $18.0 @s32 = add @s32 0, 1
 	.loc 1 63 0
-	mov r10d, 0
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, 0
+	add ecx, 1
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L127 else L128
 	jo .LL127
@@ -1539,9 +1529,8 @@
 .LL231:
 	# $88.0 @s32 = add @s32 $04.5, 32
 	.loc 1 89 0
-	mov r10d, ecx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 32
 	# $89.0 @bool = status overflow $88.0
 	# if $89.0 then L239 else L240
 	jo .LL239
@@ -1595,9 +1584,8 @@
 .LL221:
 	# $74.0 @s32 = add @s32 $04.4, 16
 	.loc 1 87 0
-	mov r10d, eax
-	add r10d, 16
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 16
 	# $75.0 @bool = status overflow $74.0
 	# if $75.0 then L229 else L230
 	jo .LL229
@@ -1707,9 +1695,8 @@
 .LL201:
 	# $46.0 @s32 = add @s32 $04.2, 4
 	.loc 1 83 0
-	mov r10d, ecx
-	add r10d, 4
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 4
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L209 else L210
 	jo .LL209
@@ -1763,9 +1750,8 @@
 .LL191:
 	# $32.0 @s32 = add @s32 $04.1, 2
 	.loc 1 81 0
-	mov r10d, ecx
-	add r10d, 2
-	mov eax, r10d
+	mov eax, ecx
+	add eax, 2
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L199 else L200
 	jo .LL199
@@ -1820,9 +1806,8 @@
 .LL181:
 	# $18.0 @s32 = add @s32 0, 1
 	.loc 1 79 0
-	mov r10d, 0
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, 0
+	add ecx, 1
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L189 else L190
 	jo .LL189
@@ -2075,9 +2060,8 @@
 .LL293:
 	# $94.0 @s32 = add @s32 $04.5, 32
 	.loc 1 105 0
-	mov r10d, edx
-	add r10d, 32
-	mov eax, r10d
+	mov eax, edx
+	add eax, 32
 	# $95.0 @bool = status overflow $94.0
 	# if $95.0 then L301 else L302
 	jo .LL301
@@ -2214,9 +2198,8 @@
 .LL263:
 	# $49.0 @s32 = add @s32 $04.2, 4
 	.loc 1 99 0
-	mov r10d, edx
-	add r10d, 4
-	mov eax, r10d
+	mov eax, edx
+	add eax, 4
 	# $50.0 @bool = status overflow $49.0
 	# if $50.0 then L271 else L272
 	jo .LL271
@@ -2262,9 +2245,8 @@
 .LL253:
 	# $34.0 @s32 = add @s32 $04.1, 2
 	.loc 1 97 0
-	mov r10d, eax
-	add r10d, 2
-	mov edx, r10d
+	mov edx, eax
+	add edx, 2
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L261 else L262
 	jo .LL261
@@ -2311,9 +2293,8 @@
 .LL243:
 	# $19.0 @s32 = add @s32 0, 1
 	.loc 1 95 0
-	mov r10d, 0
-	add r10d, 1
-	mov edx, r10d
+	mov edx, 0
+	add edx, 1
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L251 else L252
 	jo .LL251

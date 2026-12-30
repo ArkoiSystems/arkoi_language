@@ -19,6 +19,12 @@ struct Flags final {
     Condition overflow;
 };
 
+/** @brief Whether the operands of a calculation can be swapped without changing its result. */
+enum class OperandOrder {
+    Any,   ///< Such as a sum or a product.
+    Fixed, ///< Such as a difference or a quotient.
+};
+
 /**
  * @brief Translates the intermediate language into x86-64 assembly for the GNU assembler.
  *
@@ -100,7 +106,8 @@ private:
      * @param type The type of both operands.
      * @return The condition that tells whether an integer result didn't fit, or nothing for floating-point numbers.
      */
-    std::optional<Condition> _add(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    std::optional<Condition>
+    _add(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Subtracts the right operand from the left one.
@@ -111,7 +118,8 @@ private:
      * @param type The type of both operands.
      * @return The condition that tells whether an integer result didn't fit, or nothing for floating-point numbers.
      */
-    std::optional<Condition> _sub(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    std::optional<Condition>
+    _sub(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Multiplies two integers or floating-point numbers.
@@ -125,7 +133,8 @@ private:
      * @param type The type of both operands.
      * @return The condition that tells whether an integer result didn't fit, or nothing for floating-point numbers.
      */
-    std::optional<Condition> _mul(const Operand& result, Operand left, Operand right, const sem::Type& type);
+    std::optional<Condition>
+    _mul(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
 
     /**
      * @brief Divides the left operand by the right one.
@@ -137,7 +146,28 @@ private:
      * @param right The right operand.
      * @param type The type of both operands.
      */
-    void _div(const Operand& result, Operand left, const Operand& right, const sem::Type& type);
+    void _div(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type);
+
+    /**
+     * @brief Calculates with an instruction that writes its result over its first operand, such as `ADD` or `ADDSD`.
+     *
+     * The calculation happens in the result if it's a register that doesn't hold the right operand, which an
+     * instruction with any order of operands achieves by swapping them. Every other calculation happens in a
+     * temporary register, whose value is then stored in the result.
+     *
+     * @param result The place that gets the result.
+     * @param left The left operand.
+     * @param right The right operand.
+     * @param type The type of both operands.
+     * @param calculate Adds the instruction, given the register to calculate in and the right operand.
+     * @param order Whether the operands can be swapped.
+     */
+    void _calculate(const Operand& result,
+                    Operand left,
+                    Operand right,
+                    const sem::Type& type,
+                    void (Generator::*calculate)(const Operand&, const Operand&),
+                    OperandOrder order);
 
     /**
      * @brief Calculates with an instruction that reads the left operand from `A` and writes its result there.

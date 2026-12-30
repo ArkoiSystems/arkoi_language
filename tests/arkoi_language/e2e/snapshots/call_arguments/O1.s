@@ -112,18 +112,16 @@
 .LL18:
 	# $32.0 @s32 = add @s32 50, 8
 	.loc 1 18 0
-	mov r10d, 50
-	add r10d, 8
-	mov edx, r10d
+	mov edx, 50
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L22 else L23
 	jo .LL22
 .LL23:
 	# $36.0 @s32 = sub @s32 50, 8
 	.loc 1 18 0
-	mov r10d, 50
-	sub r10d, 8
-	mov ecx, r10d
+	mov ecx, 50
+	sub ecx, 8
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L24 else L25
 	jo .LL24
@@ -558,45 +556,40 @@
 	mov r8d, r9d
 	# $11.0 @s32 = mul @s32 $03.0, 10
 	.loc 1 54 0
-	mov r10d, esi
-	imul r10d, 10
-	mov r9d, r10d
+	mov r9d, esi
+	imul r9d, 10
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L70 else L71
 	jo .LL70
 .LL71:
 	# $13.0 @s32 = add @s32 $02.0, $11.0
 	.loc 1 54 0
-	mov r10d, eax
-	add r10d, r9d
-	mov esi, r10d
+	mov esi, eax
+	add esi, r9d
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L72 else L73
 	jo .LL72
 .LL73:
 	# $17.0 @s32 = mul @s32 $04.0, 100
 	.loc 1 54 0
-	mov r10d, edx
-	imul r10d, 100
-	mov eax, r10d
+	mov eax, edx
+	imul eax, 100
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L74 else L75
 	jo .LL74
 .LL75:
 	# $19.0 @s32 = add @s32 $13.0, $17.0
 	.loc 1 54 0
-	mov r10d, esi
-	add r10d, eax
-	mov edx, r10d
+	mov edx, esi
+	add edx, eax
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L76 else L77
 	jo .LL76
 .LL77:
 	# $23.0 @s32 = mul @s32 $05.0, 1000
 	.loc 1 54 0
-	mov r10d, edi
-	imul r10d, 1000
-	mov eax, r10d
+	mov eax, edi
+	imul eax, 1000
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L78 else L79
 	jo .LL78
@@ -617,18 +610,15 @@
 .LL83:
 	# $31.0 @s32 = add @s32 $25.0, $29.0
 	.loc 1 54 0
-	mov r10d, edx
-	add r10d, ecx
-	mov ecx, r10d
+	add ecx, edx
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L84 else L85
 	jo .LL84
 .LL85:
 	# $35.0 @s32 = mul @s32 $07.0, 100000
 	.loc 1 54 0
-	mov r10d, r8d
-	imul r10d, 100000
-	mov edx, r10d
+	mov edx, r8d
+	imul edx, 100000
 	# $36.0 @bool = status overflow $35.0
 	# if $36.0 then L86 else L87
 	jo .LL86
@@ -745,9 +735,7 @@
 	cvtsi2sd xmm10, eax
 	movsd xmm12, xmm10
 	# $13.0 @f64 = mul @f64 $11.0, $05.0
-	movsd xmm10, xmm12
-	mulsd xmm10, xmm8
-	movsd xmm8, xmm10
+	mulsd xmm8, xmm12
 	# $15.0 @f64 = sub @f64 $13.0, 4
 	subsd xmm8, QWORD PTR [rip + .Lfloat16]
 	# $16.0 @f64 = sub @f64 $09.0, $15.0

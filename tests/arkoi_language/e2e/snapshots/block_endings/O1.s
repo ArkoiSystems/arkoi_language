@@ -314,9 +314,8 @@
 .LL58:
 	# $23.0 @s32 = add @s32 $03.2, 1
 	.loc 1 45 0
-	mov r10d, eax
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, eax
+	add ecx, 1
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L60 else L61
 	jo .LL60
@@ -397,9 +396,8 @@
 .LL65:
 	# $12.0 @s32 = add @s32 $05.1, 1
 	.loc 1 53 0
-	mov r10d, esi
-	add r10d, 1
-	mov edi, r10d
+	mov edi, esi
+	add edi, 1
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L67 else L68
 	jo .LL67
@@ -429,9 +427,8 @@
 	idiv DWORD PTR [rip + .Lint3]
 	mov rdx, r11
 	# $21.0 @s32 = mul @s32 $19.0, 2
-	mov r10d, eax
-	imul r10d, 2
-	mov r8d, r10d
+	mov r8d, eax
+	imul r8d, 2
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L77 else L78
 	jo .LL77
@@ -559,9 +556,8 @@
 .LL89:
 	# $21.0 @s32 = add @s32 $14.1, 1
 	.loc 1 65 0
-	mov r10d, edi
-	add r10d, 1
-	mov eax, r10d
+	mov eax, edi
+	add eax, 1
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L91 else L92
 	jo .LL91

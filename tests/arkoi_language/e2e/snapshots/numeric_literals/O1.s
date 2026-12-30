@@ -8,9 +8,8 @@
 "main":
 	# $06.0 @s32 = add @s32 41, 1
 	.loc 1 4 0
-	mov r10d, 41
-	add r10d, 1
-	mov eax, r10d
+	mov eax, 41
+	add eax, 1
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L5 else L6
 	jo .LL5
@@ -23,9 +22,8 @@
 .LL4:
 	# $13.0 @s32 = sub @s32 41, 1
 	.loc 1 7 0
-	mov r10d, 41
-	sub r10d, 1
-	mov eax, r10d
+	mov eax, 41
+	sub eax, 1
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L10 else L11
 	jo .LL10
@@ -38,9 +36,8 @@
 .LL9:
 	# $20.0 @s32 = sub @s32 41, -1
 	.loc 1 10 0
-	mov r10d, 41
-	sub r10d, -1
-	mov eax, r10d
+	mov eax, 41
+	sub eax, -1
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L15 else L16
 	jo .LL15
@@ -53,9 +50,8 @@
 .LL14:
 	# $27.0 @s32 = add @s32 -1, 1
 	.loc 1 13 0
-	mov r10d, -1
-	add r10d, 1
-	mov ecx, r10d
+	mov ecx, -1
+	add ecx, 1
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L20 else L21
 	jo .LL20
@@ -96,9 +92,8 @@
 .LL33:
 	# $55.0 @s32 = add @s32 255, 10
 	.loc 1 29 0
-	mov r10d, 255
-	add r10d, 10
-	mov eax, r10d
+	mov eax, 255
+	add eax, 10
 	# $56.0 @bool = status overflow $55.0
 	# if $56.0 then L37 else L38
 	jo .LL37
@@ -112,9 +107,8 @@
 .LL40:
 	# $62.0 @s32 = sub @s32 1000, 720
 	.loc 1 29 0
-	mov r10d, 1000
-	sub r10d, 720
-	mov ecx, r10d
+	mov ecx, 1000
+	sub ecx, 720
 	# $63.0 @bool = status overflow $62.0
 	# if $63.0 then L41 else L42
 	jo .LL41
@@ -127,9 +121,8 @@
 .LL36:
 	# $69.0 @u8 = sub @u8 5, 1
 	.loc 1 32 0
-	mov r10b, 5
-	sub r10b, 1
-	mov al, r10b
+	mov al, 5
+	sub al, 1
 	# $70.0 @bool = status overflow $69.0
 	# if $70.0 then L46 else L47
 	jc .LL46
@@ -142,9 +135,8 @@
 .LL45:
 	# $76.0 @f64 = add @f64 0.1, 0.2
 	.loc 1 36 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat0]
-	addsd xmm10, QWORD PTR [rip + .Lfloat1]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat0]
+	addsd xmm8, QWORD PTR [rip + .Lfloat1]
 	# $78.0 @bool = equ @f64 $76.0, 0.3
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat2]
 	# if $78.0 then L48 else L50

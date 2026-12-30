@@ -301,9 +301,7 @@
 	.loc 1 24 0
 	mov eax, ebx
 	# $11.0 @s32 = add @s32 $08.0, $10.0
-	mov r10d, ecx
-	add r10d, eax
-	mov eax, r10d
+	add eax, ecx
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L33 else L34
 	jo .LL33
@@ -341,9 +339,8 @@
 	# $04.0 @s32 = 2
 	mov eax, 2
 	# $05.0 @s32 = mul @s32 $03.0, 2
-	mov r10d, ecx
-	imul r10d, 2
-	mov eax, r10d
+	mov eax, ecx
+	imul eax, 2
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L37 else L38
 	jo .LL37
@@ -424,9 +421,7 @@
 	.loc 1 37 0
 	# $11.0 @s64 = $03.0
 	# $12.0 @s64 = add @s64 $10.0, $11.0
-	mov r10, rdi
-	add r10, rsi
-	mov rsi, r10
+	add rsi, rdi
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L45 else L46
 	jo .LL45
@@ -435,9 +430,7 @@
 	.loc 1 37 0
 	mov rdi, QWORD PTR [rbp - 8]
 	# $15.0 @s64 = add @s64 $12.0, $14.0
-	mov r10, rsi
-	add r10, rdi
-	mov rdi, r10
+	add rdi, rsi
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L47 else L48
 	jo .LL47
@@ -445,9 +438,8 @@
 	# $17.0 @s64 = $05.0
 	.loc 1 37 0
 	# $18.0 @s64 = add @s64 $15.0, $17.0
-	mov r10, rdi
-	add r10, rdx
-	mov rsi, r10
+	mov rsi, rdi
+	add rsi, rdx
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L49 else L50
 	jo .LL49
@@ -456,9 +448,7 @@
 	.loc 1 37 0
 	mov rdx, r8
 	# $21.0 @s64 = add @s64 $18.0, $20.0
-	mov r10, rsi
-	add r10, rdx
-	mov rdx, r10
+	add rdx, rsi
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L51 else L52
 	jo .LL51
@@ -474,9 +464,8 @@
 	# $26.0 @s64 = $08.0
 	.loc 1 37 0
 	# $27.0 @s64 = add @s64 $24.0, $26.0
-	mov r10, rdx
-	add r10, rax
-	mov rcx, r10
+	mov rcx, rdx
+	add rcx, rax
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L55 else L56
 	jo .LL55
@@ -566,9 +555,8 @@
 	# $09.0 @s32 = 1
 	mov eax, 1
 	# $10.0 @s32 = sub @s32 $08.0, 1
-	mov r10d, ecx
-	sub r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	sub eax, 1
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L64 else L65
 	jo .LL64
@@ -580,9 +568,7 @@
 	call "arkoi_arkoi_countdown"
 	# $14.0 @s32 = add @s32 $07.0, $13.0
 	.loc 1 43 0
-	mov r10d, ebx
-	add r10d, eax
-	mov eax, r10d
+	add eax, ebx
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L66 else L67
 	jo .LL66
@@ -645,9 +631,8 @@
 	# $09.0 @s32 = 1
 	mov eax, 1
 	# $10.0 @s32 = sub @s32 $08.0, 1
-	mov r10d, ecx
-	sub r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	sub eax, 1
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L73 else L74
 	jo .LL73
@@ -659,9 +644,7 @@
 	call "countdown"
 	# $14.0 @s32 = add @s32 $07.0, $13.0
 	.loc 1 48 0
-	mov r10d, ebx
-	add r10d, eax
-	mov eax, r10d
+	add eax, ebx
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L75 else L76
 	jo .LL75

@@ -341,121 +341,45 @@ void Generator::_generate(il::Binary& instruction) {
     }
 }
 
-std::optional<Condition> Generator::_add(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+std::optional<Condition>
+Generator::_add(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose addsd or addss.
         const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_addsd : &Generator::_addss;
-        (this->*instruction)(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
-
+        _calculate(result, left, right, type, instruction, OperandOrder::Any);
         return std::nullopt;
     }
 
-    // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-    // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-    if (left != result || !std::holds_alternative<Register>(left)) {
-        left = _store_temp_1(left, type);
-    }
-
-    // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-    if (is_wide_immediate(right, type)) {
-        right = _store_temp_2(right, type);
-    }
-
-    _add(left, right);
-
-    // Finally, store the lhs (where the result is written to) to the result operand.
-    _store(left, result, type);
+    _calculate(result, left, right, type, &Generator::_add, OperandOrder::Any);
 
     // The carry flag tells whether an unsigned result fits, and the overflow flag whether a signed one does
     return type.is_signed() ? Condition::Overflow : Condition::Carry;
 }
 
-std::optional<Condition> Generator::_sub(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+std::optional<Condition>
+Generator::_sub(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose subsd or subss.
         const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_subsd : &Generator::_subss;
-        (this->*instruction)(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
-
+        _calculate(result, left, right, type, instruction, OperandOrder::Fixed);
         return std::nullopt;
     }
 
-    // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-    // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-    if (left != result || !std::holds_alternative<Register>(left)) {
-        left = _store_temp_1(left, type);
-    }
-
-    // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-    if (is_wide_immediate(right, type)) {
-        right = _store_temp_2(right, type);
-    }
-
-    _sub(left, right);
-
-    // Finally, store the lhs (where the result is written to) to the result operand.
-    _store(left, result, type);
+    _calculate(result, left, right, type, &Generator::_sub, OperandOrder::Fixed);
 
     // The carry flag tells whether an unsigned result fits, and the overflow flag whether a signed one does
     return type.is_signed() ? Condition::Overflow : Condition::Carry;
 }
 
-std::optional<Condition> Generator::_mul(const Operand& result, Operand left, Operand right, const sem::Type& type) {
+std::optional<Condition>
+Generator::_mul(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose mulsd or mulss.
         const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_mulsd : &Generator::_mulss;
-        (this->*instruction)(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
-
+        _calculate(result, left, right, type, instruction, OperandOrder::Any);
         return std::nullopt;
     }
 
     if (type.is_signed() && type.size() != Size::BYTE) {
-        // The only valid combinations of left:right are reg:mem, reg:reg, mem:reg, reg:imm, mem:imm. But as left will
-        // always be a register, you only need to care about reg:mem, reg:reg, reg:imm, which covers all other cases.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // A 64-bit immediate can't be encoded in this instruction, thus it must be moved into a register first.
-        if (is_wide_immediate(right, type)) {
-            right = _store_temp_2(right, type);
-        }
-
         // This imul calculates at the width of the type, so its flags tell whether the signed product fits.
-        _imul(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
-
+        _calculate(result, left, right, type, &Generator::_imul, OperandOrder::Any);
         return Condition::Overflow;
     }
 
@@ -468,24 +392,41 @@ std::optional<Condition> Generator::_mul(const Operand& result, Operand left, Op
     return type.is_signed() ? Condition::Overflow : Condition::Carry;
 }
 
-void Generator::_div(const Operand& result, Operand left, const Operand& right, const sem::Type& type) {
+void Generator::_div(const Operand& result, const Operand& left, const Operand& right, const sem::Type& type) {
     if (std::holds_alternative<sem::Floating>(type)) {
-        // As there are no direct floating immediates (they will always be replaced with memory operands, see _load),
-        // we just need to adjust the lhs to a register, which we always do.
-        // Thus left:right will always be reg:mem or reg:reg, which is a valid operand encoding.
-        if (left != result || !std::holds_alternative<Register>(left)) {
-            left = _store_temp_1(left, type);
-        }
-
-        // Depending on the size of the type, either choose divsd or divss.
         const auto& instruction = (type.size() == Size::QWORD) ? &Generator::_divsd : &Generator::_divss;
-        (this->*instruction)(left, right);
-
-        // Finally, store the lhs (where the result is written to) to the result operand.
-        _store(left, result, type);
-    } else {
-        _calculate_in_a(result, left, right, type, &Generator::_divide_a);
+        _calculate(result, left, right, type, instruction, OperandOrder::Fixed);
+        return;
     }
+
+    _calculate_in_a(result, left, right, type, &Generator::_divide_a);
+}
+
+void Generator::_calculate(const Operand& result,
+                           Operand left,
+                           Operand right,
+                           const sem::Type& type,
+                           void (Generator::*calculate)(const Operand&, const Operand&),
+                           const OperandOrder order) {
+    // The left operand is moved into the register first, which must not overwrite the right operand
+    const auto* target = std::get_if<Register>(&result);
+    if (target && order == OperandOrder::Any && right == result && left != result) {
+        std::swap(left, right);
+    }
+
+    // A 64-bit immediate can't be encoded in the instruction, thus it must be moved into a register first.
+    if (is_wide_immediate(right, type)) {
+        right = _store_temp_2(right, type);
+    }
+
+    // The calculation always happens in a register, next to which the right operand can be a register, memory or an
+    // immediate of 32 bits
+    const auto in_result = target && (right != result || left == result);
+    const auto destination = in_result ? *target : _temp_1_register(type);
+
+    _store(left, destination, type);
+    (this->*calculate)(destination, right);
+    _store(destination, result, type);
 }
 
 void Generator::_calculate_in_a(const Operand& result,

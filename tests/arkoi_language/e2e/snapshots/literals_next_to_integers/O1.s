@@ -8,9 +8,8 @@
 "main":
 	# $08.0 @f64 = mul @f64 3, 1.5
 	.loc 1 4 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat0]
-	mulsd xmm10, QWORD PTR [rip + .Lfloat1]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat0]
+	mulsd xmm8, QWORD PTR [rip + .Lfloat1]
 	# $11.0 @bool = neq @f64 $08.0, 4.5
 	.loc 1 5 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat2]
@@ -20,9 +19,8 @@
 .LL4:
 	# $18.0 @f64 = div @f64 -7, 2
 	.loc 1 10 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat3]
-	divsd xmm10, QWORD PTR [rip + .Lfloat4]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat3]
+	divsd xmm8, QWORD PTR [rip + .Lfloat4]
 	# $20.0 @bool = neq @f64 $18.0, -3.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat5]
 	# if $20.0 then L5 else L7
@@ -31,9 +29,8 @@
 .LL7:
 	# $27.0 @f64 = add @f64 0.5, 255
 	.loc 1 14 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat6]
-	addsd xmm10, QWORD PTR [rip + .Lfloat7]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat6]
+	addsd xmm8, QWORD PTR [rip + .Lfloat7]
 	# $29.0 @bool = neq @f64 $27.0, 255.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat8]
 	# if $29.0 then L8 else L10
@@ -42,13 +39,10 @@
 .LL10:
 	# $36.0 @f64 = add @f64 0.5, 1
 	.loc 1 18 0
-	movsd xmm10, QWORD PTR [rip + .Lfloat9]
-	addsd xmm10, QWORD PTR [rip + .Lfloat10]
-	movsd xmm8, xmm10
+	movsd xmm8, QWORD PTR [rip + .Lfloat9]
+	addsd xmm8, QWORD PTR [rip + .Lfloat10]
 	# $37.0 @f64 = mul @f64 3, $36.0
-	movsd xmm10, QWORD PTR [rip + .Lfloat11]
-	mulsd xmm10, xmm8
-	movsd xmm8, xmm10
+	mulsd xmm8, QWORD PTR [rip + .Lfloat11]
 	# $39.0 @bool = neq @f64 $37.0, 4.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat12]
 	# if $39.0 then L11 else L13

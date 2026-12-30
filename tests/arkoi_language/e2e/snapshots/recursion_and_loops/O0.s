@@ -216,9 +216,8 @@
 	# $09.0 @s32 = 1
 	mov eax, 1
 	# $10.0 @s32 = sub @s32 $08.0, 1
-	mov r10d, ecx
-	sub r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	sub eax, 1
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L28 else L29
 	jo .LL28
@@ -230,9 +229,7 @@
 	call "arkoi_factorial_recursive"
 	# $14.0 @s32 = mul @s32 $07.0, $13.0
 	.loc 1 21 0
-	mov r10d, ebx
-	imul r10d, eax
-	mov eax, r10d
+	imul eax, ebx
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L30 else L31
 	jo .LL30
@@ -326,9 +323,8 @@
 	# $15.0 @s32 = 1
 	mov eax, 1
 	# $16.0 @s32 = sub @s32 $14.0, 1
-	mov r10d, ecx
-	sub r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	sub eax, 1
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L39 else L40
 	jo .LL39
@@ -379,9 +375,8 @@
 	# $08.0 @s32 = 1
 	mov eax, 1
 	# $09.0 @s32 = sub @s32 $07.0, 1
-	mov r10d, ecx
-	sub r10d, 1
-	mov eax, r10d
+	mov eax, ecx
+	sub eax, 1
 	# $10.0 @bool = status overflow $09.0
 	# if $10.0 then L46 else L47
 	jo .LL46
@@ -410,9 +405,7 @@
 	call "arkoi_fibonacci"
 	# $19.0 @s32 = add @s32 $12.0, $18.0
 	.loc 1 34 0
-	mov r10d, r12d
-	add r10d, eax
-	mov eax, r10d
+	add eax, r12d
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L50 else L51
 	jo .LL50
@@ -638,9 +631,7 @@
 	# $25.0 @s32 = $05.1
 	mov ecx, edi
 	# $26.0 @s32 = add @s32 $24.0, $25.0
-	mov r10d, eax
-	add r10d, ecx
-	mov ecx, r10d
+	add ecx, eax
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L77 else L78
 	jo .LL77
