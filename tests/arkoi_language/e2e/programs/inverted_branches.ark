@@ -1,0 +1,55 @@
+fun main() @s32:
+    if both_equal(1.0, 1.0, true) != 1:
+        return 1
+    if both_equal(1.0, 2.0, true) != 0:
+        return 2
+    if both_equal(nan_f64(0.0), nan_f64(0.0), true) != 0:
+        return 3
+    if both_unequal(1.0, 1.0, true) != 0:
+        return 4
+    if both_unequal(1.0, 2.0, true) != 1:
+        return 5
+    if both_unequal(nan_f64(0.0), nan_f64(0.0), true) != 1:
+        return 6
+    if both_greater(2.0, 1.0, true) != 1:
+        return 7
+    if both_greater(1.0, 1.0, true) != 0:
+        return 8
+    if both_greater(nan_f64(0.0), 1.0, true) != 0:
+        return 9
+    if both_less(1, 2, true) != 1:
+        return 10
+    if both_less(2, 2, true) != 0:
+        return 11
+    if both_less(1, 2, false) != 0:
+        return 12
+    return 0
+
+fun nan_f64(zero @f64) @f64:
+    return zero / zero
+
+# The block of a true condition is written right after the comparison, so the branch jumps on the inverted condition
+fun both_equal(a @f64, b @f64, c @bool) @s32:
+    mut result @s32 = 0
+    if c and a == b:
+        result = 1
+    return result
+
+# A NaN must still lead to the block of a true condition, which is reached without a jump
+fun both_unequal(a @f64, b @f64, c @bool) @s32:
+    mut result @s32 = 0
+    if c and a != b:
+        result = 1
+    return result
+
+fun both_greater(a @f64, b @f64, c @bool) @s32:
+    mut result @s32 = 0
+    if c and a > b:
+        result = 1
+    return result
+
+fun both_less(a @s32, b @s32, c @bool) @s32:
+    mut result @s32 = 0
+    if c and a < b:
+        result = 1
+    return result

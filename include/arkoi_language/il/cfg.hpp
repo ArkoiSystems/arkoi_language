@@ -304,8 +304,7 @@ public:
     friend bool operator!=(const BlockIterator& left, const BlockIterator& right) { return !(left == right); }
 
 private:
-    BlockTraversal::BlockOrder _order;
-    const Function* _function;
+    std::vector<BasicBlock*> _blocks;
 
     pointer _current{ nullptr };
     size_t _index{ };
@@ -401,6 +400,13 @@ public:
      * @return The convention, the name, the parameters and the return type (e.g. `fun[c] add($a.0 @s32) @s32`).
      */
     [[nodiscard]] std::string signature() const;
+
+    /**
+     * @brief Returns the blocks in the order that the iteration visits them, which starts with the entry.
+     *
+     * @return The reachable blocks, in the pre-order of a depth-first search that follows the next edge first.
+     */
+    [[nodiscard]] std::vector<BasicBlock*> blocks() const;
 
     /** @brief Returns an iterator to the entry, which only visits the reachable blocks. */
     [[nodiscard]] BlockIterator<BasicBlock> begin() { return BlockIterator<BasicBlock>(this); }

@@ -35,7 +35,6 @@
 	# if $11.0 then L2 else L4
 	jp .LL2
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $14.0 @s16 = -7
 	.loc 1 9 0
@@ -61,7 +60,6 @@
 	# if $20.0 then L5 else L7
 	jp .LL5
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $23.0 @u8 = 255
 	.loc 1 13 0
@@ -89,7 +87,6 @@
 	# if $29.0 then L8 else L10
 	jp .LL8
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $31.0 @s32 = 3
 	.loc 1 18 0
@@ -119,7 +116,6 @@
 	# if $39.0 then L11 else L13
 	jp .LL11
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# $42.0 @s64 = 9007199254740993
 	.loc 1 22 0
@@ -140,7 +136,6 @@
 	# if $47.0 then L19 else L18
 	jp .LL18
 	je .LL19
-	jmp .LL18
 .LL18:
 	# $48.0 @bool = loe @f64 $46.0, 9007199254740992
 	.loc 1 23 0
@@ -150,14 +145,12 @@
 	# $45.0 @bool = $48.0
 	# $45.1 @bool = $45.0
 	# goto L17
-	jmp .LL17
 .LL17:
 	# $52.0 @bool = $45.1
 	.loc 1 23 0
 	# if $52.0 then L14 else L16
 	test al, al
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# $54.0 @s32 = 3
 	.loc 1 27 0
@@ -169,7 +162,6 @@
 	cmp r10d, 0
 	# if $56.0 then L25 else L26
 	je .LL25
-	jmp .LL26
 .LL26:
 	# $57.0 @bool = equ @s32 2, -1
 	.loc 1 27 0
@@ -177,7 +169,6 @@
 	cmp r10d, -1
 	# if $57.0 then L29 else L28
 	je .LL29
-	jmp .LL28
 .LL28:
 	# $59.0 @s32 = div @s32 3, 2
 	.loc 1 27 0
@@ -192,7 +183,6 @@
 	cmp eax, 1
 	# if $61.0 then L22 else L24
 	jne .LL22
-	jmp .LL24
 .LL24:
 	# $63.0 @s32 = 0
 	.loc 1 30 0
@@ -201,7 +191,6 @@
 	mov eax, 0
 	# $01.6 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $64.0 @s32 = $01.6
 	# ret $64.0
@@ -221,8 +210,7 @@
 	mov r10d, 3
 	cmp r10d, -2147483648
 	# if $58.0 then L27 else L28
-	je .LL27
-	jmp .LL28
+	jne .LL28
 .LL27:
 	# stop "The quotient doesn't fit into @s32"
 	.loc 1 27 0
@@ -252,7 +240,6 @@
 	# if $49.0 then L20 else L21
 	jp .LL21
 	je .LL20
-	jmp .LL21
 .LL21:
 	# $50.0 @s64 = cast @f64 9007199254740992
 	.loc 1 23 0

@@ -15,7 +15,6 @@
 	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] widened_unsigned, 0
 	.loc 1 4 0
@@ -25,7 +24,6 @@
 	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] narrowed, 0
 	.loc 1 6 0
@@ -35,7 +33,6 @@
 	cmp eax, 0
 	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $14.0 @s32 = call[arkoi] written, 0
 	.loc 1 8 0
@@ -45,14 +42,12 @@
 	cmp eax, 0
 	# if $16.0 then L11 else L13
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# $01.0 @s32 = 0
 	.loc 1 10 0
 	mov eax, 0
 	# $01.4 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.4
 	leave
@@ -104,7 +99,6 @@
 	cmp r10w, -1
 	# if $15.0 then L16 else L18
 	jne .LL16
-	jmp .LL18
 .LL18:
 	# $19.0 @bool = neq @s32 -1, -1
 	.loc 1 20 0
@@ -112,7 +106,6 @@
 	cmp r10d, -1
 	# if $19.0 then L19 else L21
 	jne .LL19
-	jmp .LL21
 .LL21:
 	# $23.0 @bool = neq @s64 -1, -1
 	.loc 1 22 0
@@ -120,7 +113,6 @@
 	cmp r10, -1
 	# if $23.0 then L22 else L24
 	jne .LL22
-	jmp .LL24
 .LL24:
 	# $27.0 @bool = goe @s64 -1, 0
 	.loc 1 24 0
@@ -128,7 +120,6 @@
 	cmp r10, 0
 	# if $27.0 then L25 else L27
 	jge .LL25
-	jmp .LL27
 .LL27:
 	# $34.0 @bool = neq @f64 -1, -1
 	.loc 1 27 0
@@ -137,14 +128,12 @@
 	# if $34.0 then L28 else L30
 	jp .LL28
 	jne .LL28
-	jmp .LL30
 .LL30:
 	# $01.0 @s32 = 0
 	.loc 1 29 0
 	mov eax, 0
 	# $01.5 @s32 = $01.0
 	# goto L15
-	jmp .LL15
 .LL15:
 	# ret $01.5
 	ret
@@ -194,7 +183,6 @@
 	cmp r10d, 200
 	# if $09.0 then L33 else L35
 	jne .LL33
-	jmp .LL35
 .LL35:
 	# $18.0 @bool = neq @u64 4000000000, 4000000000
 	.loc 1 39 0
@@ -203,7 +191,6 @@
 	cmp r10, r11
 	# if $18.0 then L36 else L38
 	jne .LL36
-	jmp .LL38
 .LL38:
 	# $24.0 @bool = lth @s32 2000000000, 0
 	.loc 1 42 0
@@ -211,7 +198,6 @@
 	cmp r10d, 0
 	# if $24.0 then L39 else L40
 	jl .LL39
-	jmp .LL40
 .LL40:
 	# $28.0 @bool = neq @u64 2000000000, 2000000000
 	.loc 1 43 0
@@ -219,14 +205,12 @@
 	cmp r10, 2000000000
 	# if $28.0 then L41 else L43
 	jne .LL41
-	jmp .LL43
 .LL43:
 	# $01.0 @s32 = 0
 	.loc 1 45 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L32
-	jmp .LL32
 .LL32:
 	# ret $01.3
 	ret
@@ -268,7 +252,6 @@
 	cmp r10d, 0
 	# if $06.0 then L46 else L47
 	jl .LL46
-	jmp .LL47
 .LL47:
 	# $07.0 @bool = gth @s32 200, 255
 	.loc 1 50 0
@@ -276,7 +259,6 @@
 	cmp r10d, 255
 	# if $07.0 then L46 else L48
 	jg .LL46
-	jmp .LL48
 .LL48:
 	# $11.0 @bool = neq @u8 200, 200
 	.loc 1 51 0
@@ -284,7 +266,6 @@
 	cmp r10b, 200
 	# if $11.0 then L49 else L51
 	jne .LL49
-	jmp .LL51
 .LL51:
 	# $17.0 @bool = lth @s32 -56, -128
 	.loc 1 54 0
@@ -292,7 +273,6 @@
 	cmp r10d, -128
 	# if $17.0 then L52 else L53
 	jl .LL52
-	jmp .LL53
 .LL53:
 	# $18.0 @bool = gth @s32 -56, 127
 	.loc 1 54 0
@@ -300,7 +280,6 @@
 	cmp r10d, 127
 	# if $18.0 then L52 else L54
 	jg .LL52
-	jmp .LL54
 .LL54:
 	# $25.0 @bool = neq @s64 -56, -56
 	.loc 1 56 0
@@ -308,14 +287,12 @@
 	cmp r10, -56
 	# if $25.0 then L55 else L57
 	jne .LL55
-	jmp .LL57
 .LL57:
 	# $01.0 @s32 = 0
 	.loc 1 58 0
 	mov eax, 0
 	# $01.2 @s32 = $01.0
 	# goto L45
-	jmp .LL45
 .LL45:
 	# ret $01.2
 	ret
@@ -356,7 +333,6 @@
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat5]
 	# if $05.0 then L64 else L63
 	ja .LL64
-	jmp .LL63
 .LL63:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 63 0
@@ -369,8 +345,7 @@
 	movsd xmm10, QWORD PTR [rip + .Lfloat8]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat9]
 	# if $06.0 then L65 else L63
-	ja .LL65
-	jmp .LL63
+	jbe .LL63
 .LL65:
 	# $09.0 @bool = neq @s32 2, 2
 	.loc 1 63 0
@@ -378,7 +353,6 @@
 	cmp r10d, 2
 	# if $09.0 then L60 else L62
 	jne .LL60
-	jmp .LL62
 .LL62:
 	# $14.0 @bool = lth @s32 200, 0
 	.loc 1 66 0
@@ -386,7 +360,6 @@
 	cmp r10d, 0
 	# if $14.0 then L69 else L70
 	jl .LL69
-	jmp .LL70
 .LL70:
 	# $15.0 @bool = gth @s32 200, 255
 	.loc 1 66 0
@@ -394,7 +367,6 @@
 	cmp r10d, 255
 	# if $15.0 then L69 else L71
 	jg .LL69
-	jmp .LL71
 .LL71:
 	# $18.0 @bool = neq @u8 200, 200
 	.loc 1 66 0
@@ -402,7 +374,6 @@
 	cmp r10b, 200
 	# if $18.0 then L66 else L68
 	jne .LL66
-	jmp .LL68
 .LL68:
 	# $21.0 @bool = lth @s32 200, 0
 	.loc 1 68 0
@@ -410,7 +381,6 @@
 	cmp r10d, 0
 	# if $21.0 then L75 else L76
 	jl .LL75
-	jmp .LL76
 .LL76:
 	# $22.0 @bool = gth @s32 200, 255
 	.loc 1 68 0
@@ -418,7 +388,6 @@
 	cmp r10d, 255
 	# if $22.0 then L75 else L77
 	jg .LL75
-	jmp .LL77
 .LL77:
 	# $26.0 @s32 = add @s32 200, 1
 	.loc 1 68 0
@@ -428,14 +397,12 @@
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L78 else L79
 	jo .LL78
-	jmp .LL79
 .LL79:
 	# $29.0 @bool = neq @s32 $26.0, 201
 	.loc 1 68 0
 	cmp eax, 201
 	# if $29.0 then L72 else L74
 	jne .LL72
-	jmp .LL74
 .LL74:
 	# $32.0 @bool = lth @f64 2.9, 2147483648
 	.loc 1 70 0
@@ -443,7 +410,6 @@
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat10]
 	# if $32.0 then L84 else L83
 	ja .LL84
-	jmp .LL83
 .LL83:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 70 0
@@ -456,8 +422,7 @@
 	movsd xmm10, QWORD PTR [rip + .Lfloat13]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat14]
 	# if $33.0 then L85 else L83
-	ja .LL85
-	jmp .LL83
+	jbe .LL83
 .LL85:
 	# $37.0 @f64 = div @f64 2, 4
 	.loc 1 70 0
@@ -469,14 +434,12 @@
 	# if $39.0 then L80 else L82
 	jp .LL80
 	jne .LL80
-	jmp .LL82
 .LL82:
 	# $01.0 @s32 = 0
 	.loc 1 72 0
 	mov eax, 0
 	# $01.4 @s32 = $01.0
 	# goto L59
-	jmp .LL59
 .LL59:
 	# ret $01.4
 	ret

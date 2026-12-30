@@ -15,7 +15,6 @@
 	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] returned_texts, 0
 	.loc 1 4 0
@@ -25,7 +24,6 @@
 	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] many_texts, 0
 	.loc 1 6 0
@@ -35,14 +33,12 @@
 	cmp eax, 0
 	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $01.0 @s32 = 0
 	.loc 1 8 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.3
 	leave
@@ -98,7 +94,6 @@
 	cmp eax, 42
 	# if $10.0 then L13 else L15
 	jne .LL13
-	jmp .LL15
 .LL15:
 	# $12.0 @*u8 = "a"
 	.loc 1 14 0
@@ -134,7 +129,6 @@
 	cmp eax, 42
 	# if $30.0 then L16 else L18
 	jne .LL16
-	jmp .LL18
 .LL18:
 	# $33.0 @*u8 = "Hello world"
 	.loc 1 16 0
@@ -153,14 +147,12 @@
 	cmp eax, 42
 	# if $42.0 then L19 else L21
 	jne .LL19
-	jmp .LL21
 .LL21:
 	# $01.0 @s32 = 0
 	.loc 1 19 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L12
-	jmp .LL12
 .LL12:
 	# ret $01.3
 	leave
@@ -243,14 +235,12 @@
 	cmp eax, 42
 	# if $19.0 then L28 else L30
 	jne .LL28
-	jmp .LL30
 .LL30:
 	# $01.0 @s32 = 0
 	.loc 1 33 0
 	mov eax, 0
 	# $01.1 @s32 = $01.0
 	# goto L27
-	jmp .LL27
 .LL27:
 	# ret $01.1
 	pop rbx
@@ -274,14 +264,12 @@
 	.loc 1 36 0
 	test al, al
 	jne .LL33
-	jmp .LL35
 .LL35:
 	# $05.0 @*u8 = "Hello world"
 	.loc 1 38 0
 	lea rax, QWORD PTR [rip + .Ltext9]
 	# $01.1 @*u8 = $05.0
 	# goto L32
-	jmp .LL32
 .LL32:
 	# ret $01.1
 	ret
@@ -389,7 +377,6 @@
 	cmp eax, 42
 	# if $52.0 then L38 else L40
 	jne .LL38
-	jmp .LL40
 .LL40:
 	# arg @*u8 $17.0
 	# arg @*u8 $19.0
@@ -418,7 +405,6 @@
 	cmp eax, 42
 	# if $72.0 then L41 else L43
 	jne .LL41
-	jmp .LL43
 .LL43:
 	# arg @*u8 $31.0
 	# arg @*u8 $33.0
@@ -447,14 +433,12 @@
 	cmp eax, 42
 	# if $92.0 then L44 else L46
 	jne .LL44
-	jmp .LL46
 .LL46:
 	# $01.0 @s32 = 0
 	.loc 1 64 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L37
-	jmp .LL37
 .LL37:
 	# ret $01.3
 	pop r15

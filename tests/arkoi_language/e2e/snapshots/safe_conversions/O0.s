@@ -18,7 +18,6 @@
 	cmp ecx, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] mixed_comparisons, 0
 	.loc 1 4 0
@@ -31,7 +30,6 @@
 	cmp ecx, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] small_divisions, 0
 	.loc 1 6 0
@@ -43,7 +41,6 @@
 	cmp eax, 0
 	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $14.0 @s32 = 0
 	.loc 1 8 0
@@ -52,7 +49,6 @@
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $15.0 @s32 = $01.3
 	# ret $15.0
@@ -114,7 +110,6 @@
 	# $10.0 @bool = status overflow $09.0
 	# if $10.0 then L13 else L14
 	jc .LL13
-	jmp .LL14
 .LL14:
 	# $06.0 @u8 = $09.0
 	.loc 1 14 0
@@ -128,7 +123,6 @@
 	cmp cl, 255
 	# if $13.0 then L15 else L17
 	jne .LL15
-	jmp .LL17
 .LL17:
 	# $16.0 @s8 = -100
 	.loc 1 17 0
@@ -145,7 +139,6 @@
 	cmp r10b, 0
 	# if $19.0 then L21 else L22
 	je .LL21
-	jmp .LL22
 .LL22:
 	# $20.0 @bool = equ @s8 3, -1
 	.loc 1 18 0
@@ -153,7 +146,6 @@
 	cmp r10b, -1
 	# if $20.0 then L25 else L24
 	je .LL25
-	jmp .LL24
 .LL24:
 	# $22.0 @s8 = div @s8 -100, 3
 	.loc 1 18 0
@@ -166,7 +158,6 @@
 	cmp al, -33
 	# if $24.0 then L18 else L20
 	jne .LL18
-	jmp .LL20
 .LL20:
 	# $27.0 @u16 = 255
 	.loc 1 20 0
@@ -189,7 +180,6 @@
 	# $31.0 @bool = status overflow $30.0
 	# if $31.0 then L29 else L30
 	jc .LL29
-	jmp .LL30
 .LL30:
 	# $32.0 @u16 = 65535
 	.loc 1 21 0
@@ -198,7 +188,6 @@
 	cmp cx, 65535
 	# if $33.0 then L26 else L28
 	jne .LL26
-	jmp .LL28
 .LL28:
 	# $36.0 @s16 = -300
 	.loc 1 23 0
@@ -220,7 +209,6 @@
 	# $42.0 @bool = status overflow $41.0
 	# if $42.0 then L31 else L32
 	jo .LL31
-	jmp .LL32
 .LL32:
 	# $37.0 @s16 = $41.0
 	.loc 1 24 0
@@ -234,7 +222,6 @@
 	cmp cx, -400
 	# if $45.0 then L33 else L35
 	jne .LL33
-	jmp .LL35
 .LL35:
 	# $48.0 @bool = 1
 	.loc 1 27 0
@@ -253,7 +240,6 @@
 	# $53.0 @bool = status overflow $52.0
 	# if $53.0 then L39 else L40
 	jc .LL39
-	jmp .LL40
 .LL40:
 	# $54.0 @u8 = 16
 	.loc 1 28 0
@@ -262,7 +248,6 @@
 	cmp cl, 16
 	# if $55.0 then L36 else L38
 	jne .LL36
-	jmp .LL38
 .LL38:
 	# $57.0 @s32 = 100
 	.loc 1 31 0
@@ -276,7 +261,6 @@
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L44 else L45
 	jo .LL44
-	jmp .LL45
 .LL45:
 	# $61.0 @s32 = 300
 	.loc 1 31 0
@@ -285,7 +269,6 @@
 	cmp ecx, 300
 	# if $62.0 then L41 else L43
 	jne .LL41
-	jmp .LL43
 .LL43:
 	# $64.0 @s32 = 0
 	.loc 1 33 0
@@ -294,7 +277,6 @@
 	mov eax, 0
 	# $01.6 @s32 = $01.0
 	# goto L12
-	jmp .LL12
 .LL12:
 	# $65.0 @s32 = $01.6
 	# ret $65.0
@@ -374,8 +356,7 @@
 	mov r10b, -100
 	cmp r10b, -128
 	# if $21.0 then L23 else L24
-	je .LL23
-	jmp .LL24
+	jne .LL24
 .LL23:
 	# stop "The quotient doesn't fit into @s8"
 	.loc 1 18 0
@@ -433,7 +414,6 @@
 	cmp rax, rcx
 	# if $10.0 then L48 else L50
 	jge .LL48
-	jmp .LL50
 .LL50:
 	# $13.0 @s8 = -1
 	.loc 1 41 0
@@ -463,7 +443,6 @@
 	cmp al, 0
 	# if $21.0 then L51 else L53
 	je .LL51
-	jmp .LL53
 .LL53:
 	# $24.0 @f32 = 0.5
 	.loc 1 45 0
@@ -492,7 +471,6 @@
 	ucomisd xmm8, xmm9
 	# if $31.0 then L54 else L56
 	jae .LL54
-	jmp .LL56
 .LL56:
 	# $33.0 @s32 = 0
 	.loc 1 49 0
@@ -501,7 +479,6 @@
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L47
-	jmp .LL47
 .LL47:
 	# $34.0 @s32 = $01.3
 	# ret $34.0
@@ -558,7 +535,6 @@
 	cmp r10b, 0
 	# if $08.0 then L62 else L63
 	je .LL62
-	jmp .LL63
 .LL63:
 	# $09.0 @u8 = div @u8 250, 7
 	.loc 1 55 0
@@ -571,7 +547,6 @@
 	cmp al, 35
 	# if $11.0 then L59 else L61
 	jne .LL59
-	jmp .LL61
 .LL61:
 	# $14.0 @s16 = -30000
 	.loc 1 57 0
@@ -593,7 +568,6 @@
 	cmp r10w, 0
 	# if $19.0 then L67 else L68
 	je .LL67
-	jmp .LL68
 .LL68:
 	# $20.0 @bool = equ @s16 7, -1
 	.loc 1 59 0
@@ -601,7 +575,6 @@
 	cmp r10w, -1
 	# if $20.0 then L71 else L70
 	je .LL71
-	jmp .LL70
 .LL70:
 	# $22.0 @s16 = div @s16 -30000, 7
 	.loc 1 59 0
@@ -619,7 +592,6 @@
 	cmp cx, -4285
 	# if $24.0 then L64 else L66
 	jne .LL64
-	jmp .LL66
 .LL66:
 	# $27.0 @u16 = 60000
 	.loc 1 61 0
@@ -641,7 +613,6 @@
 	cmp r10w, 0
 	# if $32.0 then L75 else L76
 	je .LL75
-	jmp .LL76
 .LL76:
 	# $33.0 @u16 = div @u16 60000, 7
 	.loc 1 63 0
@@ -659,7 +630,6 @@
 	cmp cx, 8571
 	# if $35.0 then L72 else L74
 	jne .LL72
-	jmp .LL74
 .LL74:
 	# $38.0 @s8 = -5
 	.loc 1 65 0
@@ -685,7 +655,6 @@
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L80 else L81
 	jo .LL80
-	jmp .LL81
 .LL81:
 	# $45.0 @s8 = -100
 	.loc 1 67 0
@@ -694,7 +663,6 @@
 	cmp cl, -100
 	# if $46.0 then L77 else L79
 	jne .LL77
-	jmp .LL79
 .LL79:
 	# $49.0 @s8 = -100
 	.loc 1 69 0
@@ -716,7 +684,6 @@
 	cmp r10b, 0
 	# if $54.0 then L85 else L86
 	je .LL85
-	jmp .LL86
 .LL86:
 	# $55.0 @bool = equ @s8 7, -1
 	.loc 1 71 0
@@ -724,7 +691,6 @@
 	cmp r10b, -1
 	# if $55.0 then L89 else L88
 	je .LL89
-	jmp .LL88
 .LL88:
 	# $57.0 @s8 = div @s8 -100, 7
 	.loc 1 71 0
@@ -737,7 +703,6 @@
 	cmp al, -14
 	# if $59.0 then L82 else L84
 	jne .LL82
-	jmp .LL84
 .LL84:
 	# $62.0 @u8 = 200
 	.loc 1 73 0
@@ -761,7 +726,6 @@
 	# $68.0 @bool = status overflow $67.0
 	# if $68.0 then L93 else L94
 	jc .LL93
-	jmp .LL94
 .LL94:
 	# $69.0 @u8 = 150
 	.loc 1 75 0
@@ -770,7 +734,6 @@
 	cmp cl, 150
 	# if $70.0 then L90 else L92
 	jne .LL90
-	jmp .LL92
 .LL92:
 	# $72.0 @s32 = 0
 	.loc 1 77 0
@@ -779,7 +742,6 @@
 	mov eax, 0
 	# $01.6 @s32 = $01.0
 	# goto L58
-	jmp .LL58
 .LL58:
 	# $73.0 @s32 = $01.6
 	# ret $73.0
@@ -814,8 +776,7 @@
 	mov r10b, -100
 	cmp r10b, -128
 	# if $56.0 then L87 else L88
-	je .LL87
-	jmp .LL88
+	jne .LL88
 .LL87:
 	# stop "The quotient doesn't fit into @s8"
 	.loc 1 71 0
@@ -873,8 +834,7 @@
 	mov r10w, -30000
 	cmp r10w, -32768
 	# if $21.0 then L69 else L70
-	je .LL69
-	jmp .LL70
+	jne .LL70
 .LL69:
 	# stop "The quotient doesn't fit into @s16"
 	.loc 1 59 0

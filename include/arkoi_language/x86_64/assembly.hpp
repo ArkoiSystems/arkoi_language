@@ -101,7 +101,11 @@ public:
         SETNP,
         SETP,
         SETC,
+        SETNC,
         SETO,
+        SETNO,
+        SETS,
+        SETNS,
         OR,
         XOR,
         AND,
@@ -121,9 +125,13 @@ public:
         JB,
         JBE,
         JO,
+        JNO,
         JC,
+        JNC,
         JS,
+        JNS,
         JP,
+        JNP,
         JMP,
         MOVSD,
         MOVSS,
@@ -166,8 +174,11 @@ enum class Condition {
     Below,               ///< The left unsigned integer is less.
     BelowEqual,          ///< The left unsigned integer is less or equal.
     Overflow,            ///< A signed result didn't fit, or a product of any sign.
+    NoOverflow,          ///< A signed result fit, or a product of any sign.
     Carry,               ///< An unsigned result didn't fit.
+    NoCarry,             ///< An unsigned result fit.
     Sign,                ///< The result is negative.
+    NoSign,              ///< The result isn't negative.
     Parity,              ///< A comparison of floating-point numbers had NaN.
     NoParity,            ///< A comparison of floating-point numbers had no NaN.
     OrderedEqual,        ///< Both floating-point numbers are equal and not NaN, which needs two flags.
@@ -225,6 +236,14 @@ Instruction::Opcode set_opcode(Condition condition);
  * @return The opcode of the `jcc` (e.g. `JE` for `Equal`).
  */
 Instruction::Opcode jump_opcode(Condition condition);
+
+/**
+ * @brief Returns the condition that holds exactly if the given one doesn't.
+ *
+ * @param condition The condition to invert.
+ * @return The opposite condition (e.g. `LessEqual` for `Greater`).
+ */
+Condition invert(Condition condition);
 
 /**
  * @brief Returns an instruction with its operands in the Intel syntax, indented by a tab.

@@ -17,7 +17,6 @@
 	cmp eax, 120
 	# if $06.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# arg @s32 5
 	# $10.0 @s32 = call[arkoi] factorial_while, 1
@@ -29,7 +28,6 @@
 	cmp eax, 120
 	# if $12.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# arg @s32 10
 	# $16.0 @s32 = call[arkoi] fibonacci, 1
@@ -41,7 +39,6 @@
 	cmp eax, 55
 	# if $18.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# arg @s32 1
 	# $22.0 @s32 = call[arkoi] classify, 1
@@ -53,7 +50,6 @@
 	cmp eax, 10
 	# if $24.0 then L11 else L13
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# arg @s32 2
 	# $28.0 @s32 = call[arkoi] classify, 1
@@ -65,7 +61,6 @@
 	cmp eax, 20
 	# if $30.0 then L14 else L16
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# arg @s32 3
 	# $34.0 @s32 = call[arkoi] classify, 1
@@ -77,7 +72,6 @@
 	cmp eax, 30
 	# if $36.0 then L17 else L19
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# arg @s32 10
 	# $40.0 @s32 = call[arkoi] sum_of_even, 1
@@ -89,14 +83,12 @@
 	cmp eax, 30
 	# if $42.0 then L20 else L22
 	jne .LL20
-	jmp .LL22
 .LL22:
 	# $01.0 @s32 = 0
 	.loc 1 16 0
 	mov eax, 0
 	# $01.7 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.7
 	leave
@@ -164,7 +156,6 @@
 	cmp ebx, 1
 	# if $05.0 then L25 else L27
 	jle .LL25
-	jmp .LL27
 .LL27:
 	# $10.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 21 0
@@ -174,7 +165,6 @@
 	# $11.0 @bool = status overflow $10.0
 	# if $11.0 then L28 else L29
 	jo .LL28
-	jmp .LL29
 .LL29:
 	# arg @s32 $10.0
 	# $13.0 @s32 = call[arkoi] factorial_recursive, 1
@@ -189,12 +179,10 @@
 	# $15.0 @bool = status overflow $14.0
 	# if $15.0 then L30 else L31
 	jo .LL30
-	jmp .LL31
 .LL31:
 	# $01.1 @s32 = $14.0
 	# goto L24
 	.loc 1 21 0
-	jmp .LL24
 .LL24:
 	# ret $01.1
 	pop rbx
@@ -234,14 +222,12 @@
 	# $03.1 @s32 = $02.0
 	mov esi, edx
 	# goto L34
-	jmp .LL34
 .LL34:
 	# $09.0 @bool = gth @s32 $03.1, 1
 	.loc 1 26 0
 	cmp esi, 1
 	# if $09.0 then L35 else L36
 	jg .LL35
-	jmp .LL36
 .LL36:
 	# ret $05.1
 	mov eax, ecx
@@ -253,7 +239,6 @@
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L37 else L38
 	jo .LL37
-	jmp .LL38
 .LL38:
 	# $05.2 @s32 = $12.0
 	.loc 1 27 0
@@ -266,7 +251,6 @@
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L39 else L40
 	jo .LL39
-	jmp .LL40
 .LL40:
 	# $03.2 @s32 = $16.0
 	.loc 1 28 0
@@ -304,7 +288,6 @@
 	cmp ebx, 1
 	# if $05.0 then L43 else L45
 	jle .LL43
-	jmp .LL45
 .LL45:
 	# $09.0 @s32 = sub @s32 $02.0, 1
 	.loc 1 34 0
@@ -314,7 +297,6 @@
 	# $10.0 @bool = status overflow $09.0
 	# if $10.0 then L46 else L47
 	jo .LL46
-	jmp .LL47
 .LL47:
 	# arg @s32 $09.0
 	# $12.0 @s32 = call[arkoi] fibonacci, 1
@@ -330,7 +312,6 @@
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L48 else L49
 	jo .LL48
-	jmp .LL49
 .LL49:
 	# arg @s32 $15.0
 	# $18.0 @s32 = call[arkoi] fibonacci, 1
@@ -345,12 +326,10 @@
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L50 else L51
 	jo .LL50
-	jmp .LL51
 .LL51:
 	# $01.1 @s32 = $19.0
 	# goto L42
 	.loc 1 34 0
-	jmp .LL42
 .LL42:
 	# ret $01.1
 	pop r12
@@ -394,21 +373,18 @@
 	cmp ecx, 1
 	# if $05.0 then L54 else L55
 	je .LL54
-	jmp .LL55
 .LL55:
 	# $09.0 @bool = equ @s32 $02.0, 2
 	.loc 1 40 0
 	cmp ecx, 2
 	# if $09.0 then L57 else L58
 	je .LL57
-	jmp .LL58
 .LL58:
 	# $01.0 @s32 = 30
 	.loc 1 43 0
 	mov eax, 30
 	# $01.2 @s32 = $01.0
 	# goto L53
-	jmp .LL53
 .LL53:
 	# ret $01.2
 	ret
@@ -443,14 +419,12 @@
 	# $03.1 @s32 = $03.0
 	mov edi, eax
 	# goto L62
-	jmp .LL62
 .LL62:
 	# $09.0 @bool = loe @s32 $05.1, $02.0
 	.loc 1 49 0
 	cmp edx, ecx
 	# if $09.0 then L63 else L64
 	jle .LL63
-	jmp .LL64
 .LL64:
 	# ret $03.1
 	mov eax, edi
@@ -466,7 +440,6 @@
 	cmp r10d, 0
 	# if $13.0 then L68 else L69
 	je .LL68
-	jmp .LL69
 .LL69:
 	# $14.0 @bool = equ @s32 2, -1
 	.loc 1 50 0
@@ -474,7 +447,6 @@
 	cmp r10d, -1
 	# if $14.0 then L72 else L71
 	je .LL72
-	jmp .LL71
 .LL71:
 	# $16.0 @s32 = div @s32 $11.0, 2
 	.loc 1 50 0
@@ -490,7 +462,6 @@
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L73 else L74
 	jo .LL73
-	jmp .LL74
 .LL74:
 	# $20.0 @s32 = sub @s32 $10.0, $18.0
 	.loc 1 50 0
@@ -500,19 +471,16 @@
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L75 else L76
 	jo .LL75
-	jmp .LL76
 .LL76:
 	# $23.0 @bool = equ @s32 $20.0, 0
 	.loc 1 50 0
 	cmp eax, 0
 	# if $23.0 then L65 else L66
 	je .LL65
-	jmp .LL66
 .LL66:
 	# $03.2 @s32 = $03.1
 	mov eax, edi
 	# goto L67
-	jmp .LL67
 .LL67:
 	# $30.0 @s32 = add @s32 $05.1, 1
 	.loc 1 52 0
@@ -520,7 +488,6 @@
 	# $31.0 @bool = status overflow $30.0
 	# if $31.0 then L79 else L80
 	jo .LL79
-	jmp .LL80
 .LL80:
 	# $05.2 @s32 = $30.0
 	.loc 1 52 0
@@ -544,7 +511,6 @@
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L77 else L78
 	jo .LL77
-	jmp .LL78
 .LL78:
 	# $03.3 @s32 = $26.0
 	.loc 1 51 0
@@ -575,8 +541,7 @@
 	.loc 1 50 0
 	cmp r8d, -2147483648
 	# if $15.0 then L70 else L71
-	je .LL70
-	jmp .LL71
+	jne .LL71
 .LL70:
 	# stop "The quotient doesn't fit into @s32"
 	.loc 1 50 0

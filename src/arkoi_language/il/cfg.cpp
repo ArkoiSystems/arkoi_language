@@ -203,15 +203,14 @@ BasicBlock* DominatorTree::_intersect(BasicBlock* u,
 }
 
 template <typename Block>
-BlockIterator<Block>::BlockIterator(const Function* function) :
-    _function(function) {
-    if (!_function || !_function->entry()) {
+BlockIterator<Block>::BlockIterator(const Function* function) {
+    if (!function) {
         return;
     }
 
-    _order = BlockTraversal::build(_function->entry(), BlockTraversal::DFSOrder::PreOrder);
-    if (!_order.blocks.empty()) {
-        _current = _order.blocks[_index];
+    _blocks = function->blocks();
+    if (!_blocks.empty()) {
+        _current = _blocks[_index];
     }
 }
 
@@ -222,8 +221,8 @@ BlockIterator<Block>& BlockIterator<Block>::operator++() {
     }
 
     _index++;
-    if (_index < _order.blocks.size()) {
-        _current = _order.blocks[_index];
+    if (_index < _blocks.size()) {
+        _current = _blocks[_index];
     } else {
         _current = nullptr;
     }
@@ -242,7 +241,7 @@ template <typename Block>
 BlockIterator<Block>& BlockIterator<Block>::operator--() {
     if (_index > 0) {
         _index--;
-        _current = _order.blocks[_index];
+        _current = _blocks[_index];
     }
 
     return *this;
@@ -257,7 +256,7 @@ BlockIterator<Block> BlockIterator<Block>::operator--(int) {
 
 template <typename Block>
 Block& BlockIterator<Block>::operator[](const size_t index) const {
-    return *_order.blocks[_index + index];
+    return *_blocks[_index + index];
 }
 
 template <typename Block>
@@ -352,6 +351,10 @@ std::string Function::signature() const {
     }
 
     return text + std::format(") @{}", _type);
+}
+
+std::vector<BasicBlock*> Function::blocks() const {
+    return BlockTraversal::build(_entry, BlockTraversal::DFSOrder::PreOrder).blocks;
 }
 
 std::string il::to_string(const BasicBlock& block) {

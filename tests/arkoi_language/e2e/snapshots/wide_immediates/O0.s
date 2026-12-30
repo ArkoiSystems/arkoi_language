@@ -18,7 +18,6 @@
 	cmp ecx, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] used_in_instructions, 0
 	.loc 1 4 0
@@ -31,7 +30,6 @@
 	cmp ecx, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $10.0 @s32 = 0
 	.loc 1 6 0
@@ -40,7 +38,6 @@
 	mov eax, 0
 	# $01.2 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $11.0 @s32 = $01.2
 	# ret $11.0
@@ -127,7 +124,6 @@
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L13 else L14
 	jo .LL13
-	jmp .LL14
 .LL14:
 	# $24.0 @s64 = 5000000003
 	.loc 1 19 0
@@ -140,7 +136,6 @@
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L15 else L16
 	jo .LL15
-	jmp .LL16
 .LL16:
 	# $27.0 @s64 = 5000000004
 	.loc 1 19 0
@@ -151,7 +146,6 @@
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L17 else L18
 	jo .LL17
-	jmp .LL18
 .LL18:
 	# $30.0 @s64 = -5000000005
 	.loc 1 19 0
@@ -162,7 +156,6 @@
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L19 else L20
 	jo .LL19
-	jmp .LL20
 .LL20:
 	# $33.0 @s64 = -5000000006
 	.loc 1 19 0
@@ -173,7 +166,6 @@
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L21 else L22
 	jo .LL21
-	jmp .LL22
 .LL22:
 	# $36.0 @s64 = -5000000007
 	.loc 1 19 0
@@ -186,7 +178,6 @@
 	# $38.0 @bool = status overflow $37.0
 	# if $38.0 then L23 else L24
 	jo .LL23
-	jmp .LL24
 .LL24:
 	# $39.0 @s64 = -5000000008
 	.loc 1 19 0
@@ -199,7 +190,6 @@
 	# $41.0 @bool = status overflow $40.0
 	# if $41.0 then L25 else L26
 	jo .LL25
-	jmp .LL26
 .LL26:
 	# $42.0 @s64 = -16
 	.loc 1 19 0
@@ -208,7 +198,6 @@
 	cmp rcx, -16
 	# if $43.0 then L10 else L12
 	jne .LL10
-	jmp .LL12
 .LL12:
 	# $45.0 @s64 = 5000000004
 	.loc 1 21 0
@@ -223,7 +212,6 @@
 	# $48.0 @bool = status overflow $47.0
 	# if $48.0 then L30 else L31
 	jo .LL30
-	jmp .LL31
 .LL31:
 	# $49.0 @s64 = 3
 	.loc 1 21 0
@@ -232,7 +220,6 @@
 	cmp rcx, 3
 	# if $50.0 then L27 else L29
 	jne .LL27
-	jmp .LL29
 .LL29:
 	# $52.0 @u64 = 4294967295
 	.loc 1 23 0
@@ -246,7 +233,6 @@
 	# $55.0 @bool = status overflow $54.0
 	# if $55.0 then L35 else L36
 	jc .LL35
-	jmp .LL36
 .LL36:
 	# $56.0 @u64 = 4294967296
 	.loc 1 23 0
@@ -256,7 +242,6 @@
 	cmp rcx, r11
 	# if $57.0 then L32 else L34
 	jne .LL32
-	jmp .LL34
 .LL34:
 	# $59.0 @s32 = 0
 	.loc 1 25 0
@@ -265,7 +250,6 @@
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L9
-	jmp .LL9
 .LL9:
 	# $60.0 @s32 = $01.3
 	# ret $60.0
@@ -374,7 +358,6 @@
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L42 else L43
 	jo .LL42
-	jmp .LL43
 .LL43:
 	# $08.0 @s64 = 10000000000
 	.loc 1 30 0
@@ -384,7 +367,6 @@
 	cmp rax, r11
 	# if $09.0 then L39 else L41
 	jne .LL39
-	jmp .LL41
 .LL41:
 	# $11.0 @s64 = 5000000000
 	.loc 1 32 0
@@ -399,7 +381,6 @@
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L47 else L48
 	jo .LL47
-	jmp .LL48
 .LL48:
 	# $15.0 @s64 = -1000000000
 	.loc 1 32 0
@@ -408,7 +389,6 @@
 	cmp rcx, -1000000000
 	# if $16.0 then L44 else L46
 	jne .LL44
-	jmp .LL46
 .LL46:
 	# $19.0 @s64 = 2
 	.loc 1 34 0
@@ -428,7 +408,6 @@
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L52 else L53
 	jo .LL52
-	jmp .LL53
 .LL53:
 	# $24.0 @s64 = 6000000000
 	.loc 1 35 0
@@ -438,7 +417,6 @@
 	cmp rax, r11
 	# if $25.0 then L49 else L51
 	jne .LL49
-	jmp .LL51
 .LL51:
 	# $27.0 @s64 = 5000000000
 	.loc 1 37 0
@@ -451,7 +429,6 @@
 	cmp r10, r11
 	# if $29.0 then L54 else L56
 	jg .LL54
-	jmp .LL56
 .LL56:
 	# $31.0 @s64 = 5000000000
 	.loc 1 39 0
@@ -464,7 +441,6 @@
 	cmp r10, r11
 	# if $33.0 then L57 else L59
 	jl .LL57
-	jmp .LL59
 .LL59:
 	# $36.0 @u64 = 18446744073709551614
 	.loc 1 41 0
@@ -482,7 +458,6 @@
 	cmp r10, r11
 	# if $39.0 then L60 else L62
 	jb .LL60
-	jmp .LL62
 .LL62:
 	# $41.0 @s32 = 0
 	.loc 1 44 0
@@ -491,7 +466,6 @@
 	mov eax, 0
 	# $01.6 @s32 = $01.0
 	# goto L38
-	jmp .LL38
 .LL38:
 	# $42.0 @s32 = $01.6
 	# ret $42.0

@@ -17,7 +17,6 @@
 	# if $04.0 then L2 else L4
 	jp .LL2
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @f64 = call[arkoi] xmm0, 0
 	.loc 1 4 0
@@ -29,7 +28,6 @@
 	# if $08.0 then L5 else L7
 	jp .LL5
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $10.0 @f64 = call[arkoi] offset, 0
 	.loc 1 6 0
@@ -41,7 +39,6 @@
 	# if $12.0 then L8 else L10
 	jp .LL8
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $14.0 @f64 = call[arkoi] byte, 0
 	.loc 1 8 0
@@ -53,7 +50,6 @@
 	# if $16.0 then L11 else L13
 	jp .LL11
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# $18.0 @f64 = call[arkoi] xor, 0
 	.loc 1 10 0
@@ -65,7 +61,6 @@
 	# if $20.0 then L14 else L16
 	jp .LL14
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# $22.0 @f64 = call[arkoi] mod, 0
 	.loc 1 12 0
@@ -77,7 +72,6 @@
 	# if $24.0 then L17 else L19
 	jp .LL17
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# $26.0 @f64 = call[arkoi] _start, 0
 	.loc 1 14 0
@@ -89,7 +83,6 @@
 	# if $28.0 then L20 else L22
 	jp .LL20
 	jne .LL20
-	jmp .LL22
 .LL22:
 	# $30.0 @f64 = call[arkoi] L1, 0
 	.loc 1 16 0
@@ -101,7 +94,6 @@
 	# if $32.0 then L23 else L25
 	jp .LL23
 	jne .LL23
-	jmp .LL25
 .LL25:
 	# $34.0 @f64 = call[arkoi] float0, 0
 	.loc 1 18 0
@@ -113,7 +105,6 @@
 	# if $36.0 then L26 else L28
 	jp .LL26
 	jne .LL26
-	jmp .LL28
 .LL28:
 	# $38.0 @f64 = call[arkoi] arkoi_rax, 0
 	.loc 1 20 0
@@ -125,14 +116,12 @@
 	# if $40.0 then L29 else L31
 	jp .LL29
 	jne .LL29
-	jmp .LL31
 .LL31:
 	# $01.0 @s32 = 0
 	.loc 1 22 0
 	mov eax, 0
 	# $01.10 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.10
 	leave

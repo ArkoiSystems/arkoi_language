@@ -15,7 +15,6 @@
 	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] singles, 0
 	.loc 1 4 0
@@ -25,14 +24,12 @@
 	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $01.0 @s32 = 0
 	.loc 1 6 0
 	mov eax, 0
 	# $01.2 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.2
 	leave
@@ -67,7 +64,6 @@
 	# if $06.0 then L10 else L12
 	jp .LL12
 	je .LL10
-	jmp .LL12
 .LL12:
 	# $12.0 @bool = equ @f64 1.0000001, 1
 	.loc 1 14 0
@@ -76,7 +72,6 @@
 	# if $12.0 then L13 else L15
 	jp .LL15
 	je .LL13
-	jmp .LL15
 .LL15:
 	# $18.0 @f64 = mul @f64 3.141592653589793, 1e+09
 	.loc 1 17 0
@@ -87,14 +82,12 @@
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat6]
 	# if $20.0 then L16 else L18
 	ja .LL16
-	jmp .LL18
 .LL18:
 	# $01.0 @s32 = 0
 	.loc 1 19 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L9
-	jmp .LL9
 .LL9:
 	# ret $01.3
 	ret
@@ -131,7 +124,6 @@
 	# if $06.0 then L21 else L23
 	jp .LL23
 	je .LL21
-	jmp .LL23
 .LL23:
 	# $12.0 @bool = equ @f32 1.0000001, 1
 	.loc 1 26 0
@@ -140,14 +132,12 @@
 	# if $12.0 then L24 else L26
 	jp .LL26
 	je .LL24
-	jmp .LL26
 .LL26:
 	# $01.0 @s32 = 0
 	.loc 1 28 0
 	mov eax, 0
 	# $01.2 @s32 = $01.0
 	# goto L20
-	jmp .LL20
 .LL20:
 	# ret $01.2
 	ret

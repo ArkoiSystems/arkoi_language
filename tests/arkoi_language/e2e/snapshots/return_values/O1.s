@@ -15,7 +15,6 @@
 	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] parameters, 0
 	.loc 1 4 0
@@ -25,7 +24,6 @@
 	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] live_across_calls, 0
 	.loc 1 6 0
@@ -35,14 +33,12 @@
 	cmp eax, 0
 	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $01.0 @s32 = 0
 	.loc 1 8 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.3
 	leave
@@ -88,7 +84,6 @@
 	cmp eax, 7
 	# if $04.0 then L13 else L15
 	jne .LL13
-	jmp .LL15
 .LL15:
 	# $06.0 @s32 = call[arkoi] negative, 0
 	.loc 1 14 0
@@ -98,7 +93,6 @@
 	cmp eax, -7
 	# if $08.0 then L16 else L18
 	jne .LL16
-	jmp .LL18
 .LL18:
 	# $10.0 @s64 = call[arkoi] wide, 0
 	.loc 1 16 0
@@ -109,7 +103,6 @@
 	cmp rax, r11
 	# if $12.0 then L19 else L21
 	jne .LL19
-	jmp .LL21
 .LL21:
 	# $14.0 @f64 = call[arkoi] half, 0
 	.loc 1 18 0
@@ -121,7 +114,6 @@
 	# if $16.0 then L22 else L24
 	jp .LL22
 	jne .LL22
-	jmp .LL24
 .LL24:
 	# $18.0 @f32 = call[arkoi] single_half, 0
 	.loc 1 20 0
@@ -133,7 +125,6 @@
 	# if $20.0 then L25 else L27
 	jp .LL25
 	jne .LL25
-	jmp .LL27
 .LL27:
 	# $22.0 @bool = call[arkoi] yes, 0
 	.loc 1 22 0
@@ -143,14 +134,12 @@
 	cmp al, 0
 	# if $24.0 then L28 else L30
 	je .LL28
-	jmp .LL30
 .LL30:
 	# $01.0 @s32 = 0
 	.loc 1 24 0
 	mov eax, 0
 	# $01.6 @s32 = $01.0
 	# goto L12
-	jmp .LL12
 .LL12:
 	# ret $01.6
 	leave
@@ -215,7 +204,6 @@
 	cmp eax, 42
 	# if $08.0 then L33 else L35
 	jne .LL33
-	jmp .LL35
 .LL35:
 	# arg @s32 7
 	# arg @s32 42
@@ -229,7 +217,6 @@
 	cmp eax, 42
 	# if $16.0 then L36 else L38
 	jne .LL36
-	jmp .LL38
 .LL38:
 	# arg @f64 7.5
 	# arg @f64 42.5
@@ -245,14 +232,12 @@
 	# if $24.0 then L39 else L41
 	jp .LL39
 	jne .LL39
-	jmp .LL41
 .LL41:
 	# $01.0 @s32 = 0
 	.loc 1 34 0
 	mov eax, 0
 	# $01.3 @s32 = $01.0
 	# goto L32
-	jmp .LL32
 .LL32:
 	# ret $01.3
 	leave
@@ -294,14 +279,12 @@
 	cmp eax, 42
 	# if $06.0 then L44 else L46
 	jne .LL44
-	jmp .LL46
 .LL46:
 	# $01.0 @s32 = 0
 	.loc 1 40 0
 	mov eax, 0
 	# $01.1 @s32 = $01.0
 	# goto L43
-	jmp .LL43
 .LL43:
 	# ret $01.1
 	leave
@@ -402,7 +385,6 @@
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L67 else L68
 	jo .LL67
-	jmp .LL68
 .LL68:
 	# ret $05.0
 	ret

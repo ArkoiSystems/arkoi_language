@@ -17,7 +17,6 @@
 	cmp rax, 1
 	# if $06.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# arg @u32 4294967295
 	# $10.0 @s64 = call[arkoi] unsigned_to_signed, 1
@@ -30,7 +29,6 @@
 	cmp rax, r11
 	# if $12.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# arg @u32 4294967295
 	# $16.0 @s64 = call[arkoi] unsigned_to_signed, 1
@@ -42,7 +40,6 @@
 	cmp rax, 0
 	# if $18.0 then L8 else L10
 	jl .LL8
-	jmp .LL10
 .LL10:
 	# arg @u32 4294967295
 	# $22.0 @u64 = call[arkoi] unsigned_to_unsigned, 1
@@ -55,7 +52,6 @@
 	cmp rax, r11
 	# if $24.0 then L11 else L13
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# arg @s32 -1
 	# $28.0 @s64 = call[arkoi] signed_to_signed, 1
@@ -67,7 +63,6 @@
 	cmp rax, -1
 	# if $30.0 then L14 else L16
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# arg @s32 2147483647
 	# $34.0 @u64 = call[arkoi] signed_to_unsigned, 1
@@ -79,7 +74,6 @@
 	cmp rax, 2147483647
 	# if $36.0 then L17 else L19
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# arg @s32 1
 	# $40.0 @u64 = call[arkoi] signed_to_unsigned, 1
@@ -91,14 +85,12 @@
 	cmp rax, 1
 	# if $42.0 then L20 else L22
 	jne .LL20
-	jmp .LL22
 .LL22:
 	# $01.0 @s32 = 0
 	.loc 1 20 0
 	mov eax, 0
 	# $01.7 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.7
 	leave
@@ -202,7 +194,6 @@
 	cmp ecx, 0
 	# if $05.0 then L31 else L32
 	jl .LL31
-	jmp .LL32
 .LL32:
 	# $06.0 @u64 = cast @s32 $02.0
 	.loc 1 35 0

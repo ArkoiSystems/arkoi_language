@@ -27,7 +27,6 @@
 	# if $08.0 then L2 else L3
 	jp .LL3
 	je .LL2
-	jmp .LL3
 .LL3:
 	# $10.0 @s32 = 1
 	.loc 1 3 0
@@ -36,7 +35,6 @@
 	mov eax, 1
 	# $01.1 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $11.0 @s32 = $01.1
 	# ret $11.0
@@ -65,7 +63,6 @@
 	# if $04.0 then L7 else L8
 	test al, al
 	jne .LL7
-	jmp .LL8
 .LL8:
 	# $06.0 @f64 = 0
 	.loc 1 7 0
@@ -74,7 +71,6 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat5]
 	# $01.1 @f64 = $01.0
 	# goto L6
-	jmp .LL6
 .LL6:
 	# $07.0 @f64 = $01.1
 	# ret $07.0

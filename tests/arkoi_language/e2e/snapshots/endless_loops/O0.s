@@ -21,7 +21,6 @@
 	cmp eax, 10
 	# if $06.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $08.0 @s32 = 0
 	.loc 1 4 0
@@ -38,7 +37,6 @@
 	cmp ecx, 3
 	# if $12.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $14.0 @s32 = 7
 	.loc 1 6 0
@@ -54,7 +52,6 @@
 	cmp eax, 7
 	# if $18.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $20.0 @s32 = 3
 	.loc 1 8 0
@@ -70,7 +67,6 @@
 	cmp eax, 6
 	# if $24.0 then L11 else L13
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# $26.0 @s32 = 1
 	.loc 1 10 0
@@ -86,7 +82,6 @@
 	cmp eax, 1
 	# if $30.0 then L14 else L16
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# $32.0 @s32 = 4
 	.loc 1 12 0
@@ -102,7 +97,6 @@
 	cmp eax, 4
 	# if $36.0 then L17 else L19
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# $38.0 @s32 = 5
 	.loc 1 14 0
@@ -119,7 +113,6 @@
 	cmp ecx, 5
 	# if $42.0 then L20 else L22
 	jne .LL20
-	jmp .LL22
 .LL22:
 	# $44.0 @s32 = 0
 	.loc 1 16 0
@@ -136,7 +129,6 @@
 	cmp ecx, 0
 	# if $48.0 then L23 else L25
 	jne .LL23
-	jmp .LL25
 .LL25:
 	# $50.0 @s32 = 0
 	.loc 1 18 0
@@ -145,7 +137,6 @@
 	mov eax, 0
 	# $01.8 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $51.0 @s32 = $01.8
 	# ret $51.0
@@ -236,13 +227,11 @@
 	# $03.1 @s32 = $03.0
 	mov ecx, eax
 	# goto L28
-	jmp .LL28
 .LL28:
 	# $05.0 @bool = 1
 	.loc 1 22 0
 	mov al, 1
 	# goto L29
-	jmp .LL29
 .LL29:
 	# $06.0 @s32 = $03.1
 	.loc 1 23 0
@@ -253,7 +242,6 @@
 	# $09.0 @bool = status overflow $08.0
 	# if $09.0 then L31 else L32
 	jo .LL31
-	jmp .LL32
 .LL32:
 	# $03.2 @s32 = $08.0
 	.loc 1 23 0
@@ -266,7 +254,6 @@
 	cmp eax, 10
 	# if $12.0 then L33 else L35
 	je .LL33
-	jmp .LL35
 .LL35:
 	# $03.1 @s32 = $03.2
 	# goto L28
@@ -298,13 +285,11 @@
 	# $03.1 @s32 = $03.0
 	mov edx, eax
 	# goto L38
-	jmp .LL38
 .LL38:
 	# $05.0 @bool = 1
 	.loc 1 30 0
 	mov al, 1
 	# goto L39
-	jmp .LL39
 .LL39:
 	# $06.0 @s32 = $03.1
 	.loc 1 31 0
@@ -315,7 +300,6 @@
 	cmp ecx, 2
 	# if $08.0 then L41 else L42
 	jg .LL41
-	jmp .LL42
 .LL42:
 	# $10.0 @s32 = $03.1
 	.loc 1 34 0
@@ -327,7 +311,6 @@
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L44 else L45
 	jo .LL44
-	jmp .LL45
 .LL45:
 	# $03.2 @s32 = $12.0
 	.loc 1 34 0
@@ -367,7 +350,6 @@
 	# $03.2 @s32 = $03.1
 	mov edx, ecx
 	# goto L51
-	jmp .LL51
 .LL51:
 	# $06.0 @s32 = $03.2
 	.loc 1 39 0
@@ -378,7 +360,6 @@
 	cmp eax, 6
 	# if $08.0 then L52 else L56
 	jl .LL52
-	jmp .LL56
 .LL56:
 	# $13.0 @bool = 1
 	.loc 1 41 0
@@ -401,7 +382,6 @@
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L54 else L55
 	jo .LL54
-	jmp .LL55
 .LL55:
 	# $03.3 @s32 = $11.0
 	.loc 1 40 0
@@ -436,7 +416,6 @@
 	cmp eax, 1
 	# if $07.0 then L61 else L62
 	je .LL61
-	jmp .LL62
 .LL62:
 	# $09.0 @s32 = $03.0
 	.loc 1 49 0
@@ -447,18 +426,15 @@
 	cmp eax, 2
 	# if $11.0 then L67 else L65
 	je .LL67
-	jmp .LL65
 .LL65:
 	# $03.1 @s32 = $03.0
 	mov eax, edx
 	# goto L70
-	jmp .LL70
 .LL70:
 	# $14.0 @bool = 1
 	.loc 1 53 0
 	mov cl, 1
 	# goto L71
-	jmp .LL71
 .LL71:
 	# $15.0 @s32 = $03.1
 	.loc 1 54 0
@@ -472,7 +448,6 @@
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L73 else L74
 	jo .LL73
-	jmp .LL74
 .LL74:
 	# $03.2 @s32 = $17.0
 	.loc 1 54 0
@@ -568,20 +543,17 @@
 	cmp eax, 0
 	# if $11.0 then L87 else L89
 	je .LL87
-	jmp .LL89
 .LL89:
 	# $07.1 @s32 = $07.0
 	mov ecx, edi
 	# $05.1 @s32 = $05.0
 	# $03.1 @s32 = $03.0
 	# goto L90
-	jmp .LL90
 .LL90:
 	# $13.0 @bool = 1
 	.loc 1 71 0
 	mov al, 1
 	# goto L91
-	jmp .LL91
 .LL91:
 	# $14.0 @s32 = $05.1
 	.loc 1 72 0
@@ -594,7 +566,6 @@
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L93 else L94
 	jo .LL93
-	jmp .LL94
 .LL94:
 	# $05.2 @s32 = $16.0
 	.loc 1 72 0
@@ -610,7 +581,6 @@
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L95 else L96
 	jo .LL95
-	jmp .LL96
 .LL96:
 	# $07.2 @s32 = $20.0
 	.loc 1 73 0
@@ -625,7 +595,6 @@
 	# $25.0 @bool = status overflow $24.0
 	# if $25.0 then L97 else L98
 	jo .LL97
-	jmp .LL98
 .LL98:
 	# $03.2 @s32 = $24.0
 	.loc 1 74 0

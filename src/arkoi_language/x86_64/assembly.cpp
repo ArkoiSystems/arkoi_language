@@ -67,7 +67,11 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::SETNP: return "setnp";
         case Instruction::Opcode::SETP: return "setp";
         case Instruction::Opcode::SETC: return "setc";
+        case Instruction::Opcode::SETNC: return "setnc";
         case Instruction::Opcode::SETO: return "seto";
+        case Instruction::Opcode::SETNO: return "setno";
+        case Instruction::Opcode::SETS: return "sets";
+        case Instruction::Opcode::SETNS: return "setns";
         case Instruction::Opcode::OR: return "or";
         case Instruction::Opcode::XOR: return "xor";
         case Instruction::Opcode::AND: return "and";
@@ -87,9 +91,13 @@ std::string_view x86_64::to_string(Instruction::Opcode opcode) {
         case Instruction::Opcode::JB: return "jb";
         case Instruction::Opcode::JBE: return "jbe";
         case Instruction::Opcode::JO: return "jo";
+        case Instruction::Opcode::JNO: return "jno";
         case Instruction::Opcode::JC: return "jc";
+        case Instruction::Opcode::JNC: return "jnc";
         case Instruction::Opcode::JS: return "js";
+        case Instruction::Opcode::JNS: return "jns";
         case Instruction::Opcode::JP: return "jp";
+        case Instruction::Opcode::JNP: return "jnp";
         case Instruction::Opcode::JMP: return "jmp";
         case Instruction::Opcode::MOVSD: return "movsd";
         case Instruction::Opcode::MOVSS: return "movss";
@@ -113,8 +121,11 @@ Instruction::Opcode x86_64::set_opcode(const Condition condition) {
         case Condition::Below: return Instruction::Opcode::SETB;
         case Condition::BelowEqual: return Instruction::Opcode::SETBE;
         case Condition::Overflow: return Instruction::Opcode::SETO;
+        case Condition::NoOverflow: return Instruction::Opcode::SETNO;
         case Condition::Carry: return Instruction::Opcode::SETC;
-        case Condition::Sign: throw utils::InternalError("Nothing sets a value from the sign flag");
+        case Condition::NoCarry: return Instruction::Opcode::SETNC;
+        case Condition::Sign: return Instruction::Opcode::SETS;
+        case Condition::NoSign: return Instruction::Opcode::SETNS;
         case Condition::Parity: return Instruction::Opcode::SETP;
         case Condition::NoParity: return Instruction::Opcode::SETNP;
         case Condition::OrderedEqual:
@@ -137,12 +148,42 @@ Instruction::Opcode x86_64::jump_opcode(const Condition condition) {
         case Condition::Below: return Instruction::Opcode::JB;
         case Condition::BelowEqual: return Instruction::Opcode::JBE;
         case Condition::Overflow: return Instruction::Opcode::JO;
+        case Condition::NoOverflow: return Instruction::Opcode::JNO;
         case Condition::Carry: return Instruction::Opcode::JC;
+        case Condition::NoCarry: return Instruction::Opcode::JNC;
         case Condition::Sign: return Instruction::Opcode::JS;
+        case Condition::NoSign: return Instruction::Opcode::JNS;
         case Condition::Parity: return Instruction::Opcode::JP;
-        case Condition::NoParity: throw utils::InternalError("Nothing jumps if a comparison had no NaN");
+        case Condition::NoParity: return Instruction::Opcode::JNP;
         case Condition::OrderedEqual:
         case Condition::UnorderedOrNotEqual: throw utils::InternalError("A condition of two flags has no single jcc");
+    }
+
+    std::unreachable();
+}
+
+Condition x86_64::invert(const Condition condition) {
+    switch (condition) {
+        case Condition::Equal: return Condition::NotEqual;
+        case Condition::NotEqual: return Condition::Equal;
+        case Condition::Greater: return Condition::LessEqual;
+        case Condition::GreaterEqual: return Condition::Less;
+        case Condition::Less: return Condition::GreaterEqual;
+        case Condition::LessEqual: return Condition::Greater;
+        case Condition::Above: return Condition::BelowEqual;
+        case Condition::AboveEqual: return Condition::Below;
+        case Condition::Below: return Condition::AboveEqual;
+        case Condition::BelowEqual: return Condition::Above;
+        case Condition::Overflow: return Condition::NoOverflow;
+        case Condition::NoOverflow: return Condition::Overflow;
+        case Condition::Carry: return Condition::NoCarry;
+        case Condition::NoCarry: return Condition::Carry;
+        case Condition::Sign: return Condition::NoSign;
+        case Condition::NoSign: return Condition::Sign;
+        case Condition::Parity: return Condition::NoParity;
+        case Condition::NoParity: return Condition::Parity;
+        case Condition::OrderedEqual: return Condition::UnorderedOrNotEqual;
+        case Condition::UnorderedOrNotEqual: return Condition::OrderedEqual;
     }
 
     std::unreachable();

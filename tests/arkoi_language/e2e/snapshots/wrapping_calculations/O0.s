@@ -32,7 +32,6 @@
 	cmp dl, 44
 	# if $10.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $12.0 @u8 = 200
 	.loc 1 8 0
@@ -51,7 +50,6 @@
 	cmp edx, 44
 	# if $17.0 then L5 else L7
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $20.0 @s8 = 127
 	.loc 1 10 0
@@ -73,7 +71,6 @@
 	cmp al, -128
 	# if $25.0 then L8 else L10
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $28.0 @u8 = 0
 	.loc 1 13 0
@@ -95,7 +92,6 @@
 	cmp dl, 255
 	# if $33.0 then L11 else L13
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# $36.0 @u8 = 16
 	.loc 1 16 0
@@ -119,7 +115,6 @@
 	cmp dl, 0
 	# if $41.0 then L14 else L16
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# $44.0 @s16 = 300
 	.loc 1 19 0
@@ -141,7 +136,6 @@
 	cmp ax, 24464
 	# if $49.0 then L17 else L19
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# $52.0 @s32 = 2147483647
 	.loc 1 22 0
@@ -165,7 +159,6 @@
 	cmp rax, -2147483648
 	# if $58.0 then L20 else L22
 	jne .LL20
-	jmp .LL22
 .LL22:
 	# $61.0 @u64 = 18446744073709551615
 	.loc 1 25 0
@@ -187,7 +180,6 @@
 	cmp rax, 0
 	# if $66.0 then L23 else L25
 	jne .LL23
-	jmp .LL25
 .LL25:
 	# $69.0 @s64 = -9223372036854775807
 	.loc 1 28 0
@@ -201,7 +193,6 @@
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L26 else L27
 	jo .LL26
-	jmp .LL27
 .LL27:
 	# $68.0 @s64 = $71.0
 	.loc 1 28 0
@@ -219,7 +210,6 @@
 	cmp rdx, r11
 	# if $77.0 then L28 else L30
 	jne .LL28
-	jmp .LL30
 .LL30:
 	# $79.0 @s64 = 0
 	.loc 1 32 0
@@ -235,7 +225,6 @@
 	cmp rdx, rax
 	# if $83.0 then L31 else L33
 	jne .LL31
-	jmp .LL33
 .LL33:
 	# $85.0 @u8 = $04.0
 	.loc 1 35 0
@@ -254,7 +243,6 @@
 	cmp cl, 44
 	# if $91.0 then L34 else L36
 	jne .LL34
-	jmp .LL36
 .LL36:
 	# $93.0 @u32 = 5
 	.loc 1 37 0
@@ -270,7 +258,6 @@
 	cmp eax, 2684124393
 	# if $97.0 then L37 else L39
 	jne .LL37
-	jmp .LL39
 .LL39:
 	# $99.0 @s32 = 0
 	.loc 1 39 0
@@ -279,7 +266,6 @@
 	mov eax, 0
 	# $01.12 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $100.0 @s32 = $01.12
 	# ret $100.0
@@ -421,7 +407,6 @@
 	# $03.1 @u32 = $03.0
 	mov eax, esi
 	# goto L42
-	jmp .LL42
 .LL42:
 	# $07.0 @u32 = $05.1
 	.loc 1 45 0
@@ -432,7 +417,6 @@
 	cmp esi, edi
 	# if $09.0 then L43 else L44
 	jb .LL43
-	jmp .LL44
 .LL44:
 	# $19.0 @u32 = $03.1
 	.loc 1 48 0
@@ -471,7 +455,6 @@
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L45 else L46
 	jc .LL45
-	jmp .LL46
 .LL46:
 	# $05.2 @u32 = $17.0
 	.loc 1 47 0

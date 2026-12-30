@@ -19,7 +19,6 @@
 	# if $04.0 then L2 else L4
 	jp .LL2
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $06.0 @f64 = 3
 	.loc 1 4 0
@@ -41,7 +40,6 @@
 	# if $12.0 then L5 else L7
 	jp .LL5
 	jne .LL5
-	jmp .LL7
 .LL7:
 	# $14.0 @f32 = 1.5
 	.loc 1 6 0
@@ -63,7 +61,6 @@
 	# if $20.0 then L8 else L10
 	jp .LL8
 	jne .LL8
-	jmp .LL10
 .LL10:
 	# $22.0 @f64 = 1
 	.loc 1 8 0
@@ -81,7 +78,6 @@
 	# if $26.0 then L11 else L13
 	jp .LL11
 	jne .LL11
-	jmp .LL13
 .LL13:
 	# $28.0 @f64 = 2
 	.loc 1 10 0
@@ -99,7 +95,6 @@
 	# if $32.0 then L14 else L16
 	jp .LL14
 	jne .LL14
-	jmp .LL16
 .LL16:
 	# $34.0 @s32 = 4
 	.loc 1 12 0
@@ -117,7 +112,6 @@
 	# if $38.0 then L17 else L19
 	jp .LL17
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# $40.0 @f64 = 5
 	.loc 1 14 0
@@ -135,7 +129,6 @@
 	# if $44.0 then L20 else L22
 	jp .LL20
 	jne .LL20
-	jmp .LL22
 .LL22:
 	# $46.0 @s32 = 3
 	.loc 1 16 0
@@ -157,7 +150,6 @@
 	# if $52.0 then L23 else L25
 	jp .LL23
 	jne .LL23
-	jmp .LL25
 .LL25:
 	# $54.0 @f64 = 1
 	.loc 1 18 0
@@ -177,7 +169,6 @@
 	cmp eax, 1
 	# if $60.0 then L26 else L28
 	jne .LL26
-	jmp .LL28
 .LL28:
 	# $62.0 @f64 = 2.75
 	.loc 1 20 0
@@ -193,7 +184,6 @@
 	cmp eax, 5
 	# if $66.0 then L29 else L31
 	jne .LL29
-	jmp .LL31
 .LL31:
 	# $68.0 @s32 = 0
 	.loc 1 22 0
@@ -202,7 +192,6 @@
 	mov eax, 0
 	# $01.10 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# $69.0 @s32 = $01.10
 	# ret $69.0
@@ -793,7 +782,6 @@
 	# $05.1 @f64 = $05.0
 	# $03.1 @f64 = $03.0
 	# goto L44
-	jmp .LL44
 .LL44:
 	# $09.0 @s32 = $07.1
 	.loc 1 59 0
@@ -804,7 +792,6 @@
 	cmp eax, ecx
 	# if $11.0 then L45 else L46
 	jl .LL45
-	jmp .LL46
 .LL46:
 	# $32.0 @f64 = $03.1
 	.loc 1 63 0
@@ -875,7 +862,6 @@
 	# $31.0 @bool = status overflow $30.0
 	# if $31.0 then L47 else L48
 	jo .LL47
-	jmp .LL48
 .LL48:
 	# $07.2 @s32 = $30.0
 	.loc 1 62 0
@@ -911,7 +897,6 @@
 	ucomisd xmm10, xmm9
 	# if $05.0 then L51 else L53
 	jae .LL51
-	jmp .LL53
 .LL53:
 	# $07.0 @f64 = $02.0
 	.loc 1 68 0
@@ -937,7 +922,6 @@
 	# $01.0 @f64 = $13.0
 	# $01.1 @f64 = $01.0
 	# goto L50
-	jmp .LL50
 .LL50:
 	# $14.0 @f64 = $01.1
 	# ret $14.0
@@ -1107,7 +1091,6 @@
 	# if $18.0 then L58 else L60
 	jp .LL58
 	jne .LL58
-	jmp .LL60
 .LL60:
 	# $20.0 @f64 = $03.0
 	.loc 1 82 0
@@ -1118,7 +1101,6 @@
 	ucomisd xmm9, xmm8
 	# if $22.0 then L61 else L63
 	jae .LL61
-	jmp .LL63
 .LL63:
 	# $24.0 @f64 = $08.0
 	.loc 1 84 0
@@ -1129,7 +1111,6 @@
 	ucomisd xmm8, xmm9
 	# if $26.0 then L64 else L66
 	ja .LL64
-	jmp .LL66
 .LL66:
 	# $28.0 @f64 = $04.0
 	.loc 1 86 0
@@ -1140,7 +1121,6 @@
 	ucomisd xmm9, xmm8
 	# if $30.0 then L67 else L69
 	jae .LL67
-	jmp .LL69
 .LL69:
 	# $32.0 @f64 = $12.0
 	.loc 1 88 0
@@ -1152,7 +1132,6 @@
 	# if $34.0 then L70 else L72
 	jp .LL72
 	je .LL70
-	jmp .LL72
 .LL72:
 	# $36.0 @s32 = 1
 	.loc 1 90 0
@@ -1161,7 +1140,6 @@
 	mov eax, 1
 	# $01.5 @s32 = $01.0
 	# goto L57
-	jmp .LL57
 .LL57:
 	# $37.0 @s32 = $01.5
 	# ret $37.0
@@ -1229,7 +1207,6 @@
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat87]
 	# if $05.0 then L77 else L76
 	jae .LL77
-	jmp .LL76
 .LL76:
 	# $07.0 @bool = loe @f64 $04.0, -3.4028235677973366e+38
 	.loc 1 93 0
@@ -1237,7 +1214,6 @@
 	ucomisd xmm10, xmm8
 	# if $07.0 then L79 else L78
 	jae .LL79
-	jmp .LL78
 .LL78:
 	# $09.0 @f32 = cast @f64 $04.0
 	.loc 1 93 0
@@ -1258,7 +1234,6 @@
 	ucomisd xmm10, xmm8
 	# if $14.0 then L81 else L80
 	ja .LL81
-	jmp .LL80
 .LL80:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 94 0
@@ -1270,8 +1245,7 @@
 	.loc 1 94 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat91]
 	# if $15.0 then L82 else L80
-	ja .LL82
-	jmp .LL80
+	jbe .LL80
 .LL82:
 	# $16.0 @s32 = cast @f64 $13.0
 	.loc 1 94 0
@@ -1287,7 +1261,6 @@
 	ucomisd xmm10, xmm8
 	# if $19.0 then L84 else L83
 	ja .LL84
-	jmp .LL83
 .LL83:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 95 0
@@ -1299,8 +1272,7 @@
 	.loc 1 95 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat94]
 	# if $20.0 then L85 else L83
-	ja .LL85
-	jmp .LL83
+	jbe .LL83
 .LL85:
 	# $21.0 @s32 = cast @f64 $18.0
 	.loc 1 95 0
@@ -1322,7 +1294,6 @@
 	ucomiss xmm10, xmm8
 	# if $26.0 then L87 else L86
 	ja .LL87
-	jmp .LL86
 .LL86:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 96 0
@@ -1334,8 +1305,7 @@
 	.loc 1 96 0
 	ucomiss xmm8, DWORD PTR [rip + .Lfloat97]
 	# if $27.0 then L88 else L86
-	jae .LL88
-	jmp .LL86
+	jb .LL86
 .LL88:
 	# $28.0 @s32 = cast @f32 $25.0
 	.loc 1 96 0
@@ -1351,7 +1321,6 @@
 	ucomiss xmm10, xmm8
 	# if $31.0 then L90 else L89
 	ja .LL90
-	jmp .LL89
 .LL89:
 	# stop "The value doesn't fit into @s32"
 	.loc 1 97 0
@@ -1363,8 +1332,7 @@
 	.loc 1 97 0
 	ucomiss xmm8, DWORD PTR [rip + .Lfloat100]
 	# if $32.0 then L91 else L89
-	jae .LL91
-	jmp .LL89
+	jb .LL89
 .LL91:
 	# $33.0 @s32 = cast @f32 $30.0
 	.loc 1 97 0
@@ -1384,7 +1352,6 @@
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L92 else L93
 	jo .LL92
-	jmp .LL93
 .LL93:
 	# $38.0 @s32 = $22.0
 	.loc 1 98 0
@@ -1396,7 +1363,6 @@
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L94 else L95
 	jo .LL94
-	jmp .LL95
 .LL95:
 	# $41.0 @s32 = $29.0
 	.loc 1 98 0
@@ -1408,7 +1374,6 @@
 	# $43.0 @bool = status overflow $42.0
 	# if $43.0 then L96 else L97
 	jo .LL96
-	jmp .LL97
 .LL97:
 	# $44.0 @s32 = 3
 	.loc 1 98 0
@@ -1418,7 +1383,6 @@
 	# $46.0 @bool = status overflow $45.0
 	# if $46.0 then L98 else L99
 	jo .LL98
-	jmp .LL99
 .LL99:
 	# $01.0 @s32 = $45.0
 	.loc 1 98 0
@@ -1458,8 +1422,7 @@
 	.loc 1 93 0
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat103]
 	# if $08.0 then L75 else L78
-	jae .LL75
-	jmp .LL78
+	jb .LL78
 .LL75:
 	# stop "The value doesn't fit into @f32"
 	.loc 1 93 0

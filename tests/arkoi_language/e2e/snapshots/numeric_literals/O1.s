@@ -14,14 +14,12 @@
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L5 else L6
 	jo .LL5
-	jmp .LL6
 .LL6:
 	# $09.0 @bool = neq @s32 $06.0, 42
 	.loc 1 4 0
 	cmp eax, 42
 	# if $09.0 then L2 else L4
 	jne .LL2
-	jmp .LL4
 .LL4:
 	# $13.0 @s32 = sub @s32 41, 1
 	.loc 1 7 0
@@ -31,14 +29,12 @@
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L10 else L11
 	jo .LL10
-	jmp .LL11
 .LL11:
 	# $16.0 @bool = neq @s32 $13.0, 40
 	.loc 1 7 0
 	cmp eax, 40
 	# if $16.0 then L7 else L9
 	jne .LL7
-	jmp .LL9
 .LL9:
 	# $20.0 @s32 = sub @s32 41, -1
 	.loc 1 10 0
@@ -48,14 +44,12 @@
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L15 else L16
 	jo .LL15
-	jmp .LL16
 .LL16:
 	# $23.0 @bool = neq @s32 $20.0, 42
 	.loc 1 10 0
 	cmp eax, 42
 	# if $23.0 then L12 else L14
 	jne .LL12
-	jmp .LL14
 .LL14:
 	# $27.0 @s32 = add @s32 -1, 1
 	.loc 1 13 0
@@ -65,14 +59,12 @@
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L20 else L21
 	jo .LL20
-	jmp .LL21
 .LL21:
 	# $30.0 @bool = neq @s32 $27.0, 0
 	.loc 1 13 0
 	cmp ecx, 0
 	# if $30.0 then L17 else L19
 	jne .LL17
-	jmp .LL19
 .LL19:
 	# $35.0 @bool = neq @s32 101, 101
 	.loc 1 16 0
@@ -80,7 +72,6 @@
 	cmp r10d, 101
 	# if $35.0 then L22 else L24
 	jne .LL22
-	jmp .LL24
 .LL24:
 	# $40.0 @bool = neq @s32 46, 46
 	.loc 1 19 0
@@ -88,7 +79,6 @@
 	cmp r10d, 46
 	# if $40.0 then L25 else L27
 	jne .LL25
-	jmp .LL27
 .LL27:
 	# $45.0 @bool = neq @s32 69, 69
 	.loc 1 22 0
@@ -96,7 +86,6 @@
 	cmp r10d, 69
 	# if $45.0 then L28 else L30
 	jne .LL28
-	jmp .LL30
 .LL30:
 	# $51.0 @bool = neq @u32 0, 0
 	.loc 1 26 0
@@ -104,7 +93,6 @@
 	cmp r10d, 0
 	# if $51.0 then L31 else L33
 	jne .LL31
-	jmp .LL33
 .LL33:
 	# $55.0 @s32 = add @s32 255, 10
 	.loc 1 29 0
@@ -114,7 +102,6 @@
 	# $56.0 @bool = status overflow $55.0
 	# if $56.0 then L37 else L38
 	jo .LL37
-	jmp .LL38
 .LL38:
 	# $58.0 @s32 = add @s32 $55.0, 15
 	.loc 1 29 0
@@ -122,7 +109,6 @@
 	# $59.0 @bool = status overflow $58.0
 	# if $59.0 then L39 else L40
 	jo .LL39
-	jmp .LL40
 .LL40:
 	# $62.0 @s32 = sub @s32 1000, 720
 	.loc 1 29 0
@@ -132,14 +118,12 @@
 	# $63.0 @bool = status overflow $62.0
 	# if $63.0 then L41 else L42
 	jo .LL41
-	jmp .LL42
 .LL42:
 	# $64.0 @bool = neq @s32 $58.0, $62.0
 	.loc 1 29 0
 	cmp eax, ecx
 	# if $64.0 then L34 else L36
 	jne .LL34
-	jmp .LL36
 .LL36:
 	# $69.0 @u8 = sub @u8 5, 1
 	.loc 1 32 0
@@ -149,14 +133,12 @@
 	# $70.0 @bool = status overflow $69.0
 	# if $70.0 then L46 else L47
 	jc .LL46
-	jmp .LL47
 .LL47:
 	# $72.0 @bool = neq @u8 $69.0, 4
 	.loc 1 32 0
 	cmp al, 4
 	# if $72.0 then L43 else L45
 	jne .LL43
-	jmp .LL45
 .LL45:
 	# $76.0 @f64 = add @f64 0.1, 0.2
 	.loc 1 36 0
@@ -168,7 +150,6 @@
 	# if $78.0 then L48 else L50
 	jp .LL50
 	je .LL48
-	jmp .LL50
 .LL50:
 	# $80.0 @bool = 0
 	.loc 1 39 0
@@ -178,7 +159,6 @@
 	cmp r10d, 10
 	# if $84.0 then L54 else L55
 	jne .LL54
-	jmp .LL55
 .LL55:
 	# $88.0 @bool = neq @s32 0, 0
 	.loc 1 39 0
@@ -187,13 +167,11 @@
 	# $80.1 @bool = $80.0
 	# if $88.0 then L54 else L56
 	jne .LL54
-	jmp .LL56
 .LL56:
 	# if $80.1 then L51 else L53
 	.loc 1 39 0
 	test cl, cl
 	jne .LL51
-	jmp .LL53
 .LL53:
 	# $91.0 @bool = 0
 	.loc 1 42 0
@@ -203,7 +181,6 @@
 	cmp r10d, 92
 	# if $95.0 then L60 else L61
 	jne .LL60
-	jmp .LL61
 .LL61:
 	# $99.0 @bool = neq @s32 39, 39
 	.loc 1 42 0
@@ -212,20 +189,17 @@
 	# $91.1 @bool = $91.0
 	# if $99.0 then L60 else L62
 	jne .LL60
-	jmp .LL62
 .LL62:
 	# if $91.1 then L57 else L59
 	.loc 1 42 0
 	test al, al
 	jne .LL57
-	jmp .LL59
 .LL59:
 	# $01.0 @s32 = 0
 	.loc 1 45 0
 	mov eax, 0
 	# $01.13 @s32 = $01.0
 	# goto L1
-	jmp .LL1
 .LL1:
 	# ret $01.13
 	ret
