@@ -5,18 +5,14 @@ L0:
   $04.0 @s32 = call[arkoi] with_parameter, 1
   $05.0 @s32 = 55
   $06.0 @bool = neq @s32 $04.0, 55
-  if $06.0 then L2 else L3
-L3:
-  goto L4
+  if $06.0 then L2 else L4
 L4:
   $08.0 @s32 = 1
   arg @s32 1
   $10.0 @s32 = call[arkoi] with_call_results, 1
   $11.0 @s32 = 45
   $12.0 @bool = neq @s32 $10.0, 45
-  if $12.0 then L5 else L6
-L6:
-  goto L7
+  if $12.0 then L5 else L7
 L7:
   $14.0 @s32 = 1
   $15.0 @s32 = 2
@@ -25,31 +21,27 @@ L7:
   $18.0 @s32 = call[arkoi] across_calls, 2
   $19.0 @s32 = 43
   $20.0 @bool = neq @s32 $18.0, 43
-  if $20.0 then L8 else L9
-L9:
-  goto L10
+  if $20.0 then L8 else L10
 L10:
   $22.0 @s32 = 3
   arg @s32 3
   $24.0 @s32 = call[arkoi] in_loop, 1
   $25.0 @s32 = 132
   $26.0 @bool = neq @s32 $24.0, 132
-  if $26.0 then L11 else L12
-L12:
-  goto L13
+  if $26.0 then L11 else L13
 L13:
   $28.0 @f64 = 1
   arg @f64 1
   $30.0 @f64 = call[arkoi] with_floats, 1
   $31.0 @f64 = 55
   $32.0 @bool = neq @f64 $30.0, 55
-  if $32.0 then L14 else L15
-L15:
+  if $32.0 then L14 else L16
+L16:
   $34.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.5 @s32 = phi [ L15: $01.0, L2: $01.6, L5: $01.4, L11: $01.2, L8: $01.3, L14: $01.1 ]
+  $01.5 @s32 = phi [ L2: $01.6, L5: $01.4, L11: $01.2, L8: $01.3, L14: $01.1, L16: $01.0 ]
   $35.0 @s32 = $01.5
   ret $35.0
 L14:

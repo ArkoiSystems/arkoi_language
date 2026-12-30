@@ -13,11 +13,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 0
 	.loc 1 2 0
 	cmp eax, 0
-	# if $04.0 then L2 else L3
+	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] used_in_instructions, 0
@@ -26,10 +23,10 @@
 	# $08.0 @bool = neq @s32 $06.0, 0
 	.loc 1 4 0
 	cmp eax, 0
-	# if $08.0 then L5 else L6
+	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
+	jmp .LL7
+.LL7:
 	# $01.0 @s32 = 0
 	.loc 1 6 0
 	mov eax, 0
@@ -135,11 +132,8 @@
 	# $43.0 @bool = neq @s64 $40.0, -16
 	.loc 1 19 0
 	cmp rcx, -16
-	# if $43.0 then L10 else L11
+	# if $43.0 then L10 else L12
 	jne .LL10
-	jmp .LL11
-.LL11:
-	# goto L12
 	jmp .LL12
 .LL12:
 	# $47.0 @s64 = sub @s64 5000000004, 5000000001
@@ -156,11 +150,8 @@
 	# $50.0 @bool = neq @s64 $47.0, 3
 	.loc 1 21 0
 	cmp rcx, 3
-	# if $50.0 then L27 else L28
+	# if $50.0 then L27 else L29
 	jne .LL27
-	jmp .LL28
-.LL28:
-	# goto L29
 	jmp .LL29
 .LL29:
 	# $54.0 @u64 = add @u64 4294967295, 1
@@ -177,10 +168,10 @@
 	.loc 1 23 0
 	mov r11, 4294967296
 	cmp rax, r11
-	# if $57.0 then L32 else L33
+	# if $57.0 then L32 else L34
 	jne .LL32
-	jmp .LL33
-.LL33:
+	jmp .LL34
+.LL34:
 	# $01.0 @s32 = 0
 	.loc 1 25 0
 	mov eax, 0
@@ -285,11 +276,8 @@
 	.loc 1 30 0
 	mov r11, 10000000000
 	cmp rax, r11
-	# if $09.0 then L39 else L40
+	# if $09.0 then L39 else L41
 	jne .LL39
-	jmp .LL40
-.LL40:
-	# goto L41
 	jmp .LL41
 .LL41:
 	# $13.0 @s64 = sub @s64 5000000000, 6000000000
@@ -306,11 +294,8 @@
 	# $16.0 @bool = neq @s64 $13.0, -1000000000
 	.loc 1 32 0
 	cmp rcx, -1000000000
-	# if $16.0 then L44 else L45
+	# if $16.0 then L44 else L46
 	jne .LL44
-	jmp .LL45
-.LL45:
-	# goto L46
 	jmp .LL46
 .LL46:
 	# $22.0 @s64 = mul @s64 2, 3000000000
@@ -328,11 +313,8 @@
 	.loc 1 35 0
 	mov r11, 6000000000
 	cmp rcx, r11
-	# if $25.0 then L49 else L50
+	# if $25.0 then L49 else L51
 	jne .LL49
-	jmp .LL50
-.LL50:
-	# goto L51
 	jmp .LL51
 .LL51:
 	# $29.0 @bool = gth @s64 5000000000, 5000000000
@@ -340,11 +322,8 @@
 	mov r10, 5000000000
 	mov r11, 5000000000
 	cmp r10, r11
-	# if $29.0 then L54 else L55
+	# if $29.0 then L54 else L56
 	jg .LL54
-	jmp .LL55
-.LL55:
-	# goto L56
 	jmp .LL56
 .LL56:
 	# $33.0 @bool = lth @s64 5000000000, -5000000000
@@ -352,11 +331,8 @@
 	mov r10, 5000000000
 	mov r11, -5000000000
 	cmp r10, r11
-	# if $33.0 then L57 else L58
+	# if $33.0 then L57 else L59
 	jl .LL57
-	jmp .LL58
-.LL58:
-	# goto L59
 	jmp .LL59
 .LL59:
 	# $39.0 @bool = lth @u64 18446744073709551614, 18446744069414584320
@@ -364,10 +340,10 @@
 	mov r10, 18446744073709551614
 	mov r11, 18446744069414584320
 	cmp r10, r11
-	# if $39.0 then L60 else L61
+	# if $39.0 then L60 else L62
 	jb .LL60
-	jmp .LL61
-.LL61:
+	jmp .LL62
+.LL62:
 	# $01.0 @s32 = 0
 	.loc 1 44 0
 	mov eax, 0

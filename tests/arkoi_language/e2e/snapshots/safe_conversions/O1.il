@@ -2,24 +2,20 @@ fun[c] main() @s32:
 L0:
   $02.0 @s32 = call[arkoi] small_integers, 0
   $04.0 @bool = neq @s32 $02.0, 0
-  if $04.0 then L2 else L3
-L3:
-  goto L4
+  if $04.0 then L2 else L4
 L4:
   $06.0 @s32 = call[arkoi] mixed_comparisons, 0
   $08.0 @bool = neq @s32 $06.0, 0
-  if $08.0 then L5 else L6
-L6:
-  goto L7
+  if $08.0 then L5 else L7
 L7:
   $10.0 @s32 = call[arkoi] small_divisions, 0
   $12.0 @bool = neq @s32 $10.0, 0
-  if $12.0 then L8 else L9
-L9:
+  if $12.0 then L8 else L10
+L10:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.3 @s32 = phi [ L9: $01.0, L2: $01.4, L5: $01.2, L8: $01.1 ]
+  $01.3 @s32 = phi [ L2: $01.4, L5: $01.2, L8: $01.1, L10: $01.0 ]
   ret $01.3
 L8:
   $13.0 @s32 = call[arkoi] small_divisions, 0
@@ -41,9 +37,7 @@ L11:
   if $10.0 then L13 else L14
 L14:
   $13.0 @bool = neq @u8 $09.0, 255
-  if $13.0 then L15 else L16
-L16:
-  goto L17
+  if $13.0 then L15 else L17
 L17:
   $19.0 @bool = equ @s8 3, 0
   if $19.0 then L21 else L22
@@ -53,48 +47,40 @@ L22:
 L24:
   $22.0 @s8 = div @s8 -100, 3
   $24.0 @bool = neq @s8 $22.0, -33
-  if $24.0 then L18 else L19
-L19:
-  goto L20
+  if $24.0 then L18 else L20
 L20:
   $30.0 @u16 = mul @u16 255, 257
   $31.0 @bool = status overflow $30.0
   if $31.0 then L29 else L30
 L30:
   $33.0 @bool = neq @u16 $30.0, 65535
-  if $33.0 then L26 else L27
-L27:
-  goto L28
+  if $33.0 then L26 else L28
 L28:
   $41.0 @s16 = add @s16 -300, -100
   $42.0 @bool = status overflow $41.0
   if $42.0 then L31 else L32
 L32:
   $45.0 @bool = neq @s16 $41.0, -400
-  if $45.0 then L33 else L34
-L34:
-  goto L35
+  if $45.0 then L33 else L35
 L35:
   $52.0 @u8 = add @u8 1, 15
   $53.0 @bool = status overflow $52.0
   if $53.0 then L39 else L40
 L40:
   $55.0 @bool = neq @u8 $52.0, 16
-  if $55.0 then L36 else L37
-L37:
-  goto L38
+  if $55.0 then L36 else L38
 L38:
   $59.0 @s32 = mul @s32 100, 3
   $60.0 @bool = status overflow $59.0
   if $60.0 then L44 else L45
 L45:
   $62.0 @bool = neq @s32 $59.0, 300
-  if $62.0 then L41 else L42
-L42:
+  if $62.0 then L41 else L43
+L43:
   $01.0 @s32 = 0
   goto L12
 L12:
-  $01.6 @s32 = phi [ L15: $01.7, L18: $01.5, L33: $01.3, L36: $01.2, L41: $01.1, L42: $01.0, L26: $01.4 ]
+  $01.6 @s32 = phi [ L15: $01.7, L18: $01.5, L33: $01.3, L36: $01.2, L41: $01.1, L26: $01.4, L43: $01.0 ]
   ret $01.6
 L41:
   $01.1 @s32 = 9
@@ -135,23 +121,19 @@ L13:
 fun[arkoi] mixed_comparisons() @s32:
 L46:
   $10.0 @bool = goe @s64 -1, 1
-  if $10.0 then L48 else L49
-L49:
-  goto L50
+  if $10.0 then L48 else L50
 L50:
   $20.0 @bool = lth @s16 -1, 200
   $21.0 @bool = equ @bool $20.0, 0
-  if $21.0 then L51 else L52
-L52:
-  goto L53
+  if $21.0 then L51 else L53
 L53:
   $31.0 @bool = goe @f64 0.5, 1
-  if $31.0 then L54 else L55
-L55:
+  if $31.0 then L54 else L56
+L56:
   $01.0 @s32 = 0
   goto L47
 L47:
-  $01.3 @s32 = phi [ L55: $01.0, L48: $01.4, L54: $01.1, L51: $01.2 ]
+  $01.3 @s32 = phi [ L48: $01.4, L54: $01.1, L51: $01.2, L56: $01.0 ]
   ret $01.3
 L54:
   $01.1 @s32 = 8
@@ -170,9 +152,7 @@ L57:
 L63:
   $09.0 @u8 = div @u8 250, 7
   $11.0 @bool = neq @u8 $09.0, 35
-  if $11.0 then L59 else L60
-L60:
-  goto L61
+  if $11.0 then L59 else L61
 L61:
   $19.0 @bool = equ @s16 7, 0
   if $19.0 then L67 else L68
@@ -182,27 +162,21 @@ L68:
 L70:
   $22.0 @s16 = div @s16 -30000, 7
   $24.0 @bool = neq @s16 $22.0, -4285
-  if $24.0 then L64 else L65
-L65:
-  goto L66
+  if $24.0 then L64 else L66
 L66:
   $32.0 @bool = equ @u16 7, 0
   if $32.0 then L75 else L76
 L76:
   $33.0 @u16 = div @u16 60000, 7
   $35.0 @bool = neq @u16 $33.0, 8571
-  if $35.0 then L72 else L73
-L73:
-  goto L74
+  if $35.0 then L72 else L74
 L74:
   $43.0 @s8 = mul @s8 -5, 20
   $44.0 @bool = status overflow $43.0
   if $44.0 then L80 else L81
 L81:
   $46.0 @bool = neq @s8 $43.0, -100
-  if $46.0 then L77 else L78
-L78:
-  goto L79
+  if $46.0 then L77 else L79
 L79:
   $54.0 @bool = equ @s8 7, 0
   if $54.0 then L85 else L86
@@ -212,21 +186,19 @@ L86:
 L88:
   $57.0 @s8 = div @s8 -100, 7
   $59.0 @bool = neq @s8 $57.0, -14
-  if $59.0 then L82 else L83
-L83:
-  goto L84
+  if $59.0 then L82 else L84
 L84:
   $67.0 @u8 = sub @u8 200, 50
   $68.0 @bool = status overflow $67.0
   if $68.0 then L93 else L94
 L94:
   $70.0 @bool = neq @u8 $67.0, 150
-  if $70.0 then L90 else L91
-L91:
+  if $70.0 then L90 else L92
+L92:
   $01.0 @s32 = 0
   goto L58
 L58:
-  $01.6 @s32 = phi [ L59: $01.7, L64: $01.5, L91: $01.0, L72: $01.4, L77: $01.3, L82: $01.2, L90: $01.1 ]
+  $01.6 @s32 = phi [ L59: $01.7, L64: $01.5, L72: $01.4, L77: $01.3, L82: $01.2, L90: $01.1, L92: $01.0 ]
   ret $01.6
 L90:
   $01.1 @s32 = 15

@@ -16,12 +16,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat0]
 	# $04.0 @bool = neq @f64 $02.0, 7
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat1]
-	# if $04.0 then L2 else L3
+	# if $04.0 then L2 else L4
 	jp .LL2
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# $06.0 @f64 = 3
@@ -41,12 +38,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat6]
 	# $12.0 @bool = neq @f64 $10.0, 10
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat7]
-	# if $12.0 then L5 else L6
+	# if $12.0 then L5 else L7
 	jp .LL5
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# $14.0 @f32 = 1.5
@@ -66,12 +60,9 @@
 	movss xmm9, DWORD PTR [rip + .Lfloat12]
 	# $20.0 @bool = neq @f32 $18.0, 8
 	ucomiss xmm8, DWORD PTR [rip + .Lfloat13]
-	# if $20.0 then L8 else L9
+	# if $20.0 then L8 else L10
 	jp .LL8
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# $22.0 @f64 = 1
@@ -87,12 +78,9 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat16]
 	# $26.0 @bool = neq @f64 $24.0, 55
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat17]
-	# if $26.0 then L11 else L12
+	# if $26.0 then L11 else L13
 	jp .LL11
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# $28.0 @f64 = 2
@@ -108,12 +96,9 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat20]
 	# $32.0 @bool = neq @f64 $30.0, 17
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat21]
-	# if $32.0 then L14 else L15
+	# if $32.0 then L14 else L16
 	jp .LL14
 	jne .LL14
-	jmp .LL15
-.LL15:
-	# goto L16
 	jmp .LL16
 .LL16:
 	# $34.0 @s32 = 4
@@ -129,12 +114,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat22]
 	# $38.0 @bool = neq @f64 $36.0, 14
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat23]
-	# if $38.0 then L17 else L18
+	# if $38.0 then L17 else L19
 	jp .LL17
 	jne .LL17
-	jmp .LL18
-.LL18:
-	# goto L19
 	jmp .LL19
 .LL19:
 	# $40.0 @f64 = 5
@@ -150,12 +132,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat26]
 	# $44.0 @bool = neq @f64 $42.0, 120
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat27]
-	# if $44.0 then L20 else L21
+	# if $44.0 then L20 else L22
 	jp .LL20
 	jne .LL20
-	jmp .LL21
-.LL21:
-	# goto L22
 	jmp .LL22
 .LL22:
 	# $46.0 @s32 = 3
@@ -175,12 +154,9 @@
 	movsd xmm8, QWORD PTR [rip + .Lfloat30]
 	# $52.0 @bool = neq @f64 $50.0, 11
 	ucomisd xmm9, QWORD PTR [rip + .Lfloat31]
-	# if $52.0 then L23 else L24
+	# if $52.0 then L23 else L25
 	jp .LL23
 	jne .LL23
-	jmp .LL24
-.LL24:
-	# goto L25
 	jmp .LL25
 .LL25:
 	# $54.0 @f64 = 1
@@ -199,11 +175,8 @@
 	mov ecx, 1
 	# $60.0 @bool = neq @s32 $58.0, 1
 	cmp eax, 1
-	# if $60.0 then L26 else L27
+	# if $60.0 then L26 else L28
 	jne .LL26
-	jmp .LL27
-.LL27:
-	# goto L28
 	jmp .LL28
 .LL28:
 	# $62.0 @f64 = 2.75
@@ -218,10 +191,10 @@
 	mov ecx, 5
 	# $66.0 @bool = neq @s32 $64.0, 5
 	cmp eax, 5
-	# if $66.0 then L29 else L30
+	# if $66.0 then L29 else L31
 	jne .LL29
-	jmp .LL30
-.LL30:
+	jmp .LL31
+.LL31:
 	# $68.0 @s32 = 0
 	.loc 1 22 0
 	mov eax, 0
@@ -936,10 +909,10 @@
 	# $05.0 @bool = loe @f64 $03.0, 1
 	movsd xmm10, QWORD PTR [rip + .Lfloat78]
 	ucomisd xmm10, xmm9
-	# if $05.0 then L51 else L52
+	# if $05.0 then L51 else L53
 	jae .LL51
-	jmp .LL52
-.LL52:
+	jmp .LL53
+.LL53:
 	# $07.0 @f64 = $02.0
 	.loc 1 68 0
 	movsd QWORD PTR [rbp - 8], xmm12
@@ -1131,12 +1104,9 @@
 	movsd xmm9, QWORD PTR [rbp - 24]
 	# $18.0 @bool = neq @f64 $16.0, $17.0
 	ucomisd xmm8, xmm9
-	# if $18.0 then L58 else L59
+	# if $18.0 then L58 else L60
 	jp .LL58
 	jne .LL58
-	jmp .LL59
-.LL59:
-	# goto L60
 	jmp .LL60
 .LL60:
 	# $20.0 @f64 = $03.0
@@ -1146,11 +1116,8 @@
 	movsd xmm9, QWORD PTR [rbp - 8]
 	# $22.0 @bool = loe @f64 $20.0, $21.0
 	ucomisd xmm9, xmm8
-	# if $22.0 then L61 else L62
+	# if $22.0 then L61 else L63
 	jae .LL61
-	jmp .LL62
-.LL62:
-	# goto L63
 	jmp .LL63
 .LL63:
 	# $24.0 @f64 = $08.0
@@ -1160,11 +1127,8 @@
 	movsd xmm9, QWORD PTR [rbp - 16]
 	# $26.0 @bool = gth @f64 $24.0, $25.0
 	ucomisd xmm8, xmm9
-	# if $26.0 then L64 else L65
+	# if $26.0 then L64 else L66
 	ja .LL64
-	jmp .LL65
-.LL65:
-	# goto L66
 	jmp .LL66
 .LL66:
 	# $28.0 @f64 = $04.0
@@ -1174,11 +1138,8 @@
 	movsd xmm8, QWORD PTR [rbp - 32]
 	# $30.0 @bool = goe @f64 $28.0, $29.0
 	ucomisd xmm9, xmm8
-	# if $30.0 then L67 else L68
+	# if $30.0 then L67 else L69
 	jae .LL67
-	jmp .LL68
-.LL68:
-	# goto L69
 	jmp .LL69
 .LL69:
 	# $32.0 @f64 = $12.0
@@ -1188,11 +1149,11 @@
 	movsd xmm8, QWORD PTR [rbp - 8]
 	# $34.0 @bool = equ @f64 $32.0, $33.0
 	ucomisd xmm9, xmm8
-	# if $34.0 then L70 else L71
-	jp .LL71
+	# if $34.0 then L70 else L72
+	jp .LL72
 	je .LL70
-	jmp .LL71
-.LL71:
+	jmp .LL72
+.LL72:
 	# $36.0 @s32 = 1
 	.loc 1 90 0
 	mov eax, 1

@@ -4,148 +4,114 @@ L0:
   arg @u64 0
   $06.0 @s32 = call[arkoi] mask_s64_u64, 2
   $08.0 @bool = neq @s32 $06.0, 35
-  if $08.0 then L2 else L3
-L3:
-  goto L4
+  if $08.0 then L2 else L4
 L4:
   arg @s64 -1
   arg @u64 18446744073709551615
   $14.0 @s32 = call[arkoi] mask_s64_u64, 2
   $16.0 @bool = neq @s32 $14.0, 35
-  if $16.0 then L5 else L6
-L6:
-  goto L7
+  if $16.0 then L5 else L7
 L7:
   arg @s64 0
   arg @u64 0
   $22.0 @s32 = call[arkoi] mask_s64_u64, 2
   $24.0 @bool = neq @s32 $22.0, 26
-  if $24.0 then L8 else L9
-L9:
-  goto L10
+  if $24.0 then L8 else L10
 L10:
   arg @s64 9223372036854775807
   arg @u64 9223372036854775807
   $30.0 @s32 = call[arkoi] mask_s64_u64, 2
   $32.0 @bool = neq @s32 $30.0, 26
-  if $32.0 then L11 else L12
-L12:
-  goto L13
+  if $32.0 then L11 else L13
 L13:
   arg @s64 9223372036854775807
   arg @u64 9223372036854775808
   $38.0 @s32 = call[arkoi] mask_s64_u64, 2
   $40.0 @bool = neq @s32 $38.0, 35
-  if $40.0 then L14 else L15
-L15:
-  goto L16
+  if $40.0 then L14 else L16
 L16:
   arg @s64 5
   arg @u64 3
   $46.0 @s32 = call[arkoi] mask_s64_u64, 2
   $48.0 @bool = neq @s32 $46.0, 44
-  if $48.0 then L17 else L18
-L18:
-  goto L19
+  if $48.0 then L17 else L19
 L19:
   arg @u64 18446744073709551615
   arg @s64 -1
   $54.0 @s32 = call[arkoi] mask_u64_s64, 2
   $56.0 @bool = neq @s32 $54.0, 44
-  if $56.0 then L20 else L21
-L21:
-  goto L22
+  if $56.0 then L20 else L22
 L22:
   arg @u64 0
   arg @s64 -9223372036854775808
   $62.0 @s32 = call[arkoi] mask_u64_s64, 2
   $64.0 @bool = neq @s32 $62.0, 44
-  if $64.0 then L23 else L24
-L24:
-  goto L25
+  if $64.0 then L23 else L25
 L25:
   arg @u64 9223372036854775808
   arg @s64 9223372036854775807
   $70.0 @s32 = call[arkoi] mask_u64_s64, 2
   $72.0 @bool = neq @s32 $70.0, 44
-  if $72.0 then L26 else L27
-L27:
-  goto L28
+  if $72.0 then L26 else L28
 L28:
   arg @u64 7
   arg @s64 7
   $78.0 @s32 = call[arkoi] mask_u64_s64, 2
   $80.0 @bool = neq @s32 $78.0, 26
-  if $80.0 then L29 else L30
-L30:
-  goto L31
+  if $80.0 then L29 else L31
 L31:
   arg @u64 3
   arg @s64 5
   $86.0 @s32 = call[arkoi] mask_u64_s64, 2
   $88.0 @bool = neq @s32 $86.0, 35
-  if $88.0 then L32 else L33
-L33:
-  goto L34
+  if $88.0 then L32 else L34
 L34:
   arg @s32 -1
   arg @u64 255
   $94.0 @s32 = call[arkoi] mask_s8_u64, 2
   $96.0 @bool = neq @s32 $94.0, 35
-  if $96.0 then L35 else L36
-L36:
-  goto L37
+  if $96.0 then L35 else L37
 L37:
   arg @s32 -128
   arg @u64 0
   $102.0 @s32 = call[arkoi] mask_s8_u64, 2
   $104.0 @bool = neq @s32 $102.0, 35
-  if $104.0 then L38 else L39
-L39:
-  goto L40
+  if $104.0 then L38 else L40
 L40:
   arg @s32 127
   arg @u64 127
   $110.0 @s32 = call[arkoi] mask_s8_u64, 2
   $112.0 @bool = neq @s32 $110.0, 26
-  if $112.0 then L41 else L42
-L42:
-  goto L43
+  if $112.0 then L41 else L43
 L43:
   arg @s32 127
   arg @u64 18446744073709551615
   $118.0 @s32 = call[arkoi] mask_s8_u64, 2
   $120.0 @bool = neq @s32 $118.0, 35
-  if $120.0 then L44 else L45
-L45:
-  goto L46
+  if $120.0 then L44 else L46
 L46:
   arg @s32 -1
   arg @u64 4294967295
   $126.0 @s32 = call[arkoi] mask_s32_u64, 2
   $128.0 @bool = neq @s32 $126.0, 35
-  if $128.0 then L47 else L48
-L48:
-  goto L49
+  if $128.0 then L47 else L49
 L49:
   arg @s32 2147483647
   arg @u64 2147483647
   $134.0 @s32 = call[arkoi] mask_s32_u64, 2
   $136.0 @bool = neq @s32 $134.0, 26
-  if $136.0 then L50 else L51
-L51:
-  goto L52
+  if $136.0 then L50 else L52
 L52:
   arg @s32 2147483647
   arg @u64 0
   $142.0 @s32 = call[arkoi] mask_s32_u64, 2
   $144.0 @bool = neq @s32 $142.0, 44
-  if $144.0 then L53 else L54
-L54:
+  if $144.0 then L53 else L55
+L55:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.18 @s32 = phi [ L2: $01.19, L8: $01.16, L11: $01.15, L14: $01.14, L54: $01.0, L53: $01.1, L47: $01.3, L50: $01.2, L35: $01.7, L44: $01.4, L17: $01.13, L41: $01.5, L20: $01.12, L38: $01.6, L32: $01.8, L5: $01.17, L29: $01.9, L23: $01.11, L26: $01.10 ]
+  $01.18 @s32 = phi [ L2: $01.19, L8: $01.16, L11: $01.15, L14: $01.14, L55: $01.0, L53: $01.1, L47: $01.3, L50: $01.2, L35: $01.7, L44: $01.4, L17: $01.13, L41: $01.5, L20: $01.12, L38: $01.6, L32: $01.8, L5: $01.17, L29: $01.9, L23: $01.11, L26: $01.10 ]
   ret $01.18
 L53:
   $01.1 @s32 = 18

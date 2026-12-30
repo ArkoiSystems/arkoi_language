@@ -15,11 +15,8 @@
 	# $10.0 @bool = neq @u8 $07.0, 44
 	.loc 1 5 0
 	cmp cl, 44
-	# if $10.0 then L2 else L3
+	# if $10.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# $14.0 @u8 = add @u8 200, 100
@@ -31,11 +28,8 @@
 	movzx eax, al
 	# $17.0 @bool = neq @s32 $15.0, 44
 	cmp eax, 44
-	# if $17.0 then L5 else L6
+	# if $17.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# $23.0 @s8 = add @s8 127, 1
@@ -45,11 +39,8 @@
 	mov al, r10b
 	# $25.0 @bool = neq @s8 $23.0, -128
 	cmp al, -128
-	# if $25.0 then L8 else L9
+	# if $25.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# $31.0 @u8 = sub @u8 0, 1
@@ -59,11 +50,8 @@
 	mov al, r10b
 	# $33.0 @bool = neq @u8 $31.0, 255
 	cmp al, 255
-	# if $33.0 then L11 else L12
+	# if $33.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# $39.0 @u8 = mul @u8 16, 16
@@ -72,11 +60,8 @@
 	mul BYTE PTR [rip + .Lint0]
 	# $41.0 @bool = neq @u8 $39.0, 0
 	cmp al, 0
-	# if $41.0 then L14 else L15
+	# if $41.0 then L14 else L16
 	jne .LL14
-	jmp .LL15
-.LL15:
-	# goto L16
 	jmp .LL16
 .LL16:
 	# $47.0 @s16 = mul @s16 300, 300
@@ -86,11 +71,8 @@
 	mov ax, r10w
 	# $49.0 @bool = neq @s16 $47.0, 24464
 	cmp ax, 24464
-	# if $49.0 then L17 else L18
+	# if $49.0 then L17 else L19
 	jne .LL17
-	jmp .LL18
-.LL18:
-	# goto L19
 	jmp .LL19
 .LL19:
 	# $55.0 @s32 = add @s32 2147483647, 1
@@ -102,11 +84,8 @@
 	movsxd rax, eax
 	# $58.0 @bool = neq @s64 $56.0, -2147483648
 	cmp rax, -2147483648
-	# if $58.0 then L20 else L21
+	# if $58.0 then L20 else L22
 	jne .LL20
-	jmp .LL21
-.LL21:
-	# goto L22
 	jmp .LL22
 .LL22:
 	# $64.0 @u64 = add @u64 18446744073709551615, 1
@@ -116,11 +95,8 @@
 	mov rax, r10
 	# $66.0 @bool = neq @u64 $64.0, 0
 	cmp rax, 0
-	# if $66.0 then L23 else L24
+	# if $66.0 then L23 else L25
 	jne .LL23
-	jmp .LL24
-.LL24:
-	# goto L25
 	jmp .LL25
 .LL25:
 	# $71.0 @s64 = sub @s64 -9223372036854775807, 1
@@ -141,11 +117,8 @@
 	# $77.0 @bool = neq @s64 $75.0, 9223372036854775807
 	mov r11, 9223372036854775807
 	cmp rax, r11
-	# if $77.0 then L28 else L29
+	# if $77.0 then L28 else L30
 	jne .LL28
-	jmp .LL29
-.LL29:
-	# goto L30
 	jmp .LL30
 .LL30:
 	# $81.0 @s64 = sub @s64 0, $71.0
@@ -155,11 +128,8 @@
 	mov rax, r10
 	# $83.0 @bool = neq @s64 $81.0, $71.0
 	cmp rax, rdx
-	# if $83.0 then L31 else L32
+	# if $83.0 then L31 else L33
 	jne .LL31
-	jmp .LL32
-.LL32:
-	# goto L33
 	jmp .LL33
 .LL33:
 	# $88.0 @u8 = mul @u8 16, 16
@@ -172,11 +142,8 @@
 	mov al, r10b
 	# $91.0 @bool = neq @u8 $89.0, 44
 	cmp al, 44
-	# if $91.0 then L34 else L35
+	# if $91.0 then L34 else L36
 	jne .LL34
-	jmp .LL35
-.LL35:
-	# goto L36
 	jmp .LL36
 .LL36:
 	# arg @u32 5
@@ -187,10 +154,10 @@
 	# $97.0 @bool = neq @u32 $95.0, 2684124393
 	.loc 1 37 0
 	cmp eax, 2684124393
-	# if $97.0 then L37 else L38
+	# if $97.0 then L37 else L39
 	jne .LL37
-	jmp .LL38
-.LL38:
+	jmp .LL39
+.LL39:
 	# $01.0 @s32 = 0
 	.loc 1 39 0
 	mov eax, 0

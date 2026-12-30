@@ -7,36 +7,28 @@ L0:
   $06.0 @s32 = call[c] add, 2
   $07.0 @s32 = 42
   $08.0 @bool = neq @s32 $06.0, 42
-  if $08.0 then L2 else L3
-L3:
-  goto L4
+  if $08.0 then L2 else L4
 L4:
   $10.0 @s32 = 21
   arg @s32 21
   $12.0 @s32 = call[arkoi] twice, 1
   $13.0 @s32 = 42
   $14.0 @bool = neq @s32 $12.0, 42
-  if $14.0 then L5 else L6
-L6:
-  goto L7
+  if $14.0 then L5 else L7
 L7:
   $16.0 @f64 = 1.5
   arg @f64 1.5
   $18.0 @f64 = call[c] rax, 1
   $19.0 @f64 = 3
   $20.0 @bool = neq @f64 $18.0, 3
-  if $20.0 then L8 else L9
-L9:
-  goto L10
+  if $20.0 then L8 else L10
 L10:
   $22.0 @s32 = 5
   arg @s32 5
   $24.0 @s32 = call[c] mod, 1
   $25.0 @s32 = 42
   $26.0 @bool = neq @s32 $24.0, 42
-  if $26.0 then L11 else L12
-L12:
-  goto L13
+  if $26.0 then L11 else L13
 L13:
   $28.0 @s64 = 1
   $29.0 @s64 = 2
@@ -57,45 +49,37 @@ L13:
   $44.0 @s64 = call[c] stack_arguments, 8
   $45.0 @s64 = 99
   $46.0 @bool = neq @s64 $44.0, 99
-  if $46.0 then L14 else L15
-L15:
-  goto L16
+  if $46.0 then L14 else L16
 L16:
   $48.0 @s32 = 5
   arg @s32 5
   $50.0 @s32 = call[c] countdown, 1
   $51.0 @s32 = 15
   $52.0 @bool = neq @s32 $50.0, 15
-  if $52.0 then L17 else L18
-L18:
-  goto L19
+  if $52.0 then L17 else L19
 L19:
   $54.0 @s32 = call[c] L1, 0
   $55.0 @s32 = 7
   $56.0 @bool = neq @s32 $54.0, 7
-  if $56.0 then L20 else L21
-L21:
-  goto L22
+  if $56.0 then L20 else L22
 L22:
   $58.0 @f64 = call[c] float0, 0
   $59.0 @f64 = 0.5
   $60.0 @bool = neq @f64 $58.0, 0.5
-  if $60.0 then L23 else L24
-L24:
-  goto L25
+  if $60.0 then L23 else L25
 L25:
   $62.0 @s64 = 9
   arg @s64 9
   $64.0 @s64 = call[c] int0, 1
   $65.0 @s64 = 3
   $66.0 @bool = neq @s64 $64.0, 3
-  if $66.0 then L26 else L27
-L27:
+  if $66.0 then L26 else L28
+L28:
   $68.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.9 @s32 = phi [ L27: $01.0, L8: $01.7, L14: $01.5, L11: $01.6, L17: $01.4, L20: $01.3, L5: $01.8, L23: $01.2, L2: $01.10, L26: $01.1 ]
+  $01.9 @s32 = phi [ L8: $01.7, L14: $01.5, L11: $01.6, L17: $01.4, L20: $01.3, L5: $01.8, L23: $01.2, L2: $01.10, L26: $01.1, L28: $01.0 ]
   $69.0 @s32 = $01.9
   ret $69.0
 L26:
@@ -267,9 +251,7 @@ L59:
   $03.0 @s32 = $02.0
   $04.0 @s32 = 0
   $05.0 @bool = equ @s32 $03.0, 0
-  if $05.0 then L61 else L62
-L62:
-  goto L63
+  if $05.0 then L61 else L63
 L63:
   $07.0 @s32 = $02.0
   $08.0 @s32 = $02.0
@@ -305,9 +287,7 @@ L68:
   $03.0 @s32 = $02.0
   $04.0 @s32 = 0
   $05.0 @bool = equ @s32 $03.0, 0
-  if $05.0 then L70 else L71
-L71:
-  goto L72
+  if $05.0 then L70 else L72
 L72:
   $07.0 @s32 = $02.0
   $08.0 @s32 = $02.0

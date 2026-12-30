@@ -5,44 +5,32 @@ L0:
   if $08.0 then L2 else L3
 L3:
   $11.0 @bool = neq @s32 $07.0, 2147483600
-  if $11.0 then L4 else L5
-L5:
-  goto L6
+  if $11.0 then L4 else L6
 L6:
   $17.0 @f64 = sub @f64 16777217, 16777216
   $19.0 @bool = neq @f64 $17.0, 1
-  if $19.0 then L7 else L8
-L8:
-  goto L9
+  if $19.0 then L7 else L9
 L9:
   $26.0 @bool = neq @u64 18446744073709551615, 18446744073709551615
-  if $26.0 then L10 else L11
-L11:
-  goto L12
+  if $26.0 then L10 else L12
 L12:
   $33.0 @u8 = add @u8 200, 55
   $34.0 @bool = status overflow $33.0
   if $34.0 then L13 else L14
 L14:
   $37.0 @bool = neq @u8 $33.0, 255
-  if $37.0 then L15 else L16
-L16:
-  goto L17
+  if $37.0 then L15 else L17
 L17:
   $43.0 @u8 = add @u8 65, 1
   $44.0 @bool = status overflow $43.0
   if $44.0 then L21 else L22
 L22:
   $46.0 @bool = neq @u8 $43.0, 66
-  if $46.0 then L18 else L19
-L19:
-  goto L20
+  if $46.0 then L18 else L20
 L20:
   $51.0 @bool = gth @s32 $07.0, 2147483000
   $53.0 @bool = equ @bool $51.0, 0
-  if $53.0 then L23 else L24
-L24:
-  goto L25
+  if $53.0 then L23 else L25
 L25:
   $56.0 @*u8 = "auto"
   arg @*u8 $56.0
@@ -50,22 +38,22 @@ L25:
   arg @u32 10
   $64.0 @u16 = call[arkoi] halve, 1
   $67.0 @bool = neq @u16 $64.0, 5
-  if $67.0 then L26 else L27
-L27:
+  if $67.0 then L26 else L28
+L28:
   $69.0 @s32 = 0
   goto L29
 L29:
-  $69.1 @s32 = phi [ L27: $69.0, L33: $69.2 ]
+  $69.1 @s32 = phi [ L33: $69.2, L28: $69.0 ]
   $73.0 @bool = lth @s32 $69.1, 10
   if $73.0 then L30 else L31
 L31:
   $80.0 @bool = neq @s32 $69.1, 10
-  if $80.0 then L34 else L35
-L35:
+  if $80.0 then L34 else L36
+L36:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.8 @s32 = phi [ L4: $01.9, L10: $01.6, L15: $01.5, L35: $01.0, L18: $01.4, L26: $01.2, L7: $01.7, L23: $01.3, L34: $01.1 ]
+  $01.8 @s32 = phi [ L4: $01.9, L10: $01.6, L15: $01.5, L18: $01.4, L26: $01.2, L7: $01.7, L23: $01.3, L34: $01.1, L36: $01.0 ]
   ret $01.8
 L34:
   $01.1 @s32 = 8

@@ -15,11 +15,8 @@
 	# $06.0 @bool = neq @s32 $04.0, 12
 	.loc 1 2 0
 	cmp eax, 12
-	# if $06.0 then L2 else L3
+	# if $06.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# arg @s32 5
@@ -30,11 +27,8 @@
 	# $12.0 @bool = neq @s32 $10.0, 5
 	.loc 1 4 0
 	cmp eax, 5
-	# if $12.0 then L5 else L6
+	# if $12.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# arg @s32 5
@@ -45,11 +39,8 @@
 	# $18.0 @bool = neq @s32 $16.0, 6
 	.loc 1 6 0
 	cmp eax, 6
-	# if $18.0 then L8 else L9
+	# if $18.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# arg @s32 2
@@ -60,11 +51,8 @@
 	# $24.0 @bool = neq @s32 $22.0, 3
 	.loc 1 8 0
 	cmp eax, 3
-	# if $24.0 then L11 else L12
+	# if $24.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# arg @s32 7
@@ -75,11 +63,8 @@
 	# $30.0 @bool = neq @s32 $28.0, 207
 	.loc 1 10 0
 	cmp eax, 207
-	# if $30.0 then L14 else L15
+	# if $30.0 then L14 else L16
 	jne .LL14
-	jmp .LL15
-.LL15:
-	# goto L16
 	jmp .LL16
 .LL16:
 	# arg @s32 1
@@ -90,10 +75,10 @@
 	# $36.0 @bool = neq @s32 $34.0, 401
 	.loc 1 12 0
 	cmp eax, 401
-	# if $36.0 then L17 else L18
+	# if $36.0 then L17 else L19
 	jne .LL17
-	jmp .LL18
-.LL18:
+	jmp .LL19
+.LL19:
 	# $01.0 @s32 = 0
 	.loc 1 14 0
 	mov eax, 0
@@ -163,12 +148,8 @@
 	add r10d, 1
 	mov ecx, r10d
 	# $09.0 @bool = status overflow $08.0
-	# if $09.0 then L25 else L26
+	# if $09.0 then L25 else L30
 	jo .LL25
-	jmp .LL26
-.LL26:
-	# goto L30
-	.loc 1 22 0
 	jmp .LL30
 .LL30:
 	# $21.0 @s32 = add @s32 $08.0, 10
@@ -212,6 +193,7 @@
 	# $02.0 @s32 = $n.0
 	mov esi, edi
 	# goto L56
+	.loc 1 37 0
 	jmp .LL56
 .LL56:
 	# $18.0 @bool = 0
@@ -225,13 +207,10 @@
 	jl .LL60
 	jmp .LL61
 .LL61:
-	# if $18.1 then L57 else L58
+	# if $18.1 then L57 else L47
 	.loc 1 41 0
 	test al, al
 	jne .LL57
-	jmp .LL58
-.LL58:
-	# goto L47
 	jmp .LL47
 .LL47:
 	# $27.0 @bool = 0
@@ -338,11 +317,8 @@
 	# $20.0 @bool = gth @s32 $02.0, 6
 	.loc 1 53 0
 	cmp ecx, 6
-	# if $20.0 then L89 else L90
+	# if $20.0 then L89 else L91
 	jg .LL89
-	jmp .LL90
-.LL90:
-	# goto L91
 	jmp .LL91
 .LL91:
 	# $27.0 @s32 = add @s32 $02.0, 400

@@ -23,11 +23,8 @@
 	mov ecx, 42
 	# $08.0 @bool = neq @s32 $06.0, 42
 	cmp eax, 42
-	# if $08.0 then L2 else L3
+	# if $08.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# $10.0 @s32 = 21
@@ -43,11 +40,8 @@
 	mov eax, 42
 	# $14.0 @bool = neq @s32 $12.0, 42
 	cmp ecx, 42
-	# if $14.0 then L5 else L6
+	# if $14.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# $16.0 @f64 = 1.5
@@ -63,12 +57,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat2]
 	# $20.0 @bool = neq @f64 $18.0, 3
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat3]
-	# if $20.0 then L8 else L9
+	# if $20.0 then L8 else L10
 	jp .LL8
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# $22.0 @s32 = 5
@@ -84,11 +75,8 @@
 	mov eax, 42
 	# $26.0 @bool = neq @s32 $24.0, 42
 	cmp ecx, 42
-	# if $26.0 then L11 else L12
+	# if $26.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# $28.0 @s64 = 1
@@ -133,11 +121,8 @@
 	mov rcx, 99
 	# $46.0 @bool = neq @s64 $44.0, 99
 	cmp rax, 99
-	# if $46.0 then L14 else L15
+	# if $46.0 then L14 else L16
 	jne .LL14
-	jmp .LL15
-.LL15:
-	# goto L16
 	jmp .LL16
 .LL16:
 	# $48.0 @s32 = 5
@@ -153,11 +138,8 @@
 	mov eax, 15
 	# $52.0 @bool = neq @s32 $50.0, 15
 	cmp ecx, 15
-	# if $52.0 then L17 else L18
+	# if $52.0 then L17 else L19
 	jne .LL17
-	jmp .LL18
-.LL18:
-	# goto L19
 	jmp .LL19
 .LL19:
 	# $54.0 @s32 = call[c] L1, 0
@@ -168,11 +150,8 @@
 	mov ecx, 7
 	# $56.0 @bool = neq @s32 $54.0, 7
 	cmp eax, 7
-	# if $56.0 then L20 else L21
+	# if $56.0 then L20 else L22
 	jne .LL20
-	jmp .LL21
-.LL21:
-	# goto L22
 	jmp .LL22
 .LL22:
 	# $58.0 @f64 = call[c] float0, 0
@@ -184,12 +163,9 @@
 	movsd xmm9, QWORD PTR [rip + .Lfloat4]
 	# $60.0 @bool = neq @f64 $58.0, 0.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat5]
-	# if $60.0 then L23 else L24
+	# if $60.0 then L23 else L25
 	jp .LL23
 	jne .LL23
-	jmp .LL24
-.LL24:
-	# goto L25
 	jmp .LL25
 .LL25:
 	# $62.0 @s64 = 9
@@ -204,10 +180,10 @@
 	mov rcx, 3
 	# $66.0 @bool = neq @s64 $64.0, 3
 	cmp rax, 3
-	# if $66.0 then L26 else L27
+	# if $66.0 then L26 else L28
 	jne .LL26
-	jmp .LL27
-.LL27:
+	jmp .LL28
+.LL28:
 	# $68.0 @s32 = 0
 	.loc 1 20 0
 	mov eax, 0
@@ -599,11 +575,8 @@
 	mov eax, 0
 	# $05.0 @bool = equ @s32 $03.0, 0
 	cmp ecx, 0
-	# if $05.0 then L61 else L62
+	# if $05.0 then L61 else L63
 	je .LL61
-	jmp .LL62
-.LL62:
-	# goto L63
 	jmp .LL63
 .LL63:
 	# $07.0 @s32 = $02.0
@@ -685,11 +658,8 @@
 	mov eax, 0
 	# $05.0 @bool = equ @s32 $03.0, 0
 	cmp ecx, 0
-	# if $05.0 then L70 else L71
+	# if $05.0 then L70 else L72
 	je .LL70
-	jmp .LL71
-.LL71:
-	# goto L72
 	jmp .LL72
 .LL72:
 	# $07.0 @s32 = $02.0

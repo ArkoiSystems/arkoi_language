@@ -4,188 +4,144 @@ L0:
   arg @s32 127
   $06.0 @s32 = call[arkoi] branches_s8, 2
   $08.0 @bool = neq @s32 $06.0, 35
-  if $08.0 then L2 else L3
-L3:
-  goto L4
+  if $08.0 then L2 else L4
 L4:
   arg @s32 127
   arg @s32 -128
   $14.0 @s32 = call[arkoi] branches_s8, 2
   $16.0 @bool = neq @s32 $14.0, 44
-  if $16.0 then L5 else L6
-L6:
-  goto L7
+  if $16.0 then L5 else L7
 L7:
   arg @s32 -1
   arg @s32 0
   $22.0 @s32 = call[arkoi] branches_s8, 2
   $24.0 @bool = neq @s32 $22.0, 35
-  if $24.0 then L8 else L9
-L9:
-  goto L10
+  if $24.0 then L8 else L10
 L10:
   arg @s32 -128
   arg @s32 -128
   $30.0 @s32 = call[arkoi] branches_s8, 2
   $32.0 @bool = neq @s32 $30.0, 26
-  if $32.0 then L11 else L12
-L12:
-  goto L13
+  if $32.0 then L11 else L13
 L13:
   arg @u32 0
   arg @u32 255
   $38.0 @s32 = call[arkoi] branches_u8, 2
   $40.0 @bool = neq @s32 $38.0, 35
-  if $40.0 then L14 else L15
-L15:
-  goto L16
+  if $40.0 then L14 else L16
 L16:
   arg @u32 255
   arg @u32 0
   $46.0 @s32 = call[arkoi] branches_u8, 2
   $48.0 @bool = neq @s32 $46.0, 44
-  if $48.0 then L17 else L18
-L18:
-  goto L19
+  if $48.0 then L17 else L19
 L19:
   arg @u32 128
   arg @u32 127
   $54.0 @s32 = call[arkoi] branches_u8, 2
   $56.0 @bool = neq @s32 $54.0, 44
-  if $56.0 then L20 else L21
-L21:
-  goto L22
+  if $56.0 then L20 else L22
 L22:
   arg @u32 255
   arg @u32 255
   $62.0 @s32 = call[arkoi] branches_u8, 2
   $64.0 @bool = neq @s32 $62.0, 26
-  if $64.0 then L23 else L24
-L24:
-  goto L25
+  if $64.0 then L23 else L25
 L25:
   arg @s32 -32768
   arg @s32 32767
   $70.0 @s32 = call[arkoi] branches_s16, 2
   $72.0 @bool = neq @s32 $70.0, 35
-  if $72.0 then L26 else L27
-L27:
-  goto L28
+  if $72.0 then L26 else L28
 L28:
   arg @s32 -1
   arg @s32 0
   $78.0 @s32 = call[arkoi] branches_s16, 2
   $80.0 @bool = neq @s32 $78.0, 35
-  if $80.0 then L29 else L30
-L30:
-  goto L31
+  if $80.0 then L29 else L31
 L31:
   arg @u32 32768
   arg @u32 32767
   $86.0 @s32 = call[arkoi] branches_u16, 2
   $88.0 @bool = neq @s32 $86.0, 44
-  if $88.0 then L32 else L33
-L33:
-  goto L34
+  if $88.0 then L32 else L34
 L34:
   arg @u32 65535
   arg @u32 0
   $94.0 @s32 = call[arkoi] branches_u16, 2
   $96.0 @bool = neq @s32 $94.0, 44
-  if $96.0 then L35 else L36
-L36:
-  goto L37
+  if $96.0 then L35 else L37
 L37:
   arg @s32 -2147483648
   arg @s32 2147483647
   $102.0 @s32 = call[arkoi] branches_s32, 2
   $104.0 @bool = neq @s32 $102.0, 35
-  if $104.0 then L38 else L39
-L39:
-  goto L40
+  if $104.0 then L38 else L40
 L40:
   arg @s32 -1
   arg @s32 1
   $110.0 @s32 = call[arkoi] branches_s32, 2
   $112.0 @bool = neq @s32 $110.0, 35
-  if $112.0 then L41 else L42
-L42:
-  goto L43
+  if $112.0 then L41 else L43
 L43:
   arg @s32 5
   arg @s32 5
   $118.0 @s32 = call[arkoi] branches_s32, 2
   $120.0 @bool = neq @s32 $118.0, 26
-  if $120.0 then L44 else L45
-L45:
-  goto L46
+  if $120.0 then L44 else L46
 L46:
   arg @u32 2147483648
   arg @u32 2147483647
   $126.0 @s32 = call[arkoi] branches_u32, 2
   $128.0 @bool = neq @s32 $126.0, 44
-  if $128.0 then L47 else L48
-L48:
-  goto L49
+  if $128.0 then L47 else L49
 L49:
   arg @u32 4294967295
   arg @u32 0
   $134.0 @s32 = call[arkoi] branches_u32, 2
   $136.0 @bool = neq @s32 $134.0, 44
-  if $136.0 then L50 else L51
-L51:
-  goto L52
+  if $136.0 then L50 else L52
 L52:
   arg @s64 -9223372036854775808
   arg @s64 9223372036854775807
   $142.0 @s32 = call[arkoi] branches_s64, 2
   $144.0 @bool = neq @s32 $142.0, 35
-  if $144.0 then L53 else L54
-L54:
-  goto L55
+  if $144.0 then L53 else L55
 L55:
   arg @s64 -1
   arg @s64 0
   $150.0 @s32 = call[arkoi] branches_s64, 2
   $152.0 @bool = neq @s32 $150.0, 35
-  if $152.0 then L56 else L57
-L57:
-  goto L58
+  if $152.0 then L56 else L58
 L58:
   arg @u64 9223372036854775808
   arg @u64 9223372036854775807
   $158.0 @s32 = call[arkoi] branches_u64, 2
   $160.0 @bool = neq @s32 $158.0, 44
-  if $160.0 then L59 else L60
-L60:
-  goto L61
+  if $160.0 then L59 else L61
 L61:
   arg @u64 18446744073709551615
   arg @u64 0
   $166.0 @s32 = call[arkoi] branches_u64, 2
   $168.0 @bool = neq @s32 $166.0, 44
-  if $168.0 then L62 else L63
-L63:
-  goto L64
+  if $168.0 then L62 else L64
 L64:
   arg @s32 1
   arg @s32 2
   $174.0 @s32 = call[arkoi] kept, 2
   $176.0 @bool = neq @s32 $174.0, 2
-  if $176.0 then L65 else L66
-L66:
-  goto L67
+  if $176.0 then L65 else L67
 L67:
   arg @s32 2
   arg @s32 1
   $182.0 @s32 = call[arkoi] kept, 2
   $184.0 @bool = neq @s32 $182.0, 0
-  if $184.0 then L68 else L69
-L69:
+  if $184.0 then L68 else L70
+L70:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.23 @s32 = phi [ L69: $01.0, L2: $01.24, L8: $01.21, L11: $01.20, L14: $01.19, L23: $01.16, L26: $01.15, L5: $01.22, L29: $01.14, L32: $01.13, L20: $01.17, L65: $01.2, L59: $01.4, L68: $01.1, L62: $01.3, L56: $01.5, L53: $01.6, L47: $01.8, L50: $01.7, L35: $01.12, L44: $01.9, L17: $01.18, L41: $01.10, L38: $01.11 ]
+  $01.23 @s32 = phi [ L2: $01.24, L8: $01.21, L11: $01.20, L14: $01.19, L23: $01.16, L26: $01.15, L5: $01.22, L29: $01.14, L32: $01.13, L20: $01.17, L70: $01.0, L65: $01.2, L59: $01.4, L68: $01.1, L62: $01.3, L56: $01.5, L53: $01.6, L47: $01.8, L50: $01.7, L35: $01.12, L44: $01.9, L17: $01.18, L41: $01.10, L38: $01.11 ]
   ret $01.23
 L68:
   $01.1 @s32 = 23
@@ -1038,12 +994,12 @@ L327:
   $02.0 @s32 = $a.0
   $03.0 @s32 = $b.0
   $07.0 @bool = lth @s32 $02.0, $03.0
-  if $07.0 then L329 else L330
-L330:
+  if $07.0 then L329 else L331
+L331:
   $15.0 @s32 = cast @bool $07.0
   goto L328
 L328:
-  $01.1 @s32 = phi [ L330: $15.0, L333: $01.2 ]
+  $01.1 @s32 = phi [ L333: $01.2, L331: $15.0 ]
   ret $01.1
 L329:
   $10.0 @s32 = cast @bool $07.0

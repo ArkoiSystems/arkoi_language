@@ -3,27 +3,23 @@ L0:
   $02.0 @s32 = call[arkoi] mixed_arguments, 0
   $03.0 @s32 = 0
   $04.0 @bool = neq @s32 $02.0, 0
-  if $04.0 then L2 else L3
-L3:
-  goto L4
+  if $04.0 then L2 else L4
 L4:
   $06.0 @s32 = call[arkoi] returned_texts, 0
   $07.0 @s32 = 0
   $08.0 @bool = neq @s32 $06.0, 0
-  if $08.0 then L5 else L6
-L6:
-  goto L7
+  if $08.0 then L5 else L7
 L7:
   $10.0 @s32 = call[arkoi] many_texts, 0
   $11.0 @s32 = 0
   $12.0 @bool = neq @s32 $10.0, 0
-  if $12.0 then L8 else L9
-L9:
+  if $12.0 then L8 else L10
+L10:
   $14.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.3 @s32 = phi [ L9: $01.0, L2: $01.4, L5: $01.2, L8: $01.1 ]
+  $01.3 @s32 = phi [ L2: $01.4, L5: $01.2, L8: $01.1, L10: $01.0 ]
   $15.0 @s32 = $01.3
   ret $15.0
 L8:
@@ -50,9 +46,7 @@ L11:
   $08.0 @s32 = call[arkoi] second, 3
   $09.0 @s32 = 42
   $10.0 @bool = neq @s32 $08.0, 42
-  if $10.0 then L13 else L14
-L14:
-  goto L15
+  if $10.0 then L13 else L15
 L15:
   $12.0 @*u8 = "a"
   $13.0 @*u8 = "b"
@@ -73,9 +67,7 @@ L15:
   $28.0 @s32 = call[arkoi] seventh, 8
   $29.0 @s32 = 42
   $30.0 @bool = neq @s32 $28.0, 42
-  if $30.0 then L16 else L17
-L17:
-  goto L18
+  if $30.0 then L16 else L18
 L18:
   $33.0 @*u8 = "Hello world"
   $32.0 @*u8 = $33.0
@@ -88,13 +80,13 @@ L18:
   $40.0 @s32 = call[arkoi] second, 3
   $41.0 @s32 = 42
   $42.0 @bool = neq @s32 $40.0, 42
-  if $42.0 then L19 else L20
-L20:
+  if $42.0 then L19 else L21
+L21:
   $44.0 @s32 = 0
   $01.0 @s32 = 0
   goto L12
 L12:
-  $01.3 @s32 = phi [ L20: $01.0, L13: $01.4, L16: $01.2, L19: $01.1 ]
+  $01.3 @s32 = phi [ L13: $01.4, L16: $01.2, L19: $01.1, L21: $01.0 ]
   $45.0 @s32 = $01.3
   ret $45.0
 L19:
@@ -156,13 +148,13 @@ L26:
   $17.0 @s32 = call[arkoi] second, 3
   $18.0 @s32 = 42
   $19.0 @bool = neq @s32 $17.0, 42
-  if $19.0 then L28 else L29
-L29:
+  if $19.0 then L28 else L30
+L30:
   $21.0 @s32 = 0
   $01.0 @s32 = 0
   goto L27
 L27:
-  $01.1 @s32 = phi [ L29: $01.0, L28: $01.2 ]
+  $01.1 @s32 = phi [ L28: $01.2, L30: $01.0 ]
   $22.0 @s32 = $01.1
   ret $22.0
 L28:
@@ -174,13 +166,13 @@ fun[arkoi] choose($first.0 @bool) @*u8:
 L31:
   $02.0 @bool = $first.0
   $03.0 @bool = $02.0
-  if $03.0 then L33 else L34
-L34:
+  if $03.0 then L33 else L35
+L35:
   $05.0 @*u8 = "Hello world"
   $01.0 @*u8 = $05.0
   goto L32
 L32:
-  $01.1 @*u8 = phi [ L34: $01.0, L33: $01.2 ]
+  $01.1 @*u8 = phi [ L33: $01.2, L35: $01.0 ]
   $06.0 @*u8 = $01.1
   ret $06.0
 L33:
@@ -241,9 +233,7 @@ L36:
   $50.0 @s32 = call[arkoi] seventh, 8
   $51.0 @s32 = 42
   $52.0 @bool = neq @s32 $50.0, 42
-  if $52.0 then L38 else L39
-L39:
-  goto L40
+  if $52.0 then L38 else L40
 L40:
   $54.0 @*u8 = $16.0
   $55.0 @*u8 = $18.0
@@ -264,9 +254,7 @@ L40:
   $70.0 @s32 = call[arkoi] seventh, 8
   $71.0 @s32 = 42
   $72.0 @bool = neq @s32 $70.0, 42
-  if $72.0 then L41 else L42
-L42:
-  goto L43
+  if $72.0 then L41 else L43
 L43:
   $74.0 @*u8 = $30.0
   $75.0 @*u8 = $32.0
@@ -287,13 +275,13 @@ L43:
   $90.0 @s32 = call[arkoi] seventh, 8
   $91.0 @s32 = 42
   $92.0 @bool = neq @s32 $90.0, 42
-  if $92.0 then L44 else L45
-L45:
+  if $92.0 then L44 else L46
+L46:
   $94.0 @s32 = 0
   $01.0 @s32 = 0
   goto L37
 L37:
-  $01.3 @s32 = phi [ L45: $01.0, L38: $01.4, L41: $01.2, L44: $01.1 ]
+  $01.3 @s32 = phi [ L38: $01.4, L41: $01.2, L44: $01.1, L46: $01.0 ]
   $95.0 @s32 = $01.3
   ret $95.0
 L44:

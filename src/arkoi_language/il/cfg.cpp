@@ -41,6 +41,27 @@ void BasicBlock::set_next(BasicBlock* target) {
     }
 }
 
+void BasicBlock::replace_successor(const BasicBlock& old, BasicBlock& replacement) {
+    auto* branch = (_branch == &old) ? &replacement : _branch;
+    auto* next = (_next == &old) ? &replacement : _next;
+
+    // Both edges are removed first, as they could lead to the same block
+    set_branch(nullptr);
+    set_next(nullptr);
+
+    auto& terminator = _instructions.back();
+    if (std::holds_alternative<Goto>(terminator) || branch == next) {
+        terminator = Goto(next->label(), terminator.span());
+        set_next(next);
+        return;
+    }
+
+    const auto condition = std::get<If>(terminator).condition();
+    terminator = If(condition, next->label(), branch->label(), terminator.span());
+    set_branch(branch);
+    set_next(next);
+}
+
 BlockTraversal::BlockOrder BlockTraversal::build(BasicBlock* start, const DFSOrder order) {
     BlockOrder block_order{ };
     if (!start) {

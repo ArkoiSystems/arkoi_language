@@ -13,11 +13,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 0
 	.loc 1 2 0
 	cmp eax, 0
-	# if $04.0 then L2 else L3
+	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] widened_unsigned, 0
@@ -26,11 +23,8 @@
 	# $08.0 @bool = neq @s32 $06.0, 0
 	.loc 1 4 0
 	cmp eax, 0
-	# if $08.0 then L5 else L6
+	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] narrowed, 0
@@ -39,11 +33,8 @@
 	# $12.0 @bool = neq @s32 $10.0, 0
 	.loc 1 6 0
 	cmp eax, 0
-	# if $12.0 then L8 else L9
+	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# $14.0 @s32 = call[arkoi] written, 0
@@ -52,10 +43,10 @@
 	# $16.0 @bool = neq @s32 $14.0, 0
 	.loc 1 8 0
 	cmp eax, 0
-	# if $16.0 then L11 else L12
+	# if $16.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
+	jmp .LL13
+.LL13:
 	# $01.0 @s32 = 0
 	.loc 1 10 0
 	mov eax, 0
@@ -111,55 +102,43 @@
 	.loc 1 18 0
 	mov r10w, -1
 	cmp r10w, -1
-	# if $15.0 then L16 else L17
+	# if $15.0 then L16 else L18
 	jne .LL16
-	jmp .LL17
-.LL17:
-	# goto L18
 	jmp .LL18
 .LL18:
 	# $19.0 @bool = neq @s32 -1, -1
 	.loc 1 20 0
 	mov r10d, -1
 	cmp r10d, -1
-	# if $19.0 then L19 else L20
+	# if $19.0 then L19 else L21
 	jne .LL19
-	jmp .LL20
-.LL20:
-	# goto L21
 	jmp .LL21
 .LL21:
 	# $23.0 @bool = neq @s64 -1, -1
 	.loc 1 22 0
 	mov r10, -1
 	cmp r10, -1
-	# if $23.0 then L22 else L23
+	# if $23.0 then L22 else L24
 	jne .LL22
-	jmp .LL23
-.LL23:
-	# goto L24
 	jmp .LL24
 .LL24:
 	# $27.0 @bool = goe @s64 -1, 0
 	.loc 1 24 0
 	mov r10, -1
 	cmp r10, 0
-	# if $27.0 then L25 else L26
+	# if $27.0 then L25 else L27
 	jge .LL25
-	jmp .LL26
-.LL26:
-	# goto L27
 	jmp .LL27
 .LL27:
 	# $34.0 @bool = neq @f64 -1, -1
 	.loc 1 27 0
 	movsd xmm10, QWORD PTR [rip + .Lfloat0]
 	ucomisd xmm10, QWORD PTR [rip + .Lfloat1]
-	# if $34.0 then L28 else L29
+	# if $34.0 then L28 else L30
 	jp .LL28
 	jne .LL28
-	jmp .LL29
-.LL29:
+	jmp .LL30
+.LL30:
 	# $01.0 @s32 = 0
 	.loc 1 29 0
 	mov eax, 0
@@ -213,11 +192,8 @@
 	.loc 1 35 0
 	mov r10d, 200
 	cmp r10d, 200
-	# if $09.0 then L33 else L34
+	# if $09.0 then L33 else L35
 	jne .LL33
-	jmp .LL34
-.LL34:
-	# goto L35
 	jmp .LL35
 .LL35:
 	# $18.0 @bool = neq @u64 4000000000, 4000000000
@@ -225,11 +201,8 @@
 	mov r10, 4000000000
 	mov r11, 4000000000
 	cmp r10, r11
-	# if $18.0 then L36 else L37
+	# if $18.0 then L36 else L38
 	jne .LL36
-	jmp .LL37
-.LL37:
-	# goto L38
 	jmp .LL38
 .LL38:
 	# $24.0 @bool = lth @s32 2000000000, 0
@@ -244,10 +217,10 @@
 	.loc 1 43 0
 	mov r10, 2000000000
 	cmp r10, 2000000000
-	# if $28.0 then L41 else L42
+	# if $28.0 then L41 else L43
 	jne .LL41
-	jmp .LL42
-.LL42:
+	jmp .LL43
+.LL43:
 	# $01.0 @s32 = 0
 	.loc 1 45 0
 	mov eax, 0
@@ -309,11 +282,8 @@
 	.loc 1 51 0
 	mov r10b, 200
 	cmp r10b, 200
-	# if $11.0 then L49 else L50
+	# if $11.0 then L49 else L51
 	jne .LL49
-	jmp .LL50
-.LL50:
-	# goto L51
 	jmp .LL51
 .LL51:
 	# $17.0 @bool = lth @s32 -56, -128
@@ -336,10 +306,10 @@
 	.loc 1 56 0
 	mov r10, -56
 	cmp r10, -56
-	# if $25.0 then L55 else L56
+	# if $25.0 then L55 else L57
 	jne .LL55
-	jmp .LL56
-.LL56:
+	jmp .LL57
+.LL57:
 	# $01.0 @s32 = 0
 	.loc 1 58 0
 	mov eax, 0
@@ -406,11 +376,8 @@
 	.loc 1 63 0
 	mov r10d, 2
 	cmp r10d, 2
-	# if $09.0 then L60 else L61
+	# if $09.0 then L60 else L62
 	jne .LL60
-	jmp .LL61
-.LL61:
-	# goto L62
 	jmp .LL62
 .LL62:
 	# $14.0 @bool = lth @s32 200, 0
@@ -433,11 +400,8 @@
 	.loc 1 66 0
 	mov r10b, 200
 	cmp r10b, 200
-	# if $18.0 then L66 else L67
+	# if $18.0 then L66 else L68
 	jne .LL66
-	jmp .LL67
-.LL67:
-	# goto L68
 	jmp .LL68
 .LL68:
 	# $21.0 @bool = lth @s32 200, 0
@@ -469,11 +433,8 @@
 	# $29.0 @bool = neq @s32 $26.0, 201
 	.loc 1 68 0
 	cmp eax, 201
-	# if $29.0 then L72 else L73
+	# if $29.0 then L72 else L74
 	jne .LL72
-	jmp .LL73
-.LL73:
-	# goto L74
 	jmp .LL74
 .LL74:
 	# $32.0 @bool = lth @f64 2.9, 2147483648
@@ -505,11 +466,11 @@
 	movsd xmm8, xmm10
 	# $39.0 @bool = neq @f64 $37.0, 0.5
 	ucomisd xmm8, QWORD PTR [rip + .Lfloat17]
-	# if $39.0 then L80 else L81
+	# if $39.0 then L80 else L82
 	jp .LL80
 	jne .LL80
-	jmp .LL81
-.LL81:
+	jmp .LL82
+.LL82:
 	# $01.0 @s32 = 0
 	.loc 1 72 0
 	mov eax, 0

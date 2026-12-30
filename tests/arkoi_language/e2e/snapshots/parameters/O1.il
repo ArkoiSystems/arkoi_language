@@ -3,53 +3,43 @@ L0:
   arg @s32 40
   $04.0 @s32 = call[arkoi] used_after_call, 1
   $06.0 @bool = neq @s32 $04.0, 42
-  if $06.0 then L2 else L3
-L3:
-  goto L4
+  if $06.0 then L2 else L4
 L4:
   arg @s32 30
   arg @s32 10
   $12.0 @s32 = call[arkoi] used_after_several_calls, 2
   $14.0 @bool = neq @s32 $12.0, 42
-  if $14.0 then L5 else L6
-L6:
-  goto L7
+  if $14.0 then L5 else L7
 L7:
   arg @s32 8
   arg @s32 50
   $20.0 @s32 = call[arkoi] reversed, 2
   $22.0 @bool = neq @s32 $20.0, 42
-  if $22.0 then L8 else L9
-L9:
-  goto L10
+  if $22.0 then L8 else L10
 L10:
   arg @s32 1
   arg @s32 2
   arg @s32 3
   $30.0 @s32 = call[arkoi] rotated, 3
   $32.0 @bool = neq @s32 $30.0, 231
-  if $32.0 then L11 else L12
-L12:
-  goto L13
+  if $32.0 then L11 else L13
 L13:
   arg @s32 2
   arg @s32 3
   $38.0 @s32 = call[arkoi] shifted, 2
   $40.0 @bool = neq @s32 $38.0, 123
-  if $40.0 then L14 else L15
-L15:
-  goto L16
+  if $40.0 then L14 else L16
 L16:
   arg @f64 8.5
   arg @f64 50.5
   $46.0 @f64 = call[arkoi] reversed_float, 2
   $48.0 @bool = neq @f64 $46.0, 42
-  if $48.0 then L17 else L18
-L18:
+  if $48.0 then L17 else L19
+L19:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.6 @s32 = phi [ L18: $01.0, L2: $01.7, L5: $01.5, L8: $01.4, L14: $01.2, L11: $01.3, L17: $01.1 ]
+  $01.6 @s32 = phi [ L2: $01.7, L5: $01.5, L8: $01.4, L14: $01.2, L11: $01.3, L17: $01.1, L19: $01.0 ]
   ret $01.6
 L17:
   $01.1 @s32 = 6

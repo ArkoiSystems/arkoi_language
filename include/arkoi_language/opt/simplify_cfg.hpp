@@ -62,7 +62,9 @@ private:
     [[nodiscard]] static bool _remove_proxy_block(il::BasicBlock& block);
 
     /**
-     * @brief Checks if a block only consists of a jump, and if every predecessor ends with one as well.
+     * @brief Checks if a block only consists of a jump, and if every predecessor can jump to its target directly.
+     *
+     * A predecessor that ends with an `If` can only do that if the target has no phis.
      *
      * @param block The block to check.
      * @return True if the block can be skipped.

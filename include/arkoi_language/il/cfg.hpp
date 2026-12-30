@@ -67,6 +67,16 @@ public:
     void set_next(BasicBlock* target);
 
     /**
+     * @brief Lets the `Goto` or `If` at the end of the block jump to another block instead of one of its successors.
+     *
+     * An `If` whose edges then lead to the same block becomes a `Goto`, as its condition doesn't decide anything.
+     *
+     * @param old The successor that isn't jumped to anymore.
+     * @param replacement The block that is jumped to instead.
+     */
+    void replace_successor(const BasicBlock& old, BasicBlock& replacement);
+
+    /**
      * @brief Adds a block that can be executed before this one.
      *
      * `set_next()` and `set_branch()` already do this for their target.

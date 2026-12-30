@@ -4,30 +4,22 @@ L0:
   arg @s32 2
   $06.0 @s32 = call[c] add, 2
   $08.0 @bool = neq @s32 $06.0, 42
-  if $08.0 then L2 else L3
-L3:
-  goto L4
+  if $08.0 then L2 else L4
 L4:
   arg @s32 21
   $12.0 @s32 = call[arkoi] twice, 1
   $14.0 @bool = neq @s32 $12.0, 42
-  if $14.0 then L5 else L6
-L6:
-  goto L7
+  if $14.0 then L5 else L7
 L7:
   arg @f64 1.5
   $18.0 @f64 = call[c] rax, 1
   $20.0 @bool = neq @f64 $18.0, 3
-  if $20.0 then L8 else L9
-L9:
-  goto L10
+  if $20.0 then L8 else L10
 L10:
   arg @s32 5
   $24.0 @s32 = call[c] mod, 1
   $26.0 @bool = neq @s32 $24.0, 42
-  if $26.0 then L11 else L12
-L12:
-  goto L13
+  if $26.0 then L11 else L13
 L13:
   arg @s64 1
   arg @s64 2
@@ -39,38 +31,30 @@ L13:
   arg @s64 8
   $44.0 @s64 = call[c] stack_arguments, 8
   $46.0 @bool = neq @s64 $44.0, 99
-  if $46.0 then L14 else L15
-L15:
-  goto L16
+  if $46.0 then L14 else L16
 L16:
   arg @s32 5
   $50.0 @s32 = call[c] countdown, 1
   $52.0 @bool = neq @s32 $50.0, 15
-  if $52.0 then L17 else L18
-L18:
-  goto L19
+  if $52.0 then L17 else L19
 L19:
   $54.0 @s32 = call[c] L1, 0
   $56.0 @bool = neq @s32 $54.0, 7
-  if $56.0 then L20 else L21
-L21:
-  goto L22
+  if $56.0 then L20 else L22
 L22:
   $58.0 @f64 = call[c] float0, 0
   $60.0 @bool = neq @f64 $58.0, 0.5
-  if $60.0 then L23 else L24
-L24:
-  goto L25
+  if $60.0 then L23 else L25
 L25:
   arg @s64 9
   $64.0 @s64 = call[c] int0, 1
   $66.0 @bool = neq @s64 $64.0, 3
-  if $66.0 then L26 else L27
-L27:
+  if $66.0 then L26 else L28
+L28:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.9 @s32 = phi [ L27: $01.0, L8: $01.7, L14: $01.5, L11: $01.6, L17: $01.4, L20: $01.3, L5: $01.8, L23: $01.2, L2: $01.10, L26: $01.1 ]
+  $01.9 @s32 = phi [ L8: $01.7, L14: $01.5, L11: $01.6, L17: $01.4, L20: $01.3, L5: $01.8, L23: $01.2, L2: $01.10, L26: $01.1, L28: $01.0 ]
   ret $01.9
 L26:
   $01.1 @s32 = 9
@@ -203,9 +187,7 @@ fun[c] countdown($n.0 @s32) @s32:
 L59:
   $02.0 @s32 = $n.0
   $05.0 @bool = equ @s32 $02.0, 0
-  if $05.0 then L61 else L62
-L62:
-  goto L63
+  if $05.0 then L61 else L63
 L63:
   $10.0 @s32 = sub @s32 $02.0, 1
   $11.0 @bool = status overflow $10.0
@@ -233,9 +215,7 @@ fun[arkoi] arkoi_countdown($n.0 @s32) @s32:
 L68:
   $02.0 @s32 = $n.0
   $05.0 @bool = equ @s32 $02.0, 0
-  if $05.0 then L70 else L71
-L71:
-  goto L72
+  if $05.0 then L70 else L72
 L72:
   $10.0 @s32 = sub @s32 $02.0, 1
   $11.0 @bool = status overflow $10.0

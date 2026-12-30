@@ -17,11 +17,8 @@
 	# $08.0 @bool = neq @s32 $06.0, 35
 	.loc 1 2 0
 	cmp eax, 35
-	# if $08.0 then L2 else L3
+	# if $08.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# arg @f64 2
@@ -34,11 +31,8 @@
 	# $16.0 @bool = neq @s32 $14.0, 26
 	.loc 1 4 0
 	cmp eax, 26
-	# if $16.0 then L5 else L6
+	# if $16.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# arg @f64 2
@@ -51,11 +45,8 @@
 	# $24.0 @bool = neq @s32 $22.0, 44
 	.loc 1 6 0
 	cmp eax, 44
-	# if $24.0 then L8 else L9
+	# if $24.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# arg @f64 0
@@ -68,11 +59,8 @@
 	# $32.0 @bool = neq @s32 $30.0, 26
 	.loc 1 8 0
 	cmp eax, 26
-	# if $32.0 then L11 else L12
+	# if $32.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# arg @f64 0
@@ -91,11 +79,8 @@
 	# $42.0 @bool = neq @s32 $40.0, 32
 	.loc 1 10 0
 	cmp eax, 32
-	# if $42.0 then L14 else L15
+	# if $42.0 then L14 else L16
 	jne .LL14
-	jmp .LL15
-.LL15:
-	# goto L16
 	jmp .LL16
 .LL16:
 	# arg @f64 0
@@ -114,11 +99,8 @@
 	# $52.0 @bool = neq @s32 $50.0, 32
 	.loc 1 12 0
 	cmp eax, 32
-	# if $52.0 then L17 else L18
+	# if $52.0 then L17 else L19
 	jne .LL17
-	jmp .LL18
-.LL18:
-	# goto L19
 	jmp .LL19
 .LL19:
 	# arg @f64 0
@@ -143,11 +125,8 @@
 	# $64.0 @bool = neq @s32 $62.0, 32
 	.loc 1 14 0
 	cmp eax, 32
-	# if $64.0 then L20 else L21
+	# if $64.0 then L20 else L22
 	jne .LL20
-	jmp .LL21
-.LL21:
-	# goto L22
 	jmp .LL22
 .LL22:
 	# arg @f64 1
@@ -160,11 +139,8 @@
 	# $72.0 @bool = neq @s32 $70.0, 35
 	.loc 1 16 0
 	cmp eax, 35
-	# if $72.0 then L23 else L24
+	# if $72.0 then L23 else L25
 	jne .LL23
-	jmp .LL24
-.LL24:
-	# goto L25
 	jmp .LL25
 .LL25:
 	# arg @f64 2
@@ -177,11 +153,8 @@
 	# $80.0 @bool = neq @s32 $78.0, 26
 	.loc 1 18 0
 	cmp eax, 26
-	# if $80.0 then L26 else L27
+	# if $80.0 then L26 else L28
 	jne .LL26
-	jmp .LL27
-.LL27:
-	# goto L28
 	jmp .LL28
 .LL28:
 	# arg @f64 2
@@ -194,11 +167,8 @@
 	# $88.0 @bool = neq @s32 $86.0, 44
 	.loc 1 20 0
 	cmp eax, 44
-	# if $88.0 then L29 else L30
+	# if $88.0 then L29 else L31
 	jne .LL29
-	jmp .LL30
-.LL30:
-	# goto L31
 	jmp .LL31
 .LL31:
 	# arg @f64 0
@@ -211,11 +181,8 @@
 	# $96.0 @bool = neq @s32 $94.0, 26
 	.loc 1 22 0
 	cmp eax, 26
-	# if $96.0 then L32 else L33
+	# if $96.0 then L32 else L34
 	jne .LL32
-	jmp .LL33
-.LL33:
-	# goto L34
 	jmp .LL34
 .LL34:
 	# arg @f64 0
@@ -234,11 +201,8 @@
 	# $106.0 @bool = neq @s32 $104.0, 32
 	.loc 1 24 0
 	cmp eax, 32
-	# if $106.0 then L35 else L36
+	# if $106.0 then L35 else L37
 	jne .LL35
-	jmp .LL36
-.LL36:
-	# goto L37
 	jmp .LL37
 .LL37:
 	# arg @f64 0
@@ -257,11 +221,8 @@
 	# $116.0 @bool = neq @s32 $114.0, 32
 	.loc 1 26 0
 	cmp eax, 32
-	# if $116.0 then L38 else L39
+	# if $116.0 then L38 else L40
 	jne .LL38
-	jmp .LL39
-.LL39:
-	# goto L40
 	jmp .LL40
 .LL40:
 	# arg @f64 0
@@ -286,11 +247,8 @@
 	# $128.0 @bool = neq @s32 $126.0, 32
 	.loc 1 28 0
 	cmp eax, 32
-	# if $128.0 then L41 else L42
+	# if $128.0 then L41 else L43
 	jne .LL41
-	jmp .LL42
-.LL42:
-	# goto L43
 	jmp .LL43
 .LL43:
 	# arg @f32 1
@@ -303,11 +261,8 @@
 	# $136.0 @bool = neq @s32 $134.0, 35
 	.loc 1 30 0
 	cmp eax, 35
-	# if $136.0 then L44 else L45
+	# if $136.0 then L44 else L46
 	jne .LL44
-	jmp .LL45
-.LL45:
-	# goto L46
 	jmp .LL46
 .LL46:
 	# arg @f32 2
@@ -320,11 +275,8 @@
 	# $144.0 @bool = neq @s32 $142.0, 26
 	.loc 1 32 0
 	cmp eax, 26
-	# if $144.0 then L47 else L48
+	# if $144.0 then L47 else L49
 	jne .LL47
-	jmp .LL48
-.LL48:
-	# goto L49
 	jmp .LL49
 .LL49:
 	# arg @f32 2
@@ -337,11 +289,8 @@
 	# $152.0 @bool = neq @s32 $150.0, 44
 	.loc 1 34 0
 	cmp eax, 44
-	# if $152.0 then L50 else L51
+	# if $152.0 then L50 else L52
 	jne .LL50
-	jmp .LL51
-.LL51:
-	# goto L52
 	jmp .LL52
 .LL52:
 	# arg @f32 0
@@ -354,11 +303,8 @@
 	# $160.0 @bool = neq @s32 $158.0, 26
 	.loc 1 36 0
 	cmp eax, 26
-	# if $160.0 then L53 else L54
+	# if $160.0 then L53 else L55
 	jne .LL53
-	jmp .LL54
-.LL54:
-	# goto L55
 	jmp .LL55
 .LL55:
 	# arg @f32 0
@@ -377,11 +323,8 @@
 	# $170.0 @bool = neq @s32 $168.0, 32
 	.loc 1 38 0
 	cmp eax, 32
-	# if $170.0 then L56 else L57
+	# if $170.0 then L56 else L58
 	jne .LL56
-	jmp .LL57
-.LL57:
-	# goto L58
 	jmp .LL58
 .LL58:
 	# arg @f32 0
@@ -400,11 +343,8 @@
 	# $180.0 @bool = neq @s32 $178.0, 32
 	.loc 1 40 0
 	cmp eax, 32
-	# if $180.0 then L59 else L60
+	# if $180.0 then L59 else L61
 	jne .LL59
-	jmp .LL60
-.LL60:
-	# goto L61
 	jmp .LL61
 .LL61:
 	# arg @f32 0
@@ -429,11 +369,8 @@
 	# $192.0 @bool = neq @s32 $190.0, 32
 	.loc 1 42 0
 	cmp eax, 32
-	# if $192.0 then L62 else L63
+	# if $192.0 then L62 else L64
 	jne .LL62
-	jmp .LL63
-.LL63:
-	# goto L64
 	jmp .LL64
 .LL64:
 	# arg @f32 1
@@ -446,11 +383,8 @@
 	# $200.0 @bool = neq @s32 $198.0, 35
 	.loc 1 44 0
 	cmp eax, 35
-	# if $200.0 then L65 else L66
+	# if $200.0 then L65 else L67
 	jne .LL65
-	jmp .LL66
-.LL66:
-	# goto L67
 	jmp .LL67
 .LL67:
 	# arg @f32 2
@@ -463,11 +397,8 @@
 	# $208.0 @bool = neq @s32 $206.0, 26
 	.loc 1 46 0
 	cmp eax, 26
-	# if $208.0 then L68 else L69
+	# if $208.0 then L68 else L70
 	jne .LL68
-	jmp .LL69
-.LL69:
-	# goto L70
 	jmp .LL70
 .LL70:
 	# arg @f32 2
@@ -480,11 +411,8 @@
 	# $216.0 @bool = neq @s32 $214.0, 44
 	.loc 1 48 0
 	cmp eax, 44
-	# if $216.0 then L71 else L72
+	# if $216.0 then L71 else L73
 	jne .LL71
-	jmp .LL72
-.LL72:
-	# goto L73
 	jmp .LL73
 .LL73:
 	# arg @f32 0
@@ -497,11 +425,8 @@
 	# $224.0 @bool = neq @s32 $222.0, 26
 	.loc 1 50 0
 	cmp eax, 26
-	# if $224.0 then L74 else L75
+	# if $224.0 then L74 else L76
 	jne .LL74
-	jmp .LL75
-.LL75:
-	# goto L76
 	jmp .LL76
 .LL76:
 	# arg @f32 0
@@ -520,11 +445,8 @@
 	# $234.0 @bool = neq @s32 $232.0, 32
 	.loc 1 52 0
 	cmp eax, 32
-	# if $234.0 then L77 else L78
+	# if $234.0 then L77 else L79
 	jne .LL77
-	jmp .LL78
-.LL78:
-	# goto L79
 	jmp .LL79
 .LL79:
 	# arg @f32 0
@@ -543,11 +465,8 @@
 	# $244.0 @bool = neq @s32 $242.0, 32
 	.loc 1 54 0
 	cmp eax, 32
-	# if $244.0 then L80 else L81
+	# if $244.0 then L80 else L82
 	jne .LL80
-	jmp .LL81
-.LL81:
-	# goto L82
 	jmp .LL82
 .LL82:
 	# arg @f32 0
@@ -572,11 +491,8 @@
 	# $256.0 @bool = neq @s32 $254.0, 32
 	.loc 1 56 0
 	cmp eax, 32
-	# if $256.0 then L83 else L84
+	# if $256.0 then L83 else L85
 	jne .LL83
-	jmp .LL84
-.LL84:
-	# goto L85
 	jmp .LL85
 .LL85:
 	# arg @f64 0
@@ -593,10 +509,10 @@
 	# $264.0 @bool = neq @s32 $262.0, 0
 	.loc 1 58 0
 	cmp eax, 0
-	# if $264.0 then L86 else L87
+	# if $264.0 then L86 else L88
 	jne .LL86
-	jmp .LL87
-.LL87:
+	jmp .LL88
+.LL88:
 	# $01.0 @s32 = 0
 	.loc 1 60 0
 	mov eax, 0
@@ -1142,10 +1058,10 @@
 	# $82.0 @bool = neq @s32 $65.0, $79.0
 	.loc 1 96 0
 	cmp r12d, eax
-	# if $82.0 then L125 else L126
+	# if $82.0 then L125 else L127
 	jne .LL125
-	jmp .LL126
-.LL126:
+	jmp .LL127
+.LL127:
 	# $01.1 @s32 = $65.0
 	mov eax, r12d
 	# goto L124
@@ -1499,10 +1415,10 @@
 	# $82.0 @bool = neq @s32 $65.0, $79.0
 	.loc 1 134 0
 	cmp r12d, eax
-	# if $82.0 then L164 else L165
+	# if $82.0 then L164 else L166
 	jne .LL164
-	jmp .LL165
-.LL165:
+	jmp .LL166
+.LL166:
 	# $01.1 @s32 = $65.0
 	mov eax, r12d
 	# goto L163
@@ -1791,10 +1707,10 @@
 	# $19.0 @bool = equ @s32 $12.0, 3
 	.loc 1 160 0
 	cmp ecx, 3
-	# if $19.0 then L206 else L207
+	# if $19.0 then L206 else L208
 	je .LL206
-	jmp .LL207
-.LL207:
+	jmp .LL208
+.LL208:
 	# $05.1 @s32 = $05.2
 	# $03.1 @f64 = $03.2
 	# goto L201

@@ -3,61 +3,47 @@ L0:
   arg @s32 5
   $04.0 @s32 = call[arkoi] return_in_loop, 1
   $06.0 @bool = neq @s32 $04.0, 10
-  if $06.0 then L2 else L3
-L3:
-  goto L4
+  if $06.0 then L2 else L4
 L4:
   arg @s32 0
   $10.0 @s32 = call[arkoi] return_in_branches, 1
   $12.0 @bool = neq @s32 $10.0, 3
-  if $12.0 then L5 else L6
-L6:
-  goto L7
+  if $12.0 then L5 else L7
 L7:
   arg @s32 7
   $16.0 @s32 = call[arkoi] return_in_branches, 1
   $18.0 @bool = neq @s32 $16.0, 7
-  if $18.0 then L8 else L9
-L9:
-  goto L10
+  if $18.0 then L8 else L10
 L10:
   arg @s32 3
   $22.0 @s32 = call[arkoi] return_in_inner_loop, 1
   $24.0 @bool = neq @s32 $22.0, 6
-  if $24.0 then L11 else L12
-L12:
-  goto L13
+  if $24.0 then L11 else L13
 L13:
   arg @s32 1
   $28.0 @s32 = call[arkoi] loop_in_branch, 1
   $30.0 @bool = neq @s32 $28.0, 1
-  if $30.0 then L14 else L15
-L15:
-  goto L16
+  if $30.0 then L14 else L16
 L16:
   arg @s32 4
   $34.0 @s32 = call[arkoi] immediate_return, 1
   $36.0 @bool = neq @s32 $34.0, 4
-  if $36.0 then L17 else L18
-L18:
-  goto L19
+  if $36.0 then L17 else L19
 L19:
   arg @s32 5
   $40.0 @s32 = call[arkoi] literal_condition, 1
   $42.0 @bool = neq @s32 $40.0, 5
-  if $42.0 then L20 else L21
-L21:
-  goto L22
+  if $42.0 then L20 else L22
 L22:
   arg @s32 0
   $46.0 @s32 = call[arkoi] loop_in_single_block, 1
   $48.0 @bool = neq @s32 $46.0, 0
-  if $48.0 then L23 else L24
-L24:
+  if $48.0 then L23 else L25
+L25:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.8 @s32 = phi [ L24: $01.0, L2: $01.9, L8: $01.6, L14: $01.4, L11: $01.5, L17: $01.3, L20: $01.2, L5: $01.7, L23: $01.1 ]
+  $01.8 @s32 = phi [ L2: $01.9, L8: $01.6, L14: $01.4, L11: $01.5, L17: $01.3, L20: $01.2, L5: $01.7, L23: $01.1, L25: $01.0 ]
   ret $01.8
 L23:
   $01.1 @s32 = 8
@@ -89,7 +75,7 @@ L26:
   $02.0 @s32 = $n.0
   goto L28
 L28:
-  $03.1 @s32 = phi [ L34: $03.2, L26: $02.0 ]
+  $03.1 @s32 = phi [ L35: $03.2, L26: $02.0 ]
   goto L29
 L29:
   $08.0 @s32 = add @s32 $03.1, 1
@@ -98,8 +84,8 @@ L29:
 L32:
   $03.2 @s32 = $08.0
   $12.0 @bool = equ @s32 $08.0, 10
-  if $12.0 then L33 else L34
-L34:
+  if $12.0 then L33 else L35
+L35:
   goto L28
 L33:
   ret $08.0
@@ -135,8 +121,8 @@ L46:
 L51:
   $03.2 @s32 = phi [ L46: $02.0, L55: $03.3 ]
   $08.0 @bool = lth @s32 $03.2, 6
-  if $08.0 then L52 else L53
-L53:
+  if $08.0 then L52 else L56
+L56:
   ret $03.2
 L52:
   $11.0 @s32 = add @s32 $03.2, 1
@@ -155,7 +141,7 @@ L59:
   if $07.0 then L61 else L62
 L62:
   $11.0 @bool = equ @s32 $02.0, 2
-  if $11.0 then L64 else L65
+  if $11.0 then L67 else L65
 L65:
   goto L70
 L70:
@@ -170,8 +156,6 @@ L74:
   goto L70
 L73:
   stop "The sum doesn't fit into @s32"
-L64:
-  goto L67
 L67:
   goto L67
 L61:
@@ -193,13 +177,13 @@ L85:
   $05.0 @s32 = 1
   $07.0 @s32 = 2
   $11.0 @bool = equ @s32 $02.0, 0
-  if $11.0 then L87 else L88
-L88:
+  if $11.0 then L87 else L89
+L89:
   goto L90
 L90:
-  $07.1 @s32 = phi [ L88: $07.0, L98: $07.2 ]
-  $05.1 @s32 = phi [ L88: $05.0, L98: $05.2 ]
-  $03.1 @s32 = phi [ L88: $02.0, L98: $03.2 ]
+  $07.1 @s32 = phi [ L98: $07.2, L89: $07.0 ]
+  $05.1 @s32 = phi [ L98: $05.2, L89: $05.0 ]
+  $03.1 @s32 = phi [ L98: $03.2, L89: $02.0 ]
   goto L91
 L91:
   $16.0 @s32 = add @s32 $05.1, $07.1

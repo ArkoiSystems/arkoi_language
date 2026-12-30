@@ -3,54 +3,42 @@ L0:
   arg @s32 5
   $04.0 @s32 = call[arkoi] factorial_recursive, 1
   $06.0 @bool = neq @s32 $04.0, 120
-  if $06.0 then L2 else L3
-L3:
-  goto L4
+  if $06.0 then L2 else L4
 L4:
   arg @s32 5
   $10.0 @s32 = call[arkoi] factorial_while, 1
   $12.0 @bool = neq @s32 $10.0, 120
-  if $12.0 then L5 else L6
-L6:
-  goto L7
+  if $12.0 then L5 else L7
 L7:
   arg @s32 10
   $16.0 @s32 = call[arkoi] fibonacci, 1
   $18.0 @bool = neq @s32 $16.0, 55
-  if $18.0 then L8 else L9
-L9:
-  goto L10
+  if $18.0 then L8 else L10
 L10:
   arg @s32 1
   $22.0 @s32 = call[arkoi] classify, 1
   $24.0 @bool = neq @s32 $22.0, 10
-  if $24.0 then L11 else L12
-L12:
-  goto L13
+  if $24.0 then L11 else L13
 L13:
   arg @s32 2
   $28.0 @s32 = call[arkoi] classify, 1
   $30.0 @bool = neq @s32 $28.0, 20
-  if $30.0 then L14 else L15
-L15:
-  goto L16
+  if $30.0 then L14 else L16
 L16:
   arg @s32 3
   $34.0 @s32 = call[arkoi] classify, 1
   $36.0 @bool = neq @s32 $34.0, 30
-  if $36.0 then L17 else L18
-L18:
-  goto L19
+  if $36.0 then L17 else L19
 L19:
   arg @s32 10
   $40.0 @s32 = call[arkoi] sum_of_even, 1
   $42.0 @bool = neq @s32 $40.0, 30
-  if $42.0 then L20 else L21
-L21:
+  if $42.0 then L20 else L22
+L22:
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.7 @s32 = phi [ L21: $01.0, L2: $01.8, L5: $01.6, L8: $01.5, L14: $01.3, L11: $01.4, L17: $01.2, L20: $01.1 ]
+  $01.7 @s32 = phi [ L2: $01.8, L5: $01.6, L8: $01.5, L14: $01.3, L11: $01.4, L17: $01.2, L20: $01.1, L22: $01.0 ]
   ret $01.7
 L20:
   $01.1 @s32 = 7
@@ -78,9 +66,7 @@ fun[arkoi] factorial_recursive($n.0 @s32) @s32:
 L23:
   $02.0 @s32 = $n.0
   $05.0 @bool = loe @s32 $02.0, 1
-  if $05.0 then L25 else L26
-L26:
-  goto L27
+  if $05.0 then L25 else L27
 L27:
   $10.0 @s32 = sub @s32 $02.0, 1
   $11.0 @bool = status overflow $10.0
@@ -137,9 +123,7 @@ fun[arkoi] fibonacci($n.0 @s32) @s32:
 L41:
   $02.0 @s32 = $n.0
   $05.0 @bool = loe @s32 $02.0, 1
-  if $05.0 then L43 else L44
-L44:
-  goto L45
+  if $05.0 then L43 else L45
 L45:
   $09.0 @s32 = sub @s32 $02.0, 1
   $10.0 @bool = status overflow $09.0

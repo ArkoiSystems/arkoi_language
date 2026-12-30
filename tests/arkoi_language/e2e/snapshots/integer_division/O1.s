@@ -13,11 +13,8 @@
 	# $04.0 @bool = neq @s32 $02.0, 0
 	.loc 1 2 0
 	cmp eax, 0
-	# if $04.0 then L2 else L3
+	# if $04.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# $06.0 @s32 = call[arkoi] unsigned_division, 0
@@ -26,11 +23,8 @@
 	# $08.0 @bool = neq @s32 $06.0, 0
 	.loc 1 4 0
 	cmp eax, 0
-	# if $08.0 then L5 else L6
+	# if $08.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# $10.0 @s32 = call[arkoi] wide_division, 0
@@ -39,11 +33,8 @@
 	# $12.0 @bool = neq @s32 $10.0, 0
 	.loc 1 6 0
 	cmp eax, 0
-	# if $12.0 then L8 else L9
+	# if $12.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# $14.0 @s32 = call[arkoi] live_values, 0
@@ -52,11 +43,8 @@
 	# $16.0 @bool = neq @s32 $14.0, 0
 	.loc 1 8 0
 	cmp eax, 0
-	# if $16.0 then L11 else L12
+	# if $16.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# $18.0 @s32 = call[arkoi] nested_division, 0
@@ -65,10 +53,10 @@
 	# $20.0 @bool = neq @s32 $18.0, 0
 	.loc 1 10 0
 	cmp eax, 0
-	# if $20.0 then L14 else L15
+	# if $20.0 then L14 else L16
 	jne .LL14
-	jmp .LL15
-.LL15:
+	jmp .LL16
+.LL16:
 	# $01.0 @s32 = 0
 	.loc 1 12 0
 	mov eax, 0
@@ -154,11 +142,8 @@
 	mov rdx, r11
 	# $11.0 @bool = neq @s32 $09.0, -3
 	cmp eax, -3
-	# if $11.0 then L19 else L20
+	# if $11.0 then L19 else L21
 	jne .LL19
-	jmp .LL20
-.LL20:
-	# goto L21
 	jmp .LL21
 .LL21:
 	# $15.0 @bool = equ @s32 -2, 0
@@ -186,11 +171,8 @@
 	mov rdx, r11
 	# $20.0 @bool = neq @s32 $18.0, -3
 	cmp eax, -3
-	# if $20.0 then L27 else L28
+	# if $20.0 then L27 else L29
 	jne .LL27
-	jmp .LL28
-.LL28:
-	# goto L29
 	jmp .LL29
 .LL29:
 	# $24.0 @bool = equ @s32 -7, 0
@@ -218,10 +200,10 @@
 	mov rdx, r11
 	# $29.0 @bool = neq @s32 $27.0, 1
 	cmp eax, 1
-	# if $29.0 then L35 else L36
+	# if $29.0 then L35 else L37
 	jne .LL35
-	jmp .LL36
-.LL36:
+	jmp .LL37
+.LL37:
 	# $01.0 @s32 = 0
 	.loc 1 23 0
 	mov eax, 0
@@ -334,11 +316,8 @@
 	mov rdx, r11
 	# $09.0 @bool = neq @u32 $07.0, 2000000000
 	cmp eax, 2000000000
-	# if $09.0 then L45 else L46
+	# if $09.0 then L45 else L47
 	jne .LL45
-	jmp .LL46
-.LL46:
-	# goto L47
 	jmp .LL47
 .LL47:
 	# $13.0 @bool = equ @u32 4000000000, 0
@@ -358,10 +337,10 @@
 	mov rdx, r11
 	# $16.0 @bool = neq @u32 $14.0, 1
 	cmp eax, 1
-	# if $16.0 then L50 else L51
+	# if $16.0 then L50 else L52
 	jne .LL50
-	jmp .LL51
-.LL51:
+	jmp .LL52
+.LL52:
 	# $01.0 @s32 = 0
 	.loc 1 32 0
 	mov eax, 0
@@ -427,11 +406,8 @@
 	mov rdx, r11
 	# $11.0 @bool = neq @s64 $09.0, 5
 	cmp rax, 5
-	# if $11.0 then L57 else L58
+	# if $11.0 then L57 else L59
 	jne .LL57
-	jmp .LL58
-.LL58:
-	# goto L59
 	jmp .LL59
 .LL59:
 	# $17.0 @bool = equ @s64 5000000000, 0
@@ -459,11 +435,8 @@
 	mov rdx, r11
 	# $22.0 @bool = neq @s64 $20.0, -1
 	cmp rax, -1
-	# if $22.0 then L65 else L66
+	# if $22.0 then L65 else L67
 	jne .LL65
-	jmp .LL66
-.LL66:
-	# goto L67
 	jmp .LL67
 .LL67:
 	# $28.0 @bool = equ @u64 4294967295, 0
@@ -484,10 +457,10 @@
 	# $31.0 @bool = neq @u64 $29.0, 4294967297
 	mov r11, 4294967297
 	cmp rax, r11
-	# if $31.0 then L73 else L74
+	# if $31.0 then L73 else L75
 	jne .LL73
-	jmp .LL74
-.LL74:
+	jmp .LL75
+.LL75:
 	# $01.0 @s32 = 0
 	.loc 1 44 0
 	mov eax, 0
@@ -636,10 +609,10 @@
 	# $31.0 @bool = neq @s32 $28.0, 806
 	.loc 1 53 0
 	cmp eax, 806
-	# if $31.0 then L85 else L86
+	# if $31.0 then L85 else L87
 	jne .LL85
-	jmp .LL86
-.LL86:
+	jmp .LL87
+.LL87:
 	# $01.0 @s32 = 0
 	.loc 1 55 0
 	mov eax, 0
@@ -753,10 +726,10 @@
 	mov rdx, r11
 	# $14.0 @bool = neq @s32 $12.0, 16
 	cmp eax, 16
-	# if $14.0 then L98 else L99
+	# if $14.0 then L98 else L100
 	jne .LL98
-	jmp .LL99
-.LL99:
+	jmp .LL100
+.LL100:
 	# $01.0 @s32 = 0
 	.loc 1 61 0
 	mov eax, 0

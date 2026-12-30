@@ -15,11 +15,8 @@
 	# $06.0 @bool = neq @s32 $04.0, 120
 	.loc 1 2 0
 	cmp eax, 120
-	# if $06.0 then L2 else L3
+	# if $06.0 then L2 else L4
 	jne .LL2
-	jmp .LL3
-.LL3:
-	# goto L4
 	jmp .LL4
 .LL4:
 	# arg @s32 5
@@ -30,11 +27,8 @@
 	# $12.0 @bool = neq @s32 $10.0, 120
 	.loc 1 4 0
 	cmp eax, 120
-	# if $12.0 then L5 else L6
+	# if $12.0 then L5 else L7
 	jne .LL5
-	jmp .LL6
-.LL6:
-	# goto L7
 	jmp .LL7
 .LL7:
 	# arg @s32 10
@@ -45,11 +39,8 @@
 	# $18.0 @bool = neq @s32 $16.0, 55
 	.loc 1 6 0
 	cmp eax, 55
-	# if $18.0 then L8 else L9
+	# if $18.0 then L8 else L10
 	jne .LL8
-	jmp .LL9
-.LL9:
-	# goto L10
 	jmp .LL10
 .LL10:
 	# arg @s32 1
@@ -60,11 +51,8 @@
 	# $24.0 @bool = neq @s32 $22.0, 10
 	.loc 1 8 0
 	cmp eax, 10
-	# if $24.0 then L11 else L12
+	# if $24.0 then L11 else L13
 	jne .LL11
-	jmp .LL12
-.LL12:
-	# goto L13
 	jmp .LL13
 .LL13:
 	# arg @s32 2
@@ -75,11 +63,8 @@
 	# $30.0 @bool = neq @s32 $28.0, 20
 	.loc 1 10 0
 	cmp eax, 20
-	# if $30.0 then L14 else L15
+	# if $30.0 then L14 else L16
 	jne .LL14
-	jmp .LL15
-.LL15:
-	# goto L16
 	jmp .LL16
 .LL16:
 	# arg @s32 3
@@ -90,11 +75,8 @@
 	# $36.0 @bool = neq @s32 $34.0, 30
 	.loc 1 12 0
 	cmp eax, 30
-	# if $36.0 then L17 else L18
+	# if $36.0 then L17 else L19
 	jne .LL17
-	jmp .LL18
-.LL18:
-	# goto L19
 	jmp .LL19
 .LL19:
 	# arg @s32 10
@@ -105,10 +87,10 @@
 	# $42.0 @bool = neq @s32 $40.0, 30
 	.loc 1 14 0
 	cmp eax, 30
-	# if $42.0 then L20 else L21
+	# if $42.0 then L20 else L22
 	jne .LL20
-	jmp .LL21
-.LL21:
+	jmp .LL22
+.LL22:
 	# $01.0 @s32 = 0
 	.loc 1 16 0
 	mov eax, 0
@@ -180,11 +162,8 @@
 	# $05.0 @bool = loe @s32 $02.0, 1
 	.loc 1 19 0
 	cmp ebx, 1
-	# if $05.0 then L25 else L26
+	# if $05.0 then L25 else L27
 	jle .LL25
-	jmp .LL26
-.LL26:
-	# goto L27
 	jmp .LL27
 .LL27:
 	# $10.0 @s32 = sub @s32 $02.0, 1
@@ -323,11 +302,8 @@
 	# $05.0 @bool = loe @s32 $02.0, 1
 	.loc 1 32 0
 	cmp ebx, 1
-	# if $05.0 then L43 else L44
+	# if $05.0 then L43 else L45
 	jle .LL43
-	jmp .LL44
-.LL44:
-	# goto L45
 	jmp .LL45
 .LL45:
 	# $09.0 @s32 = sub @s32 $02.0, 1

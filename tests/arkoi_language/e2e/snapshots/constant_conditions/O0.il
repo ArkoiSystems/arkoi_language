@@ -5,58 +5,48 @@ L0:
   $04.0 @s32 = call[arkoi] branches, 1
   $05.0 @s32 = 12
   $06.0 @bool = neq @s32 $04.0, 12
-  if $06.0 then L2 else L3
-L3:
-  goto L4
+  if $06.0 then L2 else L4
 L4:
   $08.0 @s32 = 5
   arg @s32 5
   $10.0 @s32 = call[arkoi] skipped_loop, 1
   $11.0 @s32 = 5
   $12.0 @bool = neq @s32 $10.0, 5
-  if $12.0 then L5 else L6
-L6:
-  goto L7
+  if $12.0 then L5 else L7
 L7:
   $14.0 @s32 = 5
   arg @s32 5
   $16.0 @s32 = call[arkoi] removed_assignment, 1
   $17.0 @s32 = 6
   $18.0 @bool = neq @s32 $16.0, 6
-  if $18.0 then L8 else L9
-L9:
-  goto L10
+  if $18.0 then L8 else L10
 L10:
   $20.0 @s32 = 2
   arg @s32 2
   $22.0 @s32 = call[arkoi] removed_assignment, 1
   $23.0 @s32 = 3
   $24.0 @bool = neq @s32 $22.0, 3
-  if $24.0 then L11 else L12
-L12:
-  goto L13
+  if $24.0 then L11 else L13
 L13:
   $26.0 @s32 = 7
   arg @s32 7
   $28.0 @s32 = call[arkoi] removed_loop, 1
   $29.0 @s32 = 207
   $30.0 @bool = neq @s32 $28.0, 207
-  if $30.0 then L14 else L15
-L15:
-  goto L16
+  if $30.0 then L14 else L16
 L16:
   $32.0 @s32 = 1
   arg @s32 1
   $34.0 @s32 = call[arkoi] removed_loop, 1
   $35.0 @s32 = 401
   $36.0 @bool = neq @s32 $34.0, 401
-  if $36.0 then L17 else L18
-L18:
+  if $36.0 then L17 else L19
+L19:
   $38.0 @s32 = 0
   $01.0 @s32 = 0
   goto L1
 L1:
-  $01.6 @s32 = phi [ L18: $01.0, L2: $01.7, L5: $01.5, L8: $01.4, L14: $01.2, L11: $01.3, L17: $01.1 ]
+  $01.6 @s32 = phi [ L2: $01.7, L5: $01.5, L8: $01.4, L14: $01.2, L11: $01.3, L17: $01.1, L19: $01.0 ]
   $39.0 @s32 = $01.6
   ret $39.0
 L17:
@@ -148,9 +138,7 @@ L56:
 L61:
   $18.1 @bool = phi [ L59: $18.2, L60: $18.0, L56: $18.0 ]
   $25.0 @bool = $18.1
-  if $25.0 then L57 else L58
-L58:
-  goto L47
+  if $25.0 then L57 else L47
 L47:
   $03.1 @s32 = $03.0
   $27.0 @bool = 0
@@ -216,9 +204,7 @@ L87:
   $18.0 @s32 = $02.0
   $19.0 @s32 = 6
   $20.0 @bool = gth @s32 $18.0, 6
-  if $20.0 then L89 else L90
-L90:
-  goto L91
+  if $20.0 then L89 else L91
 L91:
   $25.0 @s32 = $02.0
   $26.0 @s32 = 400
