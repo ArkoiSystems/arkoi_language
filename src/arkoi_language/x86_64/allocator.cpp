@@ -1,7 +1,13 @@
 #include "arkoi_language/x86_64/allocator.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <queue>
 #include <ranges>
+#include <utility>
+
+#include "arkoi_language/utils/diagnostics.hpp"
+#include "arkoi_language/x86_64/requirements.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -44,6 +50,7 @@ void PreColorer::_assign(const il::Variable& variable, const ArgumentPlace& plac
 Mapping RegisterAllocator::allocate() {
     _renumber();
     _build();
+    _restrict();
     _simplify();
     _select();
 
@@ -51,8 +58,6 @@ Mapping RegisterAllocator::allocate() {
 }
 
 void RegisterAllocator::_renumber() {
-    _liveness_analysis = std::make_shared<il::InstructionLivenessAnalysis>();
-    _analysis = il::DataflowAnalysis(_liveness_analysis);
     _analysis.run(_function);
 }
 
@@ -131,6 +136,46 @@ void RegisterAllocator::_build() {
     _on_stack = std::move(pre_coloring.on_stack);
 }
 
+void RegisterAllocator::_restrict() {
+    for (const auto& node : _graph.nodes()) {
+        _allowed.emplace(node, _candidates(node));
+    }
+
+    for (const auto& [instruction, outs] : _analysis.out()) {
+        const auto requirements = Requirements::of(*instruction);
+        if (!requirements.call && requirements.overwritten.empty()) {
+            continue;
+        }
+
+        const auto remove_overwritten = [&](const il::Operand& operand) {
+            const auto* variable = std::get_if<il::Variable>(&operand);
+            if (!variable) {
+                return;
+            }
+
+            // A variable that the calling convention binds to a register can't move to another one
+            const auto bound = _assigned.find(*variable);
+            if (bound != _assigned.end() && requirements.overwrites(bound->second)) {
+                throw utils::InternalError("An instruction overwrites the register of a variable that it still needs");
+            }
+
+            std::erase_if(_allowed.at(*variable), [&](const auto base) { return requirements.overwrites(base); });
+        };
+
+        // A variable that the instruction defines doesn't live across it
+        const auto& defs = instruction->defs();
+        for (const auto& out : outs) {
+            if (!std::ranges::contains(defs, out)) {
+                remove_overwritten(out);
+            }
+        }
+
+        for (const auto& operand : requirements.read_afterwards) {
+            remove_overwritten(operand);
+        }
+    }
+}
+
 void RegisterAllocator::_simplify() {
     auto work_list = _graph.nodes();
 
@@ -143,17 +188,7 @@ void RegisterAllocator::_simplify() {
         work_list.erase(variable);
     }
 
-    auto compute_k = [&](const il::Variable& variable) {
-        if (std::holds_alternative<sem::Floating>(variable.type())) {
-            return _convention.floating_caller_saved.size();
-        }
-
-        if (_liveness_analysis->live_across_calls().contains(variable)) {
-            return _convention.integer_callee_saved.size();
-        }
-
-        return _convention.integer_caller_saved.size();
-    };
+    auto compute_k = [&](const il::Variable& variable) { return _allowed.at(variable).size(); };
 
     // For now this spill cost is only calculated on its degree.
     const auto spill_cost = [&](const il::Variable& first, const il::Variable& second) {
@@ -166,48 +201,63 @@ void RegisterAllocator::_simplify() {
         return (first_size * first_k) < (second_size * second_k);
     };
 
+    // The registers that a variable has left once all its neighbors got one, which is negative if they can take all
+    const auto spare_registers = [&](const il::Variable& variable) {
+        return static_cast<std::ptrdiff_t>(compute_k(variable)) - static_cast<std::ptrdiff_t>(current_degree[variable]);
+    };
+
+    // A removed neighbor only adds spare registers, so the queue keeps the older entries of a node and skips them
+    // later. Equal spare registers are decided by the variable, as the sets of neighbors come in no fixed order.
+    using Entry = std::pair<std::ptrdiff_t, il::Variable>;
+    std::priority_queue<Entry> queue;
+
     const auto remove_node = [&](const il::Variable& node) {
         for (const auto& neighbor : _graph.interferences(node)) {
             if (!current_degree.contains(neighbor)) {
                 continue;
             }
+
             current_degree[neighbor]--;
+            if (work_list.contains(neighbor)) {
+                queue.emplace(spare_registers(neighbor), neighbor);
+            }
         }
         work_list.erase(node);
     };
 
-    for (const auto& variable : _on_stack) {
-        if (work_list.contains(variable)) {
+    // A variable without any register that it can get stays on the stack, such as a float that lives across a call
+    for (const auto& [variable, allowed] : _allowed) {
+        if (allowed.empty() && work_list.contains(variable)) {
             remove_node(variable);
         }
     }
 
-    for (const auto& operand : _liveness_analysis->live_across_calls()) {
-        const auto* variable = std::get_if<il::Variable>(&operand);
-        if (!variable || !work_list.contains(*variable)) {
-            continue;
-        }
-
-        if (std::holds_alternative<sem::Floating>(variable->type())) {
-            remove_node(*variable);
-        }
+    for (const auto& node : work_list) {
+        queue.emplace(spare_registers(node), node);
     }
 
     while (!work_list.empty()) {
-        auto candidate =
-            std::ranges::find_if(work_list, [&](const auto& node) { return current_degree[node] < compute_k(node); });
-        if (candidate == work_list.end()) {
-            candidate = std::ranges::max_element(work_list, spill_cost);
+        const auto is_outdated = [&](const Entry& entry) {
+            return !work_list.contains(entry.second) || entry.first != spare_registers(entry.second);
+        };
+
+        while (is_outdated(queue.top())) {
+            queue.pop();
         }
 
-        _coloring_order.push_back(*candidate);
-        remove_node(*candidate);
+        // The node with the most spare registers is colored last, so the nodes with fewer choices pick their registers
+        // first. Until copies are coalesced, this is what keeps values in the registers of their arguments.
+        const auto& [spare, variable] = queue.top();
+        const auto candidate = (spare > 0) ? variable : *std::ranges::max_element(work_list, spill_cost);
+
+        _coloring_order.push_back(candidate);
+        remove_node(candidate);
     }
 }
 
 void RegisterAllocator::_select() {
     while (!_coloring_order.empty()) {
-        auto node = _coloring_order.back();
+        const auto node = _coloring_order.back();
         _coloring_order.pop_back();
 
         if (_assigned.contains(node)) {
@@ -224,21 +274,30 @@ void RegisterAllocator::_select() {
             taken.insert(found->second);
         }
 
-        const auto try_assign = [&](const auto& regs) {
-            const auto found = std::ranges::find_if(regs, [&](const auto base) { return !taken.contains(base); });
-            if (found != regs.end()) {
-                _assigned[node] = *found;
-            }
-        };
+        const auto& allowed = _allowed.at(node);
+        const auto found = std::ranges::find_if(allowed, [&](const auto base) { return !taken.contains(base); });
 
-        if (std::holds_alternative<sem::Floating>(node.type())) {
-            try_assign(_convention.floating_caller_saved);
-        } else if (_liveness_analysis->is_live_across_calls(node)) {
-            try_assign(_convention.integer_callee_saved);
-        } else {
-            try_assign(_convention.integer_caller_saved);
+        if (found != allowed.end()) {
+            _assigned[node] = *found;
         }
     }
+}
+
+std::vector<Register::Base> RegisterAllocator::_candidates(const il::Variable& variable) const {
+    if (std::ranges::contains(_on_stack, variable)) {
+        // A variable that is on the stack doesn't need any register candidates
+        return { };
+    }
+
+    if (std::holds_alternative<sem::Floating>(variable.type())) {
+        auto candidates = std::vector(std::from_range, _convention.floating_caller_saved);
+        candidates.append_range(_convention.floating_callee_saved);
+        return candidates;
+    }
+
+    auto candidates = std::vector(std::from_range, _convention.integer_caller_saved);
+    candidates.append_range(_convention.integer_callee_saved);
+    return candidates;
 }
 
 //==============================================================================

@@ -24,11 +24,11 @@
 	mov cl, al
 	# $08.0 @u8 = $04.0
 	.loc 1 5 0
-	mov dl, cl
+	mov al, cl
 	# $09.0 @u8 = 44
-	mov al, 44
+	mov dl, 44
 	# $10.0 @bool = neq @u8 $08.0, 44
-	cmp dl, 44
+	cmp al, 44
 	# if $10.0 then L2 else L4
 	jne .LL2
 .LL4:
@@ -41,11 +41,11 @@
 	mov al, 200
 	add al, 100
 	# $15.0 @s32 = cast @u8 $14.0
-	movzx edx, al
+	movzx eax, al
 	# $16.0 @s32 = 44
-	mov eax, 44
+	mov edx, 44
 	# $17.0 @bool = neq @s32 $15.0, 44
-	cmp edx, 44
+	cmp eax, 44
 	# if $17.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -80,12 +80,12 @@
 	# $30.0 @u8 = 1
 	mov al, 1
 	# $31.0 @u8 = sub @u8 0, 1
-	mov dl, 0
-	sub dl, 1
+	mov al, 0
+	sub al, 1
 	# $32.0 @u8 = 255
-	mov al, 255
+	mov dl, 255
 	# $33.0 @bool = neq @u8 $31.0, 255
-	cmp dl, 255
+	cmp al, 255
 	# if $33.0 then L11 else L13
 	jne .LL11
 .LL13:
@@ -100,15 +100,12 @@
 	# $38.0 @u8 = 16
 	mov al, 16
 	# $39.0 @u8 = mul @u8 16, 16
-	mov r10, rax
 	mov al, 16
 	mul BYTE PTR [rip + .Lint0]
-	mov dl, al
-	mov rax, r10
 	# $40.0 @u8 = 0
-	mov al, 0
+	mov dl, 0
 	# $41.0 @bool = neq @u8 $39.0, 0
-	cmp dl, 0
+	cmp al, 0
 	# if $41.0 then L14 else L16
 	jne .LL14
 .LL16:
@@ -228,11 +225,11 @@
 	mov al, 16
 	mul BYTE PTR [rip + .Lint1]
 	# $89.0 @u8 = add @u8 $85.0, $88.0
-	add cl, al
+	add al, cl
 	# $90.0 @u8 = 44
-	mov al, 44
+	mov cl, 44
 	# $91.0 @bool = neq @u8 $89.0, 44
-	cmp cl, 44
+	cmp al, 44
 	# if $91.0 then L34 else L36
 	jne .LL34
 .LL36:
@@ -388,25 +385,24 @@
 	.loc 1 43 0
 	mov eax, 2166136261
 	# $03.0 @u32 = 2166136261
-	mov esi, 2166136261
+	mov eax, 2166136261
 	# $06.0 @u32 = 0
 	.loc 1 44 0
-	mov eax, 0
+	mov edx, 0
 	# $05.0 @u32 = 0
-	mov eax, 0
+	mov edx, 0
 	# $05.1 @u32 = $05.0
-	mov edx, eax
+	mov esi, edx
 	# $03.1 @u32 = $03.0
-	mov eax, esi
 	# goto L42
 .LL42:
 	# $07.0 @u32 = $05.1
 	.loc 1 45 0
-	mov esi, edx
+	mov edx, esi
 	# $08.0 @u32 = $02.0
 	mov edi, ecx
 	# $09.0 @bool = lth @u32 $07.0, $08.0
-	cmp esi, edi
+	cmp edx, edi
 	# if $09.0 then L43 else L44
 	jb .LL43
 .LL44:
@@ -419,27 +415,20 @@
 .LL43:
 	# $10.0 @u32 = $03.1
 	.loc 1 46 0
-	mov esi, eax
 	# $11.0 @u32 = 16777619
-	mov eax, 16777619
+	mov edx, 16777619
 	# $12.0 @u32 = mul @u32 $10.0, 16777619
-	mov r10, rax
-	mov r11, rdx
-	mov eax, esi
 	mul DWORD PTR [rip + .Lint3]
-	mov esi, eax
-	mov rax, r10
-	mov rdx, r11
 	# $13.0 @u32 = $05.1
-	mov eax, edx
+	mov edx, esi
 	# $14.0 @u32 = add @u32 $12.0, $13.0
-	add eax, esi
+	add eax, edx
 	# $03.2 @u32 = $14.0
-	mov esi, eax
 	# $15.0 @u32 = $05.1
 	.loc 1 47 0
+	mov edx, esi
 	# $16.0 @u32 = 1
-	mov eax, 1
+	mov esi, 1
 	# $17.0 @u32 = add @u32 $15.0, 1
 	add edx, 1
 	# $18.0 @bool = status overflow $17.0
@@ -448,11 +437,9 @@
 .LL46:
 	# $05.2 @u32 = $17.0
 	.loc 1 47 0
-	mov eax, edx
 	# $05.1 @u32 = $05.2
-	mov edx, eax
+	mov esi, edx
 	# $03.1 @u32 = $03.2
-	mov eax, esi
 	# goto L42
 	jmp .LL42
 .LL45:

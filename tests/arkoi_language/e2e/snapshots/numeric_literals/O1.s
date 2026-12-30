@@ -50,15 +50,15 @@
 .LL14:
 	# $27.0 @s32 = add @s32 -1, 1
 	.loc 1 13 0
-	mov ecx, -1
-	add ecx, 1
+	mov eax, -1
+	add eax, 1
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L20 else L21
 	jo .LL20
 .LL21:
 	# $30.0 @bool = neq @s32 $27.0, 0
 	.loc 1 13 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $30.0 then L17 else L19
 	jne .LL17
 .LL19:
@@ -145,7 +145,7 @@
 .LL50:
 	# $80.0 @bool = 0
 	.loc 1 39 0
-	mov cl, 0
+	mov al, 0
 	# $84.0 @bool = neq @s32 10, 10
 	mov r10d, 10
 	cmp r10d, 10
@@ -162,7 +162,7 @@
 .LL56:
 	# if $80.1 then L51 else L53
 	.loc 1 39 0
-	test cl, cl
+	test al, al
 	jne .LL51
 .LL53:
 	# $91.0 @bool = 0
@@ -221,7 +221,6 @@
 	.loc 1 39 0
 	mov al, 1
 	# $80.1 @bool = $80.2
-	mov cl, al
 	# goto L56
 	jmp .LL56
 .LL48:

@@ -60,8 +60,8 @@
 	# $22.0 @s64 = add @s64 5000000001, 5000000002
 	.loc 1 19 0
 	mov r11, 5000000002
-	mov rcx, 5000000001
-	add rcx, r11
+	mov rax, 5000000001
+	add rax, r11
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L13 else L14
 	jo .LL13
@@ -69,7 +69,6 @@
 	# $25.0 @s64 = add @s64 $22.0, 5000000003
 	.loc 1 19 0
 	mov r11, 5000000003
-	mov rax, rcx
 	add rax, r11
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L15 else L16
@@ -94,8 +93,7 @@
 	# $34.0 @s64 = add @s64 $31.0, -5000000006
 	.loc 1 19 0
 	mov r11, -5000000006
-	mov rcx, rax
-	add rcx, r11
+	add rax, r11
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L21 else L22
 	jo .LL21
@@ -103,7 +101,7 @@
 	# $37.0 @s64 = add @s64 $34.0, -5000000007
 	.loc 1 19 0
 	mov r11, -5000000007
-	add rcx, r11
+	add rax, r11
 	# $38.0 @bool = status overflow $37.0
 	# if $38.0 then L23 else L24
 	jo .LL23
@@ -111,29 +109,29 @@
 	# $40.0 @s64 = add @s64 $37.0, -5000000008
 	.loc 1 19 0
 	mov r11, -5000000008
-	add rcx, r11
+	add rax, r11
 	# $41.0 @bool = status overflow $40.0
 	# if $41.0 then L25 else L26
 	jo .LL25
 .LL26:
 	# $43.0 @bool = neq @s64 $40.0, -16
 	.loc 1 19 0
-	cmp rcx, -16
+	cmp rax, -16
 	# if $43.0 then L10 else L12
 	jne .LL10
 .LL12:
 	# $47.0 @s64 = sub @s64 5000000004, 5000000001
 	.loc 1 21 0
 	mov r11, 5000000001
-	mov rcx, 5000000004
-	sub rcx, r11
+	mov rax, 5000000004
+	sub rax, r11
 	# $48.0 @bool = status overflow $47.0
 	# if $48.0 then L30 else L31
 	jo .LL30
 .LL31:
 	# $50.0 @bool = neq @s64 $47.0, 3
 	.loc 1 21 0
-	cmp rcx, 3
+	cmp rax, 3
 	# if $50.0 then L27 else L29
 	jne .LL27
 .LL29:
@@ -259,23 +257,23 @@
 	# $13.0 @s64 = sub @s64 5000000000, 6000000000
 	.loc 1 32 0
 	mov r11, 6000000000
-	mov rcx, 5000000000
-	sub rcx, r11
+	mov rax, 5000000000
+	sub rax, r11
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L47 else L48
 	jo .LL47
 .LL48:
 	# $16.0 @bool = neq @s64 $13.0, -1000000000
 	.loc 1 32 0
-	cmp rcx, -1000000000
+	cmp rax, -1000000000
 	# if $16.0 then L44 else L46
 	jne .LL44
 .LL46:
 	# $22.0 @s64 = mul @s64 2, 3000000000
 	.loc 1 35 0
 	mov r11, 3000000000
-	mov rcx, 2
-	imul rcx, r11
+	mov rax, 2
+	imul rax, r11
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L52 else L53
 	jo .LL52
@@ -283,7 +281,7 @@
 	# $25.0 @bool = neq @s64 $22.0, 6000000000
 	.loc 1 35 0
 	mov r11, 6000000000
-	cmp rcx, r11
+	cmp rax, r11
 	# if $25.0 then L49 else L51
 	jne .LL49
 .LL51:

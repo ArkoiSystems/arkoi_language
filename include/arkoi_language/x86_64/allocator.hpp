@@ -86,6 +86,14 @@ private:
     void _build();
 
     /**
+     * @brief Determines the registers that each variable can get.
+     *
+     * A variable can't get a register that an instruction overwrites while it lives across it, or while the instruction
+     * still reads it afterwards (see `Requirements`).
+     */
+    void _restrict();
+
+    /**
      * @brief Determines the order in which the variables get their registers, where the most difficult ones come first.
      */
     void _simplify();
@@ -93,9 +101,18 @@ private:
     /** @brief Assigns a free register to each variable, where the ones without one are skipped. */
     void _select();
 
+    /**
+     * @brief Returns the registers of the function's convention for the type of a variable.
+     *
+     * @param variable The variable.
+     * @return The registers, where the ones that a call overwrites come first, as the function has to save the others,
+     * and none for a variable that the convention passes on the stack.
+     */
+    [[nodiscard]] std::vector<Register::Base> _candidates(const il::Variable& variable) const;
+
 private:
-    std::shared_ptr<il::InstructionLivenessAnalysis> _liveness_analysis;
     il::DataflowAnalysis<il::InstructionLivenessAnalysis> _analysis;
+    std::unordered_map<il::Variable, std::vector<Register::Base>> _allowed;
     utils::InterferenceGraph<il::Variable> _graph;
     const CallingConvention& _convention;
     il::Function& _function;

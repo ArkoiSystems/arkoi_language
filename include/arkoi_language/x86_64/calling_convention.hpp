@@ -23,6 +23,7 @@ struct CallingConvention final {
 
     std::span<const Register::Base> integer_callee_saved;
     std::span<const Register::Base> integer_caller_saved;
+    std::span<const Register::Base> floating_callee_saved;
     std::span<const Register::Base> floating_caller_saved;
 
     Register::Base integer_result;
@@ -38,6 +39,14 @@ struct CallingConvention final {
      * @return The register with the size of the type.
      */
     [[nodiscard]] Register result_register(const sem::Type& type) const;
+
+    /**
+     * @brief Checks if a called function keeps the value of a register for its caller.
+     *
+     * @param base The register to check.
+     * @return True if the register is preserved.
+     */
+    [[nodiscard]] bool preserves(Register::Base base) const;
 
     /**
      * @brief Returns the rules of a calling convention.

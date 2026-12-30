@@ -10,24 +10,22 @@
 	# $02.0 @s32 = call[arkoi] doubles, 0
 	.loc 1 2 0
 	call "arkoi_doubles"
-	mov ecx, eax
 	# $03.0 @s32 = 0
 	.loc 1 2 0
-	mov eax, 0
+	mov ecx, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
 .LL4:
 	# $06.0 @s32 = call[arkoi] singles, 0
 	.loc 1 4 0
 	call "arkoi_singles"
-	mov ecx, eax
 	# $07.0 @s32 = 0
 	.loc 1 4 0
-	mov eax, 0
+	mov ecx, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -111,12 +109,12 @@
 	# $17.0 @f64 = 1e+09
 	movsd xmm8, QWORD PTR [rip + .Lfloat15]
 	# $18.0 @f64 = mul @f64 3.141592653589793, 1e+09
-	movsd xmm9, QWORD PTR [rip + .Lfloat16]
-	mulsd xmm9, QWORD PTR [rip + .Lfloat17]
+	movsd xmm8, QWORD PTR [rip + .Lfloat16]
+	mulsd xmm8, QWORD PTR [rip + .Lfloat17]
 	# $19.0 @f64 = 3141592654
-	movsd xmm8, QWORD PTR [rip + .Lfloat18]
+	movsd xmm9, QWORD PTR [rip + .Lfloat18]
 	# $20.0 @bool = gth @f64 $18.0, 3141592654
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat19]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat19]
 	# if $20.0 then L16 else L18
 	ja .LL16
 .LL18:

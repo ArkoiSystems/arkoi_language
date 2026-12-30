@@ -106,14 +106,6 @@ public:
         _pass(std::make_shared<Pass>(std::forward<Args>(args)...)) { }
 
     /**
-     * @brief Constructs a `DataflowAnalysis` with an existing pass, which allows to access it afterwards.
-     *
-     * @param pass The pass to run.
-     */
-    explicit DataflowAnalysis(std::shared_ptr<Pass> pass) :
-        _pass(std::move(pass)) { }
-
-    /**
      * @brief Analyzes a function, where the results of the previous one are discarded.
      *
      * @param function The function to analyze, where every block must have at least one instruction.

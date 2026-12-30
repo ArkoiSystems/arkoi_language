@@ -130,14 +130,56 @@ TEST(RegisterAllocator, LeavesAFloatThatLivesAcrossACallOnTheStack) {
     EXPECT_TRUE(registers.contains(doubled));
 }
 
-// One more value is live at the same time than there are registers for it, so at least one stays on the stack.
+// A division calculates in A and D, so neither the value that lives across it nor its divisor can be in them.
+TEST(RegisterAllocator, KeepsValuesOutOfTheRegistersThatADivisionOverwrites) {
+    const il::Variable value("value", sem::S32_TYPE, 0);
+    const il::Variable divisor("divisor", sem::S32_TYPE, 0);
+    const il::Variable quotient("quotient", sem::S32_TYPE, 0);
+    const il::Variable sum("sum", sem::S32_TYPE, 0);
+
+    auto function = test::create_main(sem::S32_TYPE, { PARAMETER });
+    test::connect(function.entry(), function.exit());
+
+    auto* exit = function.exit();
+    exit->emplace_back<il::Binary>(value,
+                                   PARAMETER,
+                                   il::Binary::Operator::Add,
+                                   il::Immediate(1),
+                                   sem::S32_TYPE,
+                                   std::nullopt);
+    exit->emplace_back<il::Binary>(divisor,
+                                   PARAMETER,
+                                   il::Binary::Operator::Add,
+                                   il::Immediate(2),
+                                   sem::S32_TYPE,
+                                   std::nullopt);
+    exit->emplace_back<il::Binary>(quotient,
+                                   PARAMETER,
+                                   il::Binary::Operator::Div,
+                                   divisor,
+                                   sem::S32_TYPE,
+                                   std::nullopt);
+    exit->emplace_back<il::Binary>(sum, value, il::Binary::Operator::Add, quotient, sem::S32_TYPE, std::nullopt);
+    exit->emplace_back<il::Return>(sum, std::nullopt);
+
+    const auto registers = RegisterAllocator(function).allocate();
+
+    for (const auto& variable : { value, divisor }) {
+        ASSERT_TRUE(registers.contains(variable));
+        EXPECT_NE(registers.at(variable), Register::Base::A);
+        EXPECT_NE(registers.at(variable), Register::Base::D);
+    }
+}
+
+// One more value is live at the same time than there are integer registers, so at least one stays on the stack.
 TEST(RegisterAllocator, LeavesVariablesOnTheStackIfTheRegistersRunOut) {
     auto function = test::create_main(sem::S32_TYPE, { PARAMETER });
     test::connect(function.entry(), function.exit());
     auto* exit = function.exit();
 
     std::vector<il::Variable> values;
-    for (size_t index = 0; index <= c_convention.integer_caller_saved.size(); index++) {
+    const auto register_count = c_convention.integer_caller_saved.size() + c_convention.integer_callee_saved.size();
+    for (size_t index = 0; index <= register_count; index++) {
         values.emplace_back(std::format("value{}", index), sem::S32_TYPE, 0);
         exit->emplace_back<il::Binary>(values.back(),
                                        PARAMETER,

@@ -178,9 +178,9 @@
 	push rbx
 	push r12
 	# $02.0 @s32 = $a.0
-	mov r12d, edi
+	mov ebx, edi
 	# $03.0 @s32 = $b.0
-	mov ebx, esi
+	mov r12d, esi
 	# arg @s32 1
 	# $06.0 @s32 = call[arkoi] identity, 1
 	.loc 1 21 0
@@ -188,7 +188,7 @@
 	call "arkoi_identity"
 	# $08.0 @s32 = add @s32 $06.0, $02.0
 	.loc 1 21 0
-	add r12d, eax
+	add ebx, eax
 	# $09.0 @bool = status overflow $08.0
 	# if $09.0 then L26 else L27
 	jo .LL26
@@ -200,14 +200,14 @@
 	call "arkoi_identity"
 	# $13.0 @s32 = add @s32 $08.0, $12.0
 	.loc 1 21 0
-	add eax, r12d
+	add eax, ebx
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L28 else L29
 	jo .LL28
 .LL29:
 	# $16.0 @s32 = add @s32 $13.0, $03.0
 	.loc 1 21 0
-	add eax, ebx
+	add eax, r12d
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L30 else L31
 	jo .LL30
@@ -242,15 +242,15 @@
 "arkoi_reversed":
 	enter 0, 0
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# arg @s32 $03.0
 	# arg @s32 $02.0
 	# $08.0 @s32 = call[arkoi] sub, 2
 	.loc 1 25 0
-	mov edi, eax
-	mov esi, ecx
+	mov edi, ecx
+	mov esi, eax
 	call "arkoi_sub"
 	# ret $08.0
 	leave
@@ -262,19 +262,18 @@
 "arkoi_rotated":
 	enter 0, 0
 	# $02.0 @s32 = $a.0
-	mov r8d, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
 	mov ecx, esi
 	# $04.0 @s32 = $c.0
-	mov eax, edx
 	# arg @s32 $03.0
 	# arg @s32 $04.0
 	# arg @s32 $02.0
 	# $11.0 @s32 = call[arkoi] digits, 3
 	.loc 1 28 0
 	mov edi, ecx
-	mov esi, eax
-	mov edx, r8d
+	mov esi, edx
+	mov edx, eax
 	call "arkoi_digits"
 	# ret $11.0
 	leave
@@ -286,17 +285,17 @@
 "arkoi_shifted":
 	enter 0, 0
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# arg @s32 1
 	# arg @s32 $02.0
 	# arg @s32 $03.0
 	# $10.0 @s32 = call[arkoi] digits, 3
 	.loc 1 31 0
 	mov edi, 1
-	mov esi, ecx
-	mov edx, eax
+	mov esi, eax
+	mov edx, ecx
 	call "arkoi_digits"
 	# ret $10.0
 	leave
@@ -308,15 +307,15 @@
 "arkoi_reversed_float":
 	enter 0, 0
 	# $02.0 @f64 = $a.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $b.0
-	movsd xmm8, xmm1
+	movsd xmm9, xmm1
 	# arg @f64 $03.0
 	# arg @f64 $02.0
 	# $08.0 @f64 = call[arkoi] sub_float, 2
 	.loc 1 34 0
-	movsd xmm0, xmm8
-	movsd xmm1, xmm9
+	movsd xmm0, xmm9
+	movsd xmm1, xmm8
 	call "arkoi_sub_float"
 	movsd xmm8, xmm0
 	# ret $08.0
@@ -338,18 +337,17 @@
 .type "arkoi_sub", @function
 "arkoi_sub":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $06.0 @s32 = sub @s32 $02.0, $03.0
 	.loc 1 40 0
-	sub ecx, eax
+	sub eax, ecx
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L44 else L45
 	jo .LL44
 .LL45:
 	# ret $06.0
-	mov eax, ecx
 	ret
 .LL44:
 	# stop "The difference doesn't fit into @s32"
@@ -369,8 +367,7 @@
 	# $04.0 @s32 = $c.0
 	# $07.0 @s32 = mul @s32 $02.0, 100
 	.loc 1 43 0
-	mov esi, eax
-	imul esi, 100
+	imul eax, 100
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L48 else L49
 	jo .LL48
@@ -384,14 +381,13 @@
 .LL51:
 	# $13.0 @s32 = add @s32 $07.0, $11.0
 	.loc 1 43 0
-	add ecx, esi
+	add eax, ecx
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L52 else L53
 	jo .LL52
 .LL53:
 	# $16.0 @s32 = add @s32 $13.0, $04.0
 	.loc 1 43 0
-	mov eax, ecx
 	add eax, edx
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L54 else L55
@@ -429,14 +425,12 @@
 .type "arkoi_sub_float", @function
 "arkoi_sub_float":
 	# $02.0 @f64 = $a.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $b.0
-	movsd xmm8, xmm1
+	movsd xmm9, xmm1
 	# $06.0 @f64 = sub @f64 $02.0, $03.0
 	.loc 1 46 0
-	movsd xmm10, xmm9
-	subsd xmm10, xmm8
-	movsd xmm8, xmm10
+	subsd xmm8, xmm9
 	# ret $06.0
 	movsd xmm0, xmm8
 	ret

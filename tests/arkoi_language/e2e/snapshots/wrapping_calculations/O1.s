@@ -86,28 +86,28 @@
 .LL25:
 	# $71.0 @s64 = sub @s64 -9223372036854775807, 1
 	.loc 1 28 0
-	mov rdx, -9223372036854775807
-	sub rdx, 1
+	mov rax, -9223372036854775807
+	sub rax, 1
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L26 else L27
 	jo .LL26
 .LL27:
 	# $75.0 @s64 = sub @s64 $71.0, 1
 	.loc 1 29 0
-	mov rax, rdx
-	sub rax, 1
+	mov rdx, rax
+	sub rdx, 1
 	# $77.0 @bool = neq @s64 $75.0, 9223372036854775807
 	mov r11, 9223372036854775807
-	cmp rax, r11
+	cmp rdx, r11
 	# if $77.0 then L28 else L30
 	jne .LL28
 .LL30:
 	# $81.0 @s64 = sub @s64 0, $71.0
 	.loc 1 32 0
-	mov rax, 0
-	sub rax, rdx
+	mov rdx, 0
+	sub rdx, rax
 	# $83.0 @bool = neq @s64 $81.0, $71.0
-	cmp rax, rdx
+	cmp rdx, rax
 	# if $83.0 then L31 else L33
 	jne .LL31
 .LL33:
@@ -238,50 +238,45 @@
 .type "arkoi_hash", @function
 "arkoi_hash":
 	# $02.0 @u32 = $count.0
-	mov esi, edi
+	mov ecx, edi
 	# $03.0 @u32 = 2166136261
 	.loc 1 43 0
-	mov edx, 2166136261
+	mov eax, 2166136261
 	# $05.0 @u32 = 0
 	.loc 1 44 0
-	mov eax, 0
+	mov edx, 0
 	# $05.1 @u32 = $05.0
-	mov ecx, eax
+	mov esi, edx
 	# $03.1 @u32 = $03.0
 	# goto L42
 .LL42:
 	# $09.0 @bool = lth @u32 $05.1, $02.0
 	.loc 1 45 0
-	cmp ecx, esi
+	cmp esi, ecx
 	# if $09.0 then L43 else L44
 	jb .LL43
 .LL44:
 	# ret $03.1
-	mov eax, edx
 	ret
 .LL43:
 	# $12.0 @u32 = mul @u32 $03.1, 16777619
 	.loc 1 46 0
-	mov r11, rdx
-	mov eax, edx
 	mul DWORD PTR [rip + .Lint3]
-	mov rdx, r11
 	# $14.0 @u32 = add @u32 $12.0, $05.1
-	add eax, ecx
+	add eax, esi
 	# $03.2 @u32 = $14.0
-	mov edx, eax
 	# $17.0 @u32 = add @u32 $05.1, 1
 	.loc 1 47 0
-	add ecx, 1
+	mov edx, esi
+	add edx, 1
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L45 else L46
 	jc .LL45
 .LL46:
 	# $05.2 @u32 = $17.0
 	.loc 1 47 0
-	mov eax, ecx
 	# $05.1 @u32 = $05.2
-	mov ecx, eax
+	mov esi, edx
 	# $03.1 @u32 = $03.2
 	# goto L42
 	jmp .LL42

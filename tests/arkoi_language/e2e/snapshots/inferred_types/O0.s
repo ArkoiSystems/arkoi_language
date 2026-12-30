@@ -26,14 +26,13 @@
 .LL3:
 	# $04.0 @s32 = $07.0
 	.loc 1 5 0
-	mov edx, eax
 	# $09.0 @s32 = $04.0
 	.loc 1 6 0
-	mov eax, edx
+	mov ecx, eax
 	# $10.0 @s32 = 2147483600
-	mov ecx, 2147483600
+	mov edx, 2147483600
 	# $11.0 @bool = neq @s32 $09.0, 2147483600
-	cmp eax, 2147483600
+	cmp ecx, 2147483600
 	# if $11.0 then L4 else L6
 	jne .LL4
 .LL6:
@@ -48,42 +47,42 @@
 	# $16.0 @f64 = 16777216
 	movsd xmm8, QWORD PTR [rip + .Lfloat3]
 	# $17.0 @f64 = sub @f64 16777217, 16777216
-	movsd xmm9, QWORD PTR [rip + .Lfloat4]
-	subsd xmm9, QWORD PTR [rip + .Lfloat5]
+	movsd xmm8, QWORD PTR [rip + .Lfloat4]
+	subsd xmm8, QWORD PTR [rip + .Lfloat5]
 	# $18.0 @f64 = 1
-	movsd xmm8, QWORD PTR [rip + .Lfloat6]
+	movsd xmm9, QWORD PTR [rip + .Lfloat6]
 	# $19.0 @bool = neq @f64 $17.0, 1
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat7]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat7]
 	# if $19.0 then L7 else L9
 	jp .LL7
 	jne .LL7
 .LL9:
 	# $22.0 @u64 = 18446744073709551615
 	.loc 1 15 0
-	mov rax, 18446744073709551615
+	mov rcx, 18446744073709551615
 	# $23.0 @u64 = cast @u64 18446744073709551615
-	mov rax, 18446744073709551615
+	mov rcx, 18446744073709551615
 	# $21.0 @u64 = $23.0
 	# $24.0 @u64 = $21.0
 	.loc 1 16 0
 	# $25.0 @u64 = 18446744073709551615
-	mov rcx, 18446744073709551615
+	mov rdx, 18446744073709551615
 	# $26.0 @bool = neq @u64 $24.0, 18446744073709551615
-	cmp rax, 18446744073709551615
+	cmp rcx, 18446744073709551615
 	# if $26.0 then L10 else L12
 	jne .LL10
 .LL12:
 	# $29.0 @u8 = 200
 	.loc 1 18 0
-	mov al, 200
+	mov cl, 200
 	# $30.0 @u8 = cast @u8 200
 	mov cl, 200
 	# $31.0 @u8 = 55
-	mov al, 55
+	mov dl, 55
 	# $32.0 @u8 = cast @u8 55
-	mov al, 55
+	mov dl, 55
 	# $33.0 @u8 = add @u8 $30.0, $32.0
-	add al, cl
+	add cl, dl
 	# $34.0 @bool = status overflow $33.0
 	# if $34.0 then L13 else L14
 	jc .LL13
@@ -93,22 +92,22 @@
 	# $35.0 @u8 = $28.0
 	.loc 1 19 0
 	# $36.0 @u8 = 255
-	mov cl, 255
+	mov dl, 255
 	# $37.0 @bool = neq @u8 $35.0, 255
-	cmp al, 255
+	cmp cl, 255
 	# if $37.0 then L15 else L17
 	jne .LL15
 .LL17:
 	# $40.0 @u8 = 65
 	.loc 1 23 0
-	mov al, 65
+	mov cl, 65
 	# $39.0 @u8 = 65
-	mov al, 65
+	mov cl, 65
 	# $41.0 @u8 = 65
 	.loc 1 24 0
-	mov al, 65
+	mov cl, 65
 	# $42.0 @u8 = 1
-	mov al, 1
+	mov cl, 1
 	# $43.0 @u8 = add @u8 65, 1
 	mov cl, 65
 	add cl, 1
@@ -118,7 +117,7 @@
 .LL22:
 	# $45.0 @u8 = 66
 	.loc 1 24 0
-	mov al, 66
+	mov dl, 66
 	# $46.0 @bool = neq @u8 $43.0, 66
 	cmp cl, 66
 	# if $46.0 then L18 else L20
@@ -126,7 +125,6 @@
 .LL20:
 	# $49.0 @s32 = $04.0
 	.loc 1 26 0
-	mov eax, edx
 	# $50.0 @s32 = 2147483000
 	mov ecx, 2147483000
 	# $51.0 @bool = gth @s32 $49.0, 2147483000
@@ -163,11 +161,10 @@
 	.loc 1 33 0
 	# $65.0 @u16 = $60.0
 	.loc 1 34 0
-	mov cx, ax
 	# $66.0 @u16 = 5
-	mov ax, 5
+	mov cx, 5
 	# $67.0 @bool = neq @u16 $65.0, 5
-	cmp cx, 5
+	cmp ax, 5
 	# if $67.0 then L26 else L28
 	jne .LL26
 .LL28:
@@ -177,26 +174,24 @@
 	# $69.0 @s32 = 0
 	mov eax, 0
 	# $69.1 @s32 = $69.0
-	mov edx, eax
 	# goto L29
 .LL29:
 	# $71.0 @s32 = $69.1
 	.loc 1 39 0
-	mov eax, edx
+	mov ecx, eax
 	# $72.0 @s32 = 10
-	mov ecx, 10
+	mov edx, 10
 	# $73.0 @bool = lth @s32 $71.0, 10
-	cmp eax, 10
+	cmp ecx, 10
 	# if $73.0 then L30 else L31
 	jl .LL30
 .LL31:
 	# $78.0 @s32 = $69.1
 	.loc 1 41 0
-	mov ecx, edx
 	# $79.0 @s32 = 10
-	mov eax, 10
+	mov ecx, 10
 	# $80.0 @bool = neq @s32 $78.0, 10
-	cmp ecx, 10
+	cmp eax, 10
 	# if $80.0 then L34 else L36
 	jne .LL34
 .LL36:
@@ -224,11 +219,9 @@
 .LL30:
 	# $74.0 @s32 = $69.1
 	.loc 1 40 0
-	mov ecx, edx
 	# $75.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $76.0 @s32 = add @s32 $74.0, 1
-	mov eax, ecx
 	add eax, 1
 	# $77.0 @bool = status overflow $76.0
 	# if $77.0 then L32 else L33
@@ -237,7 +230,6 @@
 	# $69.2 @s32 = $76.0
 	.loc 1 40 0
 	# $69.1 @s32 = $69.2
-	mov edx, eax
 	# goto L29
 	jmp .LL29
 .LL32:
@@ -336,9 +328,8 @@
 	mov ax, di
 	# $03.0 @u16 = $02.0
 	.loc 1 47 0
-	mov cx, ax
 	# $04.0 @u16 = 2
-	mov ax, 2
+	mov cx, 2
 	# $05.0 @bool = equ @u16 2, 0
 	mov r10w, 2
 	cmp r10w, 0
@@ -347,11 +338,8 @@
 .LL40:
 	# $06.0 @u16 = div @u16 $03.0, 2
 	.loc 1 47 0
-	mov r11, rdx
-	mov ax, cx
 	xor dx, dx
 	div WORD PTR [rip + .Lint13]
-	mov rdx, r11
 	# $01.0 @u16 = $06.0
 	# $07.0 @u16 = $01.0
 	# ret $07.0

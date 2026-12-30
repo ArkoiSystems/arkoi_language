@@ -1,5 +1,6 @@
 #include "arkoi_language/x86_64/calling_convention.hpp"
 
+#include <algorithm>
 #include <array>
 #include <utility>
 
@@ -27,6 +28,8 @@ static constexpr std::array C_INTEGER_CALLER_SAVED{
     Register::Base::DI, Register::Base::R8, Register::Base::R9,
 };
 
+static constexpr std::array<Register::Base, 0> C_FLOATING_CALLEE_SAVED{ };
+
 static constexpr std::array C_FLOATING_CALLER_SAVED{
     Register::Base::XMM8,  Register::Base::XMM9,  Register::Base::XMM12,
     Register::Base::XMM13, Register::Base::XMM14, Register::Base::XMM15,
@@ -41,6 +44,7 @@ static constexpr CallingConvention C_CONVENTION{
     .floating_arguments = C_FLOATING_ARGUMENTS,
     .integer_callee_saved = C_INTEGER_CALLEE_SAVED,
     .integer_caller_saved = C_INTEGER_CALLER_SAVED,
+    .floating_callee_saved = C_FLOATING_CALLEE_SAVED,
     .floating_caller_saved = C_FLOATING_CALLER_SAVED,
     .integer_result = Register::Base::A,
     .floating_result = Register::Base::XMM0,
@@ -54,6 +58,10 @@ static constexpr CallingConvention ARKOI_CONVENTION = C_CONVENTION;
 Register CallingConvention::result_register(const sem::Type& type) const {
     const auto is_floating = std::holds_alternative<sem::Floating>(type);
     return { is_floating ? floating_result : integer_result, type.size() };
+}
+
+bool CallingConvention::preserves(const Register::Base base) const {
+    return std::ranges::contains(integer_callee_saved, base) || std::ranges::contains(floating_callee_saved, base);
 }
 
 const CallingConvention& CallingConvention::of(sem::CallingConvention convention) {

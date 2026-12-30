@@ -9,15 +9,15 @@
 	enter 0, 0
 	# $07.0 @s32 = add @s32 2147483000, 600
 	.loc 1 5 0
-	mov edx, 2147483000
-	add edx, 600
+	mov eax, 2147483000
+	add eax, 600
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L2 else L3
 	jo .LL2
 .LL3:
 	# $11.0 @bool = neq @s32 $07.0, 2147483600
 	.loc 1 6 0
-	cmp edx, 2147483600
+	cmp eax, 2147483600
 	# if $11.0 then L4 else L6
 	jne .LL4
 .LL6:
@@ -40,35 +40,35 @@
 .LL12:
 	# $33.0 @u8 = add @u8 200, 55
 	.loc 1 18 0
-	mov al, 200
-	add al, 55
+	mov cl, 200
+	add cl, 55
 	# $34.0 @bool = status overflow $33.0
 	# if $34.0 then L13 else L14
 	jc .LL13
 .LL14:
 	# $37.0 @bool = neq @u8 $33.0, 255
 	.loc 1 19 0
-	cmp al, 255
+	cmp cl, 255
 	# if $37.0 then L15 else L17
 	jne .LL15
 .LL17:
 	# $43.0 @u8 = add @u8 65, 1
 	.loc 1 24 0
-	mov al, 65
-	add al, 1
+	mov cl, 65
+	add cl, 1
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L21 else L22
 	jc .LL21
 .LL22:
 	# $46.0 @bool = neq @u8 $43.0, 66
 	.loc 1 24 0
-	cmp al, 66
+	cmp cl, 66
 	# if $46.0 then L18 else L20
 	jne .LL18
 .LL20:
 	# $51.0 @bool = gth @s32 $07.0, 2147483000
 	.loc 1 26 0
-	cmp edx, 2147483000
+	cmp eax, 2147483000
 	setg al
 	# $53.0 @bool = equ @bool $51.0, 0
 	.loc 1 27 0
@@ -221,7 +221,7 @@
 .type "arkoi_halve", @function
 "arkoi_halve":
 	# $02.0 @u16 = $value.0
-	mov cx, di
+	mov ax, di
 	# $05.0 @bool = equ @u16 2, 0
 	.loc 1 47 0
 	mov r10w, 2
@@ -231,11 +231,8 @@
 .LL40:
 	# $06.0 @u16 = div @u16 $02.0, 2
 	.loc 1 47 0
-	mov r11, rdx
-	mov ax, cx
 	xor dx, dx
 	div WORD PTR [rip + .Lint8]
-	mov rdx, r11
 	# ret $06.0
 	ret
 .LL39:

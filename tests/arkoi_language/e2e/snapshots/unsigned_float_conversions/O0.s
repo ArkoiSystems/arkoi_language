@@ -137,11 +137,10 @@
 	# $11.0 @f32 = $13.0
 	# $14.0 @f32 = $11.0
 	.loc 1 19 0
-	movss xmm9, xmm8
 	# $15.0 @f32 = 4e+09
-	movss xmm8, DWORD PTR [rip + .Lfloat2]
+	movss xmm9, DWORD PTR [rip + .Lfloat2]
 	# $16.0 @bool = neq @f32 $14.0, 4e+09
-	ucomiss xmm9, DWORD PTR [rip + .Lfloat3]
+	ucomiss xmm8, DWORD PTR [rip + .Lfloat3]
 	# if $16.0 then L19 else L21
 	jp .LL19
 	jne .LL19
@@ -161,11 +160,10 @@
 	# $20.0 @f64 = $22.0
 	# $23.0 @f64 = $20.0
 	.loc 1 23 0
-	movsd xmm9, xmm8
 	# $24.0 @f64 = 4294967295
-	movsd xmm8, QWORD PTR [rip + .Lfloat4]
+	movsd xmm9, QWORD PTR [rip + .Lfloat4]
 	# $25.0 @bool = neq @f64 $23.0, 4294967295
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat5]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat5]
 	# if $25.0 then L22 else L24
 	jp .LL22
 	jne .LL22
@@ -239,11 +237,10 @@
 	# $04.0 @f64 = $06.0
 	# $07.0 @f64 = $04.0
 	.loc 1 30 0
-	movsd xmm9, xmm8
 	# $08.0 @f64 = 5
-	movsd xmm8, QWORD PTR [rip + .Lfloat6]
+	movsd xmm9, QWORD PTR [rip + .Lfloat6]
 	# $09.0 @bool = neq @f64 $07.0, 5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat7]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat7]
 	# if $09.0 then L27 else L29
 	jp .LL27
 	jne .LL27
@@ -371,11 +368,10 @@
 	# $38.0 @f32 = $40.0
 	# $41.0 @f32 = $38.0
 	.loc 1 46 0
-	movss xmm9, xmm8
 	# $42.0 @f32 = 9.223373e+18
-	movss xmm8, DWORD PTR [rip + .Lfloat14]
+	movss xmm9, DWORD PTR [rip + .Lfloat14]
 	# $43.0 @bool = neq @f32 $41.0, 9.223373e+18
-	ucomiss xmm9, DWORD PTR [rip + .Lfloat15]
+	ucomiss xmm8, DWORD PTR [rip + .Lfloat15]
 	# if $43.0 then L39 else L41
 	jp .LL39
 	jne .LL39
@@ -701,11 +697,10 @@
 	# $26.0 @u64 = $30.0
 	# $31.0 @u64 = $26.0
 	.loc 1 73 0
-	mov rcx, rax
 	# $32.0 @u64 = 18446744073709549568
-	mov rax, 18446744073709549568
+	mov rcx, 18446744073709549568
 	# $33.0 @bool = neq @u64 $31.0, 18446744073709549568
-	cmp rcx, 18446744073709549568
+	cmp rax, 18446744073709549568
 	# if $33.0 then L73 else L75
 	jne .LL73
 .LL75:

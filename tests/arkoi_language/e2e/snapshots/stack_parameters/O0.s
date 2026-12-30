@@ -40,12 +40,11 @@
 	mov QWORD PTR [rsp], 7
 	call "arkoi_seven_integers"
 	add rsp, 16
-	mov rcx, rax
 	# $17.0 @s64 = 7
 	.loc 1 2 0
-	mov rax, 7
+	mov rcx, 7
 	# $18.0 @bool = neq @s64 $16.0, 7
-	cmp rcx, 7
+	cmp rax, 7
 	# if $18.0 then L2 else L4
 	jne .LL2
 .LL4:
@@ -86,12 +85,11 @@
 	mov DWORD PTR [rsp + 8], 8
 	call "arkoi_eight_integers"
 	add rsp, 16
-	mov ecx, eax
 	# $37.0 @s32 = 62
 	.loc 1 4 0
-	mov eax, 62
+	mov ecx, 62
 	# $38.0 @bool = neq @s32 $36.0, 62
-	cmp ecx, 62
+	cmp eax, 62
 	# if $38.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -331,12 +329,12 @@
 	movss DWORD PTR [rsp + 8], xmm10
 	call "arkoi_single_precision"
 	add rsp, 16
-	movss xmm9, xmm0
+	movss xmm8, xmm0
 	# $145.0 @f32 = 9
 	.loc 1 12 0
-	movss xmm8, DWORD PTR [rip + .Lfloat60]
+	movss xmm9, DWORD PTR [rip + .Lfloat60]
 	# $146.0 @bool = neq @f32 $144.0, 9
-	ucomiss xmm9, DWORD PTR [rip + .Lfloat61]
+	ucomiss xmm8, DWORD PTR [rip + .Lfloat61]
 	# if $146.0 then L17 else L19
 	jp .LL17
 	jne .LL17
@@ -421,12 +419,11 @@
 	mov QWORD PTR [rsp + 8], 8
 	call "arkoi_unused"
 	add rsp, 16
-	mov rcx, rax
 	# $183.0 @s64 = 1
 	.loc 1 16 0
-	mov rax, 1
+	mov rcx, 1
 	# $184.0 @bool = neq @s64 $182.0, 1
-	cmp rcx, 1
+	cmp rax, 1
 	# if $184.0 then L23 else L25
 	jne .LL23
 .LL25:
@@ -482,12 +479,11 @@
 	mov QWORD PTR [rsp + 8], 8
 	call "arkoi_reversed"
 	add rsp, 16
-	mov rcx, rax
 	# $209.0 @s64 = 87654321
 	.loc 1 20 0
-	mov rax, 87654321
+	mov rcx, 87654321
 	# $210.0 @bool = neq @s64 $208.0, 87654321
-	cmp rcx, 87654321
+	cmp rax, 87654321
 	# if $210.0 then L29 else L31
 	jne .LL29
 .LL31:
@@ -573,12 +569,11 @@
 	mov QWORD PTR [rsp + 8], 200
 	call "arkoi_across_calls"
 	add rsp, 16
-	mov rcx, rax
 	# $249.0 @s64 = 307
 	.loc 1 24 0
-	mov rax, 307
+	mov rcx, 307
 	# $250.0 @bool = neq @s64 $248.0, 307
-	cmp rcx, 307
+	cmp rax, 307
 	# if $250.0 then L35 else L37
 	jne .LL35
 .LL37:
@@ -805,16 +800,13 @@
 	.loc 1 34 0
 	# $11.0 @s32 = $09.0
 	# $12.0 @s32 = sub @s32 $10.0, $11.0
-	mov r10d, eax
-	sub r10d, ecx
-	mov ecx, r10d
+	sub eax, ecx
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L45 else L46
 	jo .LL45
 .LL46:
 	# $01.0 @s32 = $12.0
 	.loc 1 34 0
-	mov eax, ecx
 	# $14.0 @s32 = $01.0
 	# ret $14.0
 	leave
@@ -848,12 +840,10 @@
 	# $09.0 @f64 = $h.0
 	movsd xmm8, xmm7
 	# $10.0 @f64 = $i.0
-	movsd xmm12, QWORD PTR [rbp + 16]
+	movsd xmm8, QWORD PTR [rbp + 16]
 	# $11.0 @f64 = $02.0
 	.loc 1 37 0
-	movsd xmm8, xmm9
 	# $12.0 @f64 = $10.0
-	movsd xmm9, xmm12
 	# $13.0 @f64 = add @f64 $11.0, $12.0
 	addsd xmm8, xmm9
 	# $01.0 @f64 = $13.0
@@ -867,80 +857,83 @@
 .global "arkoi_mixed"
 .type "arkoi_mixed", @function
 "arkoi_mixed":
-	enter 48, 0
+	enter 24, 0
+	push rbx
+	push r12
+	push r13
 	# $02.0 @s64 = $a.0
 	# $03.0 @f64 = $b.0
-	movsd xmm13, xmm0
+	movsd xmm14, xmm0
 	# $04.0 @s64 = $c.0
-	mov rax, rsi
 	# $05.0 @f64 = $d.0
-	movsd xmm14, xmm1
+	movsd xmm15, xmm1
 	# $06.0 @s64 = $e.0
-	mov QWORD PTR [rbp - 8], rdx
+	mov rbx, rdx
 	# $07.0 @f64 = $f.0
-	movsd QWORD PTR [rbp - 16], xmm2
+	movsd QWORD PTR [rbp - 8], xmm2
 	# $08.0 @s64 = $g.0
-	mov QWORD PTR [rbp - 24], rcx
+	mov r12, rcx
 	# $09.0 @f64 = $h.0
-	movsd QWORD PTR [rbp - 32], xmm3
+	movsd QWORD PTR [rbp - 16], xmm3
 	# $10.0 @s64 = $i.0
 	# $11.0 @f64 = $j.0
-	movsd QWORD PTR [rbp - 40], xmm4
+	movsd QWORD PTR [rbp - 24], xmm4
 	# $12.0 @s64 = $k.0
 	# $13.0 @f64 = $l.0
-	movsd xmm15, xmm5
+	movsd xmm8, xmm5
 	# $14.0 @s64 = $m.0
-	mov rcx, QWORD PTR [rbp + 16]
+	mov rax, QWORD PTR [rbp + 16]
 	# $15.0 @f64 = $n.0
-	movsd xmm8, xmm6
+	movsd xmm9, xmm6
 	# $16.0 @s64 = $o.0
-	mov rdx, QWORD PTR [rbp + 24]
+	mov r13, QWORD PTR [rbp + 24]
 	# $17.0 @f64 = $p.0
-	movsd xmm9, xmm7
+	movsd xmm12, xmm7
 	# $18.0 @f64 = $q.0
-	movsd xmm12, QWORD PTR [rbp + 32]
+	movsd xmm13, QWORD PTR [rbp + 32]
 	# $20.0 @s64 = $02.0
 	.loc 1 40 0
-	mov rsi, rdi
+	mov rcx, rdi
 	# $21.0 @s64 = $04.0
+	mov rdx, rsi
 	# $22.0 @s64 = add @s64 $20.0, $21.0
-	add rax, rsi
+	add rcx, rdx
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L51 else L52
 	jo .LL51
 .LL52:
 	# $24.0 @s64 = $06.0
 	.loc 1 40 0
-	mov rsi, QWORD PTR [rbp - 8]
+	mov rdx, rbx
 	# $25.0 @s64 = add @s64 $22.0, $24.0
-	add rax, rsi
+	add rcx, rdx
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L53 else L54
 	jo .LL53
 .LL54:
 	# $27.0 @s64 = $08.0
 	.loc 1 40 0
-	mov rsi, QWORD PTR [rbp - 24]
+	mov rdx, r12
 	# $28.0 @s64 = add @s64 $25.0, $27.0
-	add rax, rsi
+	add rcx, rdx
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L55 else L56
 	jo .LL55
 .LL56:
 	# $30.0 @s64 = $10.0
 	.loc 1 40 0
-	mov rsi, r8
+	mov rdx, r8
 	# $31.0 @s64 = add @s64 $28.0, $30.0
-	add rax, rsi
+	add rcx, rdx
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L57 else L58
 	jo .LL57
 .LL58:
 	# $33.0 @s64 = $12.0
 	.loc 1 40 0
-	mov rsi, r9
+	mov rdx, r9
 	# $34.0 @s64 = add @s64 $31.0, $33.0
-	add rsi, rax
+	add rcx, rdx
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L59 else L60
 	jo .LL59
@@ -948,16 +941,15 @@
 	# $36.0 @s64 = $14.0
 	.loc 1 40 0
 	# $37.0 @s64 = 1
-	mov rax, 1
+	mov rdx, 1
 	# $38.0 @s64 = mul @s64 $36.0, 1
-	imul rcx, 1
+	imul rax, 1
 	# $39.0 @bool = status overflow $38.0
 	# if $39.0 then L61 else L62
 	jo .LL61
 .LL62:
 	# $40.0 @s64 = add @s64 $34.0, $38.0
 	.loc 1 40 0
-	mov rax, rsi
 	add rax, rcx
 	# $41.0 @bool = status overflow $40.0
 	# if $41.0 then L63 else L64
@@ -965,71 +957,65 @@
 .LL64:
 	# $42.0 @s64 = $16.0
 	.loc 1 40 0
-	mov rcx, rdx
+	mov rcx, r13
 	# $43.0 @s64 = add @s64 $40.0, $42.0
-	add rcx, rax
+	add rax, rcx
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L65 else L66
 	jo .LL65
 .LL66:
 	# $19.0 @s64 = $43.0
 	.loc 1 40 0
-	mov rax, rcx
 	# $46.0 @f64 = $03.0
 	.loc 1 41 0
 	# $47.0 @f64 = $05.0
 	# $48.0 @f64 = add @f64 $46.0, $47.0
-	addsd xmm13, xmm14
+	addsd xmm14, xmm15
 	# $49.0 @f64 = $07.0
-	movsd xmm14, QWORD PTR [rbp - 16]
+	movsd xmm15, QWORD PTR [rbp - 8]
 	# $50.0 @f64 = add @f64 $48.0, $49.0
-	addsd xmm14, xmm13
+	addsd xmm14, xmm15
 	# $51.0 @f64 = $09.0
-	movsd xmm13, QWORD PTR [rbp - 32]
+	movsd xmm15, QWORD PTR [rbp - 16]
 	# $52.0 @f64 = add @f64 $50.0, $51.0
-	addsd xmm14, xmm13
+	addsd xmm14, xmm15
 	# $53.0 @f64 = $11.0
-	movsd xmm13, QWORD PTR [rbp - 40]
+	movsd xmm15, QWORD PTR [rbp - 24]
 	# $54.0 @f64 = add @f64 $52.0, $53.0
-	addsd xmm13, xmm14
+	addsd xmm14, xmm15
 	# $55.0 @f64 = $13.0
-	movsd xmm14, xmm15
 	# $56.0 @f64 = add @f64 $54.0, $55.0
-	addsd xmm13, xmm14
+	addsd xmm8, xmm14
 	# $57.0 @f64 = $15.0
 	# $58.0 @f64 = add @f64 $56.0, $57.0
-	addsd xmm13, xmm8
+	addsd xmm8, xmm9
 	# $59.0 @f64 = $17.0
-	movsd xmm8, xmm9
+	movsd xmm9, xmm12
 	# $60.0 @f64 = add @f64 $58.0, $59.0
-	addsd xmm8, xmm13
+	addsd xmm8, xmm9
 	# $45.0 @f64 = $60.0
 	# $61.0 @s64 = $19.0
 	.loc 1 42 0
-	mov rcx, rax
 	# $62.0 @s64 = 99
-	mov rax, 99
+	mov rcx, 99
 	# $63.0 @bool = neq @s64 $61.0, 99
-	cmp rcx, 99
+	cmp rax, 99
 	# if $63.0 then L67 else L69
 	jne .LL67
 .LL69:
 	# $65.0 @f64 = $45.0
 	.loc 1 44 0
-	movsd xmm9, xmm8
 	# $66.0 @f64 = $18.0
-	movsd xmm8, xmm12
+	movsd xmm9, xmm13
 	# $67.0 @f64 = add @f64 $65.0, $66.0
 	addsd xmm8, xmm9
 	# $68.0 @f64 = 99
 	movsd xmm9, QWORD PTR [rip + .Lfloat63]
 	# $69.0 @f64 = add @f64 $67.0, 99
-	movsd xmm9, xmm8
-	addsd xmm9, QWORD PTR [rip + .Lfloat64]
+	addsd xmm8, QWORD PTR [rip + .Lfloat64]
 	# $70.0 @f64 = 23
-	movsd xmm8, QWORD PTR [rip + .Lfloat65]
+	movsd xmm9, QWORD PTR [rip + .Lfloat65]
 	# $71.0 @f64 = add @f64 $69.0, 23
-	movsd xmm8, xmm9
 	addsd xmm8, QWORD PTR [rip + .Lfloat66]
 	# $01.0 @f64 = $71.0
 	# $01.1 @f64 = $01.0
@@ -1038,6 +1024,9 @@
 	# $72.0 @f64 = $01.1
 	# ret $72.0
 	movsd xmm0, xmm8
+	pop r13
+	pop r12
+	pop rbx
 	leave
 	ret
 .LL67:
@@ -1118,29 +1107,25 @@
 	# $08.0 @s8 = $g.0
 	mov al, BYTE PTR [rbp + 16]
 	# $09.0 @u16 = $h.0
-	mov di, WORD PTR [rbp + 24]
+	mov cx, WORD PTR [rbp + 24]
 	# $10.0 @bool = $i.0
-	mov cl, BYTE PTR [rbp + 32]
+	mov dl, BYTE PTR [rbp + 32]
 	# $11.0 @s32 = $j.0
-	mov edx, DWORD PTR [rbp + 40]
+	mov esi, DWORD PTR [rbp + 40]
 	# $13.0 @s8 = $08.0
 	.loc 1 47 0
 	# $14.0 @s32 = cast @s8 $13.0
 	movsx eax, al
 	# $12.0 @s32 = $14.0
-	mov esi, eax
 	# $16.0 @u16 = $09.0
 	.loc 1 48 0
-	mov ax, di
 	# $17.0 @s32 = cast @u16 $16.0
-	movzx eax, ax
+	movzx ecx, cx
 	# $15.0 @s32 = $17.0
-	mov edi, eax
 	# $18.0 @bool = $10.0
 	.loc 1 49 0
-	mov al, cl
 	# if $18.0 then L72 else L74
-	test al, al
+	test dl, dl
 	jne .LL72
 .LL74:
 	# $26.0 @s32 = 0
@@ -1158,27 +1143,24 @@
 .LL72:
 	# $19.0 @s32 = $12.0
 	.loc 1 50 0
-	mov ecx, esi
 	# $20.0 @s32 = $15.0
-	mov eax, edi
 	# $21.0 @s32 = add @s32 $19.0, $20.0
-	add ecx, eax
+	add eax, ecx
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L75 else L76
 	jo .LL75
 .LL76:
 	# $23.0 @s32 = $11.0
 	.loc 1 50 0
-	mov eax, edx
+	mov ecx, esi
 	# $24.0 @s32 = add @s32 $21.0, $23.0
-	add ecx, eax
+	add eax, ecx
 	# $25.0 @bool = status overflow $24.0
 	# if $25.0 then L77 else L78
 	jo .LL77
 .LL78:
 	# $01.2 @s32 = $24.0
 	.loc 1 50 0
-	mov eax, ecx
 	# $01.1 @s32 = $01.2
 	# goto L71
 	jmp .LL71
@@ -1217,16 +1199,14 @@
 	# $09.0 @f32 = $h.0
 	movss xmm8, xmm7
 	# $10.0 @f32 = $i.0
-	movss xmm9, DWORD PTR [rbp + 16]
+	movss xmm8, DWORD PTR [rbp + 16]
 	# $11.0 @f32 = $j.0
-	movss xmm8, DWORD PTR [rbp + 24]
+	movss xmm9, DWORD PTR [rbp + 24]
 	# $12.0 @f32 = $10.0
 	.loc 1 54 0
 	# $13.0 @f32 = $11.0
 	# $14.0 @f32 = sub @f32 $12.0, $13.0
-	movss xmm10, xmm9
-	subss xmm10, xmm8
-	movss xmm8, xmm10
+	subss xmm8, xmm9
 	# $01.0 @f32 = $14.0
 	# $15.0 @f32 = $01.0
 	# ret $15.0
@@ -1267,23 +1247,20 @@
 "arkoi_unused":
 	enter 0, 0
 	# $02.0 @s64 = $a.0
+	mov rax, rdi
 	# $03.0 @s64 = $b.0
-	mov rax, rsi
 	# $04.0 @s64 = $c.0
-	mov rax, rdx
 	# $05.0 @s64 = $d.0
-	mov rax, rcx
 	# $06.0 @s64 = $e.0
-	mov rax, r8
+	mov rcx, r8
 	# $07.0 @s64 = $f.0
-	mov rax, r9
+	mov rcx, r9
 	# $08.0 @s64 = $g.0
-	mov rax, QWORD PTR [rbp + 16]
+	mov rcx, QWORD PTR [rbp + 16]
 	# $09.0 @s64 = $h.0
-	mov rax, QWORD PTR [rbp + 24]
+	mov rcx, QWORD PTR [rbp + 24]
 	# $10.0 @s64 = $02.0
 	.loc 1 60 0
-	mov rax, rdi
 	# $01.0 @s64 = $10.0
 	# $11.0 @s64 = $01.0
 	# ret $11.0
@@ -1297,36 +1274,35 @@
 	enter 8, 0
 	push rbx
 	# $02.0 @s64 = $a.0
-	mov rcx, rdi
+	mov rax, rdi
 	# $03.0 @s64 = $02.0
 	.loc 1 63 0
-	mov rbx, rcx
+	mov rbx, rax
 	# $04.0 @s64 = 1
-	mov rax, 1
+	mov rcx, 1
 	# $05.0 @s64 = 2
-	mov rax, 2
+	mov rcx, 2
 	# $06.0 @s64 = 3
-	mov rax, 3
+	mov rcx, 3
 	# $07.0 @s64 = 4
-	mov rax, 4
+	mov rcx, 4
 	# $08.0 @s64 = 5
-	mov rax, 5
+	mov rcx, 5
 	# $09.0 @s64 = 6
-	mov rax, 6
+	mov rcx, 6
 	# $10.0 @s64 = 1
-	mov rax, 1
+	mov rcx, 1
 	# $11.0 @s64 = 2
-	mov rax, 2
+	mov rcx, 2
 	# $12.0 @s64 = 3
-	mov rax, 3
+	mov rcx, 3
 	# $13.0 @s64 = 4
-	mov rax, 4
+	mov rcx, 4
 	# $14.0 @s64 = 5
-	mov rax, 5
+	mov rcx, 5
 	# $15.0 @s64 = 6
-	mov rax, 6
+	mov rcx, 6
 	# $16.0 @s64 = $02.0
-	mov rax, rcx
 	# $17.0 @s64 = 37
 	mov rcx, 37
 	# $18.0 @s64 = add @s64 $16.0, 37
@@ -1375,15 +1351,13 @@
 	add rsp, 16
 	# $36.0 @s64 = add @s64 $03.0, $35.0
 	.loc 1 63 0
-	mov rcx, rbx
-	add rcx, rax
+	add rax, rbx
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L89 else L90
 	jo .LL89
 .LL90:
 	# $01.0 @s64 = $36.0
 	.loc 1 63 0
-	mov rax, rcx
 	# $38.0 @s64 = $01.0
 	# ret $38.0
 	pop rbx
@@ -1406,37 +1380,38 @@
 .global "arkoi_reversed"
 .type "arkoi_reversed", @function
 "arkoi_reversed":
-	enter 48, 0
+	enter 8, 0
+	push rbx
+	push r12
+	push r13
 	# $02.0 @s64 = $a.0
-	mov QWORD PTR [rbp - 8], rdi
 	# $03.0 @s64 = $b.0
-	mov QWORD PTR [rbp - 16], rsi
+	mov rax, rsi
 	# $04.0 @s64 = $c.0
+	mov rbx, rdx
 	# $05.0 @s64 = $d.0
-	mov rsi, rcx
+	mov r13, rcx
 	# $06.0 @s64 = $e.0
 	mov rcx, r8
 	# $07.0 @s64 = $f.0
-	mov r8, r9
+	mov rdx, r9
 	# $08.0 @s64 = $g.0
-	mov rax, QWORD PTR [rbp + 16]
+	mov rsi, QWORD PTR [rbp + 16]
 	# $09.0 @s64 = $h.0
-	mov rdi, QWORD PTR [rbp + 24]
+	mov r8, QWORD PTR [rbp + 24]
 	# $10.0 @s64 = $09.0
 	.loc 1 66 0
+	mov r12, r8
 	# $11.0 @s64 = $08.0
 	# $12.0 @s64 = $07.0
 	# $13.0 @s64 = $06.0
 	# $14.0 @s64 = $05.0
-	mov QWORD PTR [rbp - 24], rsi
+	mov r8, r13
 	# $15.0 @s64 = $04.0
-	mov r9, rdx
+	mov r9, rbx
 	# $16.0 @s64 = $03.0
-	mov r10, QWORD PTR [rbp - 16]
-	mov QWORD PTR [rbp - 32], r10
 	# $17.0 @s64 = $02.0
-	mov r10, QWORD PTR [rbp - 8]
-	mov QWORD PTR [rbp - 40], r10
+	mov rbx, rdi
 	# arg @s64 $10.0
 	# arg @s64 $11.0
 	# arg @s64 $12.0
@@ -1447,19 +1422,18 @@
 	# arg @s64 $17.0
 	# $26.0 @s64 = call[arkoi] in_order, 8
 	sub rsp, 16
-	mov rsi, rax
-	mov rdx, r8
-	mov r8, QWORD PTR [rbp - 24]
-	mov r10, QWORD PTR [rbp - 32]
-	mov QWORD PTR [rsp], r10
-	mov r10, QWORD PTR [rbp - 40]
-	mov QWORD PTR [rsp + 8], r10
+	mov rdi, r12
+	mov QWORD PTR [rsp], rax
+	mov QWORD PTR [rsp + 8], rbx
 	call "arkoi_in_order"
 	add rsp, 16
 	# $01.0 @s64 = $26.0
 	.loc 1 66 0
 	# $27.0 @s64 = $01.0
 	# ret $27.0
+	pop r13
+	pop r12
+	pop rbx
 	leave
 	ret
 .size "arkoi_reversed", .-"arkoi_reversed"
@@ -1467,28 +1441,28 @@
 .global "arkoi_in_order"
 .type "arkoi_in_order", @function
 "arkoi_in_order":
-	enter 16, 0
+	enter 0, 0
+	push rbx
+	push r12
 	# $02.0 @s64 = $a.0
+	mov rax, rdi
 	# $03.0 @s64 = $b.0
 	# $04.0 @s64 = $c.0
-	mov QWORD PTR [rbp - 8], rdx
 	# $05.0 @s64 = $d.0
-	mov QWORD PTR [rbp - 16], rcx
 	# $06.0 @s64 = $e.0
-	mov rcx, r8
+	mov rdi, r8
 	# $07.0 @s64 = $f.0
+	mov r8, r9
 	# $08.0 @s64 = $g.0
-	mov rax, QWORD PTR [rbp + 16]
+	mov r9, QWORD PTR [rbp + 16]
 	# $09.0 @s64 = $h.0
-	mov r8, QWORD PTR [rbp + 24]
+	mov rbx, QWORD PTR [rbp + 24]
 	# $10.0 @s64 = $02.0
 	.loc 1 69 0
-	mov rdx, rdi
 	# $11.0 @s64 = 10000000
-	mov rdi, 10000000
+	mov r12, 10000000
 	# $12.0 @s64 = mul @s64 $10.0, 10000000
-	mov rdi, rdx
-	imul rdi, 10000000
+	imul rax, 10000000
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L95 else L96
 	jo .LL95
@@ -1496,29 +1470,25 @@
 	# $14.0 @s64 = $03.0
 	.loc 1 69 0
 	# $15.0 @s64 = 1000000
-	mov rdx, 1000000
+	mov r12, 1000000
 	# $16.0 @s64 = mul @s64 $14.0, 1000000
-	mov rdx, rsi
-	imul rdx, 1000000
+	imul rsi, 1000000
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L97 else L98
 	jo .LL97
 .LL98:
 	# $18.0 @s64 = add @s64 $12.0, $16.0
 	.loc 1 69 0
-	mov rsi, rdi
-	add rsi, rdx
+	add rax, rsi
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L99 else L100
 	jo .LL99
 .LL100:
 	# $20.0 @s64 = $04.0
 	.loc 1 69 0
-	mov rdi, QWORD PTR [rbp - 8]
 	# $21.0 @s64 = 100000
-	mov rdx, 100000
+	mov rsi, 100000
 	# $22.0 @s64 = mul @s64 $20.0, 100000
-	mov rdx, rdi
 	imul rdx, 100000
 	# $23.0 @bool = status overflow $22.0
 	# if $23.0 then L101 else L102
@@ -1526,87 +1496,85 @@
 .LL102:
 	# $24.0 @s64 = add @s64 $18.0, $22.0
 	.loc 1 69 0
-	add rsi, rdx
+	add rax, rdx
 	# $25.0 @bool = status overflow $24.0
 	# if $25.0 then L103 else L104
 	jo .LL103
 .LL104:
 	# $26.0 @s64 = $05.0
 	.loc 1 69 0
-	mov rdi, QWORD PTR [rbp - 16]
 	# $27.0 @s64 = 10000
 	mov rdx, 10000
 	# $28.0 @s64 = mul @s64 $26.0, 10000
-	imul rdi, 10000
+	imul rcx, 10000
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L105 else L106
 	jo .LL105
 .LL106:
 	# $30.0 @s64 = add @s64 $24.0, $28.0
 	.loc 1 69 0
-	add rsi, rdi
+	add rax, rcx
 	# $31.0 @bool = status overflow $30.0
 	# if $31.0 then L107 else L108
 	jo .LL107
 .LL108:
 	# $32.0 @s64 = $06.0
 	.loc 1 69 0
-	mov rdx, rcx
+	mov rcx, rdi
 	# $33.0 @s64 = 1000
-	mov rcx, 1000
+	mov rdx, 1000
 	# $34.0 @s64 = mul @s64 $32.0, 1000
-	imul rdx, 1000
+	imul rcx, 1000
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L109 else L110
 	jo .LL109
 .LL110:
 	# $36.0 @s64 = add @s64 $30.0, $34.0
 	.loc 1 69 0
-	add rdx, rsi
+	add rax, rcx
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L111 else L112
 	jo .LL111
 .LL112:
 	# $38.0 @s64 = $07.0
 	.loc 1 69 0
-	mov rsi, r9
+	mov rcx, r8
 	# $39.0 @s64 = 100
-	mov rcx, 100
+	mov rdx, 100
 	# $40.0 @s64 = mul @s64 $38.0, 100
-	imul rsi, 100
+	imul rcx, 100
 	# $41.0 @bool = status overflow $40.0
 	# if $41.0 then L113 else L114
 	jo .LL113
 .LL114:
 	# $42.0 @s64 = add @s64 $36.0, $40.0
 	.loc 1 69 0
-	add rdx, rsi
+	add rax, rcx
 	# $43.0 @bool = status overflow $42.0
 	# if $43.0 then L115 else L116
 	jo .LL115
 .LL116:
 	# $44.0 @s64 = $08.0
 	.loc 1 69 0
-	mov rcx, rax
+	mov rcx, r9
 	# $45.0 @s64 = 10
-	mov rax, 10
+	mov rdx, 10
 	# $46.0 @s64 = mul @s64 $44.0, 10
-	mov rax, rcx
-	imul rax, 10
+	imul rcx, 10
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L117 else L118
 	jo .LL117
 .LL118:
 	# $48.0 @s64 = add @s64 $42.0, $46.0
 	.loc 1 69 0
-	add rax, rdx
+	add rax, rcx
 	# $49.0 @bool = status overflow $48.0
 	# if $49.0 then L119 else L120
 	jo .LL119
 .LL120:
 	# $50.0 @s64 = $09.0
 	.loc 1 69 0
-	mov rcx, r8
+	mov rcx, rbx
 	# $51.0 @s64 = add @s64 $48.0, $50.0
 	add rax, rcx
 	# $52.0 @bool = status overflow $51.0
@@ -1617,6 +1585,8 @@
 	.loc 1 69 0
 	# $53.0 @s64 = $01.0
 	# ret $53.0
+	pop r12
+	pop rbx
 	leave
 	ret
 .LL121:
@@ -1708,41 +1678,40 @@
 .global "arkoi_countdown"
 .type "arkoi_countdown", @function
 "arkoi_countdown":
-	enter 64, 0
+	enter 0, 0
+	push rbx
+	push r12
+	push r13
+	push r14
 	# $02.0 @s64 = $n.0
-	mov QWORD PTR [rbp - 8], rdi
+	mov rax, rdi
 	# $03.0 @s64 = $b.0
 	# $04.0 @s64 = $c.0
-	mov rax, rdx
 	# $05.0 @s64 = $d.0
-	mov rdi, rcx
 	# $06.0 @s64 = $e.0
-	mov QWORD PTR [rbp - 16], r8
+	mov rdi, r8
 	# $07.0 @s64 = $f.0
-	mov rcx, r9
+	mov r8, r9
 	# $08.0 @s64 = $step.0
-	mov r10, QWORD PTR [rbp + 16]
-	mov QWORD PTR [rbp - 24], r10
+	mov r9, QWORD PTR [rbp + 16]
 	# $09.0 @s64 = $sum.0
-	mov r10, QWORD PTR [rbp + 24]
-	mov QWORD PTR [rbp - 32], r10
+	mov rbx, QWORD PTR [rbp + 24]
 	# $10.0 @s64 = $02.0
 	.loc 1 72 0
-	mov rdx, QWORD PTR [rbp - 8]
+	mov r12, rax
 	# $11.0 @s64 = 0
-	mov r8, 0
+	mov r13, 0
 	# $12.0 @bool = equ @s64 $10.0, 0
-	cmp rdx, 0
+	cmp r12, 0
 	# if $12.0 then L125 else L127
 	je .LL125
 .LL127:
 	# $14.0 @s64 = $02.0
 	.loc 1 74 0
-	mov rdx, QWORD PTR [rbp - 8]
 	# $15.0 @s64 = $08.0
-	mov r8, QWORD PTR [rbp - 24]
+	mov r12, r9
 	# $16.0 @s64 = sub @s64 $14.0, $15.0
-	sub rdx, r8
+	sub rax, r12
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L128 else L129
 	jo .LL128
@@ -1750,25 +1719,20 @@
 	# $18.0 @s64 = $03.0
 	.loc 1 74 0
 	# $19.0 @s64 = $04.0
-	mov r8, rax
 	# $20.0 @s64 = $05.0
-	mov rax, rdi
 	# $21.0 @s64 = $06.0
-	mov r10, QWORD PTR [rbp - 16]
-	mov QWORD PTR [rbp - 40], r10
+	mov r13, rdi
 	# $22.0 @s64 = $07.0
-	mov r9, rcx
+	mov r12, r8
 	# $23.0 @s64 = $08.0
-	mov r10, QWORD PTR [rbp - 24]
-	mov QWORD PTR [rbp - 48], r10
+	mov r14, r9
 	# $24.0 @s64 = $09.0
-	mov rcx, QWORD PTR [rbp - 32]
+	mov rdi, rbx
 	# $25.0 @s64 = 10
-	mov rdi, 10
+	mov r8, 10
 	# $26.0 @s64 = add @s64 $24.0, 10
-	mov r10, rcx
-	add r10, 10
-	mov QWORD PTR [rbp - 56], r10
+	mov rbx, rdi
+	add rbx, 10
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L130 else L131
 	jo .LL130
@@ -1784,14 +1748,11 @@
 	# $36.0 @s64 = call[arkoi] countdown, 8
 	.loc 1 74 0
 	sub rsp, 16
-	mov rdi, rdx
-	mov rdx, r8
-	mov rcx, rax
-	mov r8, QWORD PTR [rbp - 40]
-	mov r10, QWORD PTR [rbp - 48]
-	mov QWORD PTR [rsp], r10
-	mov r10, QWORD PTR [rbp - 56]
-	mov QWORD PTR [rsp + 8], r10
+	mov rdi, rax
+	mov r8, r13
+	mov r9, r12
+	mov QWORD PTR [rsp], r14
+	mov QWORD PTR [rsp + 8], rbx
 	call "arkoi_countdown"
 	add rsp, 16
 	# $01.0 @s64 = $36.0
@@ -1801,6 +1762,10 @@
 .LL124:
 	# $37.0 @s64 = $01.1
 	# ret $37.0
+	pop r14
+	pop r13
+	pop r12
+	pop rbx
 	leave
 	ret
 .LL130:
@@ -1818,7 +1783,7 @@
 .LL125:
 	# $13.0 @s64 = $09.0
 	.loc 1 73 0
-	mov rax, QWORD PTR [rbp - 32]
+	mov rax, rbx
 	# $01.2 @s64 = $13.0
 	# $01.1 @s64 = $01.2
 	# goto L124
@@ -1828,37 +1793,34 @@
 .global "arkoi_across_calls"
 .type "arkoi_across_calls", @function
 "arkoi_across_calls":
-	enter 16, 0
+	enter 8, 0
 	push rbx
 	push r12
+	push r13
 	# $02.0 @s64 = $a.0
 	mov rax, rdi
 	# $03.0 @s64 = $b.0
 	# $04.0 @s64 = $c.0
 	# $05.0 @s64 = $d.0
-	mov QWORD PTR [rbp - 8], rcx
 	# $06.0 @s64 = $e.0
 	mov rdi, r8
 	# $07.0 @s64 = $f.0
-	mov rcx, r9
+	mov r8, r9
 	# $08.0 @s64 = $g.0
 	mov rbx, QWORD PTR [rbp + 16]
 	# $09.0 @s64 = $h.0
 	mov r12, QWORD PTR [rbp + 24]
 	# $11.0 @s64 = $02.0
 	.loc 1 77 0
-	mov r8, rax
 	# $12.0 @s64 = $03.0
 	# $13.0 @s64 = $04.0
 	# $14.0 @s64 = $05.0
-	mov r10, QWORD PTR [rbp - 8]
-	mov QWORD PTR [rbp - 16], r10
 	# $15.0 @s64 = $06.0
 	mov r9, rdi
 	# $16.0 @s64 = $07.0
-	mov rax, rcx
+	mov r13, r8
 	# $17.0 @s64 = 7
-	mov rcx, 7
+	mov rdi, 7
 	# arg @s64 $11.0
 	# arg @s64 $12.0
 	# arg @s64 $13.0
@@ -1868,10 +1830,9 @@
 	# arg @s64 7
 	# $25.0 @s64 = call[arkoi] seven_integers, 7
 	sub rsp, 16
-	mov rdi, r8
-	mov rcx, QWORD PTR [rbp - 16]
+	mov rdi, rax
 	mov r8, r9
-	mov r9, rax
+	mov r9, r13
 	mov QWORD PTR [rsp], 7
 	call "arkoi_seven_integers"
 	add rsp, 16
@@ -1879,18 +1840,17 @@
 	.loc 1 77 0
 	# $26.0 @s64 = $10.0
 	.loc 1 78 0
-	mov rcx, rax
 	# $27.0 @s64 = $08.0
-	mov rax, rbx
+	mov rcx, rbx
 	# $28.0 @s64 = add @s64 $26.0, $27.0
-	add rcx, rax
+	add rax, rcx
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L134 else L135
 	jo .LL134
 .LL135:
 	# $30.0 @s64 = $09.0
 	.loc 1 78 0
-	mov rax, r12
+	mov rcx, r12
 	# $31.0 @s64 = add @s64 $28.0, $30.0
 	add rax, rcx
 	# $32.0 @bool = status overflow $31.0
@@ -1901,6 +1861,7 @@
 	.loc 1 78 0
 	# $33.0 @s64 = $01.0
 	# ret $33.0
+	pop r13
 	pop r12
 	pop rbx
 	leave
@@ -1922,32 +1883,29 @@
 .global "arkoi_overwritten"
 .type "arkoi_overwritten", @function
 "arkoi_overwritten":
-	enter 24, 0
+	enter 0, 0
 	push rbx
+	push r12
 	# $02.0 @s64 = $a.0
-	mov QWORD PTR [rbp - 8], rdi
+	mov rax, rdi
 	# $03.0 @s64 = $b.0
 	# $04.0 @s64 = $c.0
-	mov rax, rdx
 	# $05.0 @s64 = $d.0
-	mov rdi, rcx
 	# $06.0 @s64 = $e.0
-	mov QWORD PTR [rbp - 16], r8
+	mov rdi, r8
 	# $07.0 @s64 = $f.0
-	mov rcx, r9
+	mov r8, r9
 	# $08.0 @s64 = $g.0
-	mov rdx, QWORD PTR [rbp + 16]
+	mov r9, QWORD PTR [rbp + 16]
 	# $10.0 @s64 = $08.0
 	.loc 1 81 0
 	# $09.0 @s64 = $10.0
 	# $11.0 @s64 = $09.0
 	.loc 1 82 0
-	mov r8, rdx
 	# $12.0 @s64 = 2
-	mov rdx, 2
+	mov rbx, 2
 	# $13.0 @s64 = mul @s64 $11.0, 2
-	mov rdx, r8
-	imul rdx, 2
+	imul r9, 2
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L140 else L141
 	jo .LL140
@@ -1956,20 +1914,17 @@
 	.loc 1 82 0
 	# $15.0 @s64 = $09.1
 	.loc 1 83 0
-	mov rbx, rdx
+	mov rbx, r9
 	# $16.0 @s64 = $02.0
-	mov rdx, QWORD PTR [rbp - 8]
 	# $17.0 @s64 = $03.0
 	# $18.0 @s64 = $04.0
 	# $19.0 @s64 = $05.0
-	mov r8, rdi
 	# $20.0 @s64 = $06.0
-	mov r10, QWORD PTR [rbp - 16]
-	mov QWORD PTR [rbp - 24], r10
+	mov r9, rdi
 	# $21.0 @s64 = $07.0
-	mov r9, rcx
+	mov r12, r8
 	# $22.0 @s64 = 7
-	mov rcx, 7
+	mov rdi, 7
 	# arg @s64 $16.0
 	# arg @s64 $17.0
 	# arg @s64 $18.0
@@ -1979,10 +1934,9 @@
 	# arg @s64 7
 	# $30.0 @s64 = call[arkoi] seven_integers, 7
 	sub rsp, 16
-	mov rdi, rdx
-	mov rdx, rax
-	mov rcx, r8
-	mov r8, QWORD PTR [rbp - 24]
+	mov rdi, rax
+	mov r8, r9
+	mov r9, r12
 	mov QWORD PTR [rsp], 7
 	call "arkoi_seven_integers"
 	add rsp, 16
@@ -1997,6 +1951,7 @@
 	.loc 1 83 0
 	# $33.0 @s64 = $01.0
 	# ret $33.0
+	pop r12
 	pop rbx
 	leave
 	ret

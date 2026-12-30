@@ -86,11 +86,9 @@
 .LL28:
 	# $59.0 @s32 = div @s32 3, 2
 	.loc 1 27 0
-	mov r11, rdx
 	mov eax, 3
 	cdq
 	idiv DWORD PTR [rip + .Lint17]
-	mov rdx, r11
 	# $61.0 @bool = neq @s32 $59.0, 1
 	cmp eax, 1
 	# if $61.0 then L22 else L24

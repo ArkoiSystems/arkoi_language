@@ -18,12 +18,12 @@
 	mov dil, 1
 	movsd xmm0, QWORD PTR [rip + .Lfloat1]
 	call "arkoi_select"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $07.0 @f64 = 42.5
 	.loc 1 2 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat2]
+	movsd xmm9, QWORD PTR [rip + .Lfloat2]
 	# $08.0 @bool = equ @f64 $06.0, 42.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat3]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat3]
 	# if $08.0 then L2 else L3
 	jp .LL3
 	je .LL2

@@ -115,10 +115,8 @@
 .LL20:
 	# $30.0 @u16 = mul @u16 255, 257
 	.loc 1 21 0
-	mov r11, rdx
 	mov ax, 255
 	mul WORD PTR [rip + .Lint2]
-	mov rdx, r11
 	# $31.0 @bool = status overflow $30.0
 	# if $31.0 then L29 else L30
 	jc .LL29
@@ -145,29 +143,29 @@
 .LL35:
 	# $52.0 @u8 = add @u8 1, 15
 	.loc 1 28 0
-	mov cl, 1
-	add cl, 15
+	mov al, 1
+	add al, 15
 	# $53.0 @bool = status overflow $52.0
 	# if $53.0 then L39 else L40
 	jc .LL39
 .LL40:
 	# $55.0 @bool = neq @u8 $52.0, 16
 	.loc 1 28 0
-	cmp cl, 16
+	cmp al, 16
 	# if $55.0 then L36 else L38
 	jne .LL36
 .LL38:
 	# $59.0 @s32 = mul @s32 100, 3
 	.loc 1 31 0
-	mov ecx, 100
-	imul ecx, 3
+	mov eax, 100
+	imul eax, 3
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L44 else L45
 	jo .LL44
 .LL45:
 	# $62.0 @bool = neq @s32 $59.0, 300
 	.loc 1 31 0
-	cmp ecx, 300
+	cmp eax, 300
 	# if $62.0 then L41 else L43
 	jne .LL41
 .LL43:
@@ -366,11 +364,9 @@
 .LL70:
 	# $22.0 @s16 = div @s16 -30000, 7
 	.loc 1 59 0
-	mov r11, rdx
 	mov ax, -30000
 	cwd
 	idiv WORD PTR [rip + .Lint13]
-	mov rdx, r11
 	# $24.0 @bool = neq @s16 $22.0, -4285
 	cmp ax, -4285
 	# if $24.0 then L64 else L66
@@ -385,11 +381,9 @@
 .LL76:
 	# $33.0 @u16 = div @u16 60000, 7
 	.loc 1 63 0
-	mov r11, rdx
 	mov ax, 60000
 	xor dx, dx
 	div WORD PTR [rip + .Lint14]
-	mov rdx, r11
 	# $35.0 @bool = neq @u16 $33.0, 8571
 	cmp ax, 8571
 	# if $35.0 then L72 else L74

@@ -1,5 +1,6 @@
-#include <memory>
+#include <algorithm>
 #include <optional>
+#include <variant>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -83,8 +84,8 @@ TEST(BlockLivenessAnalysis, KeepsAVariableLiveAroundALoop) {
     EXPECT_THAT(liveness.in().at(function.exit()), Not(Contains(il::Operand(VALUE))));
 }
 
-// Only a value that is still needed after the call has to survive it, which decides the registers it can use.
-TEST(InstructionLivenessAnalysis, FindsTheVariablesThatLiveAcrossACall) {
+// Behind the call, only the value and the result are still needed.
+TEST(InstructionLivenessAnalysis, KeepsTheVariablesUsedAfterACallLiveBehindIt) {
     const il::Variable argument("argument", sem::S32_TYPE, 0);
     const il::Variable result("result", sem::S32_TYPE, 0);
     const il::Variable sum("sum", sem::S32_TYPE, 0);
@@ -108,14 +109,14 @@ TEST(InstructionLivenessAnalysis, FindsTheVariablesThatLiveAcrossACall) {
     exit->emplace_back<il::Binary>(sum, VALUE, il::Binary::Operator::Add, result, sem::S32_TYPE, std::nullopt);
     exit->emplace_back<il::Return>(sum, std::nullopt);
 
-    const auto pass = std::make_shared<il::InstructionLivenessAnalysis>();
-    il::DataflowAnalysis analysis(pass);
+    il::DataflowAnalysis<il::InstructionLivenessAnalysis> analysis;
     analysis.run(function);
 
-    EXPECT_TRUE(pass->is_live_across_calls(VALUE));
-    EXPECT_FALSE(pass->is_live_across_calls(PARAMETER));
-    EXPECT_FALSE(pass->is_live_across_calls(argument));
-    EXPECT_FALSE(pass->is_live_across_calls(result));
+    const auto call = std::ranges::find_if(analysis.out(), [](const auto& entry) {
+        return std::holds_alternative<il::Call>(*entry.first);
+    });
+    ASSERT_NE(call, analysis.out().end());
+    EXPECT_THAT(call->second, UnorderedElementsAre(il::Operand(VALUE), il::Operand(result)));
 }
 
 //==============================================================================

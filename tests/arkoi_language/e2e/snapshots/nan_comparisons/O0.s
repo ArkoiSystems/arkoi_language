@@ -18,12 +18,11 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat2]
 	movsd xmm1, QWORD PTR [rip + .Lfloat3]
 	call "arkoi_branches_f64"
-	mov ecx, eax
 	# $07.0 @s32 = 35
 	.loc 1 2 0
-	mov eax, 35
+	mov ecx, 35
 	# $08.0 @bool = neq @s32 $06.0, 35
-	cmp ecx, 35
+	cmp eax, 35
 	# if $08.0 then L2 else L4
 	jne .LL2
 .LL4:
@@ -57,12 +56,11 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat10]
 	movsd xmm1, QWORD PTR [rip + .Lfloat11]
 	call "arkoi_branches_f64"
-	mov ecx, eax
 	# $23.0 @s32 = 44
 	.loc 1 6 0
-	mov eax, 44
+	mov ecx, 44
 	# $24.0 @bool = neq @s32 $22.0, 44
-	cmp ecx, 44
+	cmp eax, 44
 	# if $24.0 then L8 else L10
 	jne .LL8
 .LL10:
@@ -77,12 +75,11 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat14]
 	movsd xmm1, QWORD PTR [rip + .Lfloat15]
 	call "arkoi_branches_f64"
-	mov ecx, eax
 	# $31.0 @s32 = 26
 	.loc 1 8 0
-	mov eax, 26
+	mov ecx, 26
 	# $32.0 @bool = neq @s32 $30.0, 26
-	cmp ecx, 26
+	cmp eax, 26
 	# if $32.0 then L11 else L13
 	jne .LL11
 .LL13:
@@ -93,14 +90,14 @@
 	# $36.0 @f64 = call[arkoi] nan_f64, 1
 	movsd xmm0, QWORD PTR [rip + .Lfloat17]
 	call "arkoi_nan_f64"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $37.0 @f64 = 1
 	.loc 1 10 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat18]
+	movsd xmm9, QWORD PTR [rip + .Lfloat18]
 	# arg @f64 $36.0
 	# arg @f64 1
 	# $40.0 @s32 = call[arkoi] branches_f64, 2
-	movsd xmm0, xmm9
+	movsd xmm0, xmm8
 	movsd xmm1, QWORD PTR [rip + .Lfloat19]
 	call "arkoi_branches_f64"
 	# $41.0 @s32 = 32
@@ -197,12 +194,11 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat34]
 	movsd xmm1, QWORD PTR [rip + .Lfloat35]
 	call "arkoi_values_f64"
-	mov ecx, eax
 	# $79.0 @s32 = 26
 	.loc 1 18 0
-	mov eax, 26
+	mov ecx, 26
 	# $80.0 @bool = neq @s32 $78.0, 26
-	cmp ecx, 26
+	cmp eax, 26
 	# if $80.0 then L26 else L28
 	jne .LL26
 .LL28:
@@ -217,12 +213,11 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat38]
 	movsd xmm1, QWORD PTR [rip + .Lfloat39]
 	call "arkoi_values_f64"
-	mov ecx, eax
 	# $87.0 @s32 = 44
 	.loc 1 20 0
-	mov eax, 44
+	mov ecx, 44
 	# $88.0 @bool = neq @s32 $86.0, 44
-	cmp ecx, 44
+	cmp eax, 44
 	# if $88.0 then L29 else L31
 	jne .LL29
 .LL31:
@@ -237,12 +232,11 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat42]
 	movsd xmm1, QWORD PTR [rip + .Lfloat43]
 	call "arkoi_values_f64"
-	mov ecx, eax
 	# $95.0 @s32 = 26
 	.loc 1 22 0
-	mov eax, 26
+	mov ecx, 26
 	# $96.0 @bool = neq @s32 $94.0, 26
-	cmp ecx, 26
+	cmp eax, 26
 	# if $96.0 then L32 else L34
 	jne .LL32
 .LL34:
@@ -253,14 +247,14 @@
 	# $100.0 @f64 = call[arkoi] nan_f64, 1
 	movsd xmm0, QWORD PTR [rip + .Lfloat45]
 	call "arkoi_nan_f64"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $101.0 @f64 = 1
 	.loc 1 24 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat46]
+	movsd xmm9, QWORD PTR [rip + .Lfloat46]
 	# arg @f64 $100.0
 	# arg @f64 1
 	# $104.0 @s32 = call[arkoi] values_f64, 2
-	movsd xmm0, xmm9
+	movsd xmm0, xmm8
 	movsd xmm1, QWORD PTR [rip + .Lfloat47]
 	call "arkoi_values_f64"
 	# $105.0 @s32 = 32
@@ -338,12 +332,11 @@
 	movss xmm0, DWORD PTR [rip + .Lfloat58]
 	movss xmm1, DWORD PTR [rip + .Lfloat59]
 	call "arkoi_branches_f32"
-	mov ecx, eax
 	# $135.0 @s32 = 35
 	.loc 1 30 0
-	mov eax, 35
+	mov ecx, 35
 	# $136.0 @bool = neq @s32 $134.0, 35
-	cmp ecx, 35
+	cmp eax, 35
 	# if $136.0 then L44 else L46
 	jne .LL44
 .LL46:
@@ -377,12 +370,11 @@
 	movss xmm0, DWORD PTR [rip + .Lfloat66]
 	movss xmm1, DWORD PTR [rip + .Lfloat67]
 	call "arkoi_branches_f32"
-	mov ecx, eax
 	# $151.0 @s32 = 44
 	.loc 1 34 0
-	mov eax, 44
+	mov ecx, 44
 	# $152.0 @bool = neq @s32 $150.0, 44
-	cmp ecx, 44
+	cmp eax, 44
 	# if $152.0 then L50 else L52
 	jne .LL50
 .LL52:
@@ -447,12 +439,11 @@
 	movss xmm0, DWORD PTR [rip + .Lfloat79]
 	movss xmm1, xmm8
 	call "arkoi_branches_f32"
-	mov ecx, eax
 	# $179.0 @s32 = 32
 	.loc 1 40 0
-	mov eax, 32
+	mov ecx, 32
 	# $180.0 @bool = neq @s32 $178.0, 32
-	cmp ecx, 32
+	cmp eax, 32
 	# if $180.0 then L59 else L61
 	jne .LL59
 .LL61:
@@ -555,12 +546,11 @@
 	movss xmm0, DWORD PTR [rip + .Lfloat98]
 	movss xmm1, DWORD PTR [rip + .Lfloat99]
 	call "arkoi_values_f32"
-	mov ecx, eax
 	# $223.0 @s32 = 26
 	.loc 1 50 0
-	mov eax, 26
+	mov ecx, 26
 	# $224.0 @bool = neq @s32 $222.0, 26
-	cmp ecx, 26
+	cmp eax, 26
 	# if $224.0 then L74 else L76
 	jne .LL74
 .LL76:
@@ -637,12 +627,11 @@
 	movss xmm0, DWORD PTR [rbp - 24]
 	movss xmm1, xmm8
 	call "arkoi_values_f32"
-	mov ecx, eax
 	# $255.0 @s32 = 32
 	.loc 1 56 0
-	mov eax, 32
+	mov ecx, 32
 	# $256.0 @bool = neq @s32 $254.0, 32
-	cmp ecx, 32
+	cmp eax, 32
 	# if $256.0 then L83 else L85
 	jne .LL83
 .LL85:
@@ -659,12 +648,11 @@
 	.loc 1 58 0
 	movsd xmm0, xmm8
 	call "arkoi_loop_with_nan"
-	mov ecx, eax
 	# $263.0 @s32 = 0
 	.loc 1 58 0
-	mov eax, 0
+	mov ecx, 0
 	# $264.0 @bool = neq @s32 $262.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $264.0 then L86 else L88
 	jne .LL86
 .LL88:
@@ -1003,16 +991,15 @@
 .LL100:
 	# $20.0 @f64 = $02.0
 	.loc 1 71 0
-	movsd xmm13, xmm8
+	movsd xmm12, xmm8
 	# $21.0 @f64 = $03.0
-	movsd xmm12, xmm9
+	movsd xmm13, xmm9
 	# $22.0 @bool = gth @f64 $20.0, $21.0
-	ucomisd xmm13, xmm12
+	ucomisd xmm12, xmm13
 	# if $22.0 then L103 else L104
 	ja .LL103
 .LL104:
 	# $04.3 @s32 = $04.2
-	mov ecx, eax
 	# goto L105
 .LL105:
 	# $27.0 @f64 = $02.0
@@ -1044,17 +1031,14 @@
 .LL115:
 	# $41.0 @f64 = $02.0
 	.loc 1 77 0
-	movsd xmm12, xmm8
 	# $42.0 @f64 = $03.0
-	movsd xmm8, xmm9
 	# $43.0 @bool = neq @f64 $41.0, $42.0
-	ucomisd xmm12, xmm8
+	ucomisd xmm8, xmm9
 	# if $43.0 then L118 else L119
 	jp .LL118
 	jne .LL118
 .LL119:
 	# $04.6 @s32 = $04.5
-	mov eax, ecx
 	# goto L120
 .LL120:
 	# $48.0 @s32 = $04.6
@@ -1067,9 +1051,8 @@
 	# $44.0 @s32 = $04.5
 	.loc 1 78 0
 	# $45.0 @s32 = 32
-	mov eax, 32
+	mov ecx, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov eax, ecx
 	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L121 else L122
@@ -1090,18 +1073,16 @@
 	# $37.0 @s32 = $04.4
 	.loc 1 76 0
 	# $38.0 @s32 = 16
-	mov eax, 16
+	mov ecx, 16
 	# $39.0 @s32 = add @s32 $37.0, 16
-	add ecx, 16
+	add eax, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L116 else L117
 	jo .LL116
 .LL117:
 	# $04.8 @s32 = $39.0
 	.loc 1 76 0
-	mov eax, ecx
 	# $04.5 @s32 = $04.8
-	mov ecx, eax
 	# goto L115
 	jmp .LL115
 .LL116:
@@ -1114,18 +1095,16 @@
 	# $30.0 @s32 = $04.3
 	.loc 1 74 0
 	# $31.0 @s32 = 8
-	mov eax, 8
+	mov ecx, 8
 	# $32.0 @s32 = add @s32 $30.0, 8
-	add ecx, 8
+	add eax, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L111 else L112
 	jo .LL111
 .LL112:
 	# $04.9 @s32 = $32.0
 	.loc 1 74 0
-	mov eax, ecx
 	# $04.4 @s32 = $04.9
-	mov ecx, eax
 	# goto L110
 	jmp .LL110
 .LL111:
@@ -1140,17 +1119,14 @@
 	# $24.0 @s32 = 4
 	mov ecx, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov ecx, eax
-	add ecx, 4
+	add eax, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L106 else L107
 	jo .LL106
 .LL107:
 	# $04.10 @s32 = $25.0
 	.loc 1 72 0
-	mov eax, ecx
 	# $04.3 @s32 = $04.10
-	mov ecx, eax
 	# goto L105
 	jmp .LL105
 .LL106:
@@ -1188,15 +1164,14 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov ecx, 0
-	add ecx, 1
+	mov eax, 0
+	add eax, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L96 else L97
 	jo .LL96
 .LL97:
 	# $04.12 @s32 = $11.0
 	.loc 1 68 0
-	mov eax, ecx
 	# $04.1 @s32 = $04.12
 	# goto L95
 	jmp .LL95
@@ -1218,32 +1193,32 @@
 	push r14
 	push r15
 	# $02.0 @f64 = $a.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $b.0
-	movsd xmm8, xmm1
+	movsd xmm9, xmm1
 	# $05.0 @f64 = $02.0
 	.loc 1 82 0
-	movsd xmm12, xmm9
+	movsd xmm12, xmm8
 	# $06.0 @f64 = $03.0
-	movsd xmm13, xmm8
+	movsd xmm13, xmm9
 	# $07.0 @bool = lth @f64 $05.0, $06.0
 	ucomisd xmm13, xmm12
 	seta al
 	# $04.0 @bool = $07.0
 	# $09.0 @f64 = $02.0
 	.loc 1 83 0
-	movsd xmm13, xmm9
-	# $10.0 @f64 = $03.0
 	movsd xmm12, xmm8
+	# $10.0 @f64 = $03.0
+	movsd xmm13, xmm9
 	# $11.0 @bool = loe @f64 $09.0, $10.0
-	ucomisd xmm12, xmm13
+	ucomisd xmm13, xmm12
 	setae cl
 	# $08.0 @bool = $11.0
 	# $13.0 @f64 = $02.0
 	.loc 1 84 0
-	movsd xmm12, xmm9
+	movsd xmm12, xmm8
 	# $14.0 @f64 = $03.0
-	movsd xmm13, xmm8
+	movsd xmm13, xmm9
 	# $15.0 @bool = gth @f64 $13.0, $14.0
 	ucomisd xmm12, xmm13
 	seta dl
@@ -1251,19 +1226,19 @@
 	mov BYTE PTR [rbp - 1], dl
 	# $17.0 @f64 = $02.0
 	.loc 1 85 0
-	movsd xmm13, xmm9
-	# $18.0 @f64 = $03.0
 	movsd xmm12, xmm8
+	# $18.0 @f64 = $03.0
+	movsd xmm13, xmm9
 	# $19.0 @bool = goe @f64 $17.0, $18.0
-	ucomisd xmm13, xmm12
+	ucomisd xmm12, xmm13
 	setae dl
 	# $16.0 @bool = $19.0
-	mov BYTE PTR [rbp - 2], dl
+	mov r14b, dl
 	# $21.0 @f64 = $02.0
 	.loc 1 86 0
-	movsd xmm12, xmm9
+	movsd xmm12, xmm8
 	# $22.0 @f64 = $03.0
-	movsd xmm13, xmm8
+	movsd xmm13, xmm9
 	# $23.0 @bool = equ @f64 $21.0, $22.0
 	ucomisd xmm12, xmm13
 	sete dl
@@ -1273,11 +1248,11 @@
 	mov r8b, dl
 	# $25.0 @f64 = $02.0
 	.loc 1 87 0
-	movsd xmm13, xmm9
-	# $26.0 @f64 = $03.0
 	movsd xmm12, xmm8
+	# $26.0 @f64 = $03.0
+	movsd xmm13, xmm9
 	# $27.0 @bool = neq @f64 $25.0, $26.0
-	ucomisd xmm13, xmm12
+	ucomisd xmm12, xmm13
 	setne dl
 	setp r10b
 	or dl, r10b
@@ -1285,49 +1260,49 @@
 	mov r9b, dl
 	# $29.0 @f64 = $02.0
 	.loc 1 88 0
-	movsd xmm12, xmm9
+	movsd xmm12, xmm8
 	# $30.0 @f64 = $03.0
-	movsd xmm13, xmm8
+	movsd xmm13, xmm9
 	# $31.0 @bool = lth @f64 $29.0, $30.0
 	ucomisd xmm13, xmm12
 	seta dl
 	# $28.0 @bool = $31.0
-	mov BYTE PTR [rbp - 3], dl
+	mov BYTE PTR [rbp - 2], dl
 	# $33.0 @f64 = $02.0
 	.loc 1 89 0
-	movsd xmm13, xmm9
-	# $34.0 @f64 = $03.0
 	movsd xmm12, xmm8
+	# $34.0 @f64 = $03.0
+	movsd xmm13, xmm9
 	# $35.0 @bool = loe @f64 $33.0, $34.0
-	ucomisd xmm12, xmm13
+	ucomisd xmm13, xmm12
 	setae dl
 	# $32.0 @bool = $35.0
-	mov BYTE PTR [rbp - 4], dl
+	mov r13b, dl
 	# $37.0 @f64 = $02.0
 	.loc 1 90 0
-	movsd xmm13, xmm9
-	# $38.0 @f64 = $03.0
 	movsd xmm12, xmm8
+	# $38.0 @f64 = $03.0
+	movsd xmm13, xmm9
 	# $39.0 @bool = gth @f64 $37.0, $38.0
-	ucomisd xmm13, xmm12
+	ucomisd xmm12, xmm13
 	seta dl
 	# $36.0 @bool = $39.0
-	mov r15b, dl
+	mov BYTE PTR [rbp - 3], dl
 	# $41.0 @f64 = $02.0
 	.loc 1 91 0
-	movsd xmm12, xmm9
+	movsd xmm12, xmm8
 	# $42.0 @f64 = $03.0
-	movsd xmm13, xmm8
+	movsd xmm13, xmm9
 	# $43.0 @bool = goe @f64 $41.0, $42.0
 	ucomisd xmm12, xmm13
 	setae dl
 	# $40.0 @bool = $43.0
-	mov r14b, dl
+	mov r12b, dl
 	# $45.0 @f64 = $02.0
 	.loc 1 92 0
-	movsd xmm12, xmm9
+	movsd xmm12, xmm8
 	# $46.0 @f64 = $03.0
-	movsd xmm13, xmm8
+	movsd xmm13, xmm9
 	# $47.0 @bool = equ @f64 $45.0, $46.0
 	ucomisd xmm12, xmm13
 	sete dl
@@ -1339,12 +1314,12 @@
 	.loc 1 93 0
 	# $50.0 @f64 = $03.0
 	# $51.0 @bool = neq @f64 $49.0, $50.0
-	ucomisd xmm9, xmm8
+	ucomisd xmm8, xmm9
 	setne dl
 	setp r10b
 	or dl, r10b
 	# $48.0 @bool = $51.0
-	mov r13b, dl
+	mov r15b, dl
 	# $53.0 @bool = $04.0
 	.loc 1 94 0
 	mov dil, al
@@ -1353,7 +1328,7 @@
 	# $55.0 @bool = $12.0
 	mov dl, BYTE PTR [rbp - 1]
 	# $56.0 @bool = $16.0
-	mov cl, BYTE PTR [rbp - 2]
+	mov cl, r14b
 	# $57.0 @bool = $20.0
 	# $58.0 @bool = $24.0
 	mov al, r9b
@@ -1368,20 +1343,20 @@
 	call "arkoi_combine"
 	# $52.0 @s32 = $65.0
 	.loc 1 94 0
-	mov r12d, eax
+	mov r14d, eax
 	# $67.0 @bool = $28.0
 	.loc 1 95 0
-	mov sil, BYTE PTR [rbp - 3]
+	mov al, BYTE PTR [rbp - 2]
 	# $68.0 @bool = $32.0
-	mov dl, BYTE PTR [rbp - 4]
+	mov cl, r13b
 	# $69.0 @bool = $36.0
-	mov cl, r15b
+	mov dl, BYTE PTR [rbp - 3]
 	# $70.0 @bool = $40.0
-	mov al, r14b
+	mov r8b, r12b
 	# $71.0 @bool = $44.0
-	mov r8b, bl
+	mov r9b, bl
 	# $72.0 @bool = $48.0
-	mov r9b, r13b
+	mov bl, r15b
 	# arg @bool $67.0
 	# arg @bool $68.0
 	# arg @bool $69.0
@@ -1389,16 +1364,17 @@
 	# arg @bool $71.0
 	# arg @bool $72.0
 	# $79.0 @s32 = call[arkoi] combine, 6
-	mov dil, sil
-	mov sil, dl
-	mov dl, cl
-	mov cl, al
+	mov dil, al
+	mov sil, cl
+	mov cl, r8b
+	mov r8b, r9b
+	mov r9b, bl
 	call "arkoi_combine"
 	# $66.0 @s32 = $79.0
 	.loc 1 95 0
 	# $80.0 @s32 = $52.0
 	.loc 1 96 0
-	mov ecx, r12d
+	mov ecx, r14d
 	# $81.0 @s32 = $66.0
 	# $82.0 @bool = neq @s32 $80.0, $81.0
 	cmp ecx, eax
@@ -1407,7 +1383,7 @@
 .LL127:
 	# $84.0 @s32 = $52.0
 	.loc 1 98 0
-	mov eax, r12d
+	mov eax, r14d
 	# $01.0 @s32 = $84.0
 	# $01.1 @s32 = $01.0
 	# goto L124
@@ -1492,16 +1468,15 @@
 .LL139:
 	# $20.0 @f32 = $02.0
 	.loc 1 109 0
-	movss xmm13, xmm8
+	movss xmm12, xmm8
 	# $21.0 @f32 = $03.0
-	movss xmm12, xmm9
+	movss xmm13, xmm9
 	# $22.0 @bool = gth @f32 $20.0, $21.0
-	ucomiss xmm13, xmm12
+	ucomiss xmm12, xmm13
 	# if $22.0 then L142 else L143
 	ja .LL142
 .LL143:
 	# $04.3 @s32 = $04.2
-	mov ecx, eax
 	# goto L144
 .LL144:
 	# $27.0 @f32 = $02.0
@@ -1533,17 +1508,14 @@
 .LL154:
 	# $41.0 @f32 = $02.0
 	.loc 1 115 0
-	movss xmm12, xmm8
 	# $42.0 @f32 = $03.0
-	movss xmm8, xmm9
 	# $43.0 @bool = neq @f32 $41.0, $42.0
-	ucomiss xmm12, xmm8
+	ucomiss xmm8, xmm9
 	# if $43.0 then L157 else L158
 	jp .LL157
 	jne .LL157
 .LL158:
 	# $04.6 @s32 = $04.5
-	mov eax, ecx
 	# goto L159
 .LL159:
 	# $48.0 @s32 = $04.6
@@ -1556,9 +1528,8 @@
 	# $44.0 @s32 = $04.5
 	.loc 1 116 0
 	# $45.0 @s32 = 32
-	mov eax, 32
+	mov ecx, 32
 	# $46.0 @s32 = add @s32 $44.0, 32
-	mov eax, ecx
 	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L160 else L161
@@ -1579,18 +1550,16 @@
 	# $37.0 @s32 = $04.4
 	.loc 1 114 0
 	# $38.0 @s32 = 16
-	mov eax, 16
+	mov ecx, 16
 	# $39.0 @s32 = add @s32 $37.0, 16
-	add ecx, 16
+	add eax, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L155 else L156
 	jo .LL155
 .LL156:
 	# $04.8 @s32 = $39.0
 	.loc 1 114 0
-	mov eax, ecx
 	# $04.5 @s32 = $04.8
-	mov ecx, eax
 	# goto L154
 	jmp .LL154
 .LL155:
@@ -1603,18 +1572,16 @@
 	# $30.0 @s32 = $04.3
 	.loc 1 112 0
 	# $31.0 @s32 = 8
-	mov eax, 8
+	mov ecx, 8
 	# $32.0 @s32 = add @s32 $30.0, 8
-	add ecx, 8
+	add eax, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L150 else L151
 	jo .LL150
 .LL151:
 	# $04.9 @s32 = $32.0
 	.loc 1 112 0
-	mov eax, ecx
 	# $04.4 @s32 = $04.9
-	mov ecx, eax
 	# goto L149
 	jmp .LL149
 .LL150:
@@ -1629,17 +1596,14 @@
 	# $24.0 @s32 = 4
 	mov ecx, 4
 	# $25.0 @s32 = add @s32 $23.0, 4
-	mov ecx, eax
-	add ecx, 4
+	add eax, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L145 else L146
 	jo .LL145
 .LL146:
 	# $04.10 @s32 = $25.0
 	.loc 1 110 0
-	mov eax, ecx
 	# $04.3 @s32 = $04.10
-	mov ecx, eax
 	# goto L144
 	jmp .LL144
 .LL145:
@@ -1677,15 +1641,14 @@
 	# $10.0 @s32 = 1
 	mov eax, 1
 	# $11.0 @s32 = add @s32 0, 1
-	mov ecx, 0
-	add ecx, 1
+	mov eax, 0
+	add eax, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L135 else L136
 	jo .LL135
 .LL136:
 	# $04.12 @s32 = $11.0
 	.loc 1 106 0
-	mov eax, ecx
 	# $04.1 @s32 = $04.12
 	# goto L134
 	jmp .LL134
@@ -1707,32 +1670,32 @@
 	push r14
 	push r15
 	# $02.0 @f32 = $a.0
-	movss xmm9, xmm0
+	movss xmm8, xmm0
 	# $03.0 @f32 = $b.0
-	movss xmm8, xmm1
+	movss xmm9, xmm1
 	# $05.0 @f32 = $02.0
 	.loc 1 120 0
-	movss xmm12, xmm9
+	movss xmm12, xmm8
 	# $06.0 @f32 = $03.0
-	movss xmm13, xmm8
+	movss xmm13, xmm9
 	# $07.0 @bool = lth @f32 $05.0, $06.0
 	ucomiss xmm13, xmm12
 	seta al
 	# $04.0 @bool = $07.0
 	# $09.0 @f32 = $02.0
 	.loc 1 121 0
-	movss xmm13, xmm9
-	# $10.0 @f32 = $03.0
 	movss xmm12, xmm8
+	# $10.0 @f32 = $03.0
+	movss xmm13, xmm9
 	# $11.0 @bool = loe @f32 $09.0, $10.0
-	ucomiss xmm12, xmm13
+	ucomiss xmm13, xmm12
 	setae cl
 	# $08.0 @bool = $11.0
 	# $13.0 @f32 = $02.0
 	.loc 1 122 0
-	movss xmm12, xmm9
+	movss xmm12, xmm8
 	# $14.0 @f32 = $03.0
-	movss xmm13, xmm8
+	movss xmm13, xmm9
 	# $15.0 @bool = gth @f32 $13.0, $14.0
 	ucomiss xmm12, xmm13
 	seta dl
@@ -1740,19 +1703,19 @@
 	mov BYTE PTR [rbp - 1], dl
 	# $17.0 @f32 = $02.0
 	.loc 1 123 0
-	movss xmm13, xmm9
-	# $18.0 @f32 = $03.0
 	movss xmm12, xmm8
+	# $18.0 @f32 = $03.0
+	movss xmm13, xmm9
 	# $19.0 @bool = goe @f32 $17.0, $18.0
-	ucomiss xmm13, xmm12
+	ucomiss xmm12, xmm13
 	setae dl
 	# $16.0 @bool = $19.0
-	mov BYTE PTR [rbp - 2], dl
+	mov r14b, dl
 	# $21.0 @f32 = $02.0
 	.loc 1 124 0
-	movss xmm12, xmm9
+	movss xmm12, xmm8
 	# $22.0 @f32 = $03.0
-	movss xmm13, xmm8
+	movss xmm13, xmm9
 	# $23.0 @bool = equ @f32 $21.0, $22.0
 	ucomiss xmm12, xmm13
 	sete dl
@@ -1762,11 +1725,11 @@
 	mov r8b, dl
 	# $25.0 @f32 = $02.0
 	.loc 1 125 0
-	movss xmm13, xmm9
-	# $26.0 @f32 = $03.0
 	movss xmm12, xmm8
+	# $26.0 @f32 = $03.0
+	movss xmm13, xmm9
 	# $27.0 @bool = neq @f32 $25.0, $26.0
-	ucomiss xmm13, xmm12
+	ucomiss xmm12, xmm13
 	setne dl
 	setp r10b
 	or dl, r10b
@@ -1774,49 +1737,49 @@
 	mov r9b, dl
 	# $29.0 @f32 = $02.0
 	.loc 1 126 0
-	movss xmm12, xmm9
+	movss xmm12, xmm8
 	# $30.0 @f32 = $03.0
-	movss xmm13, xmm8
+	movss xmm13, xmm9
 	# $31.0 @bool = lth @f32 $29.0, $30.0
 	ucomiss xmm13, xmm12
 	seta dl
 	# $28.0 @bool = $31.0
-	mov BYTE PTR [rbp - 3], dl
+	mov BYTE PTR [rbp - 2], dl
 	# $33.0 @f32 = $02.0
 	.loc 1 127 0
-	movss xmm13, xmm9
-	# $34.0 @f32 = $03.0
 	movss xmm12, xmm8
+	# $34.0 @f32 = $03.0
+	movss xmm13, xmm9
 	# $35.0 @bool = loe @f32 $33.0, $34.0
-	ucomiss xmm12, xmm13
+	ucomiss xmm13, xmm12
 	setae dl
 	# $32.0 @bool = $35.0
-	mov BYTE PTR [rbp - 4], dl
+	mov r13b, dl
 	# $37.0 @f32 = $02.0
 	.loc 1 128 0
-	movss xmm13, xmm9
-	# $38.0 @f32 = $03.0
 	movss xmm12, xmm8
+	# $38.0 @f32 = $03.0
+	movss xmm13, xmm9
 	# $39.0 @bool = gth @f32 $37.0, $38.0
-	ucomiss xmm13, xmm12
+	ucomiss xmm12, xmm13
 	seta dl
 	# $36.0 @bool = $39.0
-	mov r15b, dl
+	mov BYTE PTR [rbp - 3], dl
 	# $41.0 @f32 = $02.0
 	.loc 1 129 0
-	movss xmm12, xmm9
+	movss xmm12, xmm8
 	# $42.0 @f32 = $03.0
-	movss xmm13, xmm8
+	movss xmm13, xmm9
 	# $43.0 @bool = goe @f32 $41.0, $42.0
 	ucomiss xmm12, xmm13
 	setae dl
 	# $40.0 @bool = $43.0
-	mov r14b, dl
+	mov r12b, dl
 	# $45.0 @f32 = $02.0
 	.loc 1 130 0
-	movss xmm12, xmm9
+	movss xmm12, xmm8
 	# $46.0 @f32 = $03.0
-	movss xmm13, xmm8
+	movss xmm13, xmm9
 	# $47.0 @bool = equ @f32 $45.0, $46.0
 	ucomiss xmm12, xmm13
 	sete dl
@@ -1828,12 +1791,12 @@
 	.loc 1 131 0
 	# $50.0 @f32 = $03.0
 	# $51.0 @bool = neq @f32 $49.0, $50.0
-	ucomiss xmm9, xmm8
+	ucomiss xmm8, xmm9
 	setne dl
 	setp r10b
 	or dl, r10b
 	# $48.0 @bool = $51.0
-	mov r13b, dl
+	mov r15b, dl
 	# $53.0 @bool = $04.0
 	.loc 1 132 0
 	mov dil, al
@@ -1842,7 +1805,7 @@
 	# $55.0 @bool = $12.0
 	mov dl, BYTE PTR [rbp - 1]
 	# $56.0 @bool = $16.0
-	mov cl, BYTE PTR [rbp - 2]
+	mov cl, r14b
 	# $57.0 @bool = $20.0
 	# $58.0 @bool = $24.0
 	mov al, r9b
@@ -1857,20 +1820,20 @@
 	call "arkoi_combine"
 	# $52.0 @s32 = $65.0
 	.loc 1 132 0
-	mov r12d, eax
+	mov r14d, eax
 	# $67.0 @bool = $28.0
 	.loc 1 133 0
-	mov sil, BYTE PTR [rbp - 3]
+	mov al, BYTE PTR [rbp - 2]
 	# $68.0 @bool = $32.0
-	mov dl, BYTE PTR [rbp - 4]
+	mov cl, r13b
 	# $69.0 @bool = $36.0
-	mov cl, r15b
+	mov dl, BYTE PTR [rbp - 3]
 	# $70.0 @bool = $40.0
-	mov al, r14b
+	mov r8b, r12b
 	# $71.0 @bool = $44.0
-	mov r8b, bl
+	mov r9b, bl
 	# $72.0 @bool = $48.0
-	mov r9b, r13b
+	mov bl, r15b
 	# arg @bool $67.0
 	# arg @bool $68.0
 	# arg @bool $69.0
@@ -1878,16 +1841,17 @@
 	# arg @bool $71.0
 	# arg @bool $72.0
 	# $79.0 @s32 = call[arkoi] combine, 6
-	mov dil, sil
-	mov sil, dl
-	mov dl, cl
-	mov cl, al
+	mov dil, al
+	mov sil, cl
+	mov cl, r8b
+	mov r8b, r9b
+	mov r9b, bl
 	call "arkoi_combine"
 	# $66.0 @s32 = $79.0
 	.loc 1 133 0
 	# $80.0 @s32 = $52.0
 	.loc 1 134 0
-	mov ecx, r12d
+	mov ecx, r14d
 	# $81.0 @s32 = $66.0
 	# $82.0 @bool = neq @s32 $80.0, $81.0
 	cmp ecx, eax
@@ -1896,7 +1860,7 @@
 .LL166:
 	# $84.0 @s32 = $52.0
 	.loc 1 136 0
-	mov eax, r12d
+	mov eax, r14d
 	# $01.0 @s32 = $84.0
 	# $01.1 @s32 = $01.0
 	# goto L163
@@ -1925,23 +1889,27 @@
 .type "arkoi_combine", @function
 "arkoi_combine":
 	# $02.0 @bool = $less.0
+	mov al, dil
 	# $03.0 @bool = $less_equal.0
 	# $04.0 @bool = $greater.0
 	# $05.0 @bool = $greater_equal.0
 	# $06.0 @bool = $equal.0
+	mov dil, r8b
 	# $07.0 @bool = $not_equal.0
+	mov r8b, r9b
 	# $09.0 @s32 = 0
 	.loc 1 139 0
-	mov eax, 0
+	mov r9d, 0
 	# $08.0 @s32 = 0
-	mov eax, 0
+	mov r9d, 0
 	# $10.0 @bool = $02.0
 	.loc 1 140 0
 	# if $10.0 then L169 else L170
-	test dil, dil
+	test al, al
 	jne .LL169
 .LL170:
 	# $08.1 @s32 = $08.0
+	mov eax, r9d
 	# goto L171
 .LL171:
 	# $15.0 @bool = $03.0
@@ -1969,14 +1937,13 @@
 	jne .LL184
 .LL185:
 	# $08.4 @s32 = $08.3
-	mov ecx, eax
 	# goto L186
 .LL186:
 	# $30.0 @bool = $06.0
 	.loc 1 148 0
-	mov al, r8b
+	mov cl, dil
 	# if $30.0 then L189 else L190
-	test al, al
+	test cl, cl
 	jne .LL189
 .LL190:
 	# $08.5 @s32 = $08.4
@@ -1984,13 +1951,12 @@
 .LL191:
 	# $35.0 @bool = $07.0
 	.loc 1 150 0
-	mov al, r9b
+	mov cl, r8b
 	# if $35.0 then L194 else L195
-	test al, al
+	test cl, cl
 	jne .LL194
 .LL195:
 	# $08.6 @s32 = $08.5
-	mov eax, ecx
 	# goto L196
 .LL196:
 	# $40.0 @s32 = $08.6
@@ -2003,9 +1969,8 @@
 	# $36.0 @s32 = $08.5
 	.loc 1 151 0
 	# $37.0 @s32 = 32
-	mov eax, 32
+	mov ecx, 32
 	# $38.0 @s32 = add @s32 $36.0, 32
-	mov eax, ecx
 	add eax, 32
 	# $39.0 @bool = status overflow $38.0
 	# if $39.0 then L197 else L198
@@ -2026,9 +1991,8 @@
 	# $31.0 @s32 = $08.4
 	.loc 1 149 0
 	# $32.0 @s32 = 16
-	mov eax, 16
+	mov ecx, 16
 	# $33.0 @s32 = add @s32 $31.0, 16
-	mov eax, ecx
 	add eax, 16
 	# $34.0 @bool = status overflow $33.0
 	# if $34.0 then L192 else L193
@@ -2037,7 +2001,6 @@
 	# $08.8 @s32 = $33.0
 	.loc 1 149 0
 	# $08.5 @s32 = $08.8
-	mov ecx, eax
 	# goto L191
 	jmp .LL191
 .LL192:
@@ -2052,17 +2015,14 @@
 	# $27.0 @s32 = 8
 	mov ecx, 8
 	# $28.0 @s32 = add @s32 $26.0, 8
-	mov ecx, eax
-	add ecx, 8
+	add eax, 8
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L187 else L188
 	jo .LL187
 .LL188:
 	# $08.9 @s32 = $28.0
 	.loc 1 147 0
-	mov eax, ecx
 	# $08.4 @s32 = $08.9
-	mov ecx, eax
 	# goto L186
 	jmp .LL186
 .LL187:
@@ -2074,18 +2034,16 @@
 .LL179:
 	# $21.0 @s32 = $08.2
 	.loc 1 145 0
-	mov edx, eax
 	# $22.0 @s32 = 4
-	mov eax, 4
+	mov edx, 4
 	# $23.0 @s32 = add @s32 $21.0, 4
-	add edx, 4
+	add eax, 4
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L182 else L183
 	jo .LL182
 .LL183:
 	# $08.10 @s32 = $23.0
 	.loc 1 145 0
-	mov eax, edx
 	# $08.3 @s32 = $08.10
 	# goto L181
 	jmp .LL181
@@ -2101,15 +2059,13 @@
 	# $17.0 @s32 = 2
 	mov esi, 2
 	# $18.0 @s32 = add @s32 $16.0, 2
-	mov esi, eax
-	add esi, 2
+	add eax, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L177 else L178
 	jo .LL177
 .LL178:
 	# $08.11 @s32 = $18.0
 	.loc 1 143 0
-	mov eax, esi
 	# $08.2 @s32 = $08.11
 	# goto L176
 	jmp .LL176
@@ -2126,15 +2082,14 @@
 	# $12.0 @s32 = 1
 	mov eax, 1
 	# $13.0 @s32 = add @s32 0, 1
-	mov edi, 0
-	add edi, 1
+	mov eax, 0
+	add eax, 1
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L172 else L173
 	jo .LL172
 .LL173:
 	# $08.12 @s32 = $13.0
 	.loc 1 141 0
-	mov eax, edi
 	# $08.1 @s32 = $08.12
 	# goto L171
 	jmp .LL171
@@ -2160,7 +2115,6 @@
 	# $05.0 @s32 = 0
 	mov eax, 0
 	# $05.1 @s32 = $05.0
-	mov ecx, eax
 	# $03.1 @f64 = $03.0
 	# goto L201
 .LL201:
@@ -2177,7 +2131,6 @@
 .LL203:
 	# $21.0 @s32 = $05.1
 	.loc 1 162 0
-	mov eax, ecx
 	# $01.0 @s32 = $21.0
 	# $01.1 @s32 = $01.0
 	# goto L200
@@ -2189,9 +2142,9 @@
 	# $10.0 @s32 = $05.1
 	.loc 1 158 0
 	# $11.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $12.0 @s32 = add @s32 $10.0, 1
-	add ecx, 1
+	add eax, 1
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L204 else L205
 	jo .LL204
@@ -2200,20 +2153,18 @@
 	.loc 1 158 0
 	# $14.0 @f64 = $03.1
 	.loc 1 159 0
-	movsd xmm9, xmm8
 	# $15.0 @f64 = 1
-	movsd xmm8, QWORD PTR [rip + .Lfloat134]
+	movsd xmm9, QWORD PTR [rip + .Lfloat134]
 	# $16.0 @f64 = add @f64 $14.0, 1
-	movsd xmm8, xmm9
 	addsd xmm8, QWORD PTR [rip + .Lfloat135]
 	# $03.2 @f64 = $16.0
 	# $17.0 @s32 = $05.2
 	.loc 1 160 0
-	mov edx, ecx
+	mov ecx, eax
 	# $18.0 @s32 = 3
-	mov eax, 3
+	mov edx, 3
 	# $19.0 @bool = equ @s32 $17.0, 3
-	cmp edx, 3
+	cmp ecx, 3
 	# if $19.0 then L206 else L208
 	je .LL206
 .LL208:
@@ -2224,7 +2175,6 @@
 .LL206:
 	# $20.0 @s32 = $05.2
 	.loc 1 161 0
-	mov eax, ecx
 	# $01.2 @s32 = $20.0
 	# $01.1 @s32 = $01.2
 	# goto L200

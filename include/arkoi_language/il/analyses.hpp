@@ -71,28 +71,13 @@ public:
     [[nodiscard]] State initialize(Function& function, Instruction& instruction) override;
 
     /**
-     * @brief Calculates the live operands in front of an instruction, and remembers the ones that are live across a
-     * `Call`.
+     * @brief Calculates the live operands in front of an instruction.
      *
      * @param current The instruction, which must not be a `Phi`.
      * @param state The live operands behind the instruction.
      * @return The live operands in front of the instruction.
      */
     [[nodiscard]] State transfer(Instruction& current, const State& state) override;
-
-    /** @brief Returns the operands that are still needed after a call, so it must not overwrite them. */
-    [[nodiscard]] auto& live_across_calls(this auto& self) { return self._live_across_calls; }
-
-    /**
-     * @brief Checks if an operand is still needed after a call.
-     *
-     * @param operand The operand to check.
-     * @return True if a call must not overwrite the operand.
-     */
-    [[nodiscard]] bool is_live_across_calls(const Operand& operand) const;
-
-private:
-    State _live_across_calls;
 };
 } // namespace arkoi::il
 

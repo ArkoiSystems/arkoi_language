@@ -115,153 +115,152 @@
 .global "arkoi_with_parameter"
 .type "arkoi_with_parameter", @function
 "arkoi_with_parameter":
+	push rbx
+	push r12
+	push r13
+	push r14
 	# $02.0 @s32 = $p.0
-	mov ecx, edi
+	mov eax, edi
 	# $06.0 @s32 = add @s32 $02.0, 1
 	.loc 1 16 0
-	mov edx, ecx
-	add edx, 1
+	mov ecx, eax
+	add ecx, 1
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L19 else L20
 	jo .LL19
 .LL20:
 	# $11.0 @s32 = add @s32 $02.0, 2
 	.loc 1 17 0
-	mov r10d, ecx
-	add r10d, 2
-	mov DWORD PTR [rsp - 4], r10d
+	mov edx, eax
+	add edx, 2
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L21 else L22
 	jo .LL21
 .LL22:
 	# $16.0 @s32 = add @s32 $02.0, 3
 	.loc 1 18 0
-	mov r10d, ecx
-	add r10d, 3
-	mov DWORD PTR [rsp - 8], r10d
+	mov esi, eax
+	add esi, 3
 	# $17.0 @bool = status overflow $16.0
 	# if $17.0 then L23 else L24
 	jo .LL23
 .LL24:
 	# $21.0 @s32 = add @s32 $02.0, 4
 	.loc 1 19 0
-	mov esi, ecx
-	add esi, 4
+	mov edi, eax
+	add edi, 4
 	# $22.0 @bool = status overflow $21.0
 	# if $22.0 then L25 else L26
 	jo .LL25
 .LL26:
 	# $26.0 @s32 = add @s32 $02.0, 5
 	.loc 1 20 0
-	mov r10d, ecx
-	add r10d, 5
-	mov DWORD PTR [rsp - 12], r10d
+	mov r8d, eax
+	add r8d, 5
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L27 else L28
 	jo .LL27
 .LL28:
 	# $31.0 @s32 = add @s32 $02.0, 6
 	.loc 1 21 0
-	mov r10d, ecx
-	add r10d, 6
-	mov DWORD PTR [rsp - 16], r10d
+	mov r9d, eax
+	add r9d, 6
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L29 else L30
 	jo .LL29
 .LL30:
 	# $36.0 @s32 = add @s32 $02.0, 7
 	.loc 1 22 0
-	mov eax, ecx
-	add eax, 7
+	mov ebx, eax
+	add ebx, 7
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L31 else L32
 	jo .LL31
 .LL32:
 	# $41.0 @s32 = add @s32 $02.0, 8
 	.loc 1 23 0
-	mov r8d, ecx
-	add r8d, 8
+	mov r12d, eax
+	add r12d, 8
 	# $42.0 @bool = status overflow $41.0
 	# if $42.0 then L33 else L34
 	jo .LL33
 .LL34:
 	# $46.0 @s32 = add @s32 $02.0, 9
 	.loc 1 24 0
-	mov edi, ecx
-	add edi, 9
+	mov r13d, eax
+	add r13d, 9
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L35 else L36
 	jo .LL35
 .LL36:
 	# $50.0 @s32 = add @s32 $06.0, $11.0
 	.loc 1 25 0
-	mov r9d, edx
-	add r9d, DWORD PTR [rsp - 4]
+	add ecx, edx
 	# $51.0 @bool = status overflow $50.0
 	# if $51.0 then L37 else L38
 	jo .LL37
 .LL38:
 	# $53.0 @s32 = add @s32 $50.0, $16.0
 	.loc 1 25 0
-	mov edx, r9d
-	add edx, DWORD PTR [rsp - 8]
+	add ecx, esi
 	# $54.0 @bool = status overflow $53.0
 	# if $54.0 then L39 else L40
 	jo .LL39
 .LL40:
 	# $56.0 @s32 = add @s32 $53.0, $21.0
 	.loc 1 25 0
-	add edx, esi
+	add ecx, edi
 	# $57.0 @bool = status overflow $56.0
 	# if $57.0 then L41 else L42
 	jo .LL41
 .LL42:
 	# $59.0 @s32 = add @s32 $56.0, $26.0
 	.loc 1 25 0
-	mov esi, edx
-	add esi, DWORD PTR [rsp - 12]
+	add ecx, r8d
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L43 else L44
 	jo .LL43
 .LL44:
 	# $62.0 @s32 = add @s32 $59.0, $31.0
 	.loc 1 25 0
-	add esi, DWORD PTR [rsp - 16]
+	add ecx, r9d
 	# $63.0 @bool = status overflow $62.0
 	# if $63.0 then L45 else L46
 	jo .LL45
 .LL46:
 	# $65.0 @s32 = add @s32 $62.0, $36.0
 	.loc 1 25 0
-	add eax, esi
+	add ecx, ebx
 	# $66.0 @bool = status overflow $65.0
 	# if $66.0 then L47 else L48
 	jo .LL47
 .LL48:
 	# $68.0 @s32 = add @s32 $65.0, $41.0
 	.loc 1 25 0
-	add eax, r8d
+	add ecx, r12d
 	# $69.0 @bool = status overflow $68.0
 	# if $69.0 then L49 else L50
 	jo .LL49
 .LL50:
 	# $71.0 @s32 = add @s32 $68.0, $46.0
 	.loc 1 25 0
-	mov edx, eax
-	add edx, edi
+	add ecx, r13d
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L51 else L52
 	jo .LL51
 .LL52:
 	# $74.0 @s32 = add @s32 $71.0, $02.0
 	.loc 1 25 0
-	mov eax, edx
 	add eax, ecx
 	# $75.0 @bool = status overflow $74.0
 	# if $75.0 then L53 else L54
 	jo .LL53
 .LL54:
 	# ret $74.0
+	pop r14
+	pop r13
+	pop r12
+	pop rbx
 	ret
 .LL53:
 	# stop "The sum doesn't fit into @s32"
@@ -403,11 +402,11 @@
 	.loc 1 30 0
 	mov edi, eax
 	call "arkoi_identity"
-	mov r15d, eax
+	mov DWORD PTR [rbp - 12], eax
 	# $17.0 @s32 = add @s32 $02.0, 2
 	.loc 1 31 0
-	mov ecx, DWORD PTR [rbp - 4]
-	add ecx, 2
+	mov eax, DWORD PTR [rbp - 4]
+	add eax, 2
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L59 else L60
 	jo .LL59
@@ -415,9 +414,9 @@
 	# arg @s32 $17.0
 	# $20.0 @s32 = call[arkoi] identity, 1
 	.loc 1 31 0
-	mov edi, ecx
+	mov edi, eax
 	call "arkoi_identity"
-	mov DWORD PTR [rbp - 12], eax
+	mov DWORD PTR [rbp - 16], eax
 	# $24.0 @s32 = add @s32 $02.0, 3
 	.loc 1 32 0
 	mov eax, DWORD PTR [rbp - 4]
@@ -431,11 +430,11 @@
 	.loc 1 32 0
 	mov edi, eax
 	call "arkoi_identity"
-	mov DWORD PTR [rbp - 16], eax
+	mov r15d, eax
 	# $31.0 @s32 = add @s32 $02.0, 4
 	.loc 1 33 0
-	mov ecx, DWORD PTR [rbp - 4]
-	add ecx, 4
+	mov eax, DWORD PTR [rbp - 4]
+	add eax, 4
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L63 else L64
 	jo .LL63
@@ -443,7 +442,7 @@
 	# arg @s32 $31.0
 	# $34.0 @s32 = call[arkoi] identity, 1
 	.loc 1 33 0
-	mov edi, ecx
+	mov edi, eax
 	call "arkoi_identity"
 	mov ebx, eax
 	# $38.0 @s32 = add @s32 $02.0, 5
@@ -462,8 +461,8 @@
 	mov r12d, eax
 	# $45.0 @s32 = add @s32 $02.0, 6
 	.loc 1 35 0
-	mov ecx, DWORD PTR [rbp - 4]
-	add ecx, 6
+	mov eax, DWORD PTR [rbp - 4]
+	add eax, 6
 	# $46.0 @bool = status overflow $45.0
 	# if $46.0 then L67 else L68
 	jo .LL67
@@ -471,13 +470,13 @@
 	# arg @s32 $45.0
 	# $48.0 @s32 = call[arkoi] identity, 1
 	.loc 1 35 0
-	mov edi, ecx
+	mov edi, eax
 	call "arkoi_identity"
 	mov r13d, eax
 	# $52.0 @s32 = add @s32 $02.0, 7
 	.loc 1 36 0
-	mov ecx, DWORD PTR [rbp - 4]
-	add ecx, 7
+	mov eax, DWORD PTR [rbp - 4]
+	add eax, 7
 	# $53.0 @bool = status overflow $52.0
 	# if $53.0 then L69 else L70
 	jo .LL69
@@ -485,7 +484,7 @@
 	# arg @s32 $52.0
 	# $55.0 @s32 = call[arkoi] identity, 1
 	.loc 1 36 0
-	mov edi, ecx
+	mov edi, eax
 	call "arkoi_identity"
 	mov r14d, eax
 	# $59.0 @s32 = add @s32 $02.0, 8
@@ -501,70 +500,64 @@
 	.loc 1 37 0
 	mov edi, eax
 	call "arkoi_identity"
-	mov ecx, eax
 	# $65.0 @s32 = add @s32 $06.0, $13.0
 	.loc 1 38 0
-	mov edx, DWORD PTR [rbp - 8]
-	add edx, r15d
+	mov ecx, DWORD PTR [rbp - 8]
+	add ecx, DWORD PTR [rbp - 12]
 	# $66.0 @bool = status overflow $65.0
 	# if $66.0 then L73 else L74
 	jo .LL73
 .LL74:
 	# $68.0 @s32 = add @s32 $65.0, $20.0
 	.loc 1 38 0
-	mov eax, edx
-	add eax, DWORD PTR [rbp - 12]
+	add ecx, DWORD PTR [rbp - 16]
 	# $69.0 @bool = status overflow $68.0
 	# if $69.0 then L75 else L76
 	jo .LL75
 .LL76:
 	# $71.0 @s32 = add @s32 $68.0, $27.0
 	.loc 1 38 0
-	add eax, DWORD PTR [rbp - 16]
+	add ecx, r15d
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L77 else L78
 	jo .LL77
 .LL78:
 	# $74.0 @s32 = add @s32 $71.0, $34.0
 	.loc 1 38 0
-	add eax, ebx
+	add ecx, ebx
 	# $75.0 @bool = status overflow $74.0
 	# if $75.0 then L79 else L80
 	jo .LL79
 .LL80:
 	# $77.0 @s32 = add @s32 $74.0, $41.0
 	.loc 1 38 0
-	mov edx, eax
-	add edx, r12d
+	add ecx, r12d
 	# $78.0 @bool = status overflow $77.0
 	# if $78.0 then L81 else L82
 	jo .LL81
 .LL82:
 	# $80.0 @s32 = add @s32 $77.0, $48.0
 	.loc 1 38 0
-	mov eax, edx
-	add eax, r13d
+	add ecx, r13d
 	# $81.0 @bool = status overflow $80.0
 	# if $81.0 then L83 else L84
 	jo .LL83
 .LL84:
 	# $83.0 @s32 = add @s32 $80.0, $55.0
 	.loc 1 38 0
-	mov edx, eax
-	add edx, r14d
+	add ecx, r14d
 	# $84.0 @bool = status overflow $83.0
 	# if $84.0 then L85 else L86
 	jo .LL85
 .LL86:
 	# $86.0 @s32 = add @s32 $83.0, $62.0
 	.loc 1 38 0
-	add ecx, edx
+	add eax, ecx
 	# $87.0 @bool = status overflow $86.0
 	# if $87.0 then L87 else L88
 	jo .LL87
 .LL88:
 	# ret $86.0
-	mov eax, ecx
 	pop r15
 	pop r14
 	pop r13
@@ -685,8 +678,8 @@
 	mov DWORD PTR [rbp - 8], esi
 	# $07.0 @s32 = add @s32 $02.0, 1
 	.loc 1 41 0
-	mov r12d, DWORD PTR [rbp - 4]
-	add r12d, 1
+	mov ebx, DWORD PTR [rbp - 4]
+	add ebx, 1
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L91 else L92
 	jo .LL91
@@ -702,8 +695,8 @@
 .LL94:
 	# $17.0 @s32 = add @s32 $02.0, 3
 	.loc 1 43 0
-	mov r13d, DWORD PTR [rbp - 4]
-	add r13d, 3
+	mov r12d, DWORD PTR [rbp - 4]
+	add r12d, 3
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L95 else L96
 	jo .LL95
@@ -718,8 +711,8 @@
 .LL98:
 	# $27.0 @s32 = add @s32 $02.0, 5
 	.loc 1 45 0
-	mov ebx, DWORD PTR [rbp - 4]
-	add ebx, 5
+	mov r13d, DWORD PTR [rbp - 4]
+	add r13d, 5
 	# $28.0 @bool = status overflow $27.0
 	# if $28.0 then L99 else L100
 	jo .LL99
@@ -751,7 +744,7 @@
 	# arg @s32 $07.0
 	# $45.0 @s32 = call[arkoi] identity, 1
 	.loc 1 48 0
-	mov edi, r12d
+	mov edi, ebx
 	call "arkoi_identity"
 	# $46.0 @s32 = add @s32 $42.0, $45.0
 	.loc 1 48 0
@@ -762,7 +755,7 @@
 .LL106:
 	# $50.0 @s32 = add @s32 $46.0, $07.0
 	.loc 1 49 0
-	add eax, r12d
+	add eax, ebx
 	# $51.0 @bool = status overflow $50.0
 	# if $51.0 then L107 else L108
 	jo .LL107
@@ -776,15 +769,13 @@
 .LL110:
 	# $56.0 @s32 = add @s32 $53.0, $17.0
 	.loc 1 49 0
-	mov ecx, eax
-	add ecx, r13d
+	add eax, r12d
 	# $57.0 @bool = status overflow $56.0
 	# if $57.0 then L111 else L112
 	jo .LL111
 .LL112:
 	# $59.0 @s32 = add @s32 $56.0, $22.0
 	.loc 1 49 0
-	mov eax, ecx
 	add eax, r15d
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L113 else L114
@@ -792,7 +783,7 @@
 .LL114:
 	# $62.0 @s32 = add @s32 $59.0, $27.0
 	.loc 1 49 0
-	add eax, ebx
+	add eax, r13d
 	# $63.0 @bool = status overflow $62.0
 	# if $63.0 then L115 else L116
 	jo .LL115
@@ -806,15 +797,13 @@
 .LL118:
 	# $68.0 @s32 = add @s32 $65.0, $37.0
 	.loc 1 49 0
-	mov ecx, eax
-	add ecx, DWORD PTR [rbp - 20]
+	add eax, DWORD PTR [rbp - 20]
 	# $69.0 @bool = status overflow $68.0
 	# if $69.0 then L119 else L120
 	jo .LL119
 .LL120:
 	# $71.0 @s32 = add @s32 $68.0, $02.0
 	.loc 1 49 0
-	mov eax, ecx
 	add eax, DWORD PTR [rbp - 4]
 	# $72.0 @bool = status overflow $71.0
 	# if $72.0 then L121 else L122
@@ -981,32 +970,34 @@
 .global "arkoi_in_loop"
 .type "arkoi_in_loop", @function
 "arkoi_in_loop":
-	enter 24, 0
+	enter 8, 0
 	push rbx
 	push r12
 	push r13
+	push r14
+	push r15
 	# $02.0 @s32 = $count.0
-	mov r12d, edi
+	mov ebx, edi
 	# $03.0 @s32 = 0
 	.loc 1 52 0
-	mov ecx, 0
+	mov eax, 0
 	# $05.0 @s32 = 0
 	.loc 1 53 0
-	mov eax, 0
+	mov ecx, 0
 	# $05.1 @s32 = $05.0
-	mov ebx, eax
+	mov r12d, ecx
 	# $03.1 @s32 = $03.0
-	mov r8d, ecx
 	# goto L131
 .LL131:
 	# $09.0 @bool = lth @s32 $05.1, $02.0
 	.loc 1 54 0
-	cmp ebx, r12d
+	cmp r12d, ebx
 	# if $09.0 then L132 else L133
 	jl .LL132
 .LL133:
 	# ret $03.1
-	mov eax, r8d
+	pop r15
+	pop r14
 	pop r13
 	pop r12
 	pop rbx
@@ -1015,133 +1006,128 @@
 .LL132:
 	# $13.0 @s32 = add @s32 $05.1, 1
 	.loc 1 55 0
-	mov edx, ebx
-	add edx, 1
+	mov ecx, r12d
+	add ecx, 1
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L134 else L135
 	jo .LL134
 .LL135:
 	# $18.0 @s32 = add @s32 $05.1, 2
 	.loc 1 56 0
-	mov edi, ebx
-	add edi, 2
+	mov edx, r12d
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L136 else L137
 	jo .LL136
 .LL137:
 	# $23.0 @s32 = add @s32 $05.1, 3
 	.loc 1 57 0
-	mov ecx, ebx
-	add ecx, 3
+	mov esi, r12d
+	add esi, 3
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L138 else L139
 	jo .LL138
 .LL139:
 	# $28.0 @s32 = add @s32 $05.1, 4
 	.loc 1 58 0
-	mov r10d, ebx
-	add r10d, 4
-	mov DWORD PTR [rbp - 4], r10d
+	mov edi, r12d
+	add edi, 4
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L140 else L141
 	jo .LL140
 .LL141:
 	# $33.0 @s32 = add @s32 $05.1, 5
 	.loc 1 59 0
-	mov r10d, ebx
-	add r10d, 5
-	mov DWORD PTR [rbp - 8], r10d
+	mov r8d, r12d
+	add r8d, 5
 	# $34.0 @bool = status overflow $33.0
 	# if $34.0 then L142 else L143
 	jo .LL142
 .LL143:
 	# $38.0 @s32 = add @s32 $05.1, 6
 	.loc 1 60 0
-	mov r10d, ebx
-	add r10d, 6
-	mov DWORD PTR [rbp - 12], r10d
+	mov r9d, r12d
+	add r9d, 6
 	# $39.0 @bool = status overflow $38.0
 	# if $39.0 then L144 else L145
 	jo .LL144
 .LL145:
 	# $43.0 @s32 = add @s32 $05.1, 7
 	.loc 1 61 0
-	mov r9d, ebx
-	add r9d, 7
+	mov r13d, r12d
+	add r13d, 7
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L146 else L147
 	jo .LL146
 .LL147:
 	# $48.0 @s32 = add @s32 $05.1, 8
 	.loc 1 62 0
-	mov esi, ebx
-	add esi, 8
+	mov r14d, r12d
+	add r14d, 8
 	# $49.0 @bool = status overflow $48.0
 	# if $49.0 then L148 else L149
 	jo .LL148
 .LL149:
 	# $52.0 @s32 = add @s32 $03.1, $13.0
 	.loc 1 63 0
-	add edx, r8d
+	add eax, ecx
 	# $53.0 @bool = status overflow $52.0
 	# if $53.0 then L150 else L151
 	jo .LL150
 .LL151:
 	# $55.0 @s32 = add @s32 $52.0, $18.0
 	.loc 1 63 0
-	add edx, edi
+	add eax, edx
 	# $56.0 @bool = status overflow $55.0
 	# if $56.0 then L152 else L153
 	jo .LL152
 .LL153:
 	# $58.0 @s32 = add @s32 $55.0, $23.0
 	.loc 1 63 0
-	mov eax, edx
-	add eax, ecx
+	add eax, esi
 	# $59.0 @bool = status overflow $58.0
 	# if $59.0 then L154 else L155
 	jo .LL154
 .LL155:
 	# $61.0 @s32 = add @s32 $58.0, $28.0
 	.loc 1 63 0
-	add eax, DWORD PTR [rbp - 4]
+	add eax, edi
 	# $62.0 @bool = status overflow $61.0
 	# if $62.0 then L156 else L157
 	jo .LL156
 .LL157:
 	# $64.0 @s32 = add @s32 $61.0, $33.0
 	.loc 1 63 0
-	add eax, DWORD PTR [rbp - 8]
+	add eax, r8d
 	# $65.0 @bool = status overflow $64.0
 	# if $65.0 then L158 else L159
 	jo .LL158
 .LL159:
 	# $67.0 @s32 = add @s32 $64.0, $38.0
 	.loc 1 63 0
-	add eax, DWORD PTR [rbp - 12]
+	add eax, r9d
 	# $68.0 @bool = status overflow $67.0
 	# if $68.0 then L160 else L161
 	jo .LL160
 .LL161:
 	# $70.0 @s32 = add @s32 $67.0, $43.0
 	.loc 1 63 0
-	add eax, r9d
+	add eax, r13d
 	# $71.0 @bool = status overflow $70.0
 	# if $71.0 then L162 else L163
 	jo .LL162
 .LL163:
 	# $73.0 @s32 = add @s32 $70.0, $48.0
 	.loc 1 63 0
-	mov ecx, eax
-	add ecx, esi
+	add eax, r14d
 	# $74.0 @bool = status overflow $73.0
 	# if $74.0 then L164 else L165
 	jo .LL164
 .LL165:
 	# $76.0 @s32 = sub @s32 $73.0, $05.1
 	.loc 1 63 0
-	mov r13d, ecx
-	sub r13d, ebx
+	mov r13d, eax
+	sub r13d, r12d
 	# $77.0 @bool = status overflow $76.0
 	# if $77.0 then L166 else L167
 	jo .LL166
@@ -1149,12 +1135,11 @@
 	# arg @s32 $05.1
 	# $80.0 @s32 = call[arkoi] identity, 1
 	.loc 1 63 0
-	mov edi, ebx
+	mov edi, r12d
 	call "arkoi_identity"
 	# $81.0 @s32 = add @s32 $76.0, $80.0
 	.loc 1 63 0
-	mov ecx, r13d
-	add ecx, eax
+	add eax, r13d
 	# $82.0 @bool = status overflow $81.0
 	# if $82.0 then L168 else L169
 	jo .LL168
@@ -1163,8 +1148,8 @@
 	.loc 1 63 0
 	# $85.0 @s32 = add @s32 $05.1, 1
 	.loc 1 64 0
-	mov eax, ebx
-	add eax, 1
+	mov ecx, r12d
+	add ecx, 1
 	# $86.0 @bool = status overflow $85.0
 	# if $86.0 then L170 else L171
 	jo .LL170
@@ -1172,9 +1157,8 @@
 	# $05.2 @s32 = $85.0
 	.loc 1 64 0
 	# $05.1 @s32 = $05.2
-	mov ebx, eax
+	mov r12d, ecx
 	# $03.1 @s32 = $03.2
-	mov r8d, ecx
 	# goto L131
 	jmp .LL131
 .LL170:
@@ -1297,66 +1281,66 @@
 .type "arkoi_with_floats", @function
 "arkoi_with_floats":
 	# $02.0 @f64 = $p.0
-	movsd xmm15, xmm0
+	movsd xmm8, xmm0
 	# $06.0 @f64 = add @f64 $02.0, 1
 	.loc 1 68 0
-	movsd xmm14, xmm15
-	addsd xmm14, QWORD PTR [rip + .Lfloat42]
+	movsd xmm9, xmm8
+	addsd xmm9, QWORD PTR [rip + .Lfloat42]
 	# $10.0 @f64 = add @f64 $02.0, 2
 	.loc 1 69 0
-	movsd xmm10, xmm15
+	movsd xmm10, xmm8
 	addsd xmm10, QWORD PTR [rip + .Lfloat43]
 	movsd QWORD PTR [rsp - 8], xmm10
 	# $14.0 @f64 = add @f64 $02.0, 3
 	.loc 1 70 0
-	movsd xmm10, xmm15
+	movsd xmm10, xmm8
 	addsd xmm10, QWORD PTR [rip + .Lfloat44]
 	movsd QWORD PTR [rsp - 16], xmm10
 	# $18.0 @f64 = add @f64 $02.0, 4
 	.loc 1 71 0
-	movsd xmm8, xmm15
-	addsd xmm8, QWORD PTR [rip + .Lfloat45]
+	movsd xmm12, xmm8
+	addsd xmm12, QWORD PTR [rip + .Lfloat45]
 	# $22.0 @f64 = add @f64 $02.0, 5
 	.loc 1 72 0
-	movsd xmm13, xmm15
+	movsd xmm13, xmm8
 	addsd xmm13, QWORD PTR [rip + .Lfloat46]
 	# $26.0 @f64 = add @f64 $02.0, 6
 	.loc 1 73 0
-	movsd xmm10, xmm15
+	movsd xmm10, xmm8
 	addsd xmm10, QWORD PTR [rip + .Lfloat47]
 	movsd QWORD PTR [rsp - 24], xmm10
 	# $30.0 @f64 = add @f64 $02.0, 7
 	.loc 1 74 0
-	movsd xmm12, xmm15
-	addsd xmm12, QWORD PTR [rip + .Lfloat48]
+	movsd xmm14, xmm8
+	addsd xmm14, QWORD PTR [rip + .Lfloat48]
 	# $34.0 @f64 = add @f64 $02.0, 8
 	.loc 1 75 0
-	movsd xmm9, xmm15
-	addsd xmm9, QWORD PTR [rip + .Lfloat49]
+	movsd xmm15, xmm8
+	addsd xmm15, QWORD PTR [rip + .Lfloat49]
 	# $38.0 @f64 = add @f64 $02.0, 9
 	.loc 1 76 0
-	movsd xmm10, xmm15
+	movsd xmm10, xmm8
 	addsd xmm10, QWORD PTR [rip + .Lfloat50]
 	movsd QWORD PTR [rsp - 32], xmm10
 	# $41.0 @f64 = add @f64 $06.0, $10.0
 	.loc 1 77 0
-	addsd xmm14, QWORD PTR [rsp - 8]
+	addsd xmm9, QWORD PTR [rsp - 8]
 	# $43.0 @f64 = add @f64 $41.0, $14.0
-	addsd xmm14, QWORD PTR [rsp - 16]
+	addsd xmm9, QWORD PTR [rsp - 16]
 	# $45.0 @f64 = add @f64 $43.0, $18.0
-	addsd xmm8, xmm14
+	addsd xmm9, xmm12
 	# $47.0 @f64 = add @f64 $45.0, $22.0
-	addsd xmm8, xmm13
+	addsd xmm9, xmm13
 	# $49.0 @f64 = add @f64 $47.0, $26.0
-	addsd xmm8, QWORD PTR [rsp - 24]
+	addsd xmm9, QWORD PTR [rsp - 24]
 	# $51.0 @f64 = add @f64 $49.0, $30.0
-	addsd xmm8, xmm12
+	addsd xmm9, xmm14
 	# $53.0 @f64 = add @f64 $51.0, $34.0
-	addsd xmm8, xmm9
+	addsd xmm9, xmm15
 	# $55.0 @f64 = add @f64 $53.0, $38.0
-	addsd xmm8, QWORD PTR [rsp - 32]
+	addsd xmm9, QWORD PTR [rsp - 32]
 	# $57.0 @f64 = add @f64 $55.0, $02.0
-	addsd xmm8, xmm15
+	addsd xmm8, xmm9
 	# ret $57.0
 	movsd xmm0, xmm8
 	ret

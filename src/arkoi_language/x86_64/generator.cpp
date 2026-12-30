@@ -12,6 +12,7 @@
 #include "arkoi_language/utils/diagnostics.hpp"
 #include "arkoi_language/utils/utils.hpp"
 #include "arkoi_language/x86_64/calling_convention.hpp"
+#include "arkoi_language/x86_64/requirements.hpp"
 
 using namespace arkoi::x86_64;
 using namespace arkoi;
@@ -77,12 +78,6 @@ static std::string assembly_text(const std::string& bytes) {
         }
     }
     return text + "\"";
-}
-
-// A register that the calculation overwrites is only saved if it is restored afterwards, as it doesn't get the result,
-// or if it holds the right operand, which is read after the register is overwritten
-static bool must_save(const Register::Base base, const Operand& result, const Operand& right) {
-    return !result.is_register(base) || right.is_register(base);
 }
 
 // The position of the comparison or status before the if at the end of the block, if it calculates the condition of
@@ -377,7 +372,7 @@ Generator::_mul(const Operand& result, const Operand& left, const Operand& right
         return std::nullopt;
     }
 
-    if (type.is_signed() && type.size() != Size::BYTE) {
+    if (Requirements::has_imul_of_two_operands(type)) {
         // This imul calculates at the width of the type, so its flags tell whether the signed product fits.
         _calculate(result, left, right, type, &Generator::_imul, OperandOrder::Any);
         return Condition::Overflow;
@@ -410,7 +405,7 @@ void Generator::_calculate(const Operand& result,
                            const OperandOrder order) {
     // The left operand is moved into the register first, which must not overwrite the right operand
     const auto* target = std::get_if<Register>(&result);
-    if (target && order == OperandOrder::Any && right == result && left != result) {
+    if (target && order == OperandOrder::Any && right == result) {
         std::swap(left, right);
     }
 
@@ -434,34 +429,10 @@ void Generator::_calculate_in_a(const Operand& result,
                                 Operand right,
                                 const sem::Type& type,
                                 void (Generator::*calculate)(const Operand&, const sem::Type&)) {
-    // The instruction writes its result to A and, except for 8 bits, also to D. Both registers might hold values that
-    // are still needed, thus the ones it uses are saved in the temp registers. Pushing them isn't an option, as leaf
-    // functions address their locals relative to RSP (red zone).
-    std::optional<Register> saved_a;
-    if (must_save(Register::Base::A, result, right)) {
-        saved_a = _store_temp_1(RAX, sem::U64_TYPE);
+    // The instruction only accepts the right operand in a register or memory
+    if (const auto* immediate = std::get_if<Immediate>(&right)) {
+        right = _integral_constant(*immediate, type.size());
     }
-    std::optional<Register> saved_d;
-    if (type.size() != Size::BYTE && must_save(Register::Base::D, result, right)) {
-        saved_d = _store_temp_2(RDX, sem::U64_TYPE);
-    }
-
-    // The right operand can't be an immediate, as the instruction only accepts mem/reg. It also can't be A or a saved
-    // D, as both are overwritten before the calculation, thus their saved copies are used instead.
-    right = right.visit(match{
-        [&](const Immediate& immediate) -> Operand { return _integral_constant(immediate, type.size()); },
-        [&](const Register& reg) -> Operand {
-            if (reg.base() == Register::Base::A && saved_a) {
-                return Register(saved_a->base(), reg.size());
-            }
-            if (reg.base() == Register::Base::D && saved_d) {
-                return Register(saved_d->base(), reg.size());
-            }
-            return reg;
-        },
-        // Memory can be read directly
-        [](const auto& other) -> Operand { return other; },
-    });
 
     // Store the lhs operand in the A register. This is also valid if the lhs is in D, as D is still untouched.
     const auto a_reg = Register(Register::Base::A, type.size());
@@ -469,16 +440,8 @@ void Generator::_calculate_in_a(const Operand& result,
 
     (this->*calculate)(right, type);
 
-    // Store the result and restore both registers, except the one that is the result operand. These are only moves,
-    // which keep the flags of the calculation.
+    // Storing the result is only a move, which keeps the flags of the calculation
     _store(a_reg, result, type);
-    if (saved_a && !result.is_register(Register::Base::A)) {
-        _store(*saved_a, RAX, sem::U64_TYPE);
-    }
-
-    if (saved_d && !result.is_register(Register::Base::D)) {
-        _store(*saved_d, RDX, sem::U64_TYPE);
-    }
 }
 
 void Generator::_multiply_a(const Operand& factor, const sem::Type& type) {

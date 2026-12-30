@@ -10,24 +10,22 @@
 	# $02.0 @s32 = call[arkoi] mixed_arguments, 0
 	.loc 1 2 0
 	call "arkoi_mixed_arguments"
-	mov ecx, eax
 	# $03.0 @s32 = 0
 	.loc 1 2 0
-	mov eax, 0
+	mov ecx, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
 .LL4:
 	# $06.0 @s32 = call[arkoi] returned_texts, 0
 	.loc 1 4 0
 	call "arkoi_returned_texts"
-	mov ecx, eax
 	# $07.0 @s32 = 0
 	.loc 1 4 0
-	mov eax, 0
+	mov ecx, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -102,12 +100,11 @@
 	mov esi, 42
 	mov rdx, rax
 	call "arkoi_second"
-	mov ecx, eax
 	# $09.0 @s32 = 42
 	.loc 1 12 0
-	mov eax, 42
+	mov ecx, 42
 	# $10.0 @bool = neq @s32 $08.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $10.0 then L13 else L15
 	jne .LL13
 .LL15:
@@ -142,12 +139,11 @@
 	mov QWORD PTR [rsp + 8], rax
 	call "arkoi_seventh"
 	add rsp, 16
-	mov ecx, eax
 	# $29.0 @s32 = 42
 	.loc 1 14 0
-	mov eax, 42
+	mov ecx, 42
 	# $30.0 @bool = neq @s32 $28.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $30.0 then L16 else L18
 	jne .LL16
 .LL18:
@@ -224,12 +220,11 @@
 	# $02.0 @*u8 = $first.0
 	mov rax, rdi
 	# $03.0 @s32 = $value.0
-	mov ecx, esi
+	mov eax, esi
 	# $04.0 @*u8 = $third.0
-	mov rax, rdx
+	mov rcx, rdx
 	# $05.0 @s32 = $03.0
 	.loc 1 22 0
-	mov eax, ecx
 	# $01.0 @s32 = $05.0
 	# $06.0 @s32 = $01.0
 	# ret $06.0
@@ -296,18 +291,19 @@
 	# $11.0 @*u8 = call[arkoi] choose, 1
 	mov dil, 1
 	call "arkoi_choose"
+	mov rcx, rax
 	# $12.0 @s32 = 42
 	.loc 1 31 0
-	mov ecx, 42
+	mov eax, 42
 	# $13.0 @*u8 = $02.1
-	mov rcx, rbx
+	mov rax, rbx
 	# arg @*u8 $11.0
 	# arg @s32 42
 	# arg @*u8 $13.0
 	# $17.0 @s32 = call[arkoi] second, 3
-	mov rdi, rax
+	mov rdi, rcx
 	mov esi, 42
-	mov rdx, rcx
+	mov rdx, rax
 	call "arkoi_second"
 	# $18.0 @s32 = 42
 	.loc 1 31 0
@@ -375,7 +371,7 @@
 .global "arkoi_many_texts"
 .type "arkoi_many_texts", @function
 "arkoi_many_texts":
-	enter 88, 0
+	enter 104, 0
 	push rbx
 	push r12
 	push r13
@@ -410,73 +406,75 @@
 	.loc 1 47 0
 	lea rax, QWORD PTR [rip + .Ltext7]
 	# $12.0 @*u8 = $13.0
-	mov rdi, rax
+	mov rcx, rax
 	# $15.0 @*u8 = "g"
 	.loc 1 48 0
 	lea rax, QWORD PTR [rip + .Ltext11]
 	# $14.0 @*u8 = $15.0
+	mov rsi, rax
 	# $17.0 @*u8 = "h"
 	.loc 1 49 0
-	lea rcx, QWORD PTR [rip + .Ltext8]
+	lea rax, QWORD PTR [rip + .Ltext8]
 	# $16.0 @*u8 = $17.0
-	mov r12, rcx
+	mov r13, rax
 	# $19.0 @*u8 = "i"
 	.loc 1 50 0
-	lea rcx, QWORD PTR [rip + .Ltext12]
+	lea rax, QWORD PTR [rip + .Ltext12]
 	# $18.0 @*u8 = $19.0
-	mov rbx, rcx
+	mov rbx, rax
 	# $21.0 @*u8 = "j"
 	.loc 1 51 0
-	lea rcx, QWORD PTR [rip + .Ltext13]
+	lea rax, QWORD PTR [rip + .Ltext13]
 	# $20.0 @*u8 = $21.0
-	mov r13, rcx
+	mov r15, rax
 	# $23.0 @*u8 = "k"
 	.loc 1 52 0
-	lea rcx, QWORD PTR [rip + .Ltext14]
+	lea rax, QWORD PTR [rip + .Ltext14]
 	# $22.0 @*u8 = $23.0
-	mov r14, rcx
+	mov QWORD PTR [rbp - 48], rax
 	# $25.0 @*u8 = "l"
 	.loc 1 53 0
-	lea rcx, QWORD PTR [rip + .Ltext15]
+	lea rax, QWORD PTR [rip + .Ltext15]
 	# $24.0 @*u8 = $25.0
-	mov QWORD PTR [rbp - 48], rcx
+	mov QWORD PTR [rbp - 56], rax
 	# $27.0 @*u8 = "m"
 	.loc 1 54 0
-	lea rcx, QWORD PTR [rip + .Ltext16]
+	lea rax, QWORD PTR [rip + .Ltext16]
 	# $26.0 @*u8 = $27.0
-	mov r15, rcx
+	mov r14, rax
 	# $29.0 @*u8 = "n"
 	.loc 1 55 0
-	lea rcx, QWORD PTR [rip + .Ltext17]
+	lea rax, QWORD PTR [rip + .Ltext17]
 	# $28.0 @*u8 = $29.0
-	mov QWORD PTR [rbp - 56], rcx
+	mov r12, rax
 	# $31.0 @*u8 = "o"
 	.loc 1 56 0
-	lea rcx, QWORD PTR [rip + .Ltext18]
+	lea rax, QWORD PTR [rip + .Ltext18]
 	# $30.0 @*u8 = $31.0
-	mov QWORD PTR [rbp - 64], rcx
+	mov QWORD PTR [rbp - 64], rax
 	# $33.0 @*u8 = "p"
 	.loc 1 57 0
-	lea rcx, QWORD PTR [rip + .Ltext19]
+	lea rax, QWORD PTR [rip + .Ltext19]
 	# $32.0 @*u8 = $33.0
-	mov QWORD PTR [rbp - 72], rcx
+	mov QWORD PTR [rbp - 72], rax
 	# $34.0 @*u8 = $02.0
 	.loc 1 58 0
-	mov rcx, QWORD PTR [rbp - 8]
+	mov rax, QWORD PTR [rbp - 8]
 	# $35.0 @*u8 = $04.0
-	mov rsi, QWORD PTR [rbp - 16]
+	mov rdx, QWORD PTR [rbp - 16]
 	# $36.0 @*u8 = $06.0
-	mov rdx, QWORD PTR [rbp - 24]
+	mov r8, QWORD PTR [rbp - 24]
 	# $37.0 @*u8 = $08.0
-	mov r8, QWORD PTR [rbp - 32]
+	mov r9, QWORD PTR [rbp - 32]
 	# $38.0 @*u8 = $10.0
 	mov r10, QWORD PTR [rbp - 40]
 	mov QWORD PTR [rbp - 80], r10
 	# $39.0 @*u8 = $12.0
-	mov r9, rdi
+	mov QWORD PTR [rbp - 88], rcx
 	# $40.0 @s32 = 42
-	mov edi, 42
+	mov ecx, 42
 	# $41.0 @*u8 = $14.0
+	mov QWORD PTR [rbp - 96], rsi
 	# arg @*u8 $34.0
 	# arg @*u8 $35.0
 	# arg @*u8 $36.0
@@ -487,11 +485,15 @@
 	# arg @*u8 $41.0
 	# $50.0 @s32 = call[arkoi] seventh, 8
 	sub rsp, 16
-	mov rdi, rcx
-	mov rcx, r8
+	mov rdi, rax
+	mov rsi, rdx
+	mov rdx, r8
+	mov rcx, r9
 	mov r8, QWORD PTR [rbp - 80]
+	mov r9, QWORD PTR [rbp - 88]
 	mov DWORD PTR [rsp], 42
-	mov QWORD PTR [rsp + 8], rax
+	mov r10, QWORD PTR [rbp - 96]
+	mov QWORD PTR [rsp + 8], r10
 	call "arkoi_seventh"
 	add rsp, 16
 	mov ecx, eax
@@ -505,22 +507,21 @@
 .LL40:
 	# $54.0 @*u8 = $16.0
 	.loc 1 60 0
-	mov rsi, r12
+	mov rsi, r13
 	# $55.0 @*u8 = $18.0
 	mov rax, rbx
 	# $56.0 @*u8 = $20.0
-	mov rdx, r13
+	mov rcx, r15
 	# $57.0 @*u8 = $22.0
-	mov rcx, r14
+	mov r9, QWORD PTR [rbp - 48]
 	# $58.0 @*u8 = $24.0
-	mov r8, QWORD PTR [rbp - 48]
+	mov r8, QWORD PTR [rbp - 56]
 	# $59.0 @*u8 = $26.0
-	mov r9, r15
+	mov r13, r14
 	# $60.0 @s32 = 42
-	mov edi, 42
+	mov edx, 42
 	# $61.0 @*u8 = $28.0
-	mov r10, QWORD PTR [rbp - 56]
-	mov QWORD PTR [rbp - 88], r10
+	mov rbx, r12
 	# arg @*u8 $54.0
 	# arg @*u8 $55.0
 	# arg @*u8 $56.0
@@ -533,33 +534,34 @@
 	sub rsp, 16
 	mov rdi, rsi
 	mov rsi, rax
+	mov rdx, rcx
+	mov rcx, r9
+	mov r9, r13
 	mov DWORD PTR [rsp], 42
-	mov r10, QWORD PTR [rbp - 88]
-	mov QWORD PTR [rsp + 8], r10
+	mov QWORD PTR [rsp + 8], rbx
 	call "arkoi_seventh"
 	add rsp, 16
-	mov ecx, eax
 	# $71.0 @s32 = 42
 	.loc 1 60 0
-	mov eax, 42
+	mov ecx, 42
 	# $72.0 @bool = neq @s32 $70.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $72.0 then L41 else L43
 	jne .LL41
 .LL43:
 	# $74.0 @*u8 = $30.0
 	.loc 1 62 0
-	mov rdi, QWORD PTR [rbp - 64]
+	mov rcx, QWORD PTR [rbp - 64]
 	# $75.0 @*u8 = $32.0
-	mov rsi, QWORD PTR [rbp - 72]
+	mov rdx, QWORD PTR [rbp - 72]
 	# $76.0 @*u8 = $02.0
-	mov rdx, QWORD PTR [rbp - 8]
+	mov r8, QWORD PTR [rbp - 8]
 	# $77.0 @*u8 = $04.0
-	mov rcx, QWORD PTR [rbp - 16]
+	mov r9, QWORD PTR [rbp - 16]
 	# $78.0 @*u8 = $06.0
-	mov r8, QWORD PTR [rbp - 24]
+	mov rbx, QWORD PTR [rbp - 24]
 	# $79.0 @*u8 = $08.0
-	mov r9, QWORD PTR [rbp - 32]
+	mov r12, QWORD PTR [rbp - 32]
 	# $80.0 @s32 = 42
 	mov eax, 42
 	# $81.0 @*u8 = $10.0
@@ -574,6 +576,12 @@
 	# arg @*u8 $81.0
 	# $90.0 @s32 = call[arkoi] seventh, 8
 	sub rsp, 16
+	mov rdi, rcx
+	mov rsi, rdx
+	mov rdx, r8
+	mov rcx, r9
+	mov r8, rbx
+	mov r9, r12
 	mov DWORD PTR [rsp], 42
 	mov QWORD PTR [rsp + 8], rax
 	call "arkoi_seventh"

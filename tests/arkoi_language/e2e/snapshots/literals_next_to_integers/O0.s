@@ -17,20 +17,18 @@
 	# $06.0 @f64 = cast @s32 3
 	mov r10d, 3
 	cvtsi2sd xmm10, r10d
-	movsd xmm9, xmm10
+	movsd xmm8, xmm10
 	# $07.0 @f64 = 1.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat0]
+	movsd xmm9, QWORD PTR [rip + .Lfloat0]
 	# $08.0 @f64 = mul @f64 $06.0, 1.5
-	movsd xmm8, xmm9
 	mulsd xmm8, QWORD PTR [rip + .Lfloat1]
 	# $04.0 @f64 = $08.0
 	# $09.0 @f64 = $04.0
 	.loc 1 5 0
-	movsd xmm9, xmm8
 	# $10.0 @f64 = 4.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat2]
+	movsd xmm9, QWORD PTR [rip + .Lfloat2]
 	# $11.0 @bool = neq @f64 $09.0, 4.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat3]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat3]
 	# if $11.0 then L2 else L4
 	jp .LL2
 	jne .LL2
@@ -91,23 +89,23 @@
 	# $32.0 @f64 = cast @s32 3
 	mov r10d, 3
 	cvtsi2sd xmm10, r10d
-	movsd xmm9, xmm10
+	movsd xmm8, xmm10
 	# $33.0 @f64 = 0.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat12]
+	movsd xmm9, QWORD PTR [rip + .Lfloat12]
 	# $34.0 @s32 = 1
 	mov eax, 1
 	# $35.0 @f64 = cast @s32 1
 	mov r10d, 1
 	cvtsi2sd xmm10, r10d
-	movsd xmm8, xmm10
+	movsd xmm9, xmm10
 	# $36.0 @f64 = add @f64 0.5, $35.0
-	addsd xmm8, QWORD PTR [rip + .Lfloat13]
+	addsd xmm9, QWORD PTR [rip + .Lfloat13]
 	# $37.0 @f64 = mul @f64 $32.0, $36.0
-	mulsd xmm9, xmm8
+	mulsd xmm8, xmm9
 	# $38.0 @f64 = 4.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat14]
+	movsd xmm9, QWORD PTR [rip + .Lfloat14]
 	# $39.0 @bool = neq @f64 $37.0, 4.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat15]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat15]
 	# if $39.0 then L11 else L13
 	jp .LL11
 	jne .LL11
@@ -167,11 +165,9 @@
 .LL28:
 	# $59.0 @s32 = div @s32 3, 2
 	.loc 1 27 0
-	mov r11, rdx
 	mov eax, 3
 	cdq
 	idiv DWORD PTR [rip + .Lint19]
-	mov rdx, r11
 	# $60.0 @s32 = 1
 	mov ecx, 1
 	# $61.0 @bool = neq @s32 $59.0, 1

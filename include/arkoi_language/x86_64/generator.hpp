@@ -172,8 +172,8 @@ private:
     /**
      * @brief Calculates with an instruction that reads the left operand from `A` and writes its result there.
      *
-     * Such an instruction, like `DIV` or `MUL`, also overwrites `D` for more than 8 bits. Both registers are saved in
-     * temporary registers and restored afterwards, unless they get the result.
+     * Such an instruction, like `DIV` or `MUL`, also overwrites `D` for more than 8 bits. The allocator keeps the
+     * values that live across the calculation, and its right operand, out of these registers (see `Requirements`).
      *
      * @param result The place that gets the result.
      * @param left The left operand, which is moved into `A`.

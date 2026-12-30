@@ -40,14 +40,13 @@
 	# goto L7
 .LL7:
 	# $02.4 @s32 = $02.2
-	mov ecx, eax
 	# goto L4
 .LL4:
 	# goto L8
 .LL8:
 	# $23.0 @bool = gth @s32 $02.4, 0
 	.loc 1 19 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $23.0 then L9 else L10
 	jg .LL9
 .LL10:
@@ -66,7 +65,6 @@
 .LL9:
 	# $01.2 @s32 = $02.4
 	.loc 1 20 0
-	mov eax, ecx
 	# $01.1 @s32 = $01.2
 	# goto L1
 	jmp .LL1
@@ -82,7 +80,6 @@
 	.loc 1 7 0
 	mov eax, 1
 	# $02.4 @s32 = $02.5
-	mov ecx, eax
 	# goto L4
 	jmp .LL4
 .size "main", .-"main"
@@ -91,18 +88,17 @@
 .type "arkoi_add", @function
 "arkoi_add":
 	# $02.0 @s32 = $left.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $right.0
-	mov eax, esi
+	mov ecx, esi
 	# $06.0 @s32 = add @s32 $02.0, $03.0
 	.loc 1 26 0
-	add ecx, eax
+	add eax, ecx
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L13 else L14
 	jo .LL13
 .LL14:
 	# ret $06.0
-	mov eax, ecx
 	ret
 .LL13:
 	# stop "The sum doesn't fit into @s32"

@@ -49,12 +49,12 @@
 	# $14.0 @f64 = call[arkoi] byte, 0
 	.loc 1 8 0
 	call "arkoi_byte"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $15.0 @f64 = 3.5
 	.loc 1 8 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat6]
+	movsd xmm9, QWORD PTR [rip + .Lfloat6]
 	# $16.0 @bool = neq @f64 $14.0, 3.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat7]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat7]
 	# if $16.0 then L11 else L13
 	jp .LL11
 	jne .LL11

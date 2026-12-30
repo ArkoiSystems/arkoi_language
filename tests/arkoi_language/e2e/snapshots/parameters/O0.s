@@ -14,12 +14,11 @@
 	# $04.0 @s32 = call[arkoi] used_after_call, 1
 	mov edi, 40
 	call "arkoi_used_after_call"
-	mov ecx, eax
 	# $05.0 @s32 = 42
 	.loc 1 2 0
-	mov eax, 42
+	mov ecx, 42
 	# $06.0 @bool = neq @s32 $04.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $06.0 then L2 else L4
 	jne .LL2
 .LL4:
@@ -95,12 +94,11 @@
 	mov edi, 2
 	mov esi, 3
 	call "arkoi_shifted"
-	mov ecx, eax
 	# $39.0 @s32 = 123
 	.loc 1 10 0
-	mov eax, 123
+	mov ecx, 123
 	# $40.0 @bool = neq @s32 $38.0, 123
-	cmp ecx, 123
+	cmp eax, 123
 	# if $40.0 then L14 else L16
 	jne .LL14
 .LL16:
@@ -211,14 +209,13 @@
 	.loc 1 18 0
 	mov ecx, ebx
 	# $07.0 @s32 = add @s32 $05.0, $06.0
-	add ecx, eax
+	add eax, ecx
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L22 else L23
 	jo .LL22
 .LL23:
 	# $01.0 @s32 = $07.0
 	.loc 1 18 0
-	mov eax, ecx
 	# $09.0 @s32 = $01.0
 	# ret $09.0
 	pop rbx
@@ -249,13 +246,12 @@
 	# $06.0 @s32 = call[arkoi] identity, 1
 	mov edi, 1
 	call "arkoi_identity"
-	mov ecx, eax
 	# $07.0 @s32 = $02.0
 	.loc 1 21 0
-	mov eax, ebx
+	mov ecx, ebx
 	# $08.0 @s32 = add @s32 $06.0, $07.0
-	mov ebx, ecx
-	add ebx, eax
+	mov ebx, eax
+	add ebx, ecx
 	# $09.0 @bool = status overflow $08.0
 	# if $09.0 then L26 else L27
 	jo .LL26
@@ -316,14 +312,12 @@
 "arkoi_reversed":
 	enter 0, 0
 	# $02.0 @s32 = $a.0
-	mov edx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $03.0
 	.loc 1 25 0
-	mov ecx, eax
 	# $05.0 @s32 = $02.0
-	mov eax, edx
 	# arg @s32 $04.0
 	# arg @s32 $05.0
 	# $08.0 @s32 = call[arkoi] sub, 2
@@ -343,21 +337,24 @@
 "arkoi_rotated":
 	enter 0, 0
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $c.0
+	mov esi, edx
 	# $05.0 @s32 = $03.0
 	.loc 1 28 0
+	mov edx, ecx
 	# $06.0 @s32 = $04.0
+	mov ecx, esi
 	# $07.0 @s32 = $02.0
 	# arg @s32 $05.0
 	# arg @s32 $06.0
 	# arg @s32 $07.0
 	# $11.0 @s32 = call[arkoi] digits, 3
-	mov edi, eax
-	mov esi, edx
-	mov edx, ecx
+	mov edi, edx
+	mov esi, ecx
+	mov edx, eax
 	call "arkoi_digits"
 	# $01.0 @s32 = $11.0
 	.loc 1 28 0
@@ -372,22 +369,23 @@
 "arkoi_shifted":
 	enter 0, 0
 	# $02.0 @s32 = $a.0
-	mov edx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov ecx, esi
+	mov edx, esi
 	# $04.0 @s32 = 1
 	.loc 1 31 0
-	mov eax, 1
+	mov ecx, 1
 	# $05.0 @s32 = $02.0
-	mov eax, edx
+	mov ecx, eax
 	# $06.0 @s32 = $03.0
+	mov eax, edx
 	# arg @s32 1
 	# arg @s32 $05.0
 	# arg @s32 $06.0
 	# $10.0 @s32 = call[arkoi] digits, 3
 	mov edi, 1
-	mov esi, eax
-	mov edx, ecx
+	mov esi, ecx
+	mov edx, eax
 	call "arkoi_digits"
 	# $01.0 @s32 = $10.0
 	.loc 1 31 0
@@ -402,14 +400,12 @@
 "arkoi_reversed_float":
 	enter 0, 0
 	# $02.0 @f64 = $a.0
-	movsd xmm12, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $b.0
-	movsd xmm8, xmm1
+	movsd xmm9, xmm1
 	# $04.0 @f64 = $03.0
 	.loc 1 34 0
-	movsd xmm9, xmm8
 	# $05.0 @f64 = $02.0
-	movsd xmm8, xmm12
 	# arg @f64 $04.0
 	# arg @f64 $05.0
 	# $08.0 @f64 = call[arkoi] sub_float, 2
@@ -443,21 +439,20 @@
 .type "arkoi_sub", @function
 "arkoi_sub":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $02.0
 	.loc 1 40 0
 	# $05.0 @s32 = $03.0
 	# $06.0 @s32 = sub @s32 $04.0, $05.0
-	sub ecx, eax
+	sub eax, ecx
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L44 else L45
 	jo .LL44
 .LL45:
 	# $01.0 @s32 = $06.0
 	.loc 1 40 0
-	mov eax, ecx
 	# $08.0 @s32 = $01.0
 	# ret $08.0
 	ret
@@ -479,11 +474,9 @@
 	# $04.0 @s32 = $c.0
 	# $05.0 @s32 = $02.0
 	.loc 1 43 0
-	mov esi, eax
 	# $06.0 @s32 = 100
-	mov eax, 100
+	mov esi, 100
 	# $07.0 @s32 = mul @s32 $05.0, 100
-	mov eax, esi
 	imul eax, 100
 	# $08.0 @bool = status overflow $07.0
 	# if $08.0 then L48 else L49
@@ -550,16 +543,14 @@
 .type "arkoi_sub_float", @function
 "arkoi_sub_float":
 	# $02.0 @f64 = $a.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $b.0
-	movsd xmm8, xmm1
+	movsd xmm9, xmm1
 	# $04.0 @f64 = $02.0
 	.loc 1 46 0
 	# $05.0 @f64 = $03.0
 	# $06.0 @f64 = sub @f64 $04.0, $05.0
-	movsd xmm10, xmm9
-	subsd xmm10, xmm8
-	movsd xmm8, xmm10
+	subsd xmm8, xmm9
 	# $01.0 @f64 = $06.0
 	# $07.0 @f64 = $01.0
 	# ret $07.0

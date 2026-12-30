@@ -129,14 +129,12 @@
 	# $12.0 @s64 = cast @s32 $11.0
 	movsxd rcx, ecx
 	# $10.0 @s64 = $12.0
-	mov rsi, rcx
 	# $13.0 @s16 = $04.0
 	.loc 1 18 0
-	mov cx, dx
 	# $14.0 @s16 = -1
-	mov dx, -1
+	mov si, -1
 	# $15.0 @bool = neq @s16 $13.0, -1
-	cmp cx, -1
+	cmp dx, -1
 	# if $15.0 then L16 else L18
 	jne .LL16
 .LL18:
@@ -144,7 +142,7 @@
 	.loc 1 20 0
 	mov edx, eax
 	# $18.0 @s32 = -1
-	mov ecx, -1
+	mov esi, -1
 	# $19.0 @bool = neq @s32 $17.0, -1
 	cmp edx, -1
 	# if $19.0 then L19 else L21
@@ -152,9 +150,9 @@
 .LL21:
 	# $21.0 @s64 = $10.0
 	.loc 1 22 0
-	mov rdx, rsi
+	mov rdx, rcx
 	# $22.0 @s64 = -1
-	mov rcx, -1
+	mov rsi, -1
 	# $23.0 @bool = neq @s64 $21.0, -1
 	cmp rdx, -1
 	# if $23.0 then L22 else L24
@@ -162,7 +160,6 @@
 .LL24:
 	# $25.0 @s64 = $10.0
 	.loc 1 24 0
-	mov rcx, rsi
 	# $26.0 @s64 = 0
 	mov rdx, 0
 	# $27.0 @bool = goe @s64 $25.0, 0
@@ -282,12 +279,11 @@
 	# $13.0 @u64 = $15.0
 	# $16.0 @u64 = $13.0
 	.loc 1 39 0
-	mov rcx, rax
 	# $17.0 @u64 = 4000000000
-	mov rax, 4000000000
+	mov rcx, 4000000000
 	# $18.0 @bool = neq @u64 $16.0, 4000000000
 	mov r11, 4000000000
-	cmp rcx, r11
+	cmp rax, r11
 	# if $18.0 then L36 else L38
 	jne .LL36
 .LL38:
@@ -396,11 +392,10 @@
 	# $04.0 @u8 = $08.0
 	# $09.0 @u8 = $04.0
 	.loc 1 51 0
-	mov cl, al
 	# $10.0 @u8 = 200
-	mov al, 200
+	mov cl, 200
 	# $11.0 @bool = neq @u8 $09.0, 200
-	cmp cl, 200
+	cmp al, 200
 	# if $11.0 then L49 else L51
 	jne .LL49
 .LL51:
@@ -437,11 +432,10 @@
 	# $20.0 @s64 = $22.0
 	# $23.0 @s64 = $20.0
 	.loc 1 56 0
-	mov rcx, rax
 	# $24.0 @s64 = -56
-	mov rax, -56
+	mov rcx, -56
 	# $25.0 @bool = neq @s64 $23.0, -56
-	cmp rcx, -56
+	cmp rax, -56
 	# if $25.0 then L55 else L57
 	jne .LL55
 .LL57:
@@ -521,11 +515,11 @@
 	# $07.0 @s32 = cast @f64 2.9
 	.loc 1 63 0
 	cvttsd2si r10d, QWORD PTR [rip + .Lfloat13]
-	mov ecx, r10d
+	mov eax, r10d
 	# $08.0 @s32 = 2
-	mov eax, 2
+	mov ecx, 2
 	# $09.0 @bool = neq @s32 $07.0, 2
-	cmp ecx, 2
+	cmp eax, 2
 	# if $09.0 then L60 else L62
 	jne .LL60
 .LL62:
@@ -586,17 +580,16 @@
 	# $25.0 @s32 = 1
 	mov ecx, 1
 	# $26.0 @s32 = add @s32 $24.0, 1
-	mov ecx, eax
-	add ecx, 1
+	add eax, 1
 	# $27.0 @bool = status overflow $26.0
 	# if $27.0 then L78 else L79
 	jo .LL78
 .LL79:
 	# $28.0 @s32 = 201
 	.loc 1 68 0
-	mov eax, 201
+	mov ecx, 201
 	# $29.0 @bool = neq @s32 $26.0, 201
-	cmp ecx, 201
+	cmp eax, 201
 	# if $29.0 then L72 else L74
 	jne .LL72
 .LL74:
@@ -632,12 +625,11 @@
 	# $36.0 @f64 = 4
 	movsd xmm9, QWORD PTR [rip + .Lfloat21]
 	# $37.0 @f64 = div @f64 $35.0, 4
-	movsd xmm9, xmm8
-	divsd xmm9, QWORD PTR [rip + .Lfloat22]
+	divsd xmm8, QWORD PTR [rip + .Lfloat22]
 	# $38.0 @f64 = 0.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat23]
+	movsd xmm9, QWORD PTR [rip + .Lfloat23]
 	# $39.0 @bool = neq @f64 $37.0, 0.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat24]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat24]
 	# if $39.0 then L80 else L82
 	jp .LL80
 	jne .LL80

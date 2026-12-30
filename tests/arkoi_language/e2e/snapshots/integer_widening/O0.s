@@ -29,13 +29,12 @@
 	# $10.0 @s64 = call[arkoi] unsigned_to_signed, 1
 	mov edi, 4294967295
 	call "arkoi_unsigned_to_signed"
-	mov rcx, rax
 	# $11.0 @s64 = 4294967295
 	.loc 1 5 0
-	mov rax, 4294967295
+	mov rcx, 4294967295
 	# $12.0 @bool = neq @s64 $10.0, 4294967295
 	mov r11, 4294967295
-	cmp rcx, r11
+	cmp rax, r11
 	# if $12.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -77,12 +76,11 @@
 	# $28.0 @s64 = call[arkoi] signed_to_signed, 1
 	mov edi, -1
 	call "arkoi_signed_to_signed"
-	mov rcx, rax
 	# $29.0 @s64 = -1
 	.loc 1 13 0
-	mov rax, -1
+	mov rcx, -1
 	# $30.0 @bool = neq @s64 $28.0, -1
-	cmp rcx, -1
+	cmp rax, -1
 	# if $30.0 then L14 else L16
 	jne .LL14
 .LL16:
@@ -256,15 +254,14 @@
 	mov eax, edi
 	# $04.0 @s32 = $02.0
 	.loc 1 35 0
-	mov ecx, eax
 	# $05.0 @bool = lth @s32 $04.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $05.0 then L31 else L32
 	jl .LL31
 .LL32:
 	# $06.0 @u64 = cast @s32 $04.0
 	.loc 1 35 0
-	movsxd rax, ecx
+	movsxd rax, eax
 	# $03.0 @u64 = $06.0
 	# $07.0 @u64 = $03.0
 	.loc 1 36 0

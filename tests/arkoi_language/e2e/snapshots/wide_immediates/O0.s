@@ -10,24 +10,22 @@
 	# $02.0 @s32 = call[arkoi] stored_on_stack, 0
 	.loc 1 2 0
 	call "arkoi_stored_on_stack"
-	mov ecx, eax
 	# $03.0 @s32 = 0
 	.loc 1 2 0
-	mov eax, 0
+	mov ecx, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
 .LL4:
 	# $06.0 @s32 = call[arkoi] used_in_instructions, 0
 	.loc 1 4 0
 	call "arkoi_used_in_instructions"
-	mov ecx, eax
 	# $07.0 @s32 = 0
 	.loc 1 4 0
-	mov eax, 0
+	mov ecx, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -129,48 +127,46 @@
 	mov rcx, 5000000003
 	# $25.0 @s64 = add @s64 $22.0, 5000000003
 	mov r11, 5000000003
-	mov rcx, rax
-	add rcx, r11
+	add rax, r11
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L15 else L16
 	jo .LL15
 .LL16:
 	# $27.0 @s64 = 5000000004
 	.loc 1 19 0
-	mov rax, 5000000004
+	mov rcx, 5000000004
 	# $28.0 @s64 = add @s64 $25.0, 5000000004
 	mov r11, 5000000004
-	add rcx, r11
+	add rax, r11
 	# $29.0 @bool = status overflow $28.0
 	# if $29.0 then L17 else L18
 	jo .LL17
 .LL18:
 	# $30.0 @s64 = -5000000005
 	.loc 1 19 0
-	mov rax, -5000000005
+	mov rcx, -5000000005
 	# $31.0 @s64 = add @s64 $28.0, -5000000005
 	mov r11, -5000000005
-	add rcx, r11
+	add rax, r11
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L19 else L20
 	jo .LL19
 .LL20:
 	# $33.0 @s64 = -5000000006
 	.loc 1 19 0
-	mov rax, -5000000006
+	mov rcx, -5000000006
 	# $34.0 @s64 = add @s64 $31.0, -5000000006
 	mov r11, -5000000006
-	add rcx, r11
+	add rax, r11
 	# $35.0 @bool = status overflow $34.0
 	# if $35.0 then L21 else L22
 	jo .LL21
 .LL22:
 	# $36.0 @s64 = -5000000007
 	.loc 1 19 0
-	mov rax, -5000000007
+	mov rcx, -5000000007
 	# $37.0 @s64 = add @s64 $34.0, -5000000007
 	mov r11, -5000000007
-	mov rax, rcx
 	add rax, r11
 	# $38.0 @bool = status overflow $37.0
 	# if $38.0 then L23 else L24
@@ -181,17 +177,16 @@
 	mov rcx, -5000000008
 	# $40.0 @s64 = add @s64 $37.0, -5000000008
 	mov r11, -5000000008
-	mov rcx, rax
-	add rcx, r11
+	add rax, r11
 	# $41.0 @bool = status overflow $40.0
 	# if $41.0 then L25 else L26
 	jo .LL25
 .LL26:
 	# $42.0 @s64 = -16
 	.loc 1 19 0
-	mov rax, -16
+	mov rcx, -16
 	# $43.0 @bool = neq @s64 $40.0, -16
-	cmp rcx, -16
+	cmp rax, -16
 	# if $43.0 then L10 else L12
 	jne .LL10
 .LL12:
@@ -202,17 +197,17 @@
 	mov rax, 5000000001
 	# $47.0 @s64 = sub @s64 5000000004, 5000000001
 	mov r11, 5000000001
-	mov rcx, 5000000004
-	sub rcx, r11
+	mov rax, 5000000004
+	sub rax, r11
 	# $48.0 @bool = status overflow $47.0
 	# if $48.0 then L30 else L31
 	jo .LL30
 .LL31:
 	# $49.0 @s64 = 3
 	.loc 1 21 0
-	mov rax, 3
+	mov rcx, 3
 	# $50.0 @bool = neq @s64 $47.0, 3
-	cmp rcx, 3
+	cmp rax, 3
 	# if $50.0 then L27 else L29
 	jne .LL27
 .LL29:
@@ -222,18 +217,18 @@
 	# $53.0 @u64 = 1
 	mov rax, 1
 	# $54.0 @u64 = add @u64 4294967295, 1
-	mov rcx, 4294967295
-	add rcx, 1
+	mov rax, 4294967295
+	add rax, 1
 	# $55.0 @bool = status overflow $54.0
 	# if $55.0 then L35 else L36
 	jc .LL35
 .LL36:
 	# $56.0 @u64 = 4294967296
 	.loc 1 23 0
-	mov rax, 4294967296
+	mov rcx, 4294967296
 	# $57.0 @bool = neq @u64 $54.0, 4294967296
 	mov r11, 4294967296
-	cmp rcx, r11
+	cmp rax, r11
 	# if $57.0 then L32 else L34
 	jne .LL32
 .LL34:
@@ -368,17 +363,17 @@
 	mov rax, 6000000000
 	# $13.0 @s64 = sub @s64 5000000000, 6000000000
 	mov r11, 6000000000
-	mov rcx, 5000000000
-	sub rcx, r11
+	mov rax, 5000000000
+	sub rax, r11
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L47 else L48
 	jo .LL47
 .LL48:
 	# $15.0 @s64 = -1000000000
 	.loc 1 32 0
-	mov rax, -1000000000
+	mov rcx, -1000000000
 	# $16.0 @bool = neq @s64 $13.0, -1000000000
-	cmp rcx, -1000000000
+	cmp rax, -1000000000
 	# if $16.0 then L44 else L46
 	jne .LL44
 .LL46:

@@ -29,12 +29,11 @@
 	# $10.0 @s32 = call[arkoi] doubled, 1
 	mov edi, 21
 	call "arkoi_doubled"
-	mov ecx, eax
 	# $11.0 @s32 = 42
 	.loc 1 4 0
-	mov eax, 42
+	mov ecx, 42
 	# $12.0 @bool = neq @s32 $10.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $12.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -111,12 +110,12 @@
 	# $40.0 @f64 = call[arkoi] reversed_quotient_f64, 1
 	movsd xmm0, QWORD PTR [rip + .Lfloat13]
 	call "arkoi_reversed_quotient_f64"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $41.0 @f64 = 0.25
 	.loc 1 14 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat14]
+	movsd xmm9, QWORD PTR [rip + .Lfloat14]
 	# $42.0 @bool = neq @f64 $40.0, 0.25
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat15]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat15]
 	# if $42.0 then L20 else L22
 	jp .LL20
 	jne .LL20
@@ -128,12 +127,11 @@
 	# $46.0 @u8 = call[arkoi] reversed_difference_u8, 1
 	mov dil, 3
 	call "arkoi_reversed_difference_u8"
-	mov cl, al
 	# $47.0 @u8 = 7
 	.loc 1 16 0
-	mov al, 7
+	mov cl, 7
 	# $48.0 @bool = neq @u8 $46.0, 7
-	cmp cl, 7
+	cmp al, 7
 	# if $48.0 then L23 else L25
 	jne .LL23
 .LL25:
@@ -227,12 +225,11 @@
 .type "arkoi_reversed_difference", @function
 "arkoi_reversed_difference":
 	# $02.0 @s32 = $x.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = 10
 	.loc 1 22 0
-	mov eax, 10
+	mov ecx, 10
 	# $04.0 @s32 = $02.0
-	mov eax, ecx
 	# $05.0 @s32 = sub @s32 10, $04.0
 	mov r10d, 10
 	sub r10d, eax
@@ -258,10 +255,10 @@
 .type "arkoi_doubled", @function
 "arkoi_doubled":
 	# $02.0 @s32 = $x.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $02.0
 	.loc 1 26 0
-	mov eax, ecx
+	mov ecx, eax
 	# $04.0 @s32 = $02.0
 	# $05.0 @s32 = add @s32 $03.0, $04.0
 	add eax, ecx
@@ -286,12 +283,11 @@
 .type "arkoi_tripled", @function
 "arkoi_tripled":
 	# $02.0 @s32 = $x.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = 3
 	.loc 1 30 0
-	mov eax, 3
+	mov ecx, 3
 	# $04.0 @s32 = $02.0
-	mov eax, ecx
 	# $05.0 @s32 = mul @s32 3, $04.0
 	imul eax, 3
 	# $06.0 @bool = status overflow $05.0
@@ -315,12 +311,11 @@
 .type "arkoi_reversed_difference_f64", @function
 "arkoi_reversed_difference_f64":
 	# $02.0 @f64 = $x.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = 1.5
 	.loc 1 33 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat19]
+	movsd xmm9, QWORD PTR [rip + .Lfloat19]
 	# $04.0 @f64 = $02.0
-	movsd xmm8, xmm9
 	# $05.0 @f64 = sub @f64 1.5, $04.0
 	movsd xmm10, QWORD PTR [rip + .Lfloat20]
 	subsd xmm10, xmm8
@@ -336,10 +331,10 @@
 .type "arkoi_doubled_f64", @function
 "arkoi_doubled_f64":
 	# $02.0 @f64 = $x.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $02.0
 	.loc 1 36 0
-	movsd xmm8, xmm9
+	movsd xmm9, xmm8
 	# $04.0 @f64 = $02.0
 	# $05.0 @f64 = add @f64 $03.0, $04.0
 	addsd xmm8, xmm9
@@ -354,12 +349,11 @@
 .type "arkoi_tripled_f64", @function
 "arkoi_tripled_f64":
 	# $02.0 @f64 = $x.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = 3
 	.loc 1 39 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat21]
+	movsd xmm9, QWORD PTR [rip + .Lfloat21]
 	# $04.0 @f64 = $02.0
-	movsd xmm8, xmm9
 	# $05.0 @f64 = mul @f64 3, $04.0
 	mulsd xmm8, QWORD PTR [rip + .Lfloat22]
 	# $01.0 @f64 = $05.0
@@ -373,12 +367,11 @@
 .type "arkoi_reversed_quotient_f64", @function
 "arkoi_reversed_quotient_f64":
 	# $02.0 @f64 = $x.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = 1
 	.loc 1 42 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat23]
+	movsd xmm9, QWORD PTR [rip + .Lfloat23]
 	# $04.0 @f64 = $02.0
-	movsd xmm8, xmm9
 	# $05.0 @f64 = div @f64 1, $04.0
 	movsd xmm10, QWORD PTR [rip + .Lfloat24]
 	divsd xmm10, xmm8
@@ -394,12 +387,11 @@
 .type "arkoi_reversed_difference_u8", @function
 "arkoi_reversed_difference_u8":
 	# $02.0 @u8 = $x.0
-	mov cl, dil
+	mov al, dil
 	# $03.0 @u8 = 10
 	.loc 1 45 0
-	mov al, 10
+	mov cl, 10
 	# $04.0 @u8 = $02.0
-	mov al, cl
 	# $05.0 @u8 = sub @u8 10, $04.0
 	mov r10b, 10
 	sub r10b, al

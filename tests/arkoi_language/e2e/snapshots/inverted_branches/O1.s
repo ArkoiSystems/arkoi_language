@@ -502,19 +502,20 @@
 .type "arkoi_both_less", @function
 "arkoi_both_less":
 	# $02.0 @s32 = $a.0
+	mov eax, edi
 	# $03.0 @s32 = $b.0
+	mov ecx, esi
 	# $04.0 @bool = $c.0
-	mov al, dl
 	# $05.0 @s32 = 0
 	.loc 1 52 0
-	mov ecx, 0
+	mov esi, 0
 	# $07.0 @bool = 0
 	.loc 1 53 0
-	mov dl, 0
+	mov dil, 0
 	# $07.1 @bool = $07.0
-	mov r8b, dl
+	mov r8b, dil
 	# if $04.0 then L70 else L71
-	test al, al
+	test dl, dl
 	jne .LL70
 .LL71:
 	# if $07.1 then L66 else L67
@@ -523,7 +524,7 @@
 	jne .LL66
 .LL67:
 	# $05.1 @s32 = $05.0
-	mov eax, ecx
+	mov eax, esi
 	# goto L68
 .LL68:
 	# ret $05.1
@@ -538,9 +539,9 @@
 .LL70:
 	# $11.0 @bool = lth @s32 $02.0, $03.0
 	.loc 1 53 0
-	cmp edi, esi
+	cmp eax, ecx
 	# $07.1 @bool = $07.0
-	mov r8b, dl
+	mov r8b, dil
 	# if $11.0 then L69 else L71
 	jge .LL71
 .LL69:

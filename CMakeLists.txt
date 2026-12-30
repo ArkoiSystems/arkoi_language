@@ -93,6 +93,7 @@ add_library(${PROJECT_NAME} STATIC
         src/arkoi_language/x86_64/assembly.cpp
         src/arkoi_language/x86_64/allocator.cpp
         src/arkoi_language/x86_64/calling_convention.cpp
+        src/arkoi_language/x86_64/requirements.cpp
         src/arkoi_language/x86_64/resolver.cpp
         src/arkoi_language/x86_64/operand.cpp
         src/arkoi_language/x86_64/generator.cpp

@@ -10,24 +10,22 @@
 	# $02.0 @s32 = call[arkoi] constants, 0
 	.loc 1 2 0
 	call "arkoi_constants"
-	mov ecx, eax
 	# $03.0 @s32 = 0
 	.loc 1 2 0
-	mov eax, 0
+	mov ecx, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
 .LL4:
 	# $06.0 @s32 = call[arkoi] parameters, 0
 	.loc 1 4 0
 	call "arkoi_parameters"
-	mov ecx, eax
 	# $07.0 @s32 = 0
 	.loc 1 4 0
-	mov eax, 0
+	mov ecx, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -90,49 +88,46 @@
 	# $02.0 @s32 = call[arkoi] seven, 0
 	.loc 1 12 0
 	call "arkoi_seven"
-	mov ecx, eax
 	# $03.0 @s32 = 7
 	.loc 1 12 0
-	mov eax, 7
+	mov ecx, 7
 	# $04.0 @bool = neq @s32 $02.0, 7
-	cmp ecx, 7
+	cmp eax, 7
 	# if $04.0 then L13 else L15
 	jne .LL13
 .LL15:
 	# $06.0 @s32 = call[arkoi] negative, 0
 	.loc 1 14 0
 	call "arkoi_negative"
-	mov ecx, eax
 	# $07.0 @s32 = -7
 	.loc 1 14 0
-	mov eax, -7
+	mov ecx, -7
 	# $08.0 @bool = neq @s32 $06.0, -7
-	cmp ecx, -7
+	cmp eax, -7
 	# if $08.0 then L16 else L18
 	jne .LL16
 .LL18:
 	# $10.0 @s64 = call[arkoi] wide, 0
 	.loc 1 16 0
 	call "arkoi_wide"
-	mov rcx, rax
 	# $11.0 @s64 = -5000000000
 	.loc 1 16 0
-	mov rax, -5000000000
+	mov rcx, -5000000000
 	# $12.0 @bool = neq @s64 $10.0, -5000000000
 	mov r11, -5000000000
-	cmp rcx, r11
+	cmp rax, r11
 	# if $12.0 then L19 else L21
 	jne .LL19
 .LL21:
 	# $14.0 @f64 = call[arkoi] half, 0
 	.loc 1 18 0
 	call "arkoi_half"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $15.0 @f64 = 0.5
 	.loc 1 18 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat0]
+	movsd xmm9, QWORD PTR [rip + .Lfloat0]
 	# $16.0 @bool = neq @f64 $14.0, 0.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat1]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat1]
 	# if $16.0 then L22 else L24
 	jp .LL22
 	jne .LL22
@@ -140,12 +135,12 @@
 	# $18.0 @f32 = call[arkoi] single_half, 0
 	.loc 1 20 0
 	call "arkoi_single_half"
-	movss xmm9, xmm0
+	movss xmm8, xmm0
 	# $19.0 @f32 = 0.5
 	.loc 1 20 0
-	movss xmm8, DWORD PTR [rip + .Lfloat2]
+	movss xmm9, DWORD PTR [rip + .Lfloat2]
 	# $20.0 @bool = neq @f32 $18.0, 0.5
-	ucomiss xmm9, DWORD PTR [rip + .Lfloat3]
+	ucomiss xmm8, DWORD PTR [rip + .Lfloat3]
 	# if $20.0 then L25 else L27
 	jp .LL25
 	jne .LL25
@@ -153,12 +148,11 @@
 	# $22.0 @bool = call[arkoi] yes, 0
 	.loc 1 22 0
 	call "arkoi_yes"
-	mov cl, al
 	# $23.0 @bool = 0
 	.loc 1 22 0
-	mov al, 0
+	mov cl, 0
 	# $24.0 @bool = equ @bool $22.0, 0
-	cmp cl, 0
+	cmp al, 0
 	# if $24.0 then L28 else L30
 	je .LL28
 .LL30:
@@ -264,12 +258,11 @@
 	mov edi, 7
 	mov esi, 42
 	call "arkoi_second"
-	mov ecx, eax
 	# $15.0 @s32 = 42
 	.loc 1 30 0
-	mov eax, 42
+	mov ecx, 42
 	# $16.0 @bool = neq @s32 $14.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $16.0 then L36 else L38
 	jne .LL36
 .LL38:
@@ -284,12 +277,12 @@
 	movsd xmm0, QWORD PTR [rip + .Lfloat6]
 	movsd xmm1, QWORD PTR [rip + .Lfloat7]
 	call "arkoi_second_float"
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $23.0 @f64 = 42.5
 	.loc 1 32 0
-	movsd xmm8, QWORD PTR [rip + .Lfloat8]
+	movsd xmm9, QWORD PTR [rip + .Lfloat8]
 	# $24.0 @bool = neq @f64 $22.0, 42.5
-	ucomisd xmm9, QWORD PTR [rip + .Lfloat9]
+	ucomisd xmm8, QWORD PTR [rip + .Lfloat9]
 	# if $24.0 then L39 else L41
 	jp .LL39
 	jne .LL39
@@ -346,12 +339,11 @@
 	# $04.0 @s32 = call[arkoi] returned_after_call, 1
 	mov edi, 41
 	call "arkoi_returned_after_call"
-	mov ecx, eax
 	# $05.0 @s32 = 42
 	.loc 1 38 0
-	mov eax, 42
+	mov ecx, 42
 	# $06.0 @bool = neq @s32 $04.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $06.0 then L44 else L46
 	jne .LL44
 .LL46:
@@ -472,12 +464,11 @@
 .type "arkoi_first", @function
 "arkoi_first":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $02.0
 	.loc 1 61 0
-	mov eax, ecx
 	# $01.0 @s32 = $04.0
 	# $05.0 @s32 = $01.0
 	# ret $05.0
@@ -522,11 +513,9 @@
 	mov eax, edi
 	# $03.0 @s32 = $02.0
 	.loc 1 70 0
-	mov ecx, eax
 	# $04.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $05.0 @s32 = add @s32 $03.0, 1
-	mov eax, ecx
 	add eax, 1
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L67 else L68

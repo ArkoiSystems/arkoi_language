@@ -188,16 +188,16 @@
 .type "arkoi_signed_to_unsigned", @function
 "arkoi_signed_to_unsigned":
 	# $02.0 @s32 = $value.0
-	mov ecx, edi
+	mov eax, edi
 	# $05.0 @bool = lth @s32 $02.0, 0
 	.loc 1 35 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $05.0 then L31 else L32
 	jl .LL31
 .LL32:
 	# $06.0 @u64 = cast @s32 $02.0
 	.loc 1 35 0
-	movsxd rax, ecx
+	movsxd rax, eax
 	# ret $06.0
 	ret
 .LL31:

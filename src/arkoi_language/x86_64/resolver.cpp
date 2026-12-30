@@ -23,7 +23,11 @@ void Resolver::resolve() {
         auto reg = Register(reg_base, variable.type().size());
         _mappings.insert_or_assign(variable, reg);
 
-        if (std::ranges::contains(_function_convention.integer_callee_saved, reg_base)) {
+        if (_function_convention.preserves(reg_base)) {
+            if (std::holds_alternative<sem::Floating>(variable.type())) {
+                throw utils::InternalError("Saving a preserved floating-point register isn't supported yet");
+            }
+
             _saved_registers.insert(reg_base);
         }
     }

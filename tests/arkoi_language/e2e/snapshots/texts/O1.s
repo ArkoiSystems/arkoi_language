@@ -78,16 +78,16 @@
 	enter 0, 0
 	# $02.0 @*u8 = "first"
 	.loc 1 12 0
-	lea rax, QWORD PTR [rip + .Ltext0]
+	lea rcx, QWORD PTR [rip + .Ltext0]
 	# $04.0 @*u8 = "third"
-	lea rcx, QWORD PTR [rip + .Ltext1]
+	lea rax, QWORD PTR [rip + .Ltext1]
 	# arg @*u8 $02.0
 	# arg @s32 42
 	# arg @*u8 $04.0
 	# $08.0 @s32 = call[arkoi] second, 3
-	mov rdi, rax
+	mov rdi, rcx
 	mov esi, 42
-	mov rdx, rcx
+	mov rdx, rax
 	call "arkoi_second"
 	# $10.0 @bool = neq @s32 $08.0, 42
 	.loc 1 12 0

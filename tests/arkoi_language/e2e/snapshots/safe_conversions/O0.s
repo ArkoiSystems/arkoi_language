@@ -10,24 +10,22 @@
 	# $02.0 @s32 = call[arkoi] small_integers, 0
 	.loc 1 2 0
 	call "arkoi_small_integers"
-	mov ecx, eax
 	# $03.0 @s32 = 0
 	.loc 1 2 0
-	mov eax, 0
+	mov ecx, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
 .LL4:
 	# $06.0 @s32 = call[arkoi] mixed_comparisons, 0
 	.loc 1 4 0
 	call "arkoi_mixed_comparisons"
-	mov ecx, eax
 	# $07.0 @s32 = 0
 	.loc 1 4 0
-	mov eax, 0
+	mov ecx, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -102,25 +100,20 @@
 	# $08.0 @u8 = 17
 	mov al, 17
 	# $09.0 @u8 = mul @u8 15, 17
-	mov r10, rax
 	mov al, 15
 	mul BYTE PTR [rip + .Lint0]
-	mov cl, al
-	mov rax, r10
 	# $10.0 @bool = status overflow $09.0
 	# if $10.0 then L13 else L14
 	jc .LL13
 .LL14:
 	# $06.0 @u8 = $09.0
 	.loc 1 14 0
-	mov al, cl
 	# $11.0 @u8 = $06.0
 	.loc 1 15 0
-	mov cl, al
 	# $12.0 @u8 = 255
-	mov al, 255
+	mov cl, 255
 	# $13.0 @bool = neq @u8 $11.0, 255
-	cmp cl, 255
+	cmp al, 255
 	# if $13.0 then L15 else L17
 	jne .LL15
 .LL17:
@@ -170,22 +163,17 @@
 	# $29.0 @u16 = 257
 	mov ax, 257
 	# $30.0 @u16 = mul @u16 255, 257
-	mov r10, rax
-	mov r11, rdx
 	mov ax, 255
 	mul WORD PTR [rip + .Lint2]
-	mov cx, ax
-	mov rax, r10
-	mov rdx, r11
 	# $31.0 @bool = status overflow $30.0
 	# if $31.0 then L29 else L30
 	jc .LL29
 .LL30:
 	# $32.0 @u16 = 65535
 	.loc 1 21 0
-	mov ax, 65535
+	mov cx, 65535
 	# $33.0 @bool = neq @u16 $30.0, 65535
-	cmp cx, 65535
+	cmp ax, 65535
 	# if $33.0 then L26 else L28
 	jne .LL26
 .LL28:
@@ -203,22 +191,19 @@
 	mov r10b, -100
 	movsx ax, r10b
 	# $41.0 @s16 = add @s16 -300, $40.0
-	mov cx, -300
-	add cx, ax
+	add ax, -300
 	# $42.0 @bool = status overflow $41.0
 	# if $42.0 then L31 else L32
 	jo .LL31
 .LL32:
 	# $37.0 @s16 = $41.0
 	.loc 1 24 0
-	mov ax, cx
 	# $43.0 @s16 = $37.0
 	.loc 1 25 0
-	mov cx, ax
 	# $44.0 @s16 = -400
-	mov ax, -400
+	mov cx, -400
 	# $45.0 @bool = neq @s16 $43.0, -400
-	cmp cx, -400
+	cmp ax, -400
 	# if $45.0 then L33 else L35
 	jne .LL33
 .LL35:
@@ -231,20 +216,20 @@
 	.loc 1 28 0
 	mov al, 1
 	# $50.0 @u8 = cast @bool 1
-	mov cl, 1
+	mov al, 1
 	# $51.0 @u8 = 15
-	mov al, 15
+	mov cl, 15
 	# $52.0 @u8 = add @u8 $50.0, 15
-	add cl, 15
+	add al, 15
 	# $53.0 @bool = status overflow $52.0
 	# if $53.0 then L39 else L40
 	jc .LL39
 .LL40:
 	# $54.0 @u8 = 16
 	.loc 1 28 0
-	mov al, 16
+	mov cl, 16
 	# $55.0 @bool = neq @u8 $52.0, 16
-	cmp cl, 16
+	cmp al, 16
 	# if $55.0 then L36 else L38
 	jne .LL36
 .LL38:
@@ -254,17 +239,17 @@
 	# $58.0 @s32 = 3
 	mov eax, 3
 	# $59.0 @s32 = mul @s32 100, 3
-	mov ecx, 100
-	imul ecx, 3
+	mov eax, 100
+	imul eax, 3
 	# $60.0 @bool = status overflow $59.0
 	# if $60.0 then L44 else L45
 	jo .LL44
 .LL45:
 	# $61.0 @s32 = 300
 	.loc 1 31 0
-	mov eax, 300
+	mov ecx, 300
 	# $62.0 @bool = neq @s32 $59.0, 300
-	cmp ecx, 300
+	cmp eax, 300
 	# if $62.0 then L41 else L43
 	jne .LL41
 .LL43:
@@ -428,14 +413,14 @@
 	mov al, -1
 	# $17.0 @s16 = cast @s8 -1
 	mov r10b, -1
-	movsx cx, r10b
+	movsx ax, r10b
 	# $18.0 @u8 = 200
-	mov al, 200
+	mov cl, 200
 	# $19.0 @s16 = cast @u8 200
 	mov r10b, 200
-	movzx ax, r10b
+	movzx cx, r10b
 	# $20.0 @bool = lth @s16 $17.0, $19.0
-	cmp cx, ax
+	cmp ax, cx
 	setl al
 	# $21.0 @bool = equ @bool $20.0, 0
 	cmp al, 0
@@ -576,18 +561,13 @@
 .LL70:
 	# $22.0 @s16 = div @s16 -30000, 7
 	.loc 1 59 0
-	mov r10, rax
-	mov r11, rdx
 	mov ax, -30000
 	cwd
 	idiv WORD PTR [rip + .Lint15]
-	mov cx, ax
-	mov rax, r10
-	mov rdx, r11
 	# $23.0 @s16 = -4285
-	mov ax, -4285
+	mov cx, -4285
 	# $24.0 @bool = neq @s16 $22.0, -4285
-	cmp cx, -4285
+	cmp ax, -4285
 	# if $24.0 then L64 else L66
 	jne .LL64
 .LL66:
@@ -614,18 +594,13 @@
 .LL76:
 	# $33.0 @u16 = div @u16 60000, 7
 	.loc 1 63 0
-	mov r10, rax
-	mov r11, rdx
 	mov ax, 60000
 	xor dx, dx
 	div WORD PTR [rip + .Lint16]
-	mov cx, ax
-	mov rax, r10
-	mov rdx, r11
 	# $34.0 @u16 = 8571
-	mov ax, 8571
+	mov cx, 8571
 	# $35.0 @bool = neq @u16 $33.0, 8571
-	cmp cx, 8571
+	cmp ax, 8571
 	# if $35.0 then L72 else L74
 	jne .LL72
 .LL74:
@@ -645,20 +620,17 @@
 	# $42.0 @s8 = 20
 	mov al, 20
 	# $43.0 @s8 = mul @s8 -5, 20
-	mov r10, rax
 	mov al, -5
 	imul BYTE PTR [rip + .Lint17]
-	mov cl, al
-	mov rax, r10
 	# $44.0 @bool = status overflow $43.0
 	# if $44.0 then L80 else L81
 	jo .LL80
 .LL81:
 	# $45.0 @s8 = -100
 	.loc 1 67 0
-	mov al, -100
+	mov cl, -100
 	# $46.0 @bool = neq @s8 $43.0, -100
-	cmp cl, -100
+	cmp al, -100
 	# if $46.0 then L77 else L79
 	jne .LL77
 .LL79:
@@ -718,17 +690,17 @@
 	# $66.0 @u8 = 50
 	mov al, 50
 	# $67.0 @u8 = sub @u8 200, 50
-	mov cl, 200
-	sub cl, 50
+	mov al, 200
+	sub al, 50
 	# $68.0 @bool = status overflow $67.0
 	# if $68.0 then L93 else L94
 	jc .LL93
 .LL94:
 	# $69.0 @u8 = 150
 	.loc 1 75 0
-	mov al, 150
+	mov cl, 150
 	# $70.0 @bool = neq @u8 $67.0, 150
-	cmp cl, 150
+	cmp al, 150
 	# if $70.0 then L90 else L92
 	jne .LL90
 .LL92:

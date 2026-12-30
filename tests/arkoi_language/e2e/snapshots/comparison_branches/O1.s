@@ -482,15 +482,15 @@
 .type "arkoi_branches_s8", @function
 "arkoi_branches_s8":
 	# $02.0 @s8 = $a.0
-	mov cl, dil
+	mov al, dil
 	# $03.0 @s8 = $b.0
-	mov dl, sil
+	mov cl, sil
 	# $04.0 @s32 = 0
 	.loc 1 54 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @s8 $02.0, $03.0
 	.loc 1 55 0
-	cmp cl, dl
+	cmp al, cl
 	# if $08.0 then L73 else L74
 	jl .LL73
 .LL74:
@@ -499,7 +499,7 @@
 .LL75:
 	# $15.0 @bool = loe @s8 $02.0, $03.0
 	.loc 1 57 0
-	cmp cl, dl
+	cmp al, cl
 	# if $15.0 then L78 else L79
 	jle .LL78
 .LL79:
@@ -508,27 +508,25 @@
 .LL80:
 	# $22.0 @bool = gth @s8 $02.0, $03.0
 	.loc 1 59 0
-	cmp cl, dl
+	cmp al, cl
 	# if $22.0 then L83 else L84
 	jg .LL83
 .LL84:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L85
 .LL85:
 	# $29.0 @bool = goe @s8 $02.0, $03.0
 	.loc 1 61 0
-	cmp cl, dl
+	cmp al, cl
 	# if $29.0 then L88 else L89
 	jge .LL88
 .LL89:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L90
 .LL90:
 	# $36.0 @bool = equ @s8 $02.0, $03.0
 	.loc 1 63 0
-	cmp cl, dl
+	cmp al, cl
 	# if $36.0 then L93 else L94
 	je .LL93
 .LL94:
@@ -537,12 +535,12 @@
 .LL95:
 	# $43.0 @bool = neq @s8 $02.0, $03.0
 	.loc 1 65 0
-	cmp cl, dl
+	cmp al, cl
 	# if $43.0 then L98 else L99
 	jne .LL98
 .LL99:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L100
 .LL100:
 	# ret $04.6
@@ -550,15 +548,14 @@
 .LL98:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 66 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L101 else L102
 	jo .LL101
 .LL102:
 	# $04.7 @s32 = $46.0
 	.loc 1 66 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L100
 	jmp .LL100
@@ -571,16 +568,14 @@
 .LL93:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 64 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L96 else L97
 	jo .LL96
 .LL97:
 	# $04.8 @s32 = $39.0
 	.loc 1 64 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L95
 	jmp .LL95
 .LL96:
@@ -592,7 +587,7 @@
 .LL88:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 62 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L91 else L92
 	jo .LL91
@@ -600,7 +595,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 62 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L90
 	jmp .LL90
 .LL91:
@@ -612,14 +606,13 @@
 .LL83:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 60 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L86 else L87
 	jo .LL86
 .LL87:
 	# $04.10 @s32 = $25.0
 	.loc 1 60 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L85
 	jmp .LL85
@@ -632,16 +625,14 @@
 .LL78:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 58 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L81 else L82
 	jo .LL81
 .LL82:
 	# $04.11 @s32 = $18.0
 	.loc 1 58 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L80
 	jmp .LL80
 .LL81:
@@ -653,17 +644,15 @@
 .LL73:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 56 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L76 else L77
 	jo .LL76
 .LL77:
 	# $04.12 @s32 = $11.0
 	.loc 1 56 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L75
 	jmp .LL75
 .LL76:
@@ -678,15 +667,15 @@
 .type "arkoi_branches_u8", @function
 "arkoi_branches_u8":
 	# $02.0 @u8 = $a.0
-	mov cl, dil
+	mov al, dil
 	# $03.0 @u8 = $b.0
-	mov dl, sil
+	mov cl, sil
 	# $04.0 @s32 = 0
 	.loc 1 70 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @u8 $02.0, $03.0
 	.loc 1 71 0
-	cmp cl, dl
+	cmp al, cl
 	# if $08.0 then L105 else L106
 	jb .LL105
 .LL106:
@@ -695,7 +684,7 @@
 .LL107:
 	# $15.0 @bool = loe @u8 $02.0, $03.0
 	.loc 1 73 0
-	cmp cl, dl
+	cmp al, cl
 	# if $15.0 then L110 else L111
 	jbe .LL110
 .LL111:
@@ -704,27 +693,25 @@
 .LL112:
 	# $22.0 @bool = gth @u8 $02.0, $03.0
 	.loc 1 75 0
-	cmp cl, dl
+	cmp al, cl
 	# if $22.0 then L115 else L116
 	ja .LL115
 .LL116:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L117
 .LL117:
 	# $29.0 @bool = goe @u8 $02.0, $03.0
 	.loc 1 77 0
-	cmp cl, dl
+	cmp al, cl
 	# if $29.0 then L120 else L121
 	jae .LL120
 .LL121:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L122
 .LL122:
 	# $36.0 @bool = equ @u8 $02.0, $03.0
 	.loc 1 79 0
-	cmp cl, dl
+	cmp al, cl
 	# if $36.0 then L125 else L126
 	je .LL125
 .LL126:
@@ -733,12 +720,12 @@
 .LL127:
 	# $43.0 @bool = neq @u8 $02.0, $03.0
 	.loc 1 81 0
-	cmp cl, dl
+	cmp al, cl
 	# if $43.0 then L130 else L131
 	jne .LL130
 .LL131:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L132
 .LL132:
 	# ret $04.6
@@ -746,15 +733,14 @@
 .LL130:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 82 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L133 else L134
 	jo .LL133
 .LL134:
 	# $04.7 @s32 = $46.0
 	.loc 1 82 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L132
 	jmp .LL132
@@ -767,16 +753,14 @@
 .LL125:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 80 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L128 else L129
 	jo .LL128
 .LL129:
 	# $04.8 @s32 = $39.0
 	.loc 1 80 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L127
 	jmp .LL127
 .LL128:
@@ -788,7 +772,7 @@
 .LL120:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 78 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L123 else L124
 	jo .LL123
@@ -796,7 +780,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 78 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L122
 	jmp .LL122
 .LL123:
@@ -808,14 +791,13 @@
 .LL115:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 76 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L118 else L119
 	jo .LL118
 .LL119:
 	# $04.10 @s32 = $25.0
 	.loc 1 76 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L117
 	jmp .LL117
@@ -828,16 +810,14 @@
 .LL110:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 74 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L113 else L114
 	jo .LL113
 .LL114:
 	# $04.11 @s32 = $18.0
 	.loc 1 74 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L112
 	jmp .LL112
 .LL113:
@@ -849,17 +829,15 @@
 .LL105:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 72 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L108 else L109
 	jo .LL108
 .LL109:
 	# $04.12 @s32 = $11.0
 	.loc 1 72 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L107
 	jmp .LL107
 .LL108:
@@ -874,15 +852,15 @@
 .type "arkoi_branches_s16", @function
 "arkoi_branches_s16":
 	# $02.0 @s16 = $a.0
-	mov cx, di
+	mov ax, di
 	# $03.0 @s16 = $b.0
-	mov dx, si
+	mov cx, si
 	# $04.0 @s32 = 0
 	.loc 1 86 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @s16 $02.0, $03.0
 	.loc 1 87 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $08.0 then L137 else L138
 	jl .LL137
 .LL138:
@@ -891,7 +869,7 @@
 .LL139:
 	# $15.0 @bool = loe @s16 $02.0, $03.0
 	.loc 1 89 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $15.0 then L142 else L143
 	jle .LL142
 .LL143:
@@ -900,27 +878,25 @@
 .LL144:
 	# $22.0 @bool = gth @s16 $02.0, $03.0
 	.loc 1 91 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $22.0 then L147 else L148
 	jg .LL147
 .LL148:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L149
 .LL149:
 	# $29.0 @bool = goe @s16 $02.0, $03.0
 	.loc 1 93 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $29.0 then L152 else L153
 	jge .LL152
 .LL153:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L154
 .LL154:
 	# $36.0 @bool = equ @s16 $02.0, $03.0
 	.loc 1 95 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $36.0 then L157 else L158
 	je .LL157
 .LL158:
@@ -929,12 +905,12 @@
 .LL159:
 	# $43.0 @bool = neq @s16 $02.0, $03.0
 	.loc 1 97 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $43.0 then L162 else L163
 	jne .LL162
 .LL163:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L164
 .LL164:
 	# ret $04.6
@@ -942,15 +918,14 @@
 .LL162:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 98 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L165 else L166
 	jo .LL165
 .LL166:
 	# $04.7 @s32 = $46.0
 	.loc 1 98 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L164
 	jmp .LL164
@@ -963,16 +938,14 @@
 .LL157:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 96 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L160 else L161
 	jo .LL160
 .LL161:
 	# $04.8 @s32 = $39.0
 	.loc 1 96 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L159
 	jmp .LL159
 .LL160:
@@ -984,7 +957,7 @@
 .LL152:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 94 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L155 else L156
 	jo .LL155
@@ -992,7 +965,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 94 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L154
 	jmp .LL154
 .LL155:
@@ -1004,14 +976,13 @@
 .LL147:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 92 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L150 else L151
 	jo .LL150
 .LL151:
 	# $04.10 @s32 = $25.0
 	.loc 1 92 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L149
 	jmp .LL149
@@ -1024,16 +995,14 @@
 .LL142:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 90 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L145 else L146
 	jo .LL145
 .LL146:
 	# $04.11 @s32 = $18.0
 	.loc 1 90 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L144
 	jmp .LL144
 .LL145:
@@ -1045,17 +1014,15 @@
 .LL137:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 88 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L140 else L141
 	jo .LL140
 .LL141:
 	# $04.12 @s32 = $11.0
 	.loc 1 88 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L139
 	jmp .LL139
 .LL140:
@@ -1070,15 +1037,15 @@
 .type "arkoi_branches_u16", @function
 "arkoi_branches_u16":
 	# $02.0 @u16 = $a.0
-	mov cx, di
+	mov ax, di
 	# $03.0 @u16 = $b.0
-	mov dx, si
+	mov cx, si
 	# $04.0 @s32 = 0
 	.loc 1 102 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @u16 $02.0, $03.0
 	.loc 1 103 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $08.0 then L169 else L170
 	jb .LL169
 .LL170:
@@ -1087,7 +1054,7 @@
 .LL171:
 	# $15.0 @bool = loe @u16 $02.0, $03.0
 	.loc 1 105 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $15.0 then L174 else L175
 	jbe .LL174
 .LL175:
@@ -1096,27 +1063,25 @@
 .LL176:
 	# $22.0 @bool = gth @u16 $02.0, $03.0
 	.loc 1 107 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $22.0 then L179 else L180
 	ja .LL179
 .LL180:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L181
 .LL181:
 	# $29.0 @bool = goe @u16 $02.0, $03.0
 	.loc 1 109 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $29.0 then L184 else L185
 	jae .LL184
 .LL185:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L186
 .LL186:
 	# $36.0 @bool = equ @u16 $02.0, $03.0
 	.loc 1 111 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $36.0 then L189 else L190
 	je .LL189
 .LL190:
@@ -1125,12 +1090,12 @@
 .LL191:
 	# $43.0 @bool = neq @u16 $02.0, $03.0
 	.loc 1 113 0
-	cmp cx, dx
+	cmp ax, cx
 	# if $43.0 then L194 else L195
 	jne .LL194
 .LL195:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L196
 .LL196:
 	# ret $04.6
@@ -1138,15 +1103,14 @@
 .LL194:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 114 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L197 else L198
 	jo .LL197
 .LL198:
 	# $04.7 @s32 = $46.0
 	.loc 1 114 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L196
 	jmp .LL196
@@ -1159,16 +1123,14 @@
 .LL189:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 112 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L192 else L193
 	jo .LL192
 .LL193:
 	# $04.8 @s32 = $39.0
 	.loc 1 112 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L191
 	jmp .LL191
 .LL192:
@@ -1180,7 +1142,7 @@
 .LL184:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 110 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L187 else L188
 	jo .LL187
@@ -1188,7 +1150,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 110 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L186
 	jmp .LL186
 .LL187:
@@ -1200,14 +1161,13 @@
 .LL179:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 108 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L182 else L183
 	jo .LL182
 .LL183:
 	# $04.10 @s32 = $25.0
 	.loc 1 108 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L181
 	jmp .LL181
@@ -1220,16 +1180,14 @@
 .LL174:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 106 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L177 else L178
 	jo .LL177
 .LL178:
 	# $04.11 @s32 = $18.0
 	.loc 1 106 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L176
 	jmp .LL176
 .LL177:
@@ -1241,17 +1199,15 @@
 .LL169:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 104 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L172 else L173
 	jo .LL172
 .LL173:
 	# $04.12 @s32 = $11.0
 	.loc 1 104 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L171
 	jmp .LL171
 .LL172:
@@ -1266,15 +1222,15 @@
 .type "arkoi_branches_s32", @function
 "arkoi_branches_s32":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov edx, esi
+	mov ecx, esi
 	# $04.0 @s32 = 0
 	.loc 1 118 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @s32 $02.0, $03.0
 	.loc 1 119 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $08.0 then L201 else L202
 	jl .LL201
 .LL202:
@@ -1283,7 +1239,7 @@
 .LL203:
 	# $15.0 @bool = loe @s32 $02.0, $03.0
 	.loc 1 121 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $15.0 then L206 else L207
 	jle .LL206
 .LL207:
@@ -1292,27 +1248,25 @@
 .LL208:
 	# $22.0 @bool = gth @s32 $02.0, $03.0
 	.loc 1 123 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $22.0 then L211 else L212
 	jg .LL211
 .LL212:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L213
 .LL213:
 	# $29.0 @bool = goe @s32 $02.0, $03.0
 	.loc 1 125 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $29.0 then L216 else L217
 	jge .LL216
 .LL217:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L218
 .LL218:
 	# $36.0 @bool = equ @s32 $02.0, $03.0
 	.loc 1 127 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $36.0 then L221 else L222
 	je .LL221
 .LL222:
@@ -1321,12 +1275,12 @@
 .LL223:
 	# $43.0 @bool = neq @s32 $02.0, $03.0
 	.loc 1 129 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $43.0 then L226 else L227
 	jne .LL226
 .LL227:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L228
 .LL228:
 	# ret $04.6
@@ -1334,15 +1288,14 @@
 .LL226:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 130 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L229 else L230
 	jo .LL229
 .LL230:
 	# $04.7 @s32 = $46.0
 	.loc 1 130 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L228
 	jmp .LL228
@@ -1355,16 +1308,14 @@
 .LL221:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 128 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L224 else L225
 	jo .LL224
 .LL225:
 	# $04.8 @s32 = $39.0
 	.loc 1 128 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L223
 	jmp .LL223
 .LL224:
@@ -1376,7 +1327,7 @@
 .LL216:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 126 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L219 else L220
 	jo .LL219
@@ -1384,7 +1335,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 126 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L218
 	jmp .LL218
 .LL219:
@@ -1396,14 +1346,13 @@
 .LL211:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 124 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L214 else L215
 	jo .LL214
 .LL215:
 	# $04.10 @s32 = $25.0
 	.loc 1 124 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L213
 	jmp .LL213
@@ -1416,16 +1365,14 @@
 .LL206:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 122 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L209 else L210
 	jo .LL209
 .LL210:
 	# $04.11 @s32 = $18.0
 	.loc 1 122 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L208
 	jmp .LL208
 .LL209:
@@ -1437,17 +1384,15 @@
 .LL201:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 120 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L204 else L205
 	jo .LL204
 .LL205:
 	# $04.12 @s32 = $11.0
 	.loc 1 120 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L203
 	jmp .LL203
 .LL204:
@@ -1462,15 +1407,15 @@
 .type "arkoi_branches_u32", @function
 "arkoi_branches_u32":
 	# $02.0 @u32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @u32 = $b.0
-	mov edx, esi
+	mov ecx, esi
 	# $04.0 @s32 = 0
 	.loc 1 134 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @u32 $02.0, $03.0
 	.loc 1 135 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $08.0 then L233 else L234
 	jb .LL233
 .LL234:
@@ -1479,7 +1424,7 @@
 .LL235:
 	# $15.0 @bool = loe @u32 $02.0, $03.0
 	.loc 1 137 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $15.0 then L238 else L239
 	jbe .LL238
 .LL239:
@@ -1488,27 +1433,25 @@
 .LL240:
 	# $22.0 @bool = gth @u32 $02.0, $03.0
 	.loc 1 139 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $22.0 then L243 else L244
 	ja .LL243
 .LL244:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L245
 .LL245:
 	# $29.0 @bool = goe @u32 $02.0, $03.0
 	.loc 1 141 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $29.0 then L248 else L249
 	jae .LL248
 .LL249:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L250
 .LL250:
 	# $36.0 @bool = equ @u32 $02.0, $03.0
 	.loc 1 143 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $36.0 then L253 else L254
 	je .LL253
 .LL254:
@@ -1517,12 +1460,12 @@
 .LL255:
 	# $43.0 @bool = neq @u32 $02.0, $03.0
 	.loc 1 145 0
-	cmp ecx, edx
+	cmp eax, ecx
 	# if $43.0 then L258 else L259
 	jne .LL258
 .LL259:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L260
 .LL260:
 	# ret $04.6
@@ -1530,15 +1473,14 @@
 .LL258:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 146 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L261 else L262
 	jo .LL261
 .LL262:
 	# $04.7 @s32 = $46.0
 	.loc 1 146 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L260
 	jmp .LL260
@@ -1551,16 +1493,14 @@
 .LL253:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 144 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L256 else L257
 	jo .LL256
 .LL257:
 	# $04.8 @s32 = $39.0
 	.loc 1 144 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L255
 	jmp .LL255
 .LL256:
@@ -1572,7 +1512,7 @@
 .LL248:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 142 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L251 else L252
 	jo .LL251
@@ -1580,7 +1520,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 142 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L250
 	jmp .LL250
 .LL251:
@@ -1592,14 +1531,13 @@
 .LL243:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 140 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L246 else L247
 	jo .LL246
 .LL247:
 	# $04.10 @s32 = $25.0
 	.loc 1 140 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L245
 	jmp .LL245
@@ -1612,16 +1550,14 @@
 .LL238:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 138 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L241 else L242
 	jo .LL241
 .LL242:
 	# $04.11 @s32 = $18.0
 	.loc 1 138 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L240
 	jmp .LL240
 .LL241:
@@ -1633,17 +1569,15 @@
 .LL233:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 136 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L236 else L237
 	jo .LL236
 .LL237:
 	# $04.12 @s32 = $11.0
 	.loc 1 136 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L235
 	jmp .LL235
 .LL236:
@@ -1658,15 +1592,15 @@
 .type "arkoi_branches_s64", @function
 "arkoi_branches_s64":
 	# $02.0 @s64 = $a.0
-	mov rcx, rdi
+	mov rax, rdi
 	# $03.0 @s64 = $b.0
-	mov rdx, rsi
+	mov rcx, rsi
 	# $04.0 @s32 = 0
 	.loc 1 150 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @s64 $02.0, $03.0
 	.loc 1 151 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $08.0 then L265 else L266
 	jl .LL265
 .LL266:
@@ -1675,7 +1609,7 @@
 .LL267:
 	# $15.0 @bool = loe @s64 $02.0, $03.0
 	.loc 1 153 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $15.0 then L270 else L271
 	jle .LL270
 .LL271:
@@ -1684,27 +1618,25 @@
 .LL272:
 	# $22.0 @bool = gth @s64 $02.0, $03.0
 	.loc 1 155 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $22.0 then L275 else L276
 	jg .LL275
 .LL276:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L277
 .LL277:
 	# $29.0 @bool = goe @s64 $02.0, $03.0
 	.loc 1 157 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $29.0 then L280 else L281
 	jge .LL280
 .LL281:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L282
 .LL282:
 	# $36.0 @bool = equ @s64 $02.0, $03.0
 	.loc 1 159 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $36.0 then L285 else L286
 	je .LL285
 .LL286:
@@ -1713,12 +1645,12 @@
 .LL287:
 	# $43.0 @bool = neq @s64 $02.0, $03.0
 	.loc 1 161 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $43.0 then L290 else L291
 	jne .LL290
 .LL291:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L292
 .LL292:
 	# ret $04.6
@@ -1726,15 +1658,14 @@
 .LL290:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 162 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L293 else L294
 	jo .LL293
 .LL294:
 	# $04.7 @s32 = $46.0
 	.loc 1 162 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L292
 	jmp .LL292
@@ -1747,16 +1678,14 @@
 .LL285:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 160 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L288 else L289
 	jo .LL288
 .LL289:
 	# $04.8 @s32 = $39.0
 	.loc 1 160 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L287
 	jmp .LL287
 .LL288:
@@ -1768,7 +1697,7 @@
 .LL280:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 158 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L283 else L284
 	jo .LL283
@@ -1776,7 +1705,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 158 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L282
 	jmp .LL282
 .LL283:
@@ -1788,14 +1716,13 @@
 .LL275:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 156 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L278 else L279
 	jo .LL278
 .LL279:
 	# $04.10 @s32 = $25.0
 	.loc 1 156 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L277
 	jmp .LL277
@@ -1808,16 +1735,14 @@
 .LL270:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 154 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L273 else L274
 	jo .LL273
 .LL274:
 	# $04.11 @s32 = $18.0
 	.loc 1 154 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L272
 	jmp .LL272
 .LL273:
@@ -1829,17 +1754,15 @@
 .LL265:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 152 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L268 else L269
 	jo .LL268
 .LL269:
 	# $04.12 @s32 = $11.0
 	.loc 1 152 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L267
 	jmp .LL267
 .LL268:
@@ -1854,15 +1777,15 @@
 .type "arkoi_branches_u64", @function
 "arkoi_branches_u64":
 	# $02.0 @u64 = $a.0
-	mov rcx, rdi
+	mov rax, rdi
 	# $03.0 @u64 = $b.0
-	mov rdx, rsi
+	mov rcx, rsi
 	# $04.0 @s32 = 0
 	.loc 1 166 0
-	mov esi, 0
+	mov edx, 0
 	# $08.0 @bool = lth @u64 $02.0, $03.0
 	.loc 1 167 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $08.0 then L297 else L298
 	jb .LL297
 .LL298:
@@ -1871,7 +1794,7 @@
 .LL299:
 	# $15.0 @bool = loe @u64 $02.0, $03.0
 	.loc 1 169 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $15.0 then L302 else L303
 	jbe .LL302
 .LL303:
@@ -1880,27 +1803,25 @@
 .LL304:
 	# $22.0 @bool = gth @u64 $02.0, $03.0
 	.loc 1 171 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $22.0 then L307 else L308
 	ja .LL307
 .LL308:
 	# $04.3 @s32 = $04.2
-	mov eax, esi
 	# goto L309
 .LL309:
 	# $29.0 @bool = goe @u64 $02.0, $03.0
 	.loc 1 173 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $29.0 then L312 else L313
 	jae .LL312
 .LL313:
 	# $04.4 @s32 = $04.3
-	mov esi, eax
 	# goto L314
 .LL314:
 	# $36.0 @bool = equ @u64 $02.0, $03.0
 	.loc 1 175 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $36.0 then L317 else L318
 	je .LL317
 .LL318:
@@ -1909,12 +1830,12 @@
 .LL319:
 	# $43.0 @bool = neq @u64 $02.0, $03.0
 	.loc 1 177 0
-	cmp rcx, rdx
+	cmp rax, rcx
 	# if $43.0 then L322 else L323
 	jne .LL322
 .LL323:
 	# $04.6 @s32 = $04.5
-	mov eax, esi
+	mov eax, edx
 	# goto L324
 .LL324:
 	# ret $04.6
@@ -1922,15 +1843,14 @@
 .LL322:
 	# $46.0 @s32 = add @s32 $04.5, 32
 	.loc 1 178 0
-	mov ecx, esi
-	add ecx, 32
+	mov eax, edx
+	add eax, 32
 	# $47.0 @bool = status overflow $46.0
 	# if $47.0 then L325 else L326
 	jo .LL325
 .LL326:
 	# $04.7 @s32 = $46.0
 	.loc 1 178 0
-	mov eax, ecx
 	# $04.6 @s32 = $04.7
 	# goto L324
 	jmp .LL324
@@ -1943,16 +1863,14 @@
 .LL317:
 	# $39.0 @s32 = add @s32 $04.4, 16
 	.loc 1 176 0
-	add esi, 16
+	add edx, 16
 	# $40.0 @bool = status overflow $39.0
 	# if $40.0 then L320 else L321
 	jo .LL320
 .LL321:
 	# $04.8 @s32 = $39.0
 	.loc 1 176 0
-	mov eax, esi
 	# $04.5 @s32 = $04.8
-	mov esi, eax
 	# goto L319
 	jmp .LL319
 .LL320:
@@ -1964,7 +1882,7 @@
 .LL312:
 	# $32.0 @s32 = add @s32 $04.3, 8
 	.loc 1 174 0
-	add eax, 8
+	add edx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L315 else L316
 	jo .LL315
@@ -1972,7 +1890,6 @@
 	# $04.9 @s32 = $32.0
 	.loc 1 174 0
 	# $04.4 @s32 = $04.9
-	mov esi, eax
 	# goto L314
 	jmp .LL314
 .LL315:
@@ -1984,14 +1901,13 @@
 .LL307:
 	# $25.0 @s32 = add @s32 $04.2, 4
 	.loc 1 172 0
-	add esi, 4
+	add edx, 4
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L310 else L311
 	jo .LL310
 .LL311:
 	# $04.10 @s32 = $25.0
 	.loc 1 172 0
-	mov eax, esi
 	# $04.3 @s32 = $04.10
 	# goto L309
 	jmp .LL309
@@ -2004,16 +1920,14 @@
 .LL302:
 	# $18.0 @s32 = add @s32 $04.1, 2
 	.loc 1 170 0
-	add esi, 2
+	add edx, 2
 	# $19.0 @bool = status overflow $18.0
 	# if $19.0 then L305 else L306
 	jo .LL305
 .LL306:
 	# $04.11 @s32 = $18.0
 	.loc 1 170 0
-	mov eax, esi
 	# $04.2 @s32 = $04.11
-	mov esi, eax
 	# goto L304
 	jmp .LL304
 .LL305:
@@ -2025,17 +1939,15 @@
 .LL297:
 	# $11.0 @s32 = add @s32 0, 1
 	.loc 1 168 0
-	mov esi, 0
-	add esi, 1
+	mov edx, 0
+	add edx, 1
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L300 else L301
 	jo .LL300
 .LL301:
 	# $04.12 @s32 = $11.0
 	.loc 1 168 0
-	mov eax, esi
 	# $04.1 @s32 = $04.12
-	mov esi, eax
 	# goto L299
 	jmp .LL299
 .LL300:
@@ -2050,12 +1962,12 @@
 .type "arkoi_kept", @function
 "arkoi_kept":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $07.0 @bool = lth @s32 $02.0, $03.0
 	.loc 1 183 0
-	cmp ecx, eax
+	cmp eax, ecx
 	setl al
 	# if $07.0 then L329 else L331
 	.loc 1 184 0
@@ -2076,15 +1988,13 @@
 	movzx r10d, al
 	mov eax, r10d
 	# $12.0 @s32 = add @s32 $10.0, 1
-	mov ecx, eax
-	add ecx, 1
+	add eax, 1
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L332 else L333
 	jo .LL332
 .LL333:
 	# $01.2 @s32 = $12.0
 	.loc 1 185 0
-	mov eax, ecx
 	# $01.1 @s32 = $01.2
 	# goto L328
 	jmp .LL328

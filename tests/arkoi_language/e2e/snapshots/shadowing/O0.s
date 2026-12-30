@@ -44,12 +44,11 @@
 	# $16.0 @s32 = call[arkoi] shadow_in_loop, 1
 	mov edi, 3
 	call "arkoi_shadow_in_loop"
-	mov ecx, eax
 	# $17.0 @s32 = 33
 	.loc 1 6 0
-	mov eax, 33
+	mov ecx, 33
 	# $18.0 @bool = neq @s32 $16.0, 33
-	cmp ecx, 33
+	cmp eax, 33
 	# if $18.0 then L8 else L10
 	jne .LL8
 .LL10:
@@ -154,15 +153,13 @@
 	# $05.0 @s32 = 1
 	mov ecx, 1
 	# $06.0 @s32 = add @s32 $04.0, 1
-	mov ecx, eax
-	add ecx, 1
+	add eax, 1
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L19 else L20
 	jo .LL19
 .LL20:
 	# $03.0 @s32 = $06.0
 	.loc 1 16 0
-	mov eax, ecx
 	# $08.0 @s32 = $03.0
 	.loc 1 17 0
 	# $01.0 @s32 = $08.0
@@ -181,33 +178,30 @@
 .type "arkoi_shadow_in_branch", @function
 "arkoi_shadow_in_branch":
 	# $02.0 @s32 = $n.0
-	mov ecx, edi
+	mov eax, edi
 	# $04.0 @s32 = 0
 	.loc 1 21 0
-	mov eax, 0
+	mov ecx, 0
 	# $03.0 @s32 = 0
-	mov esi, 0
+	mov ecx, 0
 	# $05.0 @s32 = $02.0
 	.loc 1 22 0
-	mov edx, ecx
+	mov edx, eax
 	# $06.0 @s32 = 0
-	mov eax, 0
+	mov esi, 0
 	# $07.0 @bool = gth @s32 $05.0, 0
 	cmp edx, 0
 	# if $07.0 then L23 else L24
 	jg .LL23
 .LL24:
 	# $03.1 @s32 = $03.0
-	mov eax, esi
 	# goto L25
 .LL25:
 	# $18.0 @s32 = $03.1
 	.loc 1 26 0
-	mov edx, eax
 	# $19.0 @s32 = $02.0
-	mov eax, ecx
 	# $20.0 @s32 = add @s32 $18.0, $19.0
-	add eax, edx
+	add eax, ecx
 	# $21.0 @bool = status overflow $20.0
 	# if $21.0 then L30 else L31
 	jo .LL30
@@ -226,33 +220,29 @@
 .LL23:
 	# $09.0 @s32 = $02.0
 	.loc 1 23 0
-	mov eax, ecx
+	mov ecx, eax
 	# $10.0 @s32 = 2
 	mov edx, 2
 	# $11.0 @s32 = mul @s32 $09.0, 2
-	mov edx, eax
-	imul edx, 2
+	imul ecx, 2
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L26 else L27
 	jo .LL26
 .LL27:
 	# $08.0 @s32 = $11.0
 	.loc 1 23 0
-	mov eax, edx
 	# $13.0 @s32 = $08.0
 	.loc 1 24 0
 	# $14.0 @s32 = 100
 	mov edx, 100
 	# $15.0 @s32 = add @s32 $13.0, 100
-	mov edx, eax
-	add edx, 100
+	add ecx, 100
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L28 else L29
 	jo .LL28
 .LL29:
 	# $08.1 @s32 = $15.0
 	.loc 1 24 0
-	mov eax, edx
 	# $17.0 @s32 = $08.1
 	.loc 1 25 0
 	# $03.2 @s32 = $17.0
@@ -281,36 +271,33 @@
 	# $04.0 @s32 = $02.0
 	.loc 1 30 0
 	# $03.0 @s32 = $04.0
-	mov ecx, eax
 	# $06.0 @s32 = 10
 	.loc 1 31 0
-	mov eax, 10
+	mov ecx, 10
 	# $05.0 @s32 = 10
-	mov eax, 10
+	mov ecx, 10
 	# $08.0 @s32 = 0
 	.loc 1 32 0
-	mov eax, 0
+	mov ecx, 0
 	# $07.0 @s32 = 0
-	mov eax, 0
+	mov ecx, 0
 	# $07.1 @s32 = $07.0
-	mov esi, eax
 	# $03.1 @s32 = $03.0
-	mov edx, ecx
 	# goto L34
 .LL34:
 	# $09.0 @s32 = $03.1
 	.loc 1 33 0
-	mov ecx, edx
+	mov edx, eax
 	# $10.0 @s32 = 0
-	mov eax, 0
+	mov esi, 0
 	# $11.0 @bool = gth @s32 $09.0, 0
-	cmp ecx, 0
+	cmp edx, 0
 	# if $11.0 then L35 else L36
 	jg .LL35
 .LL36:
 	# $25.0 @s32 = $07.1
 	.loc 1 37 0
-	mov eax, esi
+	mov eax, ecx
 	# $01.0 @s32 = $25.0
 	# $26.0 @s32 = $01.0
 	# ret $26.0
@@ -318,12 +305,12 @@
 .LL35:
 	# $13.0 @s32 = 10
 	.loc 1 34 0
-	mov eax, 10
+	mov edx, 10
 	# $14.0 @s32 = 1
-	mov eax, 1
+	mov edx, 1
 	# $15.0 @s32 = add @s32 10, 1
-	mov eax, 10
-	add eax, 1
+	mov edx, 10
+	add edx, 1
 	# $16.0 @bool = status overflow $15.0
 	# if $16.0 then L37 else L38
 	jo .LL37
@@ -332,10 +319,9 @@
 	.loc 1 34 0
 	# $17.0 @s32 = $07.1
 	.loc 1 35 0
-	mov ecx, esi
 	# $18.0 @s32 = $12.0
 	# $19.0 @s32 = add @s32 $17.0, $18.0
-	add ecx, eax
+	add ecx, edx
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L39 else L40
 	jo .LL39
@@ -345,20 +331,17 @@
 	# $21.0 @s32 = $03.1
 	.loc 1 36 0
 	# $22.0 @s32 = 1
-	mov eax, 1
+	mov edx, 1
 	# $23.0 @s32 = sub @s32 $21.0, 1
-	sub edx, 1
+	sub eax, 1
 	# $24.0 @bool = status overflow $23.0
 	# if $24.0 then L41 else L42
 	jo .LL41
 .LL42:
 	# $03.2 @s32 = $23.0
 	.loc 1 36 0
-	mov eax, edx
 	# $07.1 @s32 = $07.2
-	mov esi, ecx
 	# $03.1 @s32 = $03.2
-	mov edx, eax
 	# goto L34
 	jmp .LL34
 .LL41:
@@ -394,11 +377,9 @@
 	# $03.0 @f64 = $05.0
 	# $06.0 @f64 = $03.0
 	.loc 1 41 0
-	movsd xmm9, xmm8
 	# $07.0 @f64 = 0.5
-	movsd xmm8, QWORD PTR [rip + .Lfloat9]
+	movsd xmm9, QWORD PTR [rip + .Lfloat9]
 	# $08.0 @f64 = add @f64 $06.0, 0.5
-	movsd xmm8, xmm9
 	addsd xmm8, QWORD PTR [rip + .Lfloat10]
 	# $01.0 @f64 = $08.0
 	# $09.0 @f64 = $01.0
@@ -417,15 +398,13 @@
 	# $05.0 @s32 = 10
 	mov ecx, 10
 	# $06.0 @s32 = add @s32 $04.0, 10
-	mov ecx, eax
-	add ecx, 10
+	add eax, 10
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L47 else L48
 	jo .LL47
 .LL48:
 	# $03.0 @s32 = $06.0
 	.loc 1 44 0
-	mov eax, ecx
 	# $08.0 @bool = 1
 	.loc 1 45 0
 	mov cl, 1
@@ -433,11 +412,9 @@
 .LL49:
 	# $10.0 @s32 = $03.0
 	.loc 1 46 0
-	mov ecx, eax
 	# $11.0 @s32 = 100
-	mov eax, 100
+	mov ecx, 100
 	# $12.0 @s32 = add @s32 $10.0, 100
-	mov eax, ecx
 	add eax, 100
 	# $13.0 @bool = status overflow $12.0
 	# if $13.0 then L52 else L53

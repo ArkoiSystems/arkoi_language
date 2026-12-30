@@ -10,24 +10,22 @@
 	# $02.0 @s32 = call[arkoi] several_arguments, 0
 	.loc 1 2 0
 	call "arkoi_several_arguments"
-	mov ecx, eax
 	# $03.0 @s32 = 0
 	.loc 1 2 0
-	mov eax, 0
+	mov ecx, 0
 	# $04.0 @bool = neq @s32 $02.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $04.0 then L2 else L4
 	jne .LL2
 .LL4:
 	# $06.0 @s32 = call[arkoi] nested_calls, 0
 	.loc 1 4 0
 	call "arkoi_nested_calls"
-	mov ecx, eax
 	# $07.0 @s32 = 0
 	.loc 1 4 0
-	mov eax, 0
+	mov ecx, 0
 	# $08.0 @bool = neq @s32 $06.0, 0
-	cmp ecx, 0
+	cmp eax, 0
 	# if $08.0 then L5 else L7
 	jne .LL5
 .LL7:
@@ -98,12 +96,11 @@
 	mov edi, 50
 	mov esi, 8
 	call "arkoi_sub"
-	mov ecx, eax
 	# $07.0 @s32 = 42
 	.loc 1 12 0
-	mov eax, 42
+	mov ecx, 42
 	# $08.0 @bool = neq @s32 $06.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $08.0 then L13 else L15
 	jne .LL13
 .LL15:
@@ -158,8 +155,8 @@
 	# $31.0 @s32 = 8
 	mov eax, 8
 	# $32.0 @s32 = add @s32 50, 8
-	mov edx, 50
-	add edx, 8
+	mov ecx, 50
+	add ecx, 8
 	# $33.0 @bool = status overflow $32.0
 	# if $33.0 then L22 else L23
 	jo .LL22
@@ -170,8 +167,8 @@
 	# $35.0 @s32 = 8
 	mov eax, 8
 	# $36.0 @s32 = sub @s32 50, 8
-	mov ecx, 50
-	sub ecx, 8
+	mov eax, 50
+	sub eax, 8
 	# $37.0 @bool = status overflow $36.0
 	# if $37.0 then L24 else L25
 	jo .LL24
@@ -180,8 +177,8 @@
 	# arg @s32 $36.0
 	# $40.0 @s32 = call[arkoi] sub, 2
 	.loc 1 18 0
-	mov edi, edx
-	mov esi, ecx
+	mov edi, ecx
+	mov esi, eax
 	call "arkoi_sub"
 	# $41.0 @s32 = 16
 	.loc 1 18 0
@@ -281,14 +278,13 @@
 	# $14.0 @s32 = call[arkoi] increment, 1
 	mov edi, 49
 	call "arkoi_increment"
-	mov ecx, eax
 	# $15.0 @s32 = 8
 	.loc 1 26 0
-	mov eax, 8
+	mov ecx, 8
 	# arg @s32 $14.0
 	# arg @s32 8
 	# $18.0 @s32 = call[arkoi] sub, 2
-	mov edi, ecx
+	mov edi, eax
 	mov esi, 8
 	call "arkoi_sub"
 	# $19.0 @s32 = 42
@@ -329,12 +325,11 @@
 	mov edi, ebx
 	mov esi, eax
 	call "arkoi_sub"
-	mov ecx, eax
 	# $35.0 @s32 = 42
 	.loc 1 28 0
-	mov eax, 42
+	mov ecx, 42
 	# $36.0 @bool = neq @s32 $34.0, 42
-	cmp ecx, 42
+	cmp eax, 42
 	# if $36.0 then L34 else L36
 	jne .LL34
 .LL36:
@@ -390,12 +385,11 @@
 	mov r8d, 5
 	mov r9d, eax
 	call "arkoi_weighted"
-	mov ecx, eax
 	# $61.0 @s32 = 654321
 	.loc 1 30 0
-	mov eax, 654321
+	mov ecx, 654321
 	# $62.0 @bool = neq @s32 $60.0, 654321
-	cmp ecx, 654321
+	cmp eax, 654321
 	# if $62.0 then L37 else L39
 	jne .LL37
 .LL39:
@@ -516,16 +510,16 @@
 	# $25.0 @s32 = 7
 	mov eax, 7
 	# $26.0 @bool = 0
-	mov dl, 0
+	mov al, 0
 	# $27.0 @s32 = 5
-	mov eax, 5
+	mov ecx, 5
 	# $28.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $29.0 @bool = gth @s32 5, 1
 	mov r10d, 5
 	cmp r10d, 1
 	# $26.1 @bool = $26.0
-	mov cl, dl
+	mov cl, al
 	# if $29.0 then L52 else L53
 	jg .LL52
 .LL53:
@@ -554,11 +548,11 @@
 	# $42.0 @s32 = 7
 	mov eax, 7
 	# $43.0 @bool = 0
-	mov dl, 0
+	mov al, 0
 	# $44.0 @s32 = 5
-	mov eax, 5
+	mov ecx, 5
 	# $45.0 @s32 = 9
-	mov eax, 9
+	mov ecx, 9
 	# $46.0 @bool = gth @s32 5, 9
 	mov r10d, 5
 	cmp r10d, 9
@@ -567,14 +561,13 @@
 .LL58:
 	# $47.0 @s32 = 5
 	.loc 1 43 0
-	mov eax, 5
+	mov ecx, 5
 	# $48.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $49.0 @bool = lth @s32 5, 1
 	mov r10d, 5
 	cmp r10d, 1
 	# $43.1 @bool = $43.0
-	mov al, dl
 	# if $49.0 then L57 else L59
 	jl .LL57
 .LL59:
@@ -636,14 +629,14 @@
 .LL52:
 	# $30.0 @s32 = 5
 	.loc 1 41 0
-	mov eax, 5
+	mov ecx, 5
 	# $31.0 @s32 = 9
-	mov eax, 9
+	mov ecx, 9
 	# $32.0 @bool = lth @s32 5, 9
 	mov r10d, 5
 	cmp r10d, 9
 	# $26.1 @bool = $26.0
-	mov cl, dl
+	mov cl, al
 	# if $32.0 then L51 else L53
 	jge .LL53
 .LL51:
@@ -678,21 +671,20 @@
 .type "arkoi_sub", @function
 "arkoi_sub":
 	# $02.0 @s32 = $a.0
-	mov ecx, edi
+	mov eax, edi
 	# $03.0 @s32 = $b.0
-	mov eax, esi
+	mov ecx, esi
 	# $04.0 @s32 = $02.0
 	.loc 1 48 0
 	# $05.0 @s32 = $03.0
 	# $06.0 @s32 = sub @s32 $04.0, $05.0
-	sub ecx, eax
+	sub eax, ecx
 	# $07.0 @bool = status overflow $06.0
 	# if $07.0 then L62 else L63
 	jo .LL62
 .LL63:
 	# $01.0 @s32 = $06.0
 	.loc 1 48 0
-	mov eax, ecx
 	# $08.0 @s32 = $01.0
 	# ret $08.0
 	ret
@@ -711,11 +703,9 @@
 	mov eax, edi
 	# $03.0 @s32 = $02.0
 	.loc 1 51 0
-	mov ecx, eax
 	# $04.0 @s32 = 1
-	mov eax, 1
+	mov ecx, 1
 	# $05.0 @s32 = add @s32 $03.0, 1
-	mov eax, ecx
 	add eax, 1
 	# $06.0 @bool = status overflow $05.0
 	# if $06.0 then L66 else L67
@@ -738,12 +728,12 @@
 .type "arkoi_weighted", @function
 "arkoi_weighted":
 	# $02.0 @s32 = $a.0
+	mov eax, edi
 	# $03.0 @s32 = $b.0
 	# $04.0 @s32 = $c.0
-	mov eax, edx
 	# $05.0 @s32 = $d.0
 	# $06.0 @s32 = $e.0
-	mov edx, r8d
+	mov edi, r8d
 	# $07.0 @s32 = $f.0
 	mov r8d, r9d
 	# $08.0 @s32 = $02.0
@@ -752,34 +742,31 @@
 	# $10.0 @s32 = 10
 	mov r9d, 10
 	# $11.0 @s32 = mul @s32 $09.0, 10
-	mov r9d, esi
-	imul r9d, 10
+	imul esi, 10
 	# $12.0 @bool = status overflow $11.0
 	# if $12.0 then L70 else L71
 	jo .LL70
 .LL71:
 	# $13.0 @s32 = add @s32 $08.0, $11.0
 	.loc 1 54 0
-	mov esi, edi
-	add esi, r9d
+	add eax, esi
 	# $14.0 @bool = status overflow $13.0
 	# if $14.0 then L72 else L73
 	jo .LL72
 .LL73:
 	# $15.0 @s32 = $04.0
 	.loc 1 54 0
-	mov edi, eax
 	# $16.0 @s32 = 100
-	mov eax, 100
+	mov esi, 100
 	# $17.0 @s32 = mul @s32 $15.0, 100
-	imul edi, 100
+	imul edx, 100
 	# $18.0 @bool = status overflow $17.0
 	# if $18.0 then L74 else L75
 	jo .LL74
 .LL75:
 	# $19.0 @s32 = add @s32 $13.0, $17.0
 	.loc 1 54 0
-	add esi, edi
+	add eax, edx
 	# $20.0 @bool = status overflow $19.0
 	# if $20.0 then L76 else L77
 	jo .LL76
@@ -787,7 +774,7 @@
 	# $21.0 @s32 = $05.0
 	.loc 1 54 0
 	# $22.0 @s32 = 1000
-	mov eax, 1000
+	mov edx, 1000
 	# $23.0 @s32 = mul @s32 $21.0, 1000
 	imul ecx, 1000
 	# $24.0 @bool = status overflow $23.0
@@ -796,47 +783,43 @@
 .LL79:
 	# $25.0 @s32 = add @s32 $19.0, $23.0
 	.loc 1 54 0
-	add esi, ecx
+	add eax, ecx
 	# $26.0 @bool = status overflow $25.0
 	# if $26.0 then L80 else L81
 	jo .LL80
 .LL81:
 	# $27.0 @s32 = $06.0
 	.loc 1 54 0
-	mov ecx, edx
+	mov ecx, edi
 	# $28.0 @s32 = 10000
-	mov eax, 10000
+	mov edx, 10000
 	# $29.0 @s32 = mul @s32 $27.0, 10000
-	mov eax, ecx
-	imul eax, 10000
+	imul ecx, 10000
 	# $30.0 @bool = status overflow $29.0
 	# if $30.0 then L82 else L83
 	jo .LL82
 .LL83:
 	# $31.0 @s32 = add @s32 $25.0, $29.0
 	.loc 1 54 0
-	mov ecx, esi
-	add ecx, eax
+	add eax, ecx
 	# $32.0 @bool = status overflow $31.0
 	# if $32.0 then L84 else L85
 	jo .LL84
 .LL85:
 	# $33.0 @s32 = $07.0
 	.loc 1 54 0
-	mov eax, r8d
+	mov ecx, r8d
 	# $34.0 @s32 = 100000
 	mov edx, 100000
 	# $35.0 @s32 = mul @s32 $33.0, 100000
-	mov edx, eax
-	imul edx, 100000
+	imul ecx, 100000
 	# $36.0 @bool = status overflow $35.0
 	# if $36.0 then L86 else L87
 	jo .LL86
 .LL87:
 	# $37.0 @s32 = add @s32 $31.0, $35.0
 	.loc 1 54 0
-	mov eax, ecx
-	add eax, edx
+	add eax, ecx
 	# $38.0 @bool = status overflow $37.0
 	# if $38.0 then L88 else L89
 	jo .LL88
@@ -912,16 +895,14 @@
 .type "arkoi_sub_float", @function
 "arkoi_sub_float":
 	# $02.0 @f64 = $a.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $03.0 @f64 = $b.0
-	movsd xmm8, xmm1
+	movsd xmm9, xmm1
 	# $04.0 @f64 = $02.0
 	.loc 1 57 0
 	# $05.0 @f64 = $03.0
 	# $06.0 @f64 = sub @f64 $04.0, $05.0
-	movsd xmm10, xmm9
-	subsd xmm10, xmm8
-	movsd xmm8, xmm10
+	subsd xmm8, xmm9
 	# $01.0 @f64 = $06.0
 	# $07.0 @f64 = $01.0
 	# ret $07.0
@@ -933,39 +914,36 @@
 .type "arkoi_mixed", @function
 "arkoi_mixed":
 	# $02.0 @s32 = $a.0
-	mov eax, edi
+	mov ecx, edi
 	# $03.0 @f64 = $b.0
-	movsd xmm9, xmm0
+	movsd xmm8, xmm0
 	# $04.0 @s32 = $c.0
-	mov ecx, esi
+	mov eax, esi
 	# $05.0 @f64 = $d.0
-	movsd xmm12, xmm1
+	movsd xmm9, xmm1
 	# $06.0 @s32 = $02.0
 	.loc 1 60 0
 	# $07.0 @f64 = cast @s32 $06.0
-	cvtsi2sd xmm10, eax
-	movsd xmm8, xmm10
+	cvtsi2sd xmm10, ecx
+	movsd xmm12, xmm10
 	# $08.0 @f64 = $03.0
 	# $09.0 @f64 = sub @f64 $07.0, $08.0
-	movsd xmm10, xmm8
-	subsd xmm10, xmm9
-	movsd xmm9, xmm10
+	movsd xmm10, xmm12
+	subsd xmm10, xmm8
+	movsd xmm8, xmm10
 	# $10.0 @s32 = $04.0
-	mov eax, ecx
 	# $11.0 @f64 = cast @s32 $10.0
 	cvtsi2sd xmm10, eax
-	movsd xmm8, xmm10
+	movsd xmm12, xmm10
 	# $12.0 @f64 = $05.0
 	# $13.0 @f64 = mul @f64 $11.0, $12.0
-	mulsd xmm8, xmm12
+	mulsd xmm9, xmm12
 	# $14.0 @f64 = 4
 	movsd xmm12, QWORD PTR [rip + .Lfloat22]
 	# $15.0 @f64 = sub @f64 $13.0, 4
-	subsd xmm8, QWORD PTR [rip + .Lfloat23]
+	subsd xmm9, QWORD PTR [rip + .Lfloat23]
 	# $16.0 @f64 = sub @f64 $09.0, $15.0
-	movsd xmm10, xmm9
-	subsd xmm10, xmm8
-	movsd xmm8, xmm10
+	subsd xmm8, xmm9
 	# $01.0 @f64 = $16.0
 	# $17.0 @f64 = $01.0
 	# ret $17.0
@@ -977,14 +955,14 @@
 .type "arkoi_select", @function
 "arkoi_select":
 	# $02.0 @s32 = $a.0
+	mov eax, edi
 	# $03.0 @s32 = $b.0
 	mov ecx, esi
 	# $04.0 @bool = $condition.0
-	mov al, dl
 	# $05.0 @bool = $04.0
 	.loc 1 63 0
 	# if $05.0 then L96 else L98
-	test al, al
+	test dl, dl
 	jne .LL96
 .LL98:
 	# $07.0 @s32 = $03.0
@@ -1000,7 +978,6 @@
 .LL96:
 	# $06.0 @s32 = $02.0
 	.loc 1 64 0
-	mov eax, edi
 	# $01.2 @s32 = $06.0
 	# $01.1 @s32 = $01.2
 	# goto L95
